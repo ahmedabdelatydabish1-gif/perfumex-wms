@@ -1,0 +1,57 @@
+<mat-toolbar class="shell-toolbar" color="primary">
+  <button mat-icon-button (click)="toggleSidenav()" [attr.aria-label]="'shell.menu' | t">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span class="brand">{{ 'app.title' | t }}</span>
+  <span class="spacer"></span>
+
+  <button mat-button [matMenuTriggerFor]="langMenu" [attr.aria-label]="'shell.language' | t">
+    <mat-icon>language</mat-icon>
+    <span class="label">{{ 'shell.language' | t }}</span>
+  </button>
+  <mat-menu #langMenu="matMenu">
+    <button mat-menu-item (click)="setLanguage('en')">English</button>
+    <button mat-menu-item (click)="setLanguage('ar')">العربية</button>
+  </mat-menu>
+
+  <button mat-button [matMenuTriggerFor]="userMenu">
+    <mat-icon>account_circle</mat-icon>
+    <span class="label">{{ auth.userName() ?? ('shell.guest' | t) }}</span>
+  </button>
+  <mat-menu #userMenu="matMenu">
+    <button mat-menu-item (click)="signOut()">
+      <mat-icon>logout</mat-icon>
+      <span>{{ 'shell.signOut' | t }}</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+@if (loading.busy()) {
+  <mat-progress-bar class="loading" mode="indeterminate" />
+}
+
+<mat-sidenav-container class="shell-container">
+  <mat-sidenav class="shell-sidenav" position="start" mode="side" [opened]="sidenavOpened()">
+    <mat-nav-list>
+      @for (item of navItems(); track item.id) {
+        <a mat-list-item [routerLink]="item.route" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.labelKey | t }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <nav class="breadcrumbs" [attr.aria-label]="'shell.breadcrumbs' | t">
+      <a routerLink="/">{{ 'shell.home' | t }}</a>
+      @for (crumb of breadcrumbs(); track $index) {
+        <span class="separator">/</span>
+        <span>{{ 'nav.' + crumb | t }}</span>
+      }
+    </nav>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

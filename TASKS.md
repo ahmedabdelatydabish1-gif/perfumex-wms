@@ -46,14 +46,14 @@
 - [x] **P0-14** [BE] Optimistic concurrency handling (RowVersion) with friendly "record changed, please reload" error.
 - [x] **P0-15** [BE] Localization infrastructure (AR/EN resource files) for API messages; `Accept-Language` support.
 - [x] **P0-16** [BE] Health checks (`/health`, DB check) and basic metrics endpoint.
-- [ ] **P0-17** [BE] Seed-data infrastructure (idempotent seeders, environment aware).
-- [ ] **P0-18** [FE] HTTP interceptors: auth token + refresh, global error mapping, loading indicator, correlation ID, `Accept-Language`, idempotency key generator.
-- [ ] **P0-19** [FE] Install UI library (Angular Material or PrimeNG) and theme with design tokens (colors, spacing, typography, sizes).
-- [ ] **P0-20** [FE] App shell: sidebar navigation (module tree from permissions), header, breadcrumbs, user menu, language switch.
-- [ ] **P0-21** [FE] i18n setup (AR/EN) with runtime switching and RTL/LTR direction handling.
+- [x] **P0-17** [BE] Seed-data infrastructure (idempotent seeders, environment aware).
+- [x] **P0-18** [FE] HTTP interceptors: auth token + refresh, global error mapping, loading indicator, correlation ID, `Accept-Language`, idempotency key generator.
+- [x] **P0-19** [FE] Install UI library (Angular Material or PrimeNG) and theme with design tokens (colors, spacing, typography, sizes).
+- [x] **P0-20** [FE] App shell: sidebar navigation (module tree from permissions), header, breadcrumbs, user menu, language switch.
+- [x] **P0-21** [FE] i18n setup (AR/EN) with runtime switching and RTL/LTR direction handling.
 - [ ] **P0-22** [TEST] Set up xUnit + FluentAssertions + Testcontainers (SQL Server) and Angular test runner (Jest/Karma) with coverage reports.
-- [ ] **P0-23** [DOC] CI pipeline (GitHub Actions): restore, build, test BE and FE, lint, upload coverage.
-- [ ] **P0-24** [DOC] Docker Compose for local dev (API + SQL Server + Angular dev server) and `docs/local-setup.md`.
+- [x] **P0-23** [DOC] CI pipeline (GitHub Actions): restore, build, test BE and FE, lint, upload coverage.
+- [x] **P0-24** [DOC] Docker Compose for local dev (API + SQL Server + Angular dev server) and `docs/local-setup.md`.
 
 ---
 
