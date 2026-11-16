@@ -257,3 +257,15 @@ Full accounting system; full financial management; full purchasing/sales systems
 **PERFUMEX WMS = Master Data + Smart Data Entry UX + Supplier & Brand Management + Barcode + Batch & Serial + Authenticity Tracking + Warehouse & Location Management + Inventory + Reservation & Allocation + Inbound + QC + Putaway + Replenishment + Picking + Packing + Shipping + Transfers + Returns + Decanting + Kitting + Recall + Stock Count + Labor Management + Task Management + Platform Management + Integrations + Reports & KPIs.**
 
 > Final reminder: read the repo → pick the next task from `TASKS.md` → implement it locally → tick `[x]` → commit and push to GitHub → repeat.
+
+---
+
+## 11) How the Agent Works in Practice (appended at the owner's request)
+
+- **One task per cycle, in order:** take the first `[ ]` task in `TASKS.md` whose prerequisite phases are complete. Never skip ahead. When the owner gives a range (for example "P1-01 to P1-05"), do those tasks in order and stop at the end of the range.
+- **Tick only verified work:** change a task to `[x]` only after its build passes and its existing tests pass. Never edit the text of any other task.
+- **Git flow:** commit to `develop` with the message `type(TASK-ID): short description`, then merge `develop` into `main` right after each push so both branches match. Never force-push.
+- **Tests:** keep existing test files. Do not add or delete tests unless the owner asks. When the owner says "without tests", write only the code and state that no tests were added. Never delete test folders without explicit confirmation.
+- **Blocked or undecided items:** if a dependency is missing or a business policy is undecided, leave the task unchecked or add a Blocked note, make the policy configurable with a safe default, and say so in the report. Never guess.
+- **Reporting:** after each batch, state what was done, what was not done, and what was not verified (for example, Docker not run or no frontend lint). Do not call work finished until it is pushed.
+- **Unclear requests:** if an instruction can mean two things (for example "continue to 6"), ask before acting.
