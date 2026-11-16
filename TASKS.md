@@ -32,7 +32,7 @@
 
 - [x] **P0-01** [DOC] Create GitHub repo with `main` and `develop` branches, README, `.gitignore`, `.editorconfig`, PR template, and commit message convention (`feat(P0-01): ...`).
 - [x] **P0-02** [DOC] Add `TASKS.md` and `PROJECT_PROMPT.md` to the repo root.
-- [ ] **P0-03** [BE] Create ASP.NET Core solution with Clean Architecture projects: `Domain`, `Application`, `Infrastructure`, `Api`, plus `*.Tests` projects.
+- [x] **P0-03** [BE] Create ASP.NET Core solution with Clean Architecture projects: `Domain`, `Application`, `Infrastructure`, `Api`, plus `*.Tests` projects.
 - [ ] **P0-04** [FE] Create Angular workspace (standalone components, strict mode, lazy-loaded feature routes, feature-folder structure).
 - [ ] **P0-05** [DB] Configure SQL Server connection strings (per environment), EF Core, DbContext, and an initial empty migration.
 - [ ] **P0-06** [BE] Create `BaseEntity` (Id, CreatedAt/By, UpdatedAt/By, IsDeleted, RowVersion) and `ICompanyScoped / IWarehouseScoped` marker interfaces.
