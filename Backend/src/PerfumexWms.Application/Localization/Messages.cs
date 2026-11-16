@@ -39,6 +39,24 @@ public static class Messages
             ["hint." + MessageKeys.InvalidValue] = (
                 "Send a value of the expected type and format.",
                 "أرسل قيمة من النوع والصيغة المطلوبين."),
+            [MessageKeys.FilterFormat] = (
+                "Filter must look like field:value, separated by semicolons.",
+                "يجب أن تكون صيغة الفلتر هكذا: الحقل:القيمة، مفصولة بفاصلة منقوطة."),
+            ["hint." + MessageKeys.FilterFormat] = (
+                "Example: code:P-001;brand:Guerlain",
+                "مثال: code:P-001;brand:Guerlain"),
+            [MessageKeys.SortFormat] = (
+                "Sort must be a field name, with a leading minus for descending order.",
+                "يجب أن يكون الترتيب اسم حقل، مع علامة - قبله للترتيب التنازلي."),
+            ["hint." + MessageKeys.SortFormat] = (
+                "Example: sort=-createdAt,name",
+                "مثال: sort=-createdAt,name"),
+            [MessageKeys.UnknownField] = (
+                "This field cannot be used for filtering or sorting.",
+                "لا يمكن استخدام هذا الحقل في الفلترة أو الترتيب."),
+            ["hint." + MessageKeys.UnknownField] = (
+                "Use one of the fields listed in the API documentation.",
+                "استخدم أحد الحقول المذكورة في توثيق الواجهة."),
             ["hint." + MessageKeys.ValidationFailed] = (
                 "Fix the fields listed in errors and send the request again.",
                 "أصلح الحقول المذكورة في errors ثم أعد إرسال الطلب."),

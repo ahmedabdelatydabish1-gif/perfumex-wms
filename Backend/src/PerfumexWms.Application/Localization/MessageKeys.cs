@@ -13,4 +13,7 @@ public static class MessageKeys
     public const string PageNumber = "validation.page_number";
     public const string PageSize = "validation.page_size";
     public const string InvalidValue = "validation.invalid_value";
+    public const string FilterFormat = "validation.filter_format";
+    public const string SortFormat = "validation.sort_format";
+    public const string UnknownField = "validation.unknown_field";
 }
