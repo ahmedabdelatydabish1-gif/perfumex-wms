@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PerfumexWms.Application.Abstractions;
+using PerfumexWms.Infrastructure.Identity;
 using PerfumexWms.Infrastructure.Persistence;
 
 namespace PerfumexWms.Infrastructure;
@@ -20,6 +22,7 @@ public static class DependencyInjection
         }
 
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddScoped<ICurrentUser, SystemCurrentUser>();
         return services;
     }
 }

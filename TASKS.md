@@ -35,7 +35,7 @@
 - [x] **P0-03** [BE] Create ASP.NET Core solution with Clean Architecture projects: `Domain`, `Application`, `Infrastructure`, `Api`, plus `*.Tests` projects.
 - [x] **P0-04** [FE] Create Angular workspace (standalone components, strict mode, lazy-loaded feature routes, feature-folder structure).
 - [x] **P0-05** [DB] Configure SQL Server connection strings (per environment), EF Core, DbContext, and an initial empty migration.
-- [ ] **P0-06** [BE] Create `BaseEntity` (Id, CreatedAt/By, UpdatedAt/By, IsDeleted, RowVersion) and `ICompanyScoped / IWarehouseScoped` marker interfaces.
+- [x] **P0-06** [BE] Create `BaseEntity` (Id, CreatedAt/By, UpdatedAt/By, IsDeleted, RowVersion) and `ICompanyScoped / IWarehouseScoped` marker interfaces.
 - [ ] **P0-07** [BE] Implement generic repository + Unit of Work + specification pattern for queries.
 - [ ] **P0-08** [BE] Implement global exception middleware returning RFC 7807 `ProblemDetails` with error code, field path, localized message, and hint.
 - [ ] **P0-09** [BE] Configure Serilog (console + rolling file) with correlation ID per request.

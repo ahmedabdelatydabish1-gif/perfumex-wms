@@ -14,7 +14,7 @@ public class AppDbContextTests
     {
         var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(TestConnectionString).Options;
 
-        using var context = new AppDbContext(options);
+        using var context = new AppDbContext(options, new PerfumexWms.Infrastructure.Identity.SystemCurrentUser());
 
         Assert.Equal("Microsoft.EntityFrameworkCore.SqlServer", context.Database.ProviderName);
     }
