@@ -45,7 +45,7 @@
 - [x] **P0-13** [BE] Idempotency filter: `Idempotency-Key` header, stored responses, replay-safe for sensitive POSTs.
 - [x] **P0-14** [BE] Optimistic concurrency handling (RowVersion) with friendly "record changed, please reload" error.
 - [x] **P0-15** [BE] Localization infrastructure (AR/EN resource files) for API messages; `Accept-Language` support.
-- [ ] **P0-16** [BE] Health checks (`/health`, DB check) and basic metrics endpoint.
+- [x] **P0-16** [BE] Health checks (`/health`, DB check) and basic metrics endpoint.
 - [ ] **P0-17** [BE] Seed-data infrastructure (idempotent seeders, environment aware).
 - [ ] **P0-18** [FE] HTTP interceptors: auth token + refresh, global error mapping, loading indicator, correlation ID, `Accept-Language`, idempotency key generator.
 - [ ] **P0-19** [FE] Install UI library (Angular Material or PrimeNG) and theme with design tokens (colors, spacing, typography, sizes).

@@ -1,7 +1,11 @@
 using Asp.Versioning;
 using Microsoft.OpenApi.Models;
 using PerfumexWms.Api.Idempotency;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using PerfumexWms.Api.Middleware;
+using PerfumexWms.Api.Observability;
+using PerfumexWms.Infrastructure.Persistence;
 using PerfumexWms.Api.Validation;
 using Microsoft.AspNetCore.Localization;
 using System.Globalization;
@@ -69,9 +73,14 @@ builder.Services.AddSwaggerGen(options =>
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
+builder.Services.AddSingleton<ApiMetrics>();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>("database");
+
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<RequestMetricsMiddleware>();
 app.UseRequestLocalization();
 app.UseSerilogRequestLogging();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -83,6 +92,16 @@ if (app.Configuration.GetValue("Swagger:Enabled", true))
 }
 
 app.MapControllers();
+
+// Full check, including the database. Use /health/live for a plain "the process is up" probe.
+app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync });
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false,
+    ResponseWriter = HealthResponseWriter.WriteAsync,
+});
+
+app.MapGet("/metrics", (ApiMetrics metrics) => Results.Ok(metrics.Snapshot()));
 
 app.Run();
 
