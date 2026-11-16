@@ -20,4 +20,6 @@ public static class MessageKeys
     public const string IdempotencyKeyInvalid = "idempotency.key_invalid";
     public const string IdempotencyKeyReused = "idempotency.key_reused";
     public const string IdempotencyInProgress = "idempotency.in_progress";
+    public const string LookupNotFound = "lookup.not_found";
+    public const string IdsLimit = "validation.ids_limit";
 }

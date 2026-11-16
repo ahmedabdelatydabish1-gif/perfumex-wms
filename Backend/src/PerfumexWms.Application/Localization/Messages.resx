@@ -125,4 +125,16 @@
   <data name="hint.validation.page_size" xml:space="preserve">
     <value>Send pageSize between 1 and 100.</value>
   </data>
+  <data name="lookup.not_found" xml:space="preserve">
+    <value>This lookup does not exist.</value>
+  </data>
+  <data name="hint.lookup.not_found" xml:space="preserve">
+    <value>Check the lookup name in the API documentation.</value>
+  </data>
+  <data name="validation.ids_limit" xml:space="preserve">
+    <value>Send at most 100 ids in one request.</value>
+  </data>
+  <data name="hint.validation.ids_limit" xml:space="preserve">
+    <value>Split the list into several requests.</value>
+  </data>
 </root>

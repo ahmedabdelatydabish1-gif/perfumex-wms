@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PerfumexWms.Application.Abstractions;
+using PerfumexWms.Application.Lookups;
 using PerfumexWms.Application.Validation;
 
 namespace PerfumexWms.Application;
@@ -15,6 +16,7 @@ public static class DependencyInjection
     {
         services.AddValidatorsFromAssemblyContaining<RequestValidator>(ServiceLifetime.Scoped);
         services.AddScoped<IRequestValidator, RequestValidator>();
+        services.AddLookups();
         return services;
     }
 }

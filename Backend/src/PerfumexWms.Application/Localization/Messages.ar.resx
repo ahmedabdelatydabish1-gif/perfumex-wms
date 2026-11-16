@@ -125,4 +125,16 @@
   <data name="hint.validation.page_size" xml:space="preserve">
     <value>أرسل pageSize بين 1 و 100.</value>
   </data>
+  <data name="lookup.not_found" xml:space="preserve">
+    <value>هذه القائمة المرجعية غير موجودة.</value>
+  </data>
+  <data name="hint.lookup.not_found" xml:space="preserve">
+    <value>تحقق من اسم القائمة المرجعية في توثيق الواجهة.</value>
+  </data>
+  <data name="validation.ids_limit" xml:space="preserve">
+    <value>أرسل 100 معرّف كحد أقصى في الطلب الواحد.</value>
+  </data>
+  <data name="hint.validation.ids_limit" xml:space="preserve">
+    <value>قسّم القائمة إلى عدة طلبات.</value>
+  </data>
 </root>
