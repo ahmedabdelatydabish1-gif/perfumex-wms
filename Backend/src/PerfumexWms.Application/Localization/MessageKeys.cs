@@ -16,4 +16,8 @@ public static class MessageKeys
     public const string FilterFormat = "validation.filter_format";
     public const string SortFormat = "validation.sort_format";
     public const string UnknownField = "validation.unknown_field";
+    public const string IdempotencyKeyRequired = "idempotency.key_required";
+    public const string IdempotencyKeyInvalid = "idempotency.key_invalid";
+    public const string IdempotencyKeyReused = "idempotency.key_reused";
+    public const string IdempotencyInProgress = "idempotency.in_progress";
 }

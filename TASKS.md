@@ -42,7 +42,7 @@
 - [x] **P0-10** [BE] Configure Swagger/OpenAPI + API versioning (`/api/v1`).
 - [x] **P0-11** [BE] Add FluentValidation pipeline, MediatR (or application services), and Mapster/AutoMapper.
 - [x] **P0-12** [BE] Standard paged-list contract: `page`, `pageSize`, `sort`, `filter`, `search` → `{ items, total, page, pageSize }`.
-- [ ] **P0-13** [BE] Idempotency filter: `Idempotency-Key` header, stored responses, replay-safe for sensitive POSTs.
+- [x] **P0-13** [BE] Idempotency filter: `Idempotency-Key` header, stored responses, replay-safe for sensitive POSTs.
 - [ ] **P0-14** [BE] Optimistic concurrency handling (RowVersion) with friendly "record changed, please reload" error.
 - [ ] **P0-15** [BE] Localization infrastructure (AR/EN resource files) for API messages; `Accept-Language` support.
 - [ ] **P0-16** [BE] Health checks (`/health`, DB check) and basic metrics endpoint.

@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.OpenApi.Models;
+using PerfumexWms.Api.Idempotency;
 using PerfumexWms.Api.Middleware;
 using PerfumexWms.Api.Validation;
 using PerfumexWms.Application;
@@ -30,6 +31,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
 });
 
 builder.Services.AddApplication();
+builder.Services.AddScoped<IdempotencyFilter>();
 
 builder.Services.AddApiVersioning(options =>
 {

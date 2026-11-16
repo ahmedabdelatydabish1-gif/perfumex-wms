@@ -2,11 +2,14 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.Abstractions;
 using PerfumexWms.Domain.Common;
+using PerfumexWms.Infrastructure.Persistence.Idempotency;
 
 namespace PerfumexWms.Infrastructure.Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser currentUser) : DbContext(options)
 {
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

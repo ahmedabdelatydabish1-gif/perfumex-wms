@@ -57,6 +57,30 @@ public static class Messages
             ["hint." + MessageKeys.UnknownField] = (
                 "Use one of the fields listed in the API documentation.",
                 "استخدم أحد الحقول المذكورة في توثيق الواجهة."),
+            [MessageKeys.IdempotencyKeyRequired] = (
+                "This request needs an Idempotency-Key header.",
+                "هذا الطلب يحتاج إلى ترويسة Idempotency-Key."),
+            ["hint." + MessageKeys.IdempotencyKeyRequired] = (
+                "Send a unique value, such as a GUID, with each new request.",
+                "أرسل قيمة فريدة، مثل GUID، مع كل طلب جديد."),
+            [MessageKeys.IdempotencyKeyInvalid] = (
+                "The Idempotency-Key header is not valid.",
+                "ترويسة Idempotency-Key غير صالحة."),
+            ["hint." + MessageKeys.IdempotencyKeyInvalid] = (
+                "Use up to 100 letters, digits, hyphens or underscores.",
+                "استخدم حتى 100 حرف أو رقم أو شرطة أو شرطة سفلية."),
+            [MessageKeys.IdempotencyKeyReused] = (
+                "This Idempotency-Key was already used for a different request.",
+                "تم استخدام Idempotency-Key مع طلب مختلف."),
+            ["hint." + MessageKeys.IdempotencyKeyReused] = (
+                "Send a new key for a new request.",
+                "أرسل مفتاحًا جديدًا لطلب جديد."),
+            [MessageKeys.IdempotencyInProgress] = (
+                "A request with this Idempotency-Key is still being processed.",
+                "الطلب المرتبط بهذا المفتاح ما زال قيد المعالجة."),
+            ["hint." + MessageKeys.IdempotencyInProgress] = (
+                "Wait a moment and try again.",
+                "انتظر قليلاً ثم حاول مرة أخرى."),
             ["hint." + MessageKeys.ValidationFailed] = (
                 "Fix the fields listed in errors and send the request again.",
                 "أصلح الحقول المذكورة في errors ثم أعد إرسال الطلب."),
