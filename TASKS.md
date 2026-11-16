@@ -39,7 +39,7 @@
 - [x] **P0-07** [BE] Implement generic repository + Unit of Work + specification pattern for queries.
 - [x] **P0-08** [BE] Implement global exception middleware returning RFC 7807 `ProblemDetails` with error code, field path, localized message, and hint.
 - [x] **P0-09** [BE] Configure Serilog (console + rolling file) with correlation ID per request.
-- [ ] **P0-10** [BE] Configure Swagger/OpenAPI + API versioning (`/api/v1`).
+- [x] **P0-10** [BE] Configure Swagger/OpenAPI + API versioning (`/api/v1`).
 - [ ] **P0-11** [BE] Add FluentValidation pipeline, MediatR (or application services), and Mapster/AutoMapper.
 - [ ] **P0-12** [BE] Standard paged-list contract: `page`, `pageSize`, `sort`, `filter`, `search` → `{ items, total, page, pageSize }`.
 - [ ] **P0-13** [BE] Idempotency filter: `Idempotency-Key` header, stored responses, replay-safe for sensitive POSTs.

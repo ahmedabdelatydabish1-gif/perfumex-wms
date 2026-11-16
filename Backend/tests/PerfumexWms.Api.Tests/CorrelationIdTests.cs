@@ -13,7 +13,7 @@ public class CorrelationIdTests : IClassFixture<TestApiFactory>
     [Fact]
     public async Task Creates_a_correlation_id_when_the_request_has_none()
     {
-        var response = await _client.GetAsync("/api/test-errors/not-found");
+        var response = await _client.GetAsync("/api/v1/test-errors/not-found");
 
         Assert.True(response.Headers.TryGetValues(CorrelationIdMiddleware.HeaderName, out var values));
         Assert.False(string.IsNullOrWhiteSpace(values!.Single()));
@@ -22,7 +22,7 @@ public class CorrelationIdTests : IClassFixture<TestApiFactory>
     [Fact]
     public async Task Echoes_the_correlation_id_sent_by_the_client_and_uses_it_as_trace_id()
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, "/api/test-errors/not-found");
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/test-errors/not-found");
         request.Headers.Add(CorrelationIdMiddleware.HeaderName, "abc-123");
 
         var response = await _client.SendAsync(request);
@@ -35,7 +35,7 @@ public class CorrelationIdTests : IClassFixture<TestApiFactory>
     [Fact]
     public async Task Replaces_an_unsafe_correlation_id()
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, "/api/test-errors/not-found");
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/test-errors/not-found");
         request.Headers.Add(CorrelationIdMiddleware.HeaderName, "bad value<script>");
 
         var response = await _client.SendAsync(request);

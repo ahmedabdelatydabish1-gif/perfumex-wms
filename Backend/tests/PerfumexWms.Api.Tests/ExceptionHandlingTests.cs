@@ -15,7 +15,7 @@ public class ExceptionHandlingTests : IClassFixture<TestApiFactory>
     [Fact]
     public async Task Not_found_returns_problem_details_with_code_and_hint()
     {
-        var response = await _client.GetAsync("/api/test-errors/not-found");
+        var response = await _client.GetAsync("/api/v1/test-errors/not-found");
         var problem = await ReadProblemAsync(response);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -28,7 +28,7 @@ public class ExceptionHandlingTests : IClassFixture<TestApiFactory>
     [Fact]
     public async Task Validation_error_lists_the_field_path_and_how_to_fix_it()
     {
-        var response = await _client.GetAsync("/api/test-errors/validation");
+        var response = await _client.GetAsync("/api/v1/test-errors/validation");
         var problem = await ReadProblemAsync(response);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -42,7 +42,7 @@ public class ExceptionHandlingTests : IClassFixture<TestApiFactory>
     [Fact]
     public async Task Concurrency_conflict_returns_409_with_reload_hint()
     {
-        var response = await _client.GetAsync("/api/test-errors/concurrency");
+        var response = await _client.GetAsync("/api/v1/test-errors/concurrency");
         var problem = await ReadProblemAsync(response);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
@@ -53,7 +53,7 @@ public class ExceptionHandlingTests : IClassFixture<TestApiFactory>
     [Fact]
     public async Task Unexpected_error_returns_500_without_leaking_internal_details()
     {
-        var response = await _client.GetAsync("/api/test-errors/unexpected");
+        var response = await _client.GetAsync("/api/v1/test-errors/unexpected");
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);

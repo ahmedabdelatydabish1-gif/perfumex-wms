@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Localization;
@@ -6,7 +7,8 @@ namespace PerfumexWms.Api.Tests.Support;
 
 /// <summary>Test-only endpoints that raise each kind of error.</summary>
 [ApiController]
-[Route("api/test-errors")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/test-errors")]
 public sealed class ErrorTestController : ControllerBase
 {
     [HttpGet("not-found")]
