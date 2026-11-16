@@ -16,7 +16,6 @@ dist/
 # Environment and secrets
 .env
 .env.*
-appsettings.Development.json
 appsettings.Local.json
 
 # OS / IDE
@@ -24,3 +23,6 @@ appsettings.Local.json
 Thumbs.db
 .idea/
 .vscode/
+
+# Serilog file output
+logs/
