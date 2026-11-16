@@ -12,4 +12,5 @@ public static class MessageKeys
     public const string MaxLength = "validation.max_length";
     public const string PageNumber = "validation.page_number";
     public const string PageSize = "validation.page_size";
+    public const string InvalidValue = "validation.invalid_value";
 }

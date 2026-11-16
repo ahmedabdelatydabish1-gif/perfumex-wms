@@ -1,7 +1,10 @@
 using Asp.Versioning;
 using Microsoft.OpenApi.Models;
 using PerfumexWms.Api.Middleware;
+using PerfumexWms.Api.Validation;
+using PerfumexWms.Application;
 using PerfumexWms.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Serilog;
 using Serilog.Events;
 
@@ -21,6 +24,12 @@ builder.Host.UseSerilog((context, configuration) => configuration
         outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {CorrelationId} {SourceContext} {Message:lj}{NewLine}{Exception}"));
 
 builder.Services.AddControllers();
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context => throw ModelStateValidation.ToValidationException(context);
+});
+
+builder.Services.AddApplication();
 
 builder.Services.AddApiVersioning(options =>
 {

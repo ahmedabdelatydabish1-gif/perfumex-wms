@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using PerfumexWms.Application.Exceptions;
@@ -21,6 +22,15 @@ public sealed class ErrorTestController : ControllerBase
     [HttpGet("concurrency")]
     public IActionResult ConcurrencyError() => throw new ConcurrencyConflictException();
 
+    [HttpPost("body")]
+    public IActionResult ValidatedBody([FromBody] TestBody body) => Ok(new { body.Name });
+
     [HttpGet("unexpected")]
     public IActionResult UnexpectedError() => throw new InvalidOperationException("secret internal detail");
+
+    public sealed class TestBody
+    {
+        [Required]
+        public string? Name { get; set; }
+    }
 }

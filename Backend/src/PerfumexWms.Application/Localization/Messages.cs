@@ -33,6 +33,12 @@ public static class Messages
             [MessageKeys.PageSize] = (
                 "Page size must be between 1 and 100.",
                 "حجم الصفحة يجب أن يكون بين 1 و 100."),
+            [MessageKeys.InvalidValue] = (
+                "This value is not valid.",
+                "هذه القيمة غير صالحة."),
+            ["hint." + MessageKeys.InvalidValue] = (
+                "Send a value of the expected type and format.",
+                "أرسل قيمة من النوع والصيغة المطلوبين."),
             ["hint." + MessageKeys.ValidationFailed] = (
                 "Fix the fields listed in errors and send the request again.",
                 "أصلح الحقول المذكورة في errors ثم أعد إرسال الطلب."),
