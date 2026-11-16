@@ -1,0 +1,108 @@
+using Asp.Versioning;
+using Microsoft.OpenApi.Models;
+using PerfumexWms.Api.Idempotency;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using PerfumexWms.Api.Middleware;
+using PerfumexWms.Api.Observability;
+using PerfumexWms.Infrastructure.Persistence;
+using PerfumexWms.Api.Validation;
+using Microsoft.AspNetCore.Localization;
+using System.Globalization;
+using PerfumexWms.Application;
+using PerfumexWms.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using Serilog;
+using Serilog.Events;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, configuration) => configuration
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+    .MinimumLevel.Override("System", LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .Enrich.WithProperty("Application", "PerfumexWms.Api")
+    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {CorrelationId} {Message:lj}{NewLine}{Exception}")
+    .WriteTo.File(
+        Path.Combine(context.HostingEnvironment.ContentRootPath, "logs", "perfumex-.log"),
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 14,
+        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {CorrelationId} {SourceContext} {Message:lj}{NewLine}{Exception}"));
+
+builder.Services.AddControllers();
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    // Arabic and English. The Accept-Language header picks the language; English is the default.
+    var supported = new[] { new CultureInfo("en"), new CultureInfo("ar") };
+    options.DefaultRequestCulture = new RequestCulture("en");
+    options.SupportedCultures = supported;
+    options.SupportedUICultures = supported;
+});
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context => throw ModelStateValidation.ToValidationException(context);
+});
+
+builder.Services.AddApplication();
+builder.Services.AddScoped<IdempotencyFilter>();
+
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+    options.ApiVersionReader = new UrlSegmentApiVersionReader();
+}).AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+});
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "PERFUMEX WMS API",
+        Version = "v1",
+        Description = "Warehouse management for perfumes and related B2B products.",
+    });
+});
+
+builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddSingleton<ApiMetrics>();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>("database");
+
+var app = builder.Build();
+
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<RequestMetricsMiddleware>();
+app.UseRequestLocalization();
+app.UseSerilogRequestLogging();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+if (app.Configuration.GetValue("Swagger:Enabled", true))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "PERFUMEX WMS API v1"));
+}
+
+app.MapControllers();
+
+// Full check, including the database. Use /health/live for a plain "the process is up" probe.
+app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync });
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false,
+    ResponseWriter = HealthResponseWriter.WriteAsync,
+});
+
+app.MapGet("/metrics", (ApiMetrics metrics) => Results.Ok(metrics.Snapshot()));
+
+app.Run();
+
+public partial class Program;

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="xml:space" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="error.validation_failed" xml:space="preserve">
+    <value>Some fields are invalid. Please correct them and try again.</value>
+  </data>
+  <data name="error.not_found" xml:space="preserve">
+    <value>The requested record was not found.</value>
+  </data>
+  <data name="error.concurrency_conflict" xml:space="preserve">
+    <value>This record was changed by another user.</value>
+  </data>
+  <data name="error.unexpected" xml:space="preserve">
+    <value>An unexpected error occurred. Please try again later.</value>
+  </data>
+  <data name="validation.required" xml:space="preserve">
+    <value>This field is required.</value>
+  </data>
+  <data name="validation.max_length" xml:space="preserve">
+    <value>This value is too long.</value>
+  </data>
+  <data name="validation.page_number" xml:space="preserve">
+    <value>Page number must be 1 or greater.</value>
+  </data>
+  <data name="validation.page_size" xml:space="preserve">
+    <value>Page size must be between 1 and 100.</value>
+  </data>
+  <data name="validation.invalid_value" xml:space="preserve">
+    <value>This value is not valid.</value>
+  </data>
+  <data name="hint.validation.invalid_value" xml:space="preserve">
+    <value>Send a value of the expected type and format.</value>
+  </data>
+  <data name="validation.filter_format" xml:space="preserve">
+    <value>Filter must look like field:value, separated by semicolons.</value>
+  </data>
+  <data name="hint.validation.filter_format" xml:space="preserve">
+    <value>Example: code:P-001;brand:Guerlain</value>
+  </data>
+  <data name="validation.sort_format" xml:space="preserve">
+    <value>Sort must be a field name, with a leading minus for descending order.</value>
+  </data>
+  <data name="hint.validation.sort_format" xml:space="preserve">
+    <value>Example: sort=-createdAt,name</value>
+  </data>
+  <data name="validation.unknown_field" xml:space="preserve">
+    <value>This field cannot be used for filtering or sorting.</value>
+  </data>
+  <data name="hint.validation.unknown_field" xml:space="preserve">
+    <value>Use one of the fields listed in the API documentation.</value>
+  </data>
+  <data name="idempotency.key_required" xml:space="preserve">
+    <value>This request needs an Idempotency-Key header.</value>
+  </data>
+  <data name="hint.idempotency.key_required" xml:space="preserve">
+    <value>Send a unique value, such as a GUID, with each new request.</value>
+  </data>
+  <data name="idempotency.key_invalid" xml:space="preserve">
+    <value>The Idempotency-Key header is not valid.</value>
+  </data>
+  <data name="hint.idempotency.key_invalid" xml:space="preserve">
+    <value>Use up to 100 letters, digits, hyphens or underscores.</value>
+  </data>
+  <data name="idempotency.key_reused" xml:space="preserve">
+    <value>This Idempotency-Key was already used for a different request.</value>
+  </data>
+  <data name="hint.idempotency.key_reused" xml:space="preserve">
+    <value>Send a new key for a new request.</value>
+  </data>
+  <data name="idempotency.in_progress" xml:space="preserve">
+    <value>A request with this Idempotency-Key is still being processed.</value>
+  </data>
+  <data name="hint.idempotency.in_progress" xml:space="preserve">
+    <value>Wait a moment and try again.</value>
+  </data>
+  <data name="hint.error.validation_failed" xml:space="preserve">
+    <value>Fix the fields listed in errors and send the request again.</value>
+  </data>
+  <data name="hint.error.not_found" xml:space="preserve">
+    <value>Check the identifier and try again. The record may have been deleted.</value>
+  </data>
+  <data name="hint.error.concurrency_conflict" xml:space="preserve">
+    <value>Reload the record to see the latest values, then apply your change again.</value>
+  </data>
+  <data name="hint.error.unexpected" xml:space="preserve">
+    <value>If it keeps happening, contact support and send them the trace ID.</value>
+  </data>
+  <data name="hint.validation.required" xml:space="preserve">
+    <value>Enter a value in this field.</value>
+  </data>
+  <data name="hint.validation.max_length" xml:space="preserve">
+    <value>Shorten the text and try again.</value>
+  </data>
+  <data name="hint.validation.page_number" xml:space="preserve">
+    <value>Send page=1 or a larger whole number.</value>
+  </data>
+  <data name="hint.validation.page_size" xml:space="preserve">
+    <value>Send pageSize between 1 and 100.</value>
+  </data>
+</root>

@@ -32,20 +32,20 @@
 
 - [x] **P0-01** [DOC] Create GitHub repo with `main` and `develop` branches, README, `.gitignore`, `.editorconfig`, PR template, and commit message convention (`feat(P0-01): ...`).
 - [x] **P0-02** [DOC] Add `TASKS.md` and `PROJECT_PROMPT.md` to the repo root.
-- [ ] **P0-03** [BE] Create ASP.NET Core solution with Clean Architecture projects: `Domain`, `Application`, `Infrastructure`, `Api`, plus `*.Tests` projects.
-- [ ] **P0-04** [FE] Create Angular workspace (standalone components, strict mode, lazy-loaded feature routes, feature-folder structure).
-- [ ] **P0-05** [DB] Configure SQL Server connection strings (per environment), EF Core, DbContext, and an initial empty migration.
-- [ ] **P0-06** [BE] Create `BaseEntity` (Id, CreatedAt/By, UpdatedAt/By, IsDeleted, RowVersion) and `ICompanyScoped / IWarehouseScoped` marker interfaces.
-- [ ] **P0-07** [BE] Implement generic repository + Unit of Work + specification pattern for queries.
-- [ ] **P0-08** [BE] Implement global exception middleware returning RFC 7807 `ProblemDetails` with error code, field path, localized message, and hint.
-- [ ] **P0-09** [BE] Configure Serilog (console + rolling file) with correlation ID per request.
-- [ ] **P0-10** [BE] Configure Swagger/OpenAPI + API versioning (`/api/v1`).
-- [ ] **P0-11** [BE] Add FluentValidation pipeline, MediatR (or application services), and Mapster/AutoMapper.
-- [ ] **P0-12** [BE] Standard paged-list contract: `page`, `pageSize`, `sort`, `filter`, `search` → `{ items, total, page, pageSize }`.
-- [ ] **P0-13** [BE] Idempotency filter: `Idempotency-Key` header, stored responses, replay-safe for sensitive POSTs.
-- [ ] **P0-14** [BE] Optimistic concurrency handling (RowVersion) with friendly "record changed, please reload" error.
-- [ ] **P0-15** [BE] Localization infrastructure (AR/EN resource files) for API messages; `Accept-Language` support.
-- [ ] **P0-16** [BE] Health checks (`/health`, DB check) and basic metrics endpoint.
+- [x] **P0-03** [BE] Create ASP.NET Core solution with Clean Architecture projects: `Domain`, `Application`, `Infrastructure`, `Api`, plus `*.Tests` projects.
+- [x] **P0-04** [FE] Create Angular workspace (standalone components, strict mode, lazy-loaded feature routes, feature-folder structure).
+- [x] **P0-05** [DB] Configure SQL Server connection strings (per environment), EF Core, DbContext, and an initial empty migration.
+- [x] **P0-06** [BE] Create `BaseEntity` (Id, CreatedAt/By, UpdatedAt/By, IsDeleted, RowVersion) and `ICompanyScoped / IWarehouseScoped` marker interfaces.
+- [x] **P0-07** [BE] Implement generic repository + Unit of Work + specification pattern for queries.
+- [x] **P0-08** [BE] Implement global exception middleware returning RFC 7807 `ProblemDetails` with error code, field path, localized message, and hint.
+- [x] **P0-09** [BE] Configure Serilog (console + rolling file) with correlation ID per request.
+- [x] **P0-10** [BE] Configure Swagger/OpenAPI + API versioning (`/api/v1`).
+- [x] **P0-11** [BE] Add FluentValidation pipeline, MediatR (or application services), and Mapster/AutoMapper.
+- [x] **P0-12** [BE] Standard paged-list contract: `page`, `pageSize`, `sort`, `filter`, `search` → `{ items, total, page, pageSize }`.
+- [x] **P0-13** [BE] Idempotency filter: `Idempotency-Key` header, stored responses, replay-safe for sensitive POSTs.
+- [x] **P0-14** [BE] Optimistic concurrency handling (RowVersion) with friendly "record changed, please reload" error.
+- [x] **P0-15** [BE] Localization infrastructure (AR/EN resource files) for API messages; `Accept-Language` support.
+- [x] **P0-16** [BE] Health checks (`/health`, DB check) and basic metrics endpoint.
 - [ ] **P0-17** [BE] Seed-data infrastructure (idempotent seeders, environment aware).
 - [ ] **P0-18** [FE] HTTP interceptors: auth token + refresh, global error mapping, loading indicator, correlation ID, `Accept-Language`, idempotency key generator.
 - [ ] **P0-19** [FE] Install UI library (Angular Material or PrimeNG) and theme with design tokens (colors, spacing, typography, sizes).

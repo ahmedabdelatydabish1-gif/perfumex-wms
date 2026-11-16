@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="xml:space" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="error.validation_failed" xml:space="preserve">
+    <value>بعض الحقول غير صحيحة. يرجى تصحيحها ثم المحاولة مرة أخرى.</value>
+  </data>
+  <data name="error.not_found" xml:space="preserve">
+    <value>لم يتم العثور على السجل المطلوب.</value>
+  </data>
+  <data name="error.concurrency_conflict" xml:space="preserve">
+    <value>قام مستخدم آخر بتعديل هذا السجل.</value>
+  </data>
+  <data name="error.unexpected" xml:space="preserve">
+    <value>حدث خطأ غير متوقع. يرجى المحاولة لاحقًا.</value>
+  </data>
+  <data name="validation.required" xml:space="preserve">
+    <value>هذا الحقل مطلوب.</value>
+  </data>
+  <data name="validation.max_length" xml:space="preserve">
+    <value>هذه القيمة طويلة جدًا.</value>
+  </data>
+  <data name="validation.page_number" xml:space="preserve">
+    <value>رقم الصفحة يجب أن يكون 1 أو أكثر.</value>
+  </data>
+  <data name="validation.page_size" xml:space="preserve">
+    <value>حجم الصفحة يجب أن يكون بين 1 و 100.</value>
+  </data>
+  <data name="validation.invalid_value" xml:space="preserve">
+    <value>هذه القيمة غير صالحة.</value>
+  </data>
+  <data name="hint.validation.invalid_value" xml:space="preserve">
+    <value>أرسل قيمة من النوع والصيغة المطلوبين.</value>
+  </data>
+  <data name="validation.filter_format" xml:space="preserve">
+    <value>يجب أن تكون صيغة الفلتر هكذا: الحقل:القيمة، مفصولة بفاصلة منقوطة.</value>
+  </data>
+  <data name="hint.validation.filter_format" xml:space="preserve">
+    <value>مثال: code:P-001;brand:Guerlain</value>
+  </data>
+  <data name="validation.sort_format" xml:space="preserve">
+    <value>يجب أن يكون الترتيب اسم حقل، مع علامة - قبله للترتيب التنازلي.</value>
+  </data>
+  <data name="hint.validation.sort_format" xml:space="preserve">
+    <value>مثال: sort=-createdAt,name</value>
+  </data>
+  <data name="validation.unknown_field" xml:space="preserve">
+    <value>لا يمكن استخدام هذا الحقل في الفلترة أو الترتيب.</value>
+  </data>
+  <data name="hint.validation.unknown_field" xml:space="preserve">
+    <value>استخدم أحد الحقول المذكورة في توثيق الواجهة.</value>
+  </data>
+  <data name="idempotency.key_required" xml:space="preserve">
+    <value>هذا الطلب يحتاج إلى ترويسة Idempotency-Key.</value>
+  </data>
+  <data name="hint.idempotency.key_required" xml:space="preserve">
+    <value>أرسل قيمة فريدة، مثل GUID، مع كل طلب جديد.</value>
+  </data>
+  <data name="idempotency.key_invalid" xml:space="preserve">
+    <value>ترويسة Idempotency-Key غير صالحة.</value>
+  </data>
+  <data name="hint.idempotency.key_invalid" xml:space="preserve">
+    <value>استخدم حتى 100 حرف أو رقم أو شرطة أو شرطة سفلية.</value>
+  </data>
+  <data name="idempotency.key_reused" xml:space="preserve">
+    <value>تم استخدام Idempotency-Key مع طلب مختلف.</value>
+  </data>
+  <data name="hint.idempotency.key_reused" xml:space="preserve">
+    <value>أرسل مفتاحًا جديدًا لطلب جديد.</value>
+  </data>
+  <data name="idempotency.in_progress" xml:space="preserve">
+    <value>الطلب المرتبط بهذا المفتاح ما زال قيد المعالجة.</value>
+  </data>
+  <data name="hint.idempotency.in_progress" xml:space="preserve">
+    <value>انتظر قليلاً ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="hint.error.validation_failed" xml:space="preserve">
+    <value>أصلح الحقول المذكورة في errors ثم أعد إرسال الطلب.</value>
+  </data>
+  <data name="hint.error.not_found" xml:space="preserve">
+    <value>تحقق من المعرف ثم حاول مرة أخرى، فربما تم حذف السجل.</value>
+  </data>
+  <data name="hint.error.concurrency_conflict" xml:space="preserve">
+    <value>أعد تحميل السجل لرؤية أحدث القيم، ثم أعد تطبيق تعديلك.</value>
+  </data>
+  <data name="hint.error.unexpected" xml:space="preserve">
+    <value>إذا تكرر الخطأ فتواصل مع الدعم وأرسل لهم معرّف التتبع.</value>
+  </data>
+  <data name="hint.validation.required" xml:space="preserve">
+    <value>أدخل قيمة في هذا الحقل.</value>
+  </data>
+  <data name="hint.validation.max_length" xml:space="preserve">
+    <value>قلّص النص ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="hint.validation.page_number" xml:space="preserve">
+    <value>أرسل page=1 أو رقمًا صحيحًا أكبر.</value>
+  </data>
+  <data name="hint.validation.page_size" xml:space="preserve">
+    <value>أرسل pageSize بين 1 و 100.</value>
+  </data>
+</root>
