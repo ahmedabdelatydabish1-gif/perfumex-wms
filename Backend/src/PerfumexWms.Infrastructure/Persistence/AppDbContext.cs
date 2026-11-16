@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.Abstractions;
+using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Domain.Common;
 using PerfumexWms.Infrastructure.Persistence.Idempotency;
 
@@ -32,13 +33,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         ApplyAuditInformation();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        try
+        {
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConcurrencyConflictException();
+        }
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         ApplyAuditInformation();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // The row was changed or deleted by someone else since it was loaded. The user must reload and retry.
+            throw new ConcurrencyConflictException();
+        }
     }
 
     private void ApplyAuditInformation()

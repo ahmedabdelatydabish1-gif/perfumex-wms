@@ -21,6 +21,14 @@ public sealed class TestDbContext(DbContextOptions<AppDbContext> options, ICurre
     : AppDbContext(options, currentUser)
 {
     public DbSet<TestItem> TestItems { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // The in-memory provider does not generate row versions, so the test model uses a concurrency token on Name instead.
+        modelBuilder.Entity<TestItem>().Property(x => x.Name).IsConcurrencyToken();
+    }
 }
 
 public static class TestDb
