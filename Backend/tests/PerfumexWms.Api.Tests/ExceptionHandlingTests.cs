@@ -26,6 +26,17 @@ public class ExceptionHandlingTests : IClassFixture<TestApiFactory>
     }
 
     [Fact]
+    public async Task Accept_language_arabic_returns_the_arabic_message()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/test-errors/not-found");
+        request.Headers.Add("Accept-Language", "ar");
+
+        var problem = await ReadProblemAsync(await _client.SendAsync(request));
+
+        Assert.Equal("لم يتم العثور على السجل المطلوب.", problem.GetProperty("detail").GetString());
+    }
+
+    [Fact]
     public async Task Validation_error_lists_the_field_path_and_how_to_fix_it()
     {
         var response = await _client.GetAsync("/api/v1/test-errors/validation");

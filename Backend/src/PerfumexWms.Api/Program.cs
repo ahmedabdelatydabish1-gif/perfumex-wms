@@ -3,6 +3,8 @@ using Microsoft.OpenApi.Models;
 using PerfumexWms.Api.Idempotency;
 using PerfumexWms.Api.Middleware;
 using PerfumexWms.Api.Validation;
+using Microsoft.AspNetCore.Localization;
+using System.Globalization;
 using PerfumexWms.Application;
 using PerfumexWms.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +27,15 @@ builder.Host.UseSerilog((context, configuration) => configuration
         outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {CorrelationId} {SourceContext} {Message:lj}{NewLine}{Exception}"));
 
 builder.Services.AddControllers();
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    // Arabic and English. The Accept-Language header picks the language; English is the default.
+    var supported = new[] { new CultureInfo("en"), new CultureInfo("ar") };
+    options.DefaultRequestCulture = new RequestCulture("en");
+    options.SupportedCultures = supported;
+    options.SupportedUICultures = supported;
+});
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context => throw ModelStateValidation.ToValidationException(context);
@@ -61,6 +72,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseRequestLocalization();
 app.UseSerilogRequestLogging();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
