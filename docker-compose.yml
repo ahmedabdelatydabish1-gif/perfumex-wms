@@ -1,0 +1,39 @@
+# Local development stack: SQL Server, the API and the Angular dev server.
+# Set SA_PASSWORD in a .env file next to this file (SQL Server requires a strong password), then run:
+#   docker compose up --build
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Set SA_PASSWORD in .env}
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./Backend
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=PerfumexWms_Dev;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      Seeding__Enabled: "true"
+    ports:
+      - "5000:8080"
+
+  web:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile.dev
+    depends_on:
+      - api
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./Frontend/src:/app/src

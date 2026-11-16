@@ -91,6 +91,13 @@ if (app.Configuration.GetValue("Swagger:Enabled", true))
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "PERFUMEX WMS API v1"));
 }
 
+// Seeding runs in development by default. Production only when Seeding:Enabled is set explicitly and never through this path.
+if (!app.Environment.IsProduction() && app.Configuration.GetValue("Seeding:Enabled", app.Environment.IsDevelopment()))
+{
+    using var seedScope = app.Services.CreateScope();
+    await seedScope.ServiceProvider.GetRequiredService<PerfumexWms.Infrastructure.Seeding.DatabaseSeedRunner>().RunAsync();
+}
+
 app.MapControllers();
 
 // Full check, including the database. Use /health/live for a plain "the process is up" probe.

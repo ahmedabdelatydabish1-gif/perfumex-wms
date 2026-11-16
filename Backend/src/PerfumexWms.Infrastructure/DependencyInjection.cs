@@ -7,6 +7,7 @@ using PerfumexWms.Infrastructure.Identity;
 using PerfumexWms.Infrastructure.Persistence;
 using PerfumexWms.Infrastructure.Persistence.Idempotency;
 using PerfumexWms.Infrastructure.Persistence.Repositories;
+using PerfumexWms.Infrastructure.Seeding;
 
 namespace PerfumexWms.Infrastructure;
 
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
+        services.AddDatabaseSeeding();
         return services;
     }
 }

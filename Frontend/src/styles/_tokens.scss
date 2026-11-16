@@ -1,0 +1,37 @@
+// Design tokens. Components read these as CSS custom properties, so a change here updates the whole app.
+:root {
+  --font-family: Roboto, 'Segoe UI', Tahoma, Arial, sans-serif;
+
+  --color-background: #f6f5f2;
+  --color-surface: #ffffff;
+  --color-text: #1f1d1a;
+  --color-muted: #6b665e;
+  --color-border: #e4e0d8;
+  --color-brand: #5b4632;
+  --color-accent: #b08d57;
+  --color-danger: #b3261e;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --control-height: 40px;
+  --sidebar-width: 250px;
+  --toolbar-height: 64px;
+
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 20px;
+  --font-weight-strong: 600;
+}
+
+html[dir='rtl'] {
+  --font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', Arial, sans-serif;
+}
