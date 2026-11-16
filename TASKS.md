@@ -63,11 +63,11 @@
 
 ### 1.1 Lookup API (server-side, database-driven)
 
-- [ ] **P1-01** [BE] Define the Lookup API contract: `GET /api/v1/lookups/{name}?search=&page=&pageSize=&parentId=&context=&ids=` → `{ items:[{id, code, name, nameAr, nameEn, secondaryText, isActive, meta}], total, hasMore }`.
-- [ ] **P1-02** [BE] Implement `ILookupProvider` registry so each entity registers its own lookup (name, query, display fields, parent relation).
-- [ ] **P1-03** [BE] Search across name (AR/EN), code, barcode, and reference number; Arabic normalization (hamza/alef/taa marbuta/diacritics) and case-insensitive matching.
-- [ ] **P1-04** [BE] Ranking: exact code match → prefix match → contains match; stable secondary sort; enforce max page size.
-- [ ] **P1-05** [BE] Eligibility filter via `context` parameter (e.g., only active items, only locations valid for putaway, only sellable stock) — inactive/ineligible records are never returned for selection.
+- [x] **P1-01** [BE] Define the Lookup API contract: `GET /api/v1/lookups/{name}?search=&page=&pageSize=&parentId=&context=&ids=` → `{ items:[{id, code, name, nameAr, nameEn, secondaryText, isActive, meta}], total, hasMore }`.
+- [x] **P1-02** [BE] Implement `ILookupProvider` registry so each entity registers its own lookup (name, query, display fields, parent relation).
+- [x] **P1-03** [BE] Search across name (AR/EN), code, barcode, and reference number; Arabic normalization (hamza/alef/taa marbuta/diacritics) and case-insensitive matching.
+- [x] **P1-04** [BE] Ranking: exact code match → prefix match → contains match; stable secondary sort; enforce max page size.
+- [x] **P1-05** [BE] Eligibility filter via `context` parameter (e.g., only active items, only locations valid for putaway, only sellable stock) — inactive/ineligible records are never returned for selection.
 - [ ] **P1-06** [BE] Apply permission checks and Company/Branch/Warehouse data isolation inside every lookup.
 - [ ] **P1-07** [BE] `ids` hydration endpoint to resolve already-selected values (for edit forms and drafts) even if inactive (flagged).
 - [ ] **P1-08** [BE] Dependent lookup support (`parentId` + parent lookup name) with validation that child belongs to parent (e.g., Zone→Warehouse).
