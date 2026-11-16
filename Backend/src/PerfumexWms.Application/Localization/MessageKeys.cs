@@ -1,0 +1,15 @@
+namespace PerfumexWms.Application.Localization;
+
+/// <summary>Keys of every user-facing message. Texts live in <see cref="Messages"/>.</summary>
+public static class MessageKeys
+{
+    public const string ValidationFailed = "error.validation_failed";
+    public const string NotFound = "error.not_found";
+    public const string ConcurrencyConflict = "error.concurrency_conflict";
+    public const string Unexpected = "error.unexpected";
+
+    public const string Required = "validation.required";
+    public const string MaxLength = "validation.max_length";
+    public const string PageNumber = "validation.page_number";
+    public const string PageSize = "validation.page_size";
+}

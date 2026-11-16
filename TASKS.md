@@ -37,7 +37,7 @@
 - [x] **P0-05** [DB] Configure SQL Server connection strings (per environment), EF Core, DbContext, and an initial empty migration.
 - [x] **P0-06** [BE] Create `BaseEntity` (Id, CreatedAt/By, UpdatedAt/By, IsDeleted, RowVersion) and `ICompanyScoped / IWarehouseScoped` marker interfaces.
 - [x] **P0-07** [BE] Implement generic repository + Unit of Work + specification pattern for queries.
-- [ ] **P0-08** [BE] Implement global exception middleware returning RFC 7807 `ProblemDetails` with error code, field path, localized message, and hint.
+- [x] **P0-08** [BE] Implement global exception middleware returning RFC 7807 `ProblemDetails` with error code, field path, localized message, and hint.
 - [ ] **P0-09** [BE] Configure Serilog (console + rolling file) with correlation ID per request.
 - [ ] **P0-10** [BE] Configure Swagger/OpenAPI + API versioning (`/api/v1`).
 - [ ] **P0-11** [BE] Add FluentValidation pipeline, MediatR (or application services), and Mapster/AutoMapper.
