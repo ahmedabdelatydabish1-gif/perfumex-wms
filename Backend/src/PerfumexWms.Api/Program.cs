@@ -60,6 +60,7 @@ builder.Services.AddAuthorization(options =>
         .RequireAssertion(context => !string.Equals(context.User.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal))
         .Build();
     options.AddPolicy("MfaChallenge", policy => policy.RequireAuthenticatedUser().RequireClaim("mfa_pending", "true"));
+    options.AddPolicy("FullSession", policy => policy.RequireAuthenticatedUser().RequireAssertion(context => !string.Equals(context.User.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal)));
 });
 
 builder.Services.Configure<RequestLocalizationOptions>(options =>

@@ -27,20 +27,20 @@ public sealed class AuthController(PasswordLoginService login,RefreshTokenServic
         if(!Guid.TryParse(User.FindFirst("sub")?.Value,out var userId)||!await mfa.VerifyLoginAsync(userId,request.Code,cancellationToken))return Unauthorized(new{error="invalid_mfa_code"});
         var pair=await tokens.IssueAsync(userId,cancellationToken);return pair is null?Unauthorized():Ok(pair);
     }
-    [HttpPost("mfa/enrollment"),Authorize]
+    [HttpPost("mfa/enrollment"),Authorize(Policy="FullSession")]
     public async Task<IActionResult> BeginMfaEnrollment(CancellationToken cancellationToken)
     {
         if(!Guid.TryParse(User.FindFirst("sub")?.Value,out var userId))return Unauthorized();
         return Ok(await mfa.BeginEnrollmentAsync(userId,cancellationToken));
     }
-    [HttpPost("mfa/enrollment/confirm"),Authorize]
+    [HttpPost("mfa/enrollment/confirm"),Authorize(Policy="FullSession")]
     public async Task<IActionResult> ConfirmMfaEnrollment([FromBody] MfaCodeRequest request,CancellationToken cancellationToken)
     {
         if(!Guid.TryParse(User.FindFirst("sub")?.Value,out var userId))return Unauthorized();
         var recovery=await mfa.ConfirmEnrollmentAsync(userId,request.Code,cancellationToken);
         return recovery is null?BadRequest(new{error="invalid_mfa_code"}):Ok(new{recoveryCodes=recovery});
     }
-    [HttpPost("mfa/disable"),Authorize]
+    [HttpPost("mfa/disable"),Authorize(Policy="FullSession")]
     public async Task<IActionResult> DisableMfa([FromBody] MfaCodeRequest request,CancellationToken cancellationToken)
     {
         if(!Guid.TryParse(User.FindFirst("sub")?.Value,out var userId))return Unauthorized();

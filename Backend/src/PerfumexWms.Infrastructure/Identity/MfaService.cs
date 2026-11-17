@@ -8,8 +8,14 @@ namespace PerfumexWms.Infrastructure.Identity;
 public sealed class MfaService(AppDbContext db,MfaCryptography cryptography,IOptions<MfaOptions> options)
 {
     public Task<bool> IsEnabledAsync(Guid userId,CancellationToken ct=default)=>db.UserMfas.AnyAsync(x=>x.UserId==userId&&x.IsEnabled,ct);
+    private void ValidateTotpOptions()
+    {
+        if(options.Value.TotpStepSeconds is <15 or >120)throw new InvalidOperationException("TOTP step must be between 15 and 120 seconds.");
+        if(options.Value.AllowedClockSkewSteps is <0 or >2)throw new InvalidOperationException("TOTP clock skew must be between 0 and 2 steps.");
+    }
     public async Task<MfaEnrollment> BeginEnrollmentAsync(Guid userId,CancellationToken ct=default)
     {
+        ValidateTotpOptions();
         if(await db.UserMfas.AnyAsync(x=>x.UserId==userId&&x.IsEnabled,ct))throw new InvalidOperationException("MFA is already enabled.");
         var record=await db.UserMfas.SingleOrDefaultAsync(x=>x.UserId==userId,ct);
         if(record is null){record=new UserMfa(userId);db.UserMfas.Add(record);}
@@ -20,6 +26,7 @@ public sealed class MfaService(AppDbContext db,MfaCryptography cryptography,IOpt
     }
     public async Task<IReadOnlyList<string>?> ConfirmEnrollmentAsync(Guid userId,string code,CancellationToken ct=default)
     {
+        ValidateTotpOptions();
         var record=await db.UserMfas.SingleOrDefaultAsync(x=>x.UserId==userId,ct);
         if(record?.EncryptedTotpSecret is null||record.IsEnabled)return null;
         var secret=cryptography.Decrypt(record.EncryptedTotpSecret);var step=DateTimeOffset.UtcNow.ToUnixTimeSeconds()/options.Value.TotpStepSeconds;
@@ -29,6 +36,7 @@ public sealed class MfaService(AppDbContext db,MfaCryptography cryptography,IOpt
     }
     public async Task<bool> VerifyLoginAsync(Guid userId,string code,CancellationToken ct=default)
     {
+        ValidateTotpOptions();
         var record=await db.UserMfas.SingleOrDefaultAsync(x=>x.UserId==userId&&x.IsEnabled,ct);if(record is null)return false;
         var nowStep=DateTimeOffset.UtcNow.ToUnixTimeSeconds()/options.Value.TotpStepSeconds;var secret=cryptography.Decrypt(record.EncryptedTotpSecret!);
         var accepted=FindStep(secret,code,nowStep);
