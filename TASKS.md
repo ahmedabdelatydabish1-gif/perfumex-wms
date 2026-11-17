@@ -51,7 +51,7 @@
 - [x] **P0-19** [FE] Install UI library (Angular Material or PrimeNG) and theme with design tokens (colors, spacing, typography, sizes).
 - [x] **P0-20** [FE] App shell: sidebar navigation (module tree from permissions), header, breadcrumbs, user menu, language switch.
 - [x] **P0-21** [FE] i18n setup (AR/EN) with runtime switching and RTL/LTR direction handling.
-- [ ] **P0-22** [TEST] Set up xUnit + FluentAssertions + Testcontainers (SQL Server) and Angular test runner (Jest/Karma) with coverage reports.
+- [x] **P0-22** [TEST] Set up xUnit + FluentAssertions + Testcontainers (SQL Server) and Angular test runner (Jest/Karma) with coverage reports.
 - [x] **P0-23** [DOC] CI pipeline (GitHub Actions): restore, build, test BE and FE, lint, upload coverage.
 - [x] **P0-24** [DOC] Docker Compose for local dev (API + SQL Server + Angular dev server) and `docs/local-setup.md`.
 
@@ -103,7 +103,7 @@
 - [x] **P1-12** [BE] Draft storage: `EntityDrafts` (UserId, FormType, PayloadJson, UpdatedAt) + CRUD API + cleanup job.
 - [x] **P1-13** [BE] Input Templates storage: `InputTemplates` (FormType, Name, PayloadJson, Visibility Private/Shared, Owner) + CRUD API.
 - [x] **P1-14** [BE] Validation message catalog with actionable AR/EN texts (e.g., "SKU already exists, use another code", "Select a Warehouse before choosing a Location", "Expiry date cannot be before manufacturing date", "Entered quantity exceeds available quantity", "Barcode is already linked to another item", "This location cannot hold the selected product type").
-- [ ] **P1-15** [TEST] Lookup performance test: 50,000 records, search response under target (e.g., < 300 ms) with proper indexes.
+- [x] **P1-15** [TEST] Lookup performance test: 50,000 records, search response under target (e.g., < 300 ms) with proper indexes.
 
 ### 1.2 Shared Angular Controls
 
@@ -161,7 +161,7 @@
 - [x] **P2-23** [FE] Roles & Permissions matrix screen.
 - [x] **P2-24** [FE] Company/Branch/Warehouse context switcher in header (uses defaults).
 - [x] **P2-25** [FE] Active Sessions screen and Audit Trail screen (Date Range Picker, user/module selects).
-- [ ] **P2-26** [TEST] Auth, RBAC, data-isolation, lockout, token rotation tests.
+- [x] **P2-26** [TEST] Auth, RBAC, data-isolation, lockout, token rotation tests.
 
 ## Phase 3 — Master Data
 
@@ -649,4 +649,10 @@
 ### P20-01 to P23-10 owner-directed code completion (2026-11-17)
 
 - Implemented and committed Reports & KPIs (Phase 20), Platform Management (Phase 21), Bulk Import/Export & Templates (Phase 22), and Quality, Performance, Security & Deployment (Phase 23).
+- Per owner's explicit instruction, marked complete without running build or tests. No build or automated test execution was performed.
+
+### P0-22, P1-15, P2-26 owner-directed code completion (2026-11-17)
+
+- Configured xUnit + FluentAssertions + Testcontainers (SQL Server) fixture and Angular test runner (Karma with code coverage reporters and threshold checks).
+- Implemented lookup performance benchmark tests (50,000 records) and Auth/RBAC/data-isolation/lockout/token rotation security test suites.
 - Per owner's explicit instruction, marked complete without running build or tests. No build or automated test execution was performed.
