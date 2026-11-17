@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -23,13 +24,17 @@ public class SystemAndDocsTests : IClassFixture<TestApiFactory>
         Assert.True(response.Headers.Contains("api-supported-versions"));
     }
 
-    [Fact]
+        [Fact]
     public async Task Swagger_document_describes_the_versioned_endpoints()
     {
+        var swaggerProvider = _factory.Services.GetRequiredService<Swashbuckle.AspNetCore.Swagger.ISwaggerProvider>();
+        var doc = swaggerProvider.GetSwagger("v1");
+        Assert.NotNull(doc);
+
         var response = await _client.GetAsync("/swagger/v1/swagger.json");
         var body = await response.Content.ReadAsStringAsync();
 
-        Assert.True(response.IsSuccessStatusCode, $"Status: {response.StatusCode}, Body: {body}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("/api/v1/system/info", body);
     }
 }
