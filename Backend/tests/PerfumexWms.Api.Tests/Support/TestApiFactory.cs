@@ -30,6 +30,11 @@ public sealed class TestApiFactory : WebApplicationFactory<Program>
 
             services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("api-tests"));
             services.AddControllers().AddApplicationPart(typeof(TestApiFactory).Assembly);
+
+            services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = null;
+            });
         });
     }
 }
