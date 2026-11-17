@@ -35,7 +35,8 @@ public static class DependencyInjection
                 "or through the ConnectionStrings__Default environment variable.");
         }
 
-        services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddScoped<AuditTrailInterceptor>();
+        services.AddDbContext<AppDbContext>((serviceProvider, options) => options.UseSqlServer(connectionString).AddInterceptors(serviceProvider.GetRequiredService<AuditTrailInterceptor>()));
         services.Configure<PasswordSecurityOptions>(configuration.GetSection(PasswordSecurityOptions.SectionName));
         services.AddSingleton<PasswordSecurityService>();
         services.AddScoped<PasswordResetService>();
@@ -52,6 +53,8 @@ public static class DependencyInjection
         services.AddScoped<IPermissionAuthorizer, CachedPermissionAuthorizer>();
         services.AddScoped<TokenService>();
         services.AddScoped<RefreshTokenService>();
+        services.AddScoped<UserSessionService>();
+        services.AddSingleton<IUnusualActivityAlertHook, LoggingUnusualActivityAlertHook>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();

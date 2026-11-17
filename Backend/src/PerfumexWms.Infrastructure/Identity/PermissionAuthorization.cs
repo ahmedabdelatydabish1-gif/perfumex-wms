@@ -41,10 +41,14 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
 }
 public sealed class CachedPermissionAuthorizer(AppDbContext db,IMemoryCache cache):IPermissionAuthorizer
 {
+    public void Invalidate(Guid userId){Versions.AddOrUpdate(userId,1,(_,v)=>v+1);}
+    public void InvalidateAll()=>Interlocked.Increment(ref GlobalVersion);
+    private static long GlobalVersion;
+    private static readonly ConcurrentDictionary<Guid,long> Versions=new();
     private static readonly TimeSpan CacheDuration=TimeSpan.FromMinutes(2);
     public async Task<bool> HasPermissionAsync(Guid userId,string permissionCode,CancellationToken cancellationToken=default)
     {
-        var key=$"permission:{userId:D}:{permissionCode}";
+        var version=Versions.GetOrAdd(userId,0);var global=Volatile.Read(ref GlobalVersion);var key=$"permission:{userId:D}:{global}:{version}:{permissionCode}";
         if(cache.TryGetValue(key,out bool cached))return cached;
         var allowed=await db.UserRoles.AsNoTracking().Where(ur=>ur.UserId==userId&&ur.Role.IsActive&&ur.User.IsActive)
             .SelectMany(ur=>ur.Role.Permissions).AnyAsync(rp=>rp.Permission.IsActive&&rp.Permission.Code==permissionCode,cancellationToken);

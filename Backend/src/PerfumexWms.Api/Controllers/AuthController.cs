@@ -3,12 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
 using PerfumexWms.Infrastructure.Identity;
 namespace PerfumexWms.Api.Controllers;
 [ApiController,ApiVersion("1.0"),Route("api/v{version:apiVersion}/auth")]
-public sealed class AuthController(PasswordLoginService login,RefreshTokenService tokens,MfaService mfa,TokenService tokenService):ControllerBase
+public sealed class AuthController(PasswordLoginService login,RefreshTokenService tokens,MfaService mfa,TokenService tokenService,UserSessionService sessions):ControllerBase
 {
     [HttpPost("login"),AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginRequest request,CancellationToken cancellationToken)
@@ -24,7 +22,7 @@ public sealed class AuthController(PasswordLoginService login,RefreshTokenServic
     public async Task<IActionResult> VerifyLogin([FromBody] MfaCodeRequest request,CancellationToken cancellationToken)
     {
         if(!string.Equals(User.FindFirst("mfa_pending")?.Value,"true",StringComparison.Ordinal))return Forbid();
-        if(!Guid.TryParse(User.FindFirst("sub")?.Value,out var userId)||!await mfa.VerifyLoginAsync(userId,request.Code,cancellationToken))return Unauthorized(new{error="invalid_mfa_code"});
+        if(!Guid.TryParse(User.FindFirst("sub")?.Value,out var userId))return Unauthorized(new{error="invalid_mfa_code"});if(!await mfa.VerifyLoginAsync(userId,request.Code,cancellationToken)){await sessions.RecordFailedLoginAsync(userId,userId.ToString("D"),"invalid_mfa_code",cancellationToken);return Unauthorized(new{error="invalid_mfa_code"});}
         var pair=await tokens.IssueAsync(userId,cancellationToken);return pair is null?Unauthorized():Ok(pair);
     }
     [HttpPost("mfa/enrollment"),Authorize(Policy="FullSession")]

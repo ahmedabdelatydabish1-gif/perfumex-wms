@@ -43,6 +43,7 @@ if (string.IsNullOrWhiteSpace(jwtSigningKey) || Encoding.UTF8.GetByteCount(jwtSi
     throw new InvalidOperationException("Configure Authentication:Jwt:SigningKey through a secret/environment variable with at least 32 UTF-8 bytes.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
+    options.Events = new JwtBearerEvents { OnTokenValidated = async context => { if(string.Equals(context.Principal?.FindFirst("mfa_pending")?.Value,"true",StringComparison.Ordinal))return;if(!Guid.TryParse(context.Principal?.FindFirst("sub")?.Value,out var userId)||!Guid.TryParse(context.Principal?.FindFirst("sid")?.Value,out var sessionId)){context.Fail("Invalid session claims.");return;}var service=context.HttpContext.RequestServices.GetRequiredService<UserSessionService>();if(!await service.IsSessionActiveAsync(userId,sessionId,context.HttpContext.RequestAborted)){context.Fail("Session has been revoked or expired.");return;}await service.RecordActivityAsync(userId,sessionId,context.HttpContext.RequestAborted); } };
     options.MapInboundClaims = false;
     options.TokenValidationParameters = new TokenValidationParameters
     {

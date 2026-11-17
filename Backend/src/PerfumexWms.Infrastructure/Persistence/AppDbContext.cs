@@ -41,6 +41,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<UserMfa> UserMfas => Set<UserMfa>();
     public DbSet<EntityDraft> EntityDrafts => Set<EntityDraft>();
     public DbSet<InputTemplate> InputTemplates => Set<InputTemplate>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<UserDevice> UserDevices => Set<UserDevice>();
+    public DbSet<LoginAuditEvent> LoginAuditEvents => Set<LoginAuditEvent>();
+    public DbSet<AuditTrailEntry> AuditTrailEntries => Set<AuditTrailEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

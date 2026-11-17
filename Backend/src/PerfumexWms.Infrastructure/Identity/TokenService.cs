@@ -17,8 +17,8 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
         var user=await db.Users.IgnoreQueryFilters().Include(x=>x.Roles.Where(link=>!link.IsDeleted)).ThenInclude(x=>x.Role).ThenInclude(x=>x.Permissions.Where(link=>!link.IsDeleted)).ThenInclude(x=>x.Permission)
             .SingleOrDefaultAsync(x=>x.Id==userId && x.IsActive,cancellationToken)
             ?? throw new InvalidOperationException("Active user was not found.");
-        var now=DateTime.UtcNow;var accessExpiry=now.AddMinutes(_options.AccessTokenMinutes);var refreshExpiry=now.AddDays(_options.RefreshTokenDays);
-        var claims=new List<Claim>{new(JwtRegisteredClaimNames.Sub,user.Id.ToString()),new(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString()),new(ClaimTypes.Name,user.UserName)};
+        var now=DateTime.UtcNow;var accessExpiry=now.AddMinutes(_options.AccessTokenMinutes);var refreshExpiry=now.AddDays(_options.RefreshTokenDays);var effectiveFamilyId=familyId??Guid.NewGuid();
+        var claims=new List<Claim>{new(JwtRegisteredClaimNames.Sub,user.Id.ToString()),new(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString()),new("sid",effectiveFamilyId.ToString()),new(ClaimTypes.Name,user.UserName)};
         claims.AddRange(user.Roles.Where(x=>x.Role.IsActive).Select(x=>new Claim(JwtClaimNames.Role,x.Role.Code)));
         claims.AddRange(user.Roles.Where(x=>x.Role.IsActive).SelectMany(x=>x.Role.Permissions).Where(x=>x.Permission.IsActive).Select(x=>x.Permission.Code).Distinct(StringComparer.Ordinal).Select(x=>new Claim(JwtClaimNames.Permission,x)));
         var companyAssignments = await db.UserCompanies.IgnoreQueryFilters()
@@ -50,7 +50,7 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
         var access=new JwtSecurityTokenHandler().WriteToken(token);
         var raw=Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)).TrimEnd('=').Replace('+','-').Replace('/','_');
         var hash=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(raw)));
-        var record=new RefreshToken(user.Id,familyId??Guid.NewGuid(),hash,refreshExpiry);
+        var record=new RefreshToken(user.Id,effectiveFamilyId,hash,refreshExpiry);
         return (new TokenPair(access,raw,accessExpiry,refreshExpiry),record);
     }
     public string CreateMfaChallenge(Guid userId)

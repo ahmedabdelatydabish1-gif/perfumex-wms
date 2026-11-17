@@ -22,4 +22,6 @@ public abstract class BaseEntity
     public byte[] RowVersion { get; private set; } = [];
 
     public void MarkDeleted() => IsDeleted = true;
+
+    public void Restore() => IsDeleted = false;
 }
