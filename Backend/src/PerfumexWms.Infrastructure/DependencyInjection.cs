@@ -128,6 +128,10 @@ public static class DependencyInjection
 
         // Outbound & Sales Orders (Phase 11)
         services.AddScoped<ISalesOrderService, SalesOrderService>();
+        services.AddScoped<IAllocationService, AllocationService>();
+        services.AddScoped<IWavePickingService, WavePickingService>();
+        services.AddScoped<IPackingKittingService, PackingKittingService>();
+        services.AddScoped<IShipmentDispatchService, ShipmentDispatchService>();
 
 
 

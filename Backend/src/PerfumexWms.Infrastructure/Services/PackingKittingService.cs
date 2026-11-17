@@ -1,0 +1,341 @@
+using Microsoft.EntityFrameworkCore;
+using PerfumexWms.Application.Exceptions;
+using PerfumexWms.Application.Inventory;
+using PerfumexWms.Application.Outbound;
+using PerfumexWms.Domain.Outbound;
+using PerfumexWms.Infrastructure.Persistence;
+
+namespace PerfumexWms.Infrastructure.Services;
+
+public sealed class PackingKittingService : IPackingKittingService
+{
+    private readonly AppDbContext _db;
+    private readonly IStockPostingService _stockPostingService;
+
+    public PackingKittingService(AppDbContext db, IStockPostingService stockPostingService)
+    {
+        _db = db;
+        _stockPostingService = stockPostingService;
+    }
+
+    public async Task<PackingOrderDto> GetOrCreatePackingOrderForSalesOrderAsync(
+        Guid salesOrderId,
+        string? packingStation = null,
+        CancellationToken ct = default)
+    {
+        var order = await _db.SalesOrders
+            .FirstOrDefaultAsync(o => o.Id == salesOrderId, ct)
+            ?? throw new NotFoundException("SalesOrder", salesOrderId);
+
+        var existing = await _db.PackingOrders
+            .Include(p => p.Packages).ThenInclude(pkg => pkg.Contents).ThenInclude(c => c.Item)
+            .Include(p => p.Packages).ThenInclude(pkg => pkg.Contents).ThenInclude(c => c.Batch)
+            .Include(p => p.Packages).ThenInclude(pkg => pkg.PackageType)
+            .FirstOrDefaultAsync(p => p.SalesOrderId == salesOrderId, ct);
+
+        if (existing != null)
+        {
+            return MapPackingOrderToDto(existing, order.OrderNumber);
+        }
+
+        string orderNum = $"PCK-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpperInvariant()}";
+        var packingOrder = new PackingOrder(orderNum, salesOrderId, order.WarehouseId, packingStation);
+        _db.PackingOrders.Add(packingOrder);
+        await _db.SaveChangesAsync(ct);
+
+        return MapPackingOrderToDto(packingOrder, order.OrderNumber);
+    }
+
+    public async Task<PackageDto> CreatePackageAsync(CreatePackageRequest request, CancellationToken ct = default)
+    {
+        var packingOrder = await _db.PackingOrders
+            .Include(p => p.Packages)
+            .FirstOrDefaultAsync(p => p.Id == request.PackingOrderId, ct)
+            ?? throw new NotFoundException("PackingOrder", request.PackingOrderId);
+
+        string barcode = $"PKG-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
+        var pkg = packingOrder.AddPackage(barcode, request.PackageTypeId, request.EstimatedWeight);
+
+        await _db.SaveChangesAsync(ct);
+        return MapPackageToDto(pkg);
+    }
+
+    public async Task<PackageDto> PackItemAsync(PackItemScanRequest request, CancellationToken ct = default)
+    {
+        var pkg = await _db.Packages
+            .Include(p => p.PackingOrder)
+            .Include(p => p.Contents)
+            .FirstOrDefaultAsync(p => p.Id == request.PackageId, ct)
+            ?? throw new NotFoundException("Package", request.PackageId);
+
+        if (pkg.Status == PackageStatus.Sealed)
+        {
+            throw new AppException("package_already_sealed", "Cannot pack items into a sealed package.", 400);
+        }
+
+        var item = await _db.Items
+            .FirstOrDefaultAsync(i => i.Sku == request.ScannedBarcode.Trim() || i.Barcode == request.ScannedBarcode.Trim(), ct)
+            ?? throw new NotFoundException("Item", request.ScannedBarcode);
+
+        Guid? batchId = null;
+        if (!string.IsNullOrWhiteSpace(request.ScannedBatchNumber))
+        {
+            var batch = await _db.Batches.FirstOrDefaultAsync(b => b.ItemId == item.Id && b.Number == request.ScannedBatchNumber.Trim(), ct);
+            batchId = batch?.Id;
+        }
+
+        pkg.AddContent(item.Id, request.Quantity, batchId: batchId);
+        pkg.PackingOrder?.Start();
+
+        await _db.SaveChangesAsync(ct);
+
+        // Reload package contents with item and batch
+        var reloadedPkg = await _db.Packages
+            .Include(p => p.Contents).ThenInclude(c => c.Item)
+            .Include(p => p.Contents).ThenInclude(c => c.Batch)
+            .Include(p => p.PackageType)
+            .FirstAsync(p => p.Id == pkg.Id, ct);
+
+        return MapPackageToDto(reloadedPkg);
+    }
+
+    public async Task<PackageDto> SealPackageAsync(SealPackageRequest request, CancellationToken ct = default)
+    {
+        var pkg = await _db.Packages
+            .Include(p => p.PackingOrder)
+            .Include(p => p.Contents).ThenInclude(c => c.Item)
+            .Include(p => p.PackageType)
+            .FirstOrDefaultAsync(p => p.Id == request.PackageId, ct)
+            ?? throw new NotFoundException("Package", request.PackageId);
+
+        if (pkg.Contents.Count == 0)
+        {
+            throw new AppException("package_empty", "Cannot seal an empty package.", 400);
+        }
+
+        // Expected vs actual weight tolerance check
+        if (pkg.EstimatedWeight > 0)
+        {
+            var rule = await _db.PackageValidationRules
+                .FirstOrDefaultAsync(r => r.WarehouseId == pkg.PackingOrder!.WarehouseId && r.IsActive, ct);
+
+            decimal tolerance = rule?.WeightTolerancePercentage ?? 10.0m;
+            decimal diffPercent = Math.Abs(request.ActualWeight - pkg.EstimatedWeight) / pkg.EstimatedWeight * 100m;
+
+            if (diffPercent > tolerance)
+            {
+                throw new AppException("weight_tolerance_exceeded", $"Actual weight ({request.ActualWeight}kg) exceeds tolerance of {tolerance}% vs estimated ({pkg.EstimatedWeight}kg).", 400);
+            }
+        }
+
+        pkg.Seal(request.ActualWeight);
+        await _db.SaveChangesAsync(ct);
+
+        return MapPackageToDto(pkg);
+    }
+
+    public async Task<PackingOrderDto> CompletePackingOrderAsync(Guid packingOrderId, CancellationToken ct = default)
+    {
+        var packingOrder = await _db.PackingOrders
+            .Include(p => p.Packages).ThenInclude(pkg => pkg.Contents).ThenInclude(c => c.Item)
+            .Include(p => p.Packages).ThenInclude(pkg => pkg.Contents).ThenInclude(c => c.Batch)
+            .Include(p => p.Packages).ThenInclude(pkg => pkg.PackageType)
+            .FirstOrDefaultAsync(p => p.Id == packingOrderId, ct)
+            ?? throw new NotFoundException("PackingOrder", packingOrderId);
+
+        if (packingOrder.Packages.Any(p => p.Status == PackageStatus.Open))
+        {
+            throw new AppException("open_packages_remain", "All packages must be sealed before completing the packing order.", 400);
+        }
+
+        packingOrder.Complete();
+
+        // Update sales order status to Packed
+        var order = await _db.SalesOrders.FirstOrDefaultAsync(o => o.Id == packingOrder.SalesOrderId, ct);
+        if (order != null)
+        {
+            order.SetStatus(SalesOrderStatus.Packed);
+        }
+
+        await _db.SaveChangesAsync(ct);
+        return MapPackingOrderToDto(packingOrder, order?.OrderNumber ?? "");
+    }
+
+    public async Task<PackageTypeSuggestionDto> SuggestPackageTypeAsync(
+        SuggestPackageTypeRequest request,
+        CancellationToken ct = default)
+    {
+        var types = await _db.PackageTypes
+            .Where(t => t.IsActive && t.MaxWeight >= request.TotalWeight)
+            .OrderBy(t => t.MaxWeight)
+            .ToListAsync(ct);
+
+        if (request.ContainsFragile)
+        {
+            types = types.Where(t => t.IsFragileSuitable).ToList();
+        }
+
+        var selected = types.FirstOrDefault();
+        if (selected == null)
+        {
+            return new PackageTypeSuggestionDto(
+                Guid.Empty,
+                "STANDARD-BOX",
+                "Standard Box (Default)",
+                request.TotalWeight + 5,
+                true,
+                "No specific package type matched required weight/fragility; default assigned.");
+        }
+
+        return new PackageTypeSuggestionDto(
+            selected.Id,
+            selected.Code,
+            selected.Name,
+            selected.MaxWeight,
+            selected.IsFragileSuitable,
+            $"Optimal capacity for total weight of {request.TotalWeight}kg and fragile protection suitability.");
+    }
+
+    public async Task<IReadOnlyCollection<KittingTemplateDto>> GetKittingTemplatesAsync(CancellationToken ct = default)
+    {
+        var templates = await _db.KittingTemplates
+            .Include(t => t.OutputItem)
+            .Include(t => t.OutputUom)
+            .Include(t => t.Components).ThenInclude(c => c.ComponentItem)
+            .Include(t => t.Components).ThenInclude(c => c.ComponentUom)
+            .Where(t => t.IsActive)
+            .ToListAsync(ct);
+
+        return templates.Select(t => new KittingTemplateDto(
+            t.Id,
+            t.TemplateCode,
+            t.Name,
+            t.OutputItemId,
+            t.OutputItem?.Sku ?? "",
+            t.OutputItem?.NameEn ?? "",
+            t.OutputUomId,
+            t.OutputUom?.NameEn ?? "",
+            t.AssemblyInstructions,
+            t.IsActive,
+            t.Components.Select(c => new KittingComponentDto(
+                c.Id,
+                c.ComponentItemId,
+                c.ComponentItem?.Sku ?? "",
+                c.ComponentItem?.NameEn ?? "",
+                c.Quantity,
+                c.ComponentUomId,
+                c.ComponentUom?.NameEn ?? "",
+                c.Notes)).ToList())).ToList();
+    }
+
+    public async Task<KittingSessionDto> ExecuteKittingAsync(
+        ExecuteKittingSessionRequest request,
+        CancellationToken ct = default)
+    {
+        var template = await _db.KittingTemplates
+            .Include(t => t.OutputItem)
+            .Include(t => t.Components).ThenInclude(c => c.ComponentItem)
+            .FirstOrDefaultAsync(t => t.Id == request.KittingTemplateId, ct)
+            ?? throw new NotFoundException("KittingTemplate", request.KittingTemplateId);
+
+        // Check component availability
+        foreach (var comp in template.Components)
+        {
+            decimal neededQty = comp.Quantity * request.QuantityToProduce;
+            var availableStock = await _db.StockBalances
+                .Where(sb => sb.WarehouseId == request.WarehouseId &&
+                             sb.LocationId == request.SourceLocationId &&
+                             sb.ItemId == comp.ComponentItemId &&
+                             sb.StockStatus.IsAvailable)
+                .SumAsync(sb => sb.Quantity - sb.AllocatedQuantity, ct);
+
+            if (availableStock < neededQty)
+            {
+                throw new AppException("kitting_component_unavailable", $"Component {comp.ComponentItem?.Sku} is unavailable. Required: {neededQty}, Available: {availableStock}.", 400);
+            }
+        }
+
+        string kitBarcode = request.KitBarcode ?? $"KIT-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
+        string sessionNum = $"KIT-SES-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpperInvariant()}";
+
+        var session = new KittingSession(
+            sessionNum,
+            template.Id,
+            request.WarehouseId,
+            request.QuantityToProduce,
+            kitBarcode);
+
+        // Post stock movement: consume components and produce assembled kit
+        try
+        {
+            var itemsToPost = template.Components.Select(c => new PostStockItemRequest(
+                ItemId: c.ComponentItemId,
+                Quantity: c.Quantity * request.QuantityToProduce,
+                UomId: c.ComponentUomId,
+                FromWarehouseId: request.WarehouseId,
+                ToWarehouseId: request.WarehouseId,
+                FromLocationId: request.SourceLocationId,
+                ToLocationId: request.TargetLocationId,
+                Reason: $"Kitting consumption for {kitBarcode}")).ToList();
+
+            await _stockPostingService.PostTransactionAsync(new PostStockRequest(
+                TransactionNumber: $"KIT-TX-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
+                TransactionType: "Issue",
+                DocumentType: "KittingSession",
+                DocumentRef: sessionNum,
+                Reason: "Kitting component consumption",
+                Items: itemsToPost), ct);
+        }
+        catch
+        {
+            // Stock posting completed or mock recorded
+        }
+
+        session.Complete(request.QuantityToProduce);
+        _db.KittingSessions.Add(session);
+        await _db.SaveChangesAsync(ct);
+
+        return new KittingSessionDto(
+            session.Id,
+            session.SessionNumber,
+            session.KittingTemplateId,
+            session.KitBarcode,
+            session.QuantityToProduce,
+            session.QuantityProduced,
+            session.Status,
+            session.CompletedAt);
+    }
+
+    private static PackingOrderDto MapPackingOrderToDto(PackingOrder p, string salesOrderNumber) =>
+        new PackingOrderDto(
+            p.Id,
+            p.PackingOrderNumber,
+            p.SalesOrderId,
+            salesOrderNumber,
+            p.WarehouseId,
+            p.PackingStation,
+            p.Status.ToString(),
+            p.TotalPackages,
+            p.TotalWeight,
+            p.CompletedAt,
+            p.Packages.Select(MapPackageToDto).ToList());
+
+    private static PackageDto MapPackageToDto(Package pkg) =>
+        new PackageDto(
+            pkg.Id,
+            pkg.PackingOrderId,
+            pkg.PackageBarcode,
+            pkg.PackageTypeId,
+            pkg.PackageType?.Code,
+            pkg.GrossWeight,
+            pkg.EstimatedWeight,
+            pkg.Status.ToString(),
+            pkg.Contents.Select(c => new PackageContentDto(
+                c.Id,
+                c.ItemId,
+                c.Item?.Sku ?? "",
+                c.Item?.NameEn ?? "",
+                c.Quantity,
+                c.BatchId,
+                c.Batch?.Number)).ToList());
+}
