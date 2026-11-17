@@ -253,55 +253,6 @@ public partial class AddCategoriesBrandsAndPackaging : Migration
         migrationBuilder.CreateIndex(name: "IX_PackagingDefinitions_ItemId_Level", table: "PackagingDefinitions", columns: new[] { "ItemId", "Level" }, unique: true);
         migrationBuilder.CreateIndex(name: "IX_PackagingDefinitions_Barcode", table: "PackagingDefinitions", column: "Barcode");
 
-        // Seed root categories
-        var catFinished = new Guid("11111111-0000-0000-0000-000000000001");
-        var catRawMat = new Guid("11111111-0000-0000-0000-000000000002");
-        var catPackaging = new Guid("11111111-0000-0000-0000-000000000003");
-        var catCosmetics = new Guid("11111111-0000-0000-0000-000000000004");
-        var catConsumables = new Guid("11111111-0000-0000-0000-000000000005");
-
-        var now = new DateTime(2026, 11, 18, 3, 0, 0, DateTimeKind.Utc);
-
-        migrationBuilder.InsertData(
-            table: "ItemCategories",
-            columns: new[] { "Id", "Code", "Name", "NameAr", "ParentId", "DefaultStorageType", "Description", "IsActive", "CreatedAt", "CreatedBy", "IsDeleted" },
-            values: new object[,]
-            {
-                { catFinished, "FINISHED", "Finished Products", "المنتجات النهائية", null, "Ambient", "Final consumer goods ready for sale and shipping", true, now, "SystemSeeder", false },
-                { catRawMat, "RAW_MAT", "Raw Materials", "المواد الخام", null, "Ambient", "Raw ingredients, bulk alcohol, and fragrance concentrates", true, now, "SystemSeeder", false },
-                { catPackaging, "PACKAGING", "Packaging", "مواد التعبئة والتغليف", null, "Ambient", "Bottles, caps, pumps, and outer packaging materials", true, now, "SystemSeeder", false },
-                { catCosmetics, "COSMETICS", "Cosmetics", "مستحضرات التجميل", null, "Ambient", "Cosmetic lotions, creams, and personal care products", true, now, "SystemSeeder", false },
-                { catConsumables, "CONSUMABLES", "Consumables", "المستهلكات والمستلزمات", null, "Ambient", "Warehouse, lab, testing, and operational supplies", true, now, "SystemSeeder", false }
-            });
-
-        // Seed subcategories
-        migrationBuilder.InsertData(
-            table: "ItemCategories",
-            columns: new[] { "Id", "Code", "Name", "NameAr", "ParentId", "DefaultStorageType", "Description", "IsActive", "CreatedAt", "CreatedBy", "IsDeleted" },
-            values: new object[,]
-            {
-                { new Guid("22222222-0000-0000-0000-000000000001"), "PERFUMES", "Perfumes & Fragrances", "العطور والروائح", catFinished, "Flammable", "Eau de Parfum, Eau de Toilette, Attars", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000002"), "BAKHOOR", "Bakhoor & Incense", "البخور والعود", catFinished, "Ambient", "Incense burners, wood chips, and agarwood", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000003"), "OILS", "Essential & Fragrance Oils", "الزيوت العطرية", catFinished, "TemperatureControlled", "Concentrated essential and scented oils", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000004"), "GIFTSETS", "Gift Sets & Bundles", "مجموعات الهدايا", catFinished, "Ambient", "Packaged gift sets and special collections", true, now, "SystemSeeder", false },
-
-                { new Guid("22222222-0000-0000-0000-000000000005"), "ETHANOL", "Ethanol & Solvents", "الكحول والمذيبات", catRawMat, "Flammable", "Denatured ethanol, dipropylene glycol, and solvents", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000006"), "CONCENTRATE", "Perfume Concentrates", "مركزات العطور", catRawMat, "TemperatureControlled", "Raw pure perfume oil concentrates", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000007"), "FIXATIVES", "Fixatives & Additives", "المثبتات والإضافات", catRawMat, "Hazardous", "Chemical stabilizers, antioxidants, and aroma chemicals", true, now, "SystemSeeder", false },
-
-                { new Guid("22222222-0000-0000-0000-000000000008"), "BOTTLES", "Glass Bottles", "الزجاجات", catPackaging, "Fragile", "Glass flacons, spray vials, and rollerballs", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000009"), "CAPS", "Caps & Closures", "الأغطية", catPackaging, "Ambient", "Magnetic, zamac, and plastic bottle caps", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000010"), "PUMPS", "Sprayers & Atomizers", "المضخات والرشاشات", catPackaging, "Ambient", "Crimp and screw atomizers, dip tubes", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000011"), "BOXES", "Cartons & Folding Boxes", "علب الكرتون", catPackaging, "Ambient", "Secondary rigid packaging and shipping boxes", true, now, "SystemSeeder", false },
-
-                { new Guid("22222222-0000-0000-0000-000000000012"), "SKINCARE", "Skin Care & Lotions", "العناية بالبشرة واللوشن", catCosmetics, "TemperatureControlled", "Body creams, lotions, and facial serums", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000013"), "BODYMIST", "Body Sprays & Mists", "معطرات الجسم", catCosmetics, "Flammable", "Alcohol-based and water-based body mists", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000014"), "HAIRCARE", "Hair Care & Mists", "العناية بالشعر", catCosmetics, "Ambient", "Hair perfumes, oils, and styling serums", true, now, "SystemSeeder", false },
-
-                { new Guid("22222222-0000-0000-0000-000000000015"), "TESTER_STRIPS", "Scent Test Strips", "أوراق اختبار الروائح", catConsumables, "Ambient", "Olfactory smelling blotters and cards", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000016"), "LABELS", "Barcode & Hazard Labels", "الملصقات والباركود", catConsumables, "Ambient", "Thermal transfer labels, shipping labels, GHS stickers", true, now, "SystemSeeder", false },
-                { new Guid("22222222-0000-0000-0000-000000000017"), "CLEANING", "Sanitization & Lab Supplies", "أدوات التنظيف والمختبر", catConsumables, "Ambient", "Gloves, wipes, beakers, pipettes, and cleaning agents", true, now, "SystemSeeder", false }
-            });
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
