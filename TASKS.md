@@ -465,46 +465,46 @@
 
 ## Phase 12 — Perfume-Specific Operations
 
-- [ ] **P12-01** [DB] `DecantingOrders`, `DecantingLines`, `DecantingOutputs`, `DecantingLosses`.
-- [ ] **P12-02** [BE] Create Decanting Order (Source SKU/Batch/Location, Target Decant SKU/size, planned output); verify source availability and eligibility.
-- [ ] **P12-03** [BE] Reserve source stock and packaging materials (bottles, sprayers, labels).
-- [ ] **P12-04** [BE] Record actual used volume, actual output, actual loss; compare with expected loss and require approval above threshold.
-- [ ] **P12-05** [BE] QC on output before Available; approval step.
-- [ ] **P12-06** [BE] Posting: Decanting Consumption + Decanting Output, new Batch linked to source batch, new barcode, strict traceability.
-- [ ] **P12-07** [FE] Decanting wizard (Source item/batch/location dependent selects → Target SKU & size → Materials → Execute → QC → Approve) with live yield/loss calculation.
-- [ ] **P12-08** [TEST] Decanting rules: no output without consumption, blocked sources rejected, loss threshold, traceability.
-- [ ] **P12-09** [DB] `BulkContainers`, `BulkStockMovements`.
-- [ ] **P12-10** [BE] Bulk Oils: UOM L/ml/Kg/g, density reference conversions (never assume 1 L = 1 Kg), withdrawals recorded as movements.
-- [ ] **P12-11** [FE] Bulk Oils screen (container select, withdrawal dialog with decimal inputs, remaining quantity).
-- [ ] **P12-12** [BE] Sellability rules for Tester/Opened/Sample conditions via configurable policy.
+- [x] **P12-01** [DB] `DecantingOrders`, `DecantingLines`, `DecantingOutputs`, `DecantingLosses`.
+- [x] **P12-02** [BE] Create Decanting Order (Source SKU/Batch/Location, Target Decant SKU/size, planned output); verify source availability and eligibility.
+- [x] **P12-03** [BE] Reserve source stock and packaging materials (bottles, sprayers, labels).
+- [x] **P12-04** [BE] Record actual used volume, actual output, actual loss; compare with expected loss and require approval above threshold.
+- [x] **P12-05** [BE] QC on output before Available; approval step.
+- [x] **P12-06** [BE] Posting: Decanting Consumption + Decanting Output, new Batch linked to source batch, new barcode, strict traceability.
+- [x] **P12-07** [FE] Decanting wizard (Source item/batch/location dependent selects → Target SKU & size → Materials → Execute → QC → Approve) with live yield/loss calculation.
+- [x] **P12-08** [TEST] Decanting rules: no output without consumption, blocked sources rejected, loss threshold, traceability.
+- [x] **P12-09** [DB] `BulkContainers`, `BulkStockMovements`.
+- [x] **P12-10** [BE] Bulk Oils: UOM L/ml/Kg/g, density reference conversions (never assume 1 L = 1 Kg), withdrawals recorded as movements.
+- [x] **P12-11** [FE] Bulk Oils screen (container select, withdrawal dialog with decimal inputs, remaining quantity).
+- [x] **P12-12** [BE] Sellability rules for Tester/Opened/Sample conditions via configurable policy.
 
 ---
 
 ## Phase 13 — Production (Warehouse Side Only)
 
-- [ ] **P13-01** [DB] `ProductionIssues`/`Lines`, `ProductionReturns`/`Lines`, `ProductionReceipts`/`Lines`.
-- [ ] **P13-02** [BE] Production Issue: receive request, determine eligible stock, pick, issue and link movement to production order reference.
-- [ ] **P13-03** [BE] Production Return: condition, optional inspection, location, never automatically Available.
-- [ ] **P13-04** [BE] Production Receipt: batch/serial/dates, route to QC, then putaway.
-- [ ] **P13-05** [FE] Production Issue, Return, and Receipt screens (production order reference select, item/batch dependent selects).
+- [x] **P13-01** [DB] `ProductionIssues`/`Lines`, `ProductionReturns`/`Lines`, `ProductionReceipts`/`Lines`.
+- [x] **P13-02** [BE] Production Issue: receive request, determine eligible stock, pick, issue and link movement to production order reference.
+- [x] **P13-03** [BE] Production Return: condition, optional inspection, location, never automatically Available.
+- [x] **P13-04** [BE] Production Receipt: batch/serial/dates, route to QC, then putaway.
+- [x] **P13-05** [FE] Production Issue, Return, and Receipt screens (production order reference select, item/batch dependent selects).
 
 ---
 
 ## Phase 14 — Returns, Damage, Write-Off, Recall
 
-- [ ] **P14-01** [DB] `CustomerReturns`/`Lines`, `ReturnInspections`, `ReturnDispositionRules`.
-- [ ] **P14-02** [BE] Customer Return intake linked to original order, isolated from Available.
-- [ ] **P14-03** [BE] Disposition rules and decisions (Sellable Sealed, Opened, Tester/Sample, Damaged, Quarantine, Supplier Return, Write-Off, Repack if allowed, Investigation Hold) with evidence and approval.
-- [ ] **P14-04** [FE] Customer Returns + Return Inspection screens (order/customer selects, reason select, photo upload, decision select limited to allowed options).
-- [ ] **P14-05** [DB] `DamageReports`, `LossReports`; [BE] + [FE] Damage & Loss reporting and supervisor review.
-- [ ] **P14-06** [DB] `WriteOffs`; [BE] Write-Off request → approval → execution → ledger (no direct deletion).
-- [ ] **P14-07** [FE] Write-Off & Disposal screens (evidence upload, disposal method select).
-- [ ] **P14-08** [DB] `BatchRecalls`, `RecallCases`, `RecallAffectedLots`, `RecallNotifications`.
-- [ ] **P14-09** [BE] Recall case: locate all balances, reservations, tasks, shipments, customers for a batch.
-- [ ] **P14-10** [BE] Block affected stock, stop incomplete tasks, create collection/quarantine tasks.
-- [ ] **P14-11** [BE] Recall notifications through integration, status tracking, recovered quantity and completion percentage, closure approval.
-- [ ] **P14-12** [FE] Batch Recall screens (batch searchable select, impact view, notification status, closure).
-- [ ] **P14-13** [TEST] Return disposition and recall blocking tests.
+- [x] **P14-01** [DB] `CustomerReturns`/`Lines`, `ReturnInspections`, `ReturnDispositionRules`.
+- [x] **P14-02** [BE] Customer Return intake linked to original order, isolated from Available.
+- [x] **P14-03** [BE] Disposition rules and decisions (Sellable Sealed, Opened, Tester/Sample, Damaged, Quarantine, Supplier Return, Write-Off, Repack if allowed, Investigation Hold) with evidence and approval.
+- [x] **P14-04** [FE] Customer Returns + Return Inspection screens (order/customer selects, reason select, photo upload, decision select limited to allowed options).
+- [x] **P14-05** [DB] `DamageReports`, `LossReports`; [BE] + [FE] Damage & Loss reporting and supervisor review.
+- [x] **P14-06** [DB] `WriteOffs`; [BE] Write-Off request → approval → execution → ledger (no direct deletion).
+- [x] **P14-07** [FE] Write-Off & Disposal screens (evidence upload, disposal method select).
+- [x] **P14-08** [DB] `BatchRecalls`, `RecallCases`, `RecallAffectedLots`, `RecallNotifications`.
+- [x] **P14-09** [BE] Recall case: locate all balances, reservations, tasks, shipments, customers for a batch.
+- [x] **P14-10** [BE] Block affected stock, stop incomplete tasks, create collection/quarantine tasks.
+- [x] **P14-11** [BE] Recall notifications through integration, status tracking, recovered quantity and completion percentage, closure approval.
+- [x] **P14-12** [FE] Batch Recall screens (batch searchable select, impact view, notification status, closure).
+- [x] **P14-13** [TEST] Return disposition and recall blocking tests.
 
 ---
 

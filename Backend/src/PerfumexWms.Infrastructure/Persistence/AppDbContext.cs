@@ -168,6 +168,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<Aisle> Aisles => Set<Aisle>();
     public DbSet<Rack> Racks => Set<Rack>();
+    // Phase 12, 13, 14 - Perfume Ops, Production, Returns & Recall
+    public DbSet<PerfumexWms.Domain.PerfumeOps.DecantingOrder> DecantingOrders => Set<PerfumexWms.Domain.PerfumeOps.DecantingOrder>();
+    public DbSet<PerfumexWms.Domain.PerfumeOps.DecantingLine> DecantingLines => Set<PerfumexWms.Domain.PerfumeOps.DecantingLine>();
+    public DbSet<PerfumexWms.Domain.PerfumeOps.DecantingOutput> DecantingOutputs => Set<PerfumexWms.Domain.PerfumeOps.DecantingOutput>();
+    public DbSet<PerfumexWms.Domain.PerfumeOps.DecantingLoss> DecantingLosses => Set<PerfumexWms.Domain.PerfumeOps.DecantingLoss>();
+    public DbSet<PerfumexWms.Domain.PerfumeOps.BulkContainer> BulkContainers => Set<PerfumexWms.Domain.PerfumeOps.BulkContainer>();
+    public DbSet<PerfumexWms.Domain.PerfumeOps.BulkStockMovement> BulkStockMovements => Set<PerfumexWms.Domain.PerfumeOps.BulkStockMovement>();
+    public DbSet<PerfumexWms.Domain.PerfumeOps.SellabilityPolicy> SellabilityPolicies => Set<PerfumexWms.Domain.PerfumeOps.SellabilityPolicy>();
+    public DbSet<PerfumexWms.Domain.Production.ProductionIssue> ProductionIssues => Set<PerfumexWms.Domain.Production.ProductionIssue>();
+    public DbSet<PerfumexWms.Domain.Production.ProductionReturn> ProductionReturns => Set<PerfumexWms.Domain.Production.ProductionReturn>();
+    public DbSet<PerfumexWms.Domain.Production.ProductionReceipt> ProductionReceipts => Set<PerfumexWms.Domain.Production.ProductionReceipt>();
+    public DbSet<PerfumexWms.Domain.Returns.CustomerReturn> CustomerReturns => Set<PerfumexWms.Domain.Returns.CustomerReturn>();
+    public DbSet<PerfumexWms.Domain.Returns.ReturnInspection> ReturnInspections => Set<PerfumexWms.Domain.Returns.ReturnInspection>();
+    public DbSet<PerfumexWms.Domain.Returns.DamageReport> DamageReports => Set<PerfumexWms.Domain.Returns.DamageReport>();
+    public DbSet<PerfumexWms.Domain.Returns.LossReport> LossReports => Set<PerfumexWms.Domain.Returns.LossReport>();
+    public DbSet<PerfumexWms.Domain.Returns.WriteOff> WriteOffs => Set<PerfumexWms.Domain.Returns.WriteOff>();
+    public DbSet<PerfumexWms.Domain.Returns.BatchRecall> BatchRecalls => Set<PerfumexWms.Domain.Returns.BatchRecall>();
+    public DbSet<PerfumexWms.Domain.Returns.RecallAffectedLot> RecallAffectedLots => Set<PerfumexWms.Domain.Returns.RecallAffectedLot>();
+
     public DbSet<Shelf> Shelves => Set<Shelf>();
     public DbSet<Bin> Bins => Set<Bin>();
     public DbSet<Location> Locations => Set<Location>();

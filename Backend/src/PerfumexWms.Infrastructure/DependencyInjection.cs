@@ -132,6 +132,11 @@ public static class DependencyInjection
         services.AddScoped<IWavePickingService, WavePickingService>();
         services.AddScoped<IPackingKittingService, PackingKittingService>();
         services.AddScoped<IShipmentDispatchService, ShipmentDispatchService>();
+        services.AddScoped<PerfumexWms.Application.PerfumeOps.IDecantingService, PerfumexWms.Infrastructure.Services.DecantingService>();
+        services.AddScoped<PerfumexWms.Application.PerfumeOps.IBulkOilService, PerfumexWms.Infrastructure.Services.BulkOilService>();
+        services.AddScoped<PerfumexWms.Application.Production.IProductionWarehouseService, PerfumexWms.Infrastructure.Services.ProductionWarehouseService>();
+        services.AddScoped<PerfumexWms.Application.Returns.IReturnsService, PerfumexWms.Infrastructure.Services.CustomerReturnsService>();
+        services.AddScoped<PerfumexWms.Application.Returns.IRecallService, PerfumexWms.Infrastructure.Services.RecallService>();
 
 
 
