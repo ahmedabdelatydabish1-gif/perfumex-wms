@@ -1,3 +1,13 @@
+
+export interface ItemStatusHistoryDto {
+  id: string;
+  oldStatus: string;
+  newStatus: string;
+  reason?: string | null;
+  changedByUser?: string | null;
+  changedAt: string;
+}
+
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -563,4 +573,18 @@ export class MasterDataApi {
   updateItem(id: string, request: Partial<ItemDto>): Observable<ItemDto> { return this.http.put<ItemDto>(`${this.base}/items/${id}`, request); }
   deactivateItem(id: string): Observable<void> { return this.http.delete<void>(`${this.base}/items/${id}`); }
 
+
+  getItemHistory(id: string): Observable<ItemStatusHistoryDto[]> {
+    return this.http.get<ItemStatusHistoryDto[]>(`${this.base}/items/${id}/history`);
+  }
+
+  changeItemStatus(id: string, status: string, reason?: string): Observable<void> {
+    return this.http.patch<void>(`${this.base}/items/${id}/status`, { status, reason });
+  }
+
+  bulkUpdateItemStatus(ids: string[], status: string, reason?: string): Observable<{ updated: number }> {
+    let httpParams = new HttpParams().set('status', status);
+    if (reason) httpParams = httpParams.set('reason', reason);
+    return this.http.post<{ updated: number }>(`${this.base}/items/bulk-status`, ids, { params: httpParams });
+  }
 }

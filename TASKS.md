@@ -196,17 +196,17 @@
 
 ### 3.5 Items
 
-- [ ] **P3-19** [DB] `Items` (SKU, Names AR/EN, Description, Category, Brand, Manufacturer, Product Type, Base UOM, Tracking Method, Weight, Dimensions, Storage Conditions, Min/Max/Reorder, Status).
-- [ ] **P3-20** [BE] Create/Update Item: unique SKU, mandatory fields, tracking-method rules, Brand/Category consistency.
-- [ ] **P3-21** [BE] Prevent deletion of items with movements (deactivate only) and log status changes.
-- [ ] **P3-22** [BE] Item lookup provider (search by name AR/EN, SKU, barcode, brand) with disambiguating secondary text (brand, size, concentration).
-- [ ] **P3-23** [BE] Item list API with filters (brand, category, status, tracking, product type) and paging.
-- [ ] **P3-24** [FE] Items list (Data Grid, filters via selects, bulk actions, Import/Export buttons).
-- [ ] **P3-25** [FE] **Create Item wizard**: Step 1 Basic Information (Name, SKU, Category → Subcategory → Product Type, Brand with Quick Add) · Step 2 Product Details (Variant, Size, Concentration, Fragrance attributes) · Step 3 Inventory Settings (Base UOM, Packaging, Tracking Method, Barcode) · Step 4 Storage Settings (conditions, temperature, humidity, storage type) · Step 5 Review & Save (error summary, Save as Draft).
-- [ ] **P3-26** [FE] Conditional fields in the Item wizard: Tracking Method controls Batch/Expiry/Serial settings; Product Type = Perfume shows fragrance fields; Cosmetics shows cosmetics fields.
-- [ ] **P3-27** [FE] Item edit screen (same wizard sections as tabs), status change with reason, history tab.
-- [ ] **P3-28** [FE] Item preview/summary card (e.g., Category: Finished Products · Brand: Dior · Product: Sauvage · Variant: 100ml · Tracking: Batch+Expiry · Base UOM: Piece).
-- [ ] **P3-29** [TEST] Item rule tests (duplicate SKU, tracking rules, deactivate vs delete, wizard validation).
+- [x] **P3-19** [DB] `Items` (SKU, Names AR/EN, Description, Category, Brand, Manufacturer, Product Type, Base UOM, Tracking Method, Weight, Dimensions, Storage Conditions, Min/Max/Reorder, Status).
+- [x] **P3-20** [BE] Create/Update Item: unique SKU, mandatory fields, tracking-method rules, Brand/Category consistency.
+- [x] **P3-21** [BE] Prevent deletion of items with movements (deactivate only) and log status changes.
+- [x] **P3-22** [BE] Item lookup provider (search by name AR/EN, SKU, barcode, brand) with disambiguating secondary text (brand, size, concentration).
+- [x] **P3-23** [BE] Item list API with filters (brand, category, status, tracking, product type) and paging.
+- [x] **P3-24** [FE] Items list (Data Grid, filters via selects, bulk actions, Import/Export buttons).
+- [x] **P3-25** [FE] **Create Item wizard**: Step 1 Basic Information (Name, SKU, Category → Subcategory → Product Type, Brand with Quick Add) · Step 2 Product Details (Variant, Size, Concentration, Fragrance attributes) · Step 3 Inventory Settings (Base UOM, Packaging, Tracking Method, Barcode) · Step 4 Storage Settings (conditions, temperature, humidity, storage type) · Step 5 Review & Save (error summary, Save as Draft).
+- [x] **P3-26** [FE] Conditional fields in the Item wizard: Tracking Method controls Batch/Expiry/Serial settings; Product Type = Perfume shows fragrance fields; Cosmetics shows cosmetics fields.
+- [x] **P3-27** [FE] Item edit screen (same wizard sections as tabs), status change with reason, history tab.
+- [x] **P3-28** [FE] Item preview/summary card (e.g., Category: Finished Products · Brand: Dior · Product: Sauvage · Variant: 100ml · Tracking: Batch+Expiry · Base UOM: Piece).
+- [x] **P3-29** [TEST] Item rule tests (duplicate SKU, tracking rules, deactivate vs delete, wizard validation).
 
 ### 3.6 Variants & Attributes
 
