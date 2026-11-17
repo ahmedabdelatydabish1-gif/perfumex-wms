@@ -31,7 +31,11 @@ public static class DependencyInjection
         services.AddScoped<PasswordResetService>();
         services.AddScoped<PasswordLoginService>();
         services.AddScoped<PasswordChangeService>();
-        services.AddScoped<ICurrentUser, SystemCurrentUser>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, HttpCurrentUser>();
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.AddScoped<TokenService>();
+        services.AddScoped<RefreshTokenService>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();

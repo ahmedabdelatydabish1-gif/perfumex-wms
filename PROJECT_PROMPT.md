@@ -269,3 +269,12 @@ Full accounting system; full financial management; full purchasing/sales systems
 - **Blocked or undecided items:** if a dependency is missing or a business policy is undecided, leave the task unchecked or add a Blocked note, make the policy configurable with a safe default, and say so in the report. Never guess.
 - **Reporting:** after each batch, state what was done, what was not done, and what was not verified (for example, Docker not run or no frontend lint). Do not call work finished until it is pushed.
 - **Unclear requests:** if an instruction can mean two things (for example "continue to 6"), ask before acting.
+
+
+## Temporary JWT contract (owner-approved for initial implementation; replace before production)
+
+- Issuer: `perfumex-wms-dev` (temporary).
+- Audience: `perfumex-wms-api` (temporary).
+- Claims: `sub` = user GUID; `company_id`, `branch_id`, and repeatable `warehouse_id` = assigned scope GUIDs; repeatable `role` = role code; repeatable `permission` = active permission code.
+- Signing key is NOT committed here. Supply `Authentication__Jwt__SigningKey` as a secret/environment value (at least 32 UTF-8 bytes). Rotate it before production.
+- Replace the temporary issuer/audience and review the claim contract before production; issuer/audience are also configurable under `Authentication:Jwt`.

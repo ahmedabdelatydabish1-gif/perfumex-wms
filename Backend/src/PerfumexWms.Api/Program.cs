@@ -14,6 +14,10 @@ using PerfumexWms.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Serilog;
 using Serilog.Events;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using PerfumexWms.Infrastructure.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +35,30 @@ builder.Host.UseSerilog((context, configuration) => configuration
         outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {CorrelationId} {SourceContext} {Message:lj}{NewLine}{Exception}"));
 
 builder.Services.AddControllers();
+var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
+var jwtIssuer = jwtSection["Issuer"] ?? "perfumex-wms-dev";
+var jwtAudience = jwtSection["Audience"] ?? "perfumex-wms-api";
+var jwtSigningKey = jwtSection["SigningKey"];
+if (string.IsNullOrWhiteSpace(jwtSigningKey) || Encoding.UTF8.GetByteCount(jwtSigningKey) < 32)
+    throw new InvalidOperationException("Configure Authentication:Jwt:SigningKey through a secret/environment variable with at least 32 UTF-8 bytes.");
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.MapInboundClaims = false;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true, ValidIssuer = jwtIssuer,
+        ValidateAudience = true, ValidAudience = jwtAudience,
+        ValidateIssuerSigningKey = true, IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSigningKey)),
+        ValidateLifetime = true, ClockSkew = TimeSpan.FromSeconds(30),
+        NameClaimType = "sub", RoleClaimType = JwtClaimNames.Role,
+    };
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
 
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {
@@ -84,6 +112,8 @@ app.UseMiddleware<RequestMetricsMiddleware>();
 app.UseRequestLocalization();
 app.UseSerilogRequestLogging();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Configuration.GetValue("Swagger:Enabled", true))
 {

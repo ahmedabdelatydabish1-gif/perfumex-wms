@@ -211,6 +211,16 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                 b.Property<DateTime>("CreatedAt").HasColumnType("datetime2"); b.Property<string>("CreatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)"); b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2"); b.Property<string>("UpdatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)"); b.Property<bool>("IsDeleted").HasColumnType("bit"); b.Property<byte[]>("RowVersion").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("rowversion");
                 b.HasKey("Id"); b.HasIndex("UserId").IsUnique(); b.HasIndex("DefaultCompanyId"); b.HasIndex("DefaultCompanyId","DefaultBranchId"); b.HasIndex("DefaultCompanyId","DefaultWarehouseId"); b.ToTable("UserDefaults", (string)null);
             });
+            modelBuilder.Entity("PerfumexWms.Domain.Identity.RefreshToken", b =>
+            {
+                b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier"); b.Property<Guid>("UserId").HasColumnType("uniqueidentifier"); b.Property<Guid>("FamilyId").HasColumnType("uniqueidentifier"); b.Property<string>("TokenHash").IsRequired().HasMaxLength(64).HasColumnType("nvarchar(64)"); b.Property<DateTime>("ExpiresAtUtc").HasColumnType("datetime2"); b.Property<DateTime?>("RevokedAtUtc").HasColumnType("datetime2"); b.Property<string>("ReplacedByTokenHash").HasMaxLength(64).HasColumnType("nvarchar(64)");
+                b.Property<DateTime>("CreatedAt").HasColumnType("datetime2"); b.Property<string>("CreatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)"); b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2"); b.Property<string>("UpdatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)"); b.Property<bool>("IsDeleted").HasColumnType("bit"); b.Property<byte[]>("RowVersion").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("rowversion");
+                b.HasKey("Id"); b.HasIndex("TokenHash").IsUnique(); b.HasIndex("UserId","FamilyId"); b.ToTable("RefreshTokens", (string)null);
+            });
+            modelBuilder.Entity("PerfumexWms.Domain.Identity.RefreshToken", b =>
+            {
+                b.HasOne("PerfumexWms.Domain.Identity.User", "User").WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Restrict).IsRequired(); b.Navigation("User");
+            });
             modelBuilder.Entity("PerfumexWms.Domain.Identity.Role", b =>
             {
                 b.Property<string>("Code").IsRequired().HasMaxLength(50).HasColumnType("nvarchar(50)");

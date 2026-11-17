@@ -9,6 +9,14 @@ public enum PasswordLoginResult { Authenticated, InvalidCredentials, LockedOut }
 /// <summary>Verifies local credentials and persists failed-attempt lockout state.</summary>
 public sealed class PasswordLoginService(AppDbContext db, PasswordSecurityService passwords, IOptions<PasswordSecurityOptions> options)
 {
+    public async Task<Guid?> FindAuthenticatedUserIdAsync(string userNameOrEmail, string password, CancellationToken cancellationToken = default)
+    {
+        var result = await VerifyAsync(userNameOrEmail, password, cancellationToken);
+        if (result != PasswordLoginResult.Authenticated) return null;
+        return await db.Users.Where(x => x.IsActive && (x.UserName == userNameOrEmail || x.Email == userNameOrEmail))
+            .Select(x => (Guid?)x.Id).SingleOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<PasswordLoginResult> VerifyAsync(string userNameOrEmail, string password, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(userNameOrEmail) || password is null) return PasswordLoginResult.InvalidCredentials;
