@@ -1,3 +1,4 @@
+using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.MasterData;
 using PerfumexWms.Infrastructure.Services;
 using PerfumexWms.Application.Reference;
@@ -91,6 +92,16 @@ public static class DependencyInjection
         services.AddScoped<IQuickCreator<QuickCreateBrandRequest>, BrandQuickCreator>();
         services.AddScoped<IUomConversionService, UomConversionService>();
         services.AddScoped<IStockMovementCheckService, StockMovementCheckService>();
+
+        // Inventory Core Services (Phase 7)
+        services.AddScoped<IStockPostingService, StockPostingService>();
+        services.AddScoped<IBatchService, BatchService>();
+        services.AddScoped<IBatchCodeParser, BatchCodeParser>();
+        services.AddScoped<ISerialService, SerialService>();
+        services.AddScoped<IExpiryAndAgingService, ExpiryAndAgingService>();
+        services.AddScoped<IPackagingUnitService, PackagingUnitService>();
+        services.AddScoped<IReplenishmentEngine, ReplenishmentEngine>();
+        services.AddScoped<IStockStatusService, StockStatusService>();
 
         services.AddScoped<IQuickCreator<QuickCreateWarehouseRequest>, WarehouseQuickCreator>();
         services.AddScoped<IQuickCreator<QuickCreateManufacturerRequest>, ManufacturerQuickCreator>();

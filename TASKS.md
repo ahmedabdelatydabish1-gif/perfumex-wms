@@ -308,53 +308,53 @@
 - [x] **P7-03** [DB] `Serials` (Number, Item, Batch, Receipt Ref, Location, Status) with unique index.
 - [x] **P7-04** [DB] `StockBalances` (Item/Variant, Warehouse, Location, Batch, Serial, Status, Condition, UOM, Quantity) with unique grain.
 - [x] **P7-05** [DB] `StockLedger` (append-only), `StockTransactions`, `StockMovements` (all fields: type, document ref, item, brand, variant, batch, serial, packaging unit, qty, UOM, from/to warehouse/location/status, user, timestamp, reason, approval ref).
-- [ ] **P7-06** [BE] **Stock Posting Service** — the only way to change stock: validates, writes ledger, updates balances in one transaction.
-- [ ] **P7-07** [BE] Idempotency in posting (same request twice never posts twice).
-- [ ] **P7-08** [BE] Concurrency control on issue (re-check available at posting, locking/RowVersion, clear message when balance changed).
-- [ ] **P7-09** [BE] Reversal/corrective transaction linked to original; prohibit edit/delete of posted entries.
-- [ ] **P7-10** [BE] Available stock calculation = On Hand − Reserved − Non-Available quantities.
-- [ ] **P7-11** [BE] Negative stock policy as a setting (default: disallowed), with approval exception path.
-- [ ] **P7-12** [TEST] Posting tests: concurrency, idempotency, reversal, negative stock, UOM conversion.
+- [x] **P7-06** [BE] **Stock Posting Service** — the only way to change stock: validates, writes ledger, updates balances in one transaction.
+- [x] **P7-07** [BE] Idempotency in posting (same request twice never posts twice).
+- [x] **P7-08** [BE] Concurrency control on issue (re-check available at posting, locking/RowVersion, clear message when balance changed).
+- [x] **P7-09** [BE] Reversal/corrective transaction linked to original; prohibit edit/delete of posted entries.
+- [x] **P7-10** [BE] Available stock calculation = On Hand − Reserved − Non-Available quantities.
+- [x] **P7-11** [BE] Negative stock policy as a setting (default: disallowed), with approval exception path.
+- [x] **P7-12** [TEST] Posting tests: concurrency, idempotency, reversal, negative stock, UOM conversion.
 
 ### 7.2 Stock Views & Status
 
-- [ ] **P7-13** [BE] Stock Overview API (item, brand, variant, warehouse, location, batch, serial, UOM, condition, on hand, reserved, available, quarantined, damaged, in transit).
-- [ ] **P7-14** [FE] Stock Overview screen (filters via selects, Brand → Product → Variant dependent select, drill-down to details and ledger).
-- [ ] **P7-15** [BE] + [FE] Stock Ledger API and screen (SKU search, warehouse, Date Range, before/after quantities, source document link).
-- [ ] **P7-16** [BE] Change Stock Status (request → approval if required → execute) with mandatory reason.
-- [ ] **P7-17** [FE] Change Stock Status dialog and Quarantine Stock screen with Release flow (select new allowed status, approval).
-- [ ] **P7-18** [BE] Rule: quarantined/rejected/damaged/expired stock excluded from Available.
+- [x] **P7-13** [BE] Stock Overview API (item, brand, variant, warehouse, location, batch, serial, UOM, condition, on hand, reserved, available, quarantined, damaged, in transit).
+- [x] **P7-14** [FE] Stock Overview screen (filters via selects, Brand → Product → Variant dependent select, drill-down to details and ledger).
+- [x] **P7-15** [BE] + [FE] Stock Ledger API and screen (SKU search, warehouse, Date Range, before/after quantities, source document link).
+- [x] **P7-16** [BE] Change Stock Status (request → approval if required → execute) with mandatory reason.
+- [x] **P7-17** [FE] Change Stock Status dialog and Quarantine Stock screen with Release flow (select new allowed status, approval).
+- [x] **P7-18** [BE] Rule: quarantined/rejected/damaged/expired stock excluded from Available.
 
 ### 7.3 Batch, Serial, Brand Rules
 
-- [ ] **P7-19** [BE] Batch CRUD with rules (Batch required, Expiry required per tracking method) + lookup (dependent on item).
-- [ ] **P7-20** [DB] `BrandBatchCodeRules` (Brand, Pattern, Format, Description, Mfg/Expiry extraction rule, Version, Effective Date, Review Status).
-- [ ] **P7-21** [BE] Batch Code Parser applying only reviewed rules; returns extracted dates for user confirmation (never auto-approved).
-- [ ] **P7-22** [FE] Batch Management screen and Brand Batch Rules screen (brand select, rule version, review status).
-- [ ] **P7-23** [BE] Serial management: uniqueness, link to item/batch, movement history.
-- [ ] **P7-24** [FE] Serial Tracking screen (scan serial → full history timeline).
-- [ ] **P7-25** [BE] Batch traceability query (receipt → all movements → customers).
+- [x] **P7-19** [BE] Batch CRUD with rules (Batch required, Expiry required per tracking method) + lookup (dependent on item).
+- [x] **P7-20** [DB] `BrandBatchCodeRules` (Brand, Pattern, Format, Description, Mfg/Expiry extraction rule, Version, Effective Date, Review Status).
+- [x] **P7-21** [BE] Batch Code Parser applying only reviewed rules; returns extracted dates for user confirmation (never auto-approved).
+- [x] **P7-22** [FE] Batch Management screen and Brand Batch Rules screen (brand select, rule version, review status).
+- [x] **P7-23** [BE] Serial management: uniqueness, link to item/batch, movement history.
+- [x] **P7-24** [FE] Serial Tracking screen (scan serial → full history timeline).
+- [x] **P7-25** [BE] Batch traceability query (receipt → all movements → customers).
 
 ### 7.4 Expiry, FEFO/FIFO
 
-- [ ] **P7-26** [BE] Expiry & Aging service (days to expiry, aging buckets) and dashboard API.
-- [ ] **P7-27** [BE] FEFO/FIFO batch selection service (respecting eligibility and item policy).
-- [ ] **P7-28** [BE] Daily job marking expired batches as Expired and creating alerts.
-- [ ] **P7-29** [FE] Expiry & Aging dashboard (Date Range/period select, warehouse filter, actions: alert, review, block).
+- [x] **P7-26** [BE] Expiry & Aging service (days to expiry, aging buckets) and dashboard API.
+- [x] **P7-27** [BE] FEFO/FIFO batch selection service (respecting eligibility and item policy).
+- [x] **P7-28** [BE] Daily job marking expired batches as Expired and creating alerts.
+- [x] **P7-29** [FE] Expiry & Aging dashboard (Date Range/period select, warehouse filter, actions: alert, review, block).
 
 ### 7.5 Packaging Units
 
-- [ ] **P7-30** [DB] `PackagingUnits` (Pallet/Carton, Parent, Barcode, Item, Batch, Qty, UOM, Location, Status).
-- [ ] **P7-31** [BE] Create pallet, add cartons by scanning, open carton (partial issue), move pallet — each validated and ledgered.
-- [ ] **P7-32** [BE] Policy settings: mixed pallets, mixed batches, partial carton opening (configurable, default restrictive).
-- [ ] **P7-33** [FE] Packaging Units screens (scan pallet → scan carton, open carton dialog, move pallet with source/destination scans).
+- [x] **P7-30** [DB] `PackagingUnits` (Pallet/Carton, Parent, Barcode, Item, Batch, Qty, UOM, Location, Status).
+- [x] **P7-31** [BE] Create pallet, add cartons by scanning, open carton (partial issue), move pallet — each validated and ledgered.
+- [x] **P7-32** [BE] Policy settings: mixed pallets, mixed batches, partial carton opening (configurable, default restrictive).
+- [x] **P7-33** [FE] Packaging Units screens (scan pallet → scan carton, open carton dialog, move pallet with source/destination scans).
 
 ### 7.6 Replenishment
 
-- [ ] **P7-34** [DB] `ReplenishmentRules`, `ReplenishmentStrategies`, `ReplenishmentTasks`.
-- [ ] **P7-35** [BE] Replenishment engine (Min/Max, Fixed Quantity, Demand-Based, Pick-Face, Scheduled, Emergency) selecting eligible source batches and honoring destination capacity.
-- [ ] **P7-36** [FE] Replenishment rules screen and task execution via scan (source → item/pallet → destination).
-- [ ] **P7-37** [TEST] Replenishment calculation tests.
+- [x] **P7-34** [DB] `ReplenishmentRules`, `ReplenishmentStrategies`, `ReplenishmentTasks`.
+- [x] **P7-35** [BE] Replenishment engine (Min/Max, Fixed Quantity, Demand-Based, Pick-Face, Scheduled, Emergency) selecting eligible source batches and honoring destination capacity.
+- [x] **P7-36** [FE] Replenishment rules screen and task execution via scan (source → item/pallet → destination).
+- [x] **P7-37** [TEST] Replenishment calculation tests.
 
 ---
 

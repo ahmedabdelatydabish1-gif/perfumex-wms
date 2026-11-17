@@ -387,3 +387,289 @@ public sealed class StockLedgerConfiguration : IEntityTypeConfiguration<StockLed
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public sealed class BrandBatchCodeRuleConfiguration : IEntityTypeConfiguration<BrandBatchCodeRule>
+{
+    public void Configure(EntityTypeBuilder<BrandBatchCodeRule> builder)
+    {
+        builder.ToTable("BrandBatchCodeRules");
+        builder.HasKey(r => r.Id);
+        builder.Property(r => r.Pattern).HasMaxLength(200).IsRequired();
+        builder.Property(r => r.Format).HasMaxLength(200).IsRequired();
+        builder.Property(r => r.Description).HasMaxLength(500);
+        builder.Property(r => r.MfgExtractionRule).HasMaxLength(200);
+        builder.Property(r => r.ExpiryExtractionRule).HasMaxLength(200);
+        builder.Property(r => r.Version).HasMaxLength(50).IsRequired().HasDefaultValue("1.0");
+        builder.Property(r => r.ReviewStatus).HasMaxLength(50).IsRequired().HasDefaultValue("Draft");
+        builder.Property(r => r.ReviewedBy).HasMaxLength(100);
+        builder.Property(r => r.Notes).HasMaxLength(1000);
+
+        builder.HasIndex(r => new { r.BrandId, r.Version }).IsUnique();
+        builder.HasIndex(r => r.ReviewStatus);
+
+        builder.HasOne(r => r.Brand)
+            .WithMany()
+            .HasForeignKey(r => r.BrandId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class PackagingUnitConfiguration : IEntityTypeConfiguration<PackagingUnit>
+{
+    public void Configure(EntityTypeBuilder<PackagingUnit> builder)
+    {
+        builder.ToTable("PackagingUnits");
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.Type).HasMaxLength(50).IsRequired();
+        builder.Property(p => p.Barcode).HasMaxLength(100).IsRequired();
+        builder.Property(p => p.Quantity).HasPrecision(18, 4).IsRequired();
+        builder.Property(p => p.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Intact");
+        builder.Property(p => p.OpenedByUserId).HasMaxLength(100);
+        builder.Property(p => p.Notes).HasMaxLength(1000);
+
+        builder.HasIndex(p => p.Barcode).IsUnique();
+        builder.HasIndex(p => p.WarehouseId);
+        builder.HasIndex(p => p.LocationId);
+        builder.HasIndex(p => p.ParentId);
+
+        builder.HasOne(p => p.Parent)
+            .WithMany(p => p.ChildUnits)
+            .HasForeignKey(p => p.ParentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.Item)
+            .WithMany()
+            .HasForeignKey(p => p.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.ProductVariant)
+            .WithMany()
+            .HasForeignKey(p => p.ProductVariantId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.Batch)
+            .WithMany()
+            .HasForeignKey(p => p.BatchId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.Uom)
+            .WithMany()
+            .HasForeignKey(p => p.UomId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.Warehouse)
+            .WithMany()
+            .HasForeignKey(p => p.WarehouseId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(p => p.Location)
+            .WithMany()
+            .HasForeignKey(p => p.LocationId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class PackagingPolicySettingConfiguration : IEntityTypeConfiguration<PackagingPolicySetting>
+{
+    public void Configure(EntityTypeBuilder<PackagingPolicySetting> builder)
+    {
+        builder.ToTable("PackagingPolicySettings");
+        builder.HasKey(s => s.Id);
+        builder.Property(s => s.Notes).HasMaxLength(1000);
+
+        builder.HasIndex(s => s.WarehouseId).IsUnique();
+
+        builder.HasOne(s => s.Warehouse)
+            .WithMany()
+            .HasForeignKey(s => s.WarehouseId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class ReplenishmentRuleConfiguration : IEntityTypeConfiguration<ReplenishmentRule>
+{
+    public void Configure(EntityTypeBuilder<ReplenishmentRule> builder)
+    {
+        builder.ToTable("ReplenishmentRules");
+        builder.HasKey(r => r.Id);
+        builder.Property(r => r.Strategy).HasMaxLength(50).IsRequired();
+        builder.Property(r => r.MinQuantity).HasPrecision(18, 4).IsRequired();
+        builder.Property(r => r.MaxQuantity).HasPrecision(18, 4).IsRequired();
+        builder.Property(r => r.ReplenishQuantity).HasPrecision(18, 4).IsRequired();
+        builder.Property(r => r.Notes).HasMaxLength(1000);
+
+        builder.HasIndex(r => new { r.WarehouseId, r.DestinationLocationId, r.ItemId, r.ProductVariantId });
+        builder.HasIndex(r => r.IsActive);
+
+        builder.HasOne(r => r.Warehouse)
+            .WithMany()
+            .HasForeignKey(r => r.WarehouseId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.DestinationLocation)
+            .WithMany()
+            .HasForeignKey(r => r.DestinationLocationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.Item)
+            .WithMany()
+            .HasForeignKey(r => r.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.ProductVariant)
+            .WithMany()
+            .HasForeignKey(r => r.ProductVariantId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.SourceZone)
+            .WithMany()
+            .HasForeignKey(r => r.SourceZoneId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.SourceLocation)
+            .WithMany()
+            .HasForeignKey(r => r.SourceLocationId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class ReplenishmentTaskConfiguration : IEntityTypeConfiguration<ReplenishmentTask>
+{
+    public void Configure(EntityTypeBuilder<ReplenishmentTask> builder)
+    {
+        builder.ToTable("ReplenishmentTasks");
+        builder.HasKey(t => t.Id);
+        builder.Property(t => t.TaskNumber).HasMaxLength(100).IsRequired();
+        builder.Property(t => t.Strategy).HasMaxLength(50).IsRequired();
+        builder.Property(t => t.RequestedQuantity).HasPrecision(18, 4).IsRequired();
+        builder.Property(t => t.CompletedQuantity).HasPrecision(18, 4).HasDefaultValue(0);
+        builder.Property(t => t.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Pending");
+        builder.Property(t => t.AssignedToUserId).HasMaxLength(100);
+        builder.Property(t => t.Notes).HasMaxLength(1000);
+
+        builder.HasIndex(t => t.TaskNumber).IsUnique();
+        builder.HasIndex(t => new { t.WarehouseId, t.Status });
+        builder.HasIndex(t => t.Priority);
+
+        builder.HasOne(t => t.Rule)
+            .WithMany()
+            .HasForeignKey(t => t.RuleId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.Warehouse)
+            .WithMany()
+            .HasForeignKey(t => t.WarehouseId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.SourceLocation)
+            .WithMany()
+            .HasForeignKey(t => t.SourceLocationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.DestinationLocation)
+            .WithMany()
+            .HasForeignKey(t => t.DestinationLocationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.Item)
+            .WithMany()
+            .HasForeignKey(t => t.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.ProductVariant)
+            .WithMany()
+            .HasForeignKey(t => t.ProductVariantId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.Batch)
+            .WithMany()
+            .HasForeignKey(t => t.BatchId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.PackagingUnit)
+            .WithMany()
+            .HasForeignKey(t => t.PackagingUnitId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.Uom)
+            .WithMany()
+            .HasForeignKey(t => t.UomId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class StockStatusChangeRequestConfiguration : IEntityTypeConfiguration<StockStatusChangeRequest>
+{
+    public void Configure(EntityTypeBuilder<StockStatusChangeRequest> builder)
+    {
+        builder.ToTable("StockStatusChangeRequests");
+        builder.HasKey(r => r.Id);
+        builder.Property(r => r.Quantity).HasPrecision(18, 4).IsRequired();
+        builder.Property(r => r.Reason).HasMaxLength(500).IsRequired();
+        builder.Property(r => r.ApprovalStatus).HasMaxLength(50).IsRequired().HasDefaultValue("Pending");
+        builder.Property(r => r.RequestedBy).HasMaxLength(100);
+        builder.Property(r => r.ApprovedBy).HasMaxLength(100);
+        builder.Property(r => r.RejectionReason).HasMaxLength(500);
+        builder.Property(r => r.Notes).HasMaxLength(1000);
+
+        builder.HasIndex(r => new { r.WarehouseId, r.ApprovalStatus });
+        builder.HasIndex(r => r.RequestedAt);
+
+        builder.HasOne(r => r.StockBalance)
+            .WithMany()
+            .HasForeignKey(r => r.StockBalanceId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.Item)
+            .WithMany()
+            .HasForeignKey(r => r.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.Warehouse)
+            .WithMany()
+            .HasForeignKey(r => r.WarehouseId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.Location)
+            .WithMany()
+            .HasForeignKey(r => r.LocationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.Batch)
+            .WithMany()
+            .HasForeignKey(r => r.BatchId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.Serial)
+            .WithMany()
+            .HasForeignKey(r => r.SerialId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.FromStockStatus)
+            .WithMany()
+            .HasForeignKey(r => r.FromStockStatusId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(r => r.ToStockStatus)
+            .WithMany()
+            .HasForeignKey(r => r.ToStockStatusId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class StockPolicySettingConfiguration : IEntityTypeConfiguration<StockPolicySetting>
+{
+    public void Configure(EntityTypeBuilder<StockPolicySetting> builder)
+    {
+        builder.ToTable("StockPolicySettings");
+        builder.HasKey(s => s.Id);
+        builder.Property(s => s.Notes).HasMaxLength(1000);
+
+        builder.HasIndex(s => s.WarehouseId).IsUnique();
+
+        builder.HasOne(s => s.Warehouse)
+            .WithMany()
+            .HasForeignKey(s => s.WarehouseId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}

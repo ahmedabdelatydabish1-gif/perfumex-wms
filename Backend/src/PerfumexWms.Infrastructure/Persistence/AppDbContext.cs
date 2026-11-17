@@ -84,6 +84,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     public DbSet<StockLedger> StockLedgers => Set<StockLedger>();
+    public DbSet<BrandBatchCodeRule> BrandBatchCodeRules => Set<BrandBatchCodeRule>();
+    public DbSet<PackagingUnit> PackagingUnits => Set<PackagingUnit>();
+    public DbSet<PackagingPolicySetting> PackagingPolicySettings => Set<PackagingPolicySetting>();
+    public DbSet<ReplenishmentRule> ReplenishmentRules => Set<ReplenishmentRule>();
+    public DbSet<ReplenishmentTask> ReplenishmentTasks => Set<ReplenishmentTask>();
+    public DbSet<StockStatusChangeRequest> StockStatusChangeRequests => Set<StockStatusChangeRequest>();
+    public DbSet<StockPolicySetting> StockPolicySettings => Set<StockPolicySetting>();
 
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<Aisle> Aisles => Set<Aisle>();
