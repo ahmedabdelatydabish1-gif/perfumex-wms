@@ -113,8 +113,38 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Companies.Company", b =>
                 {
                     b.Navigation("Branches");
+                    b.Navigation("Warehouses");
+                });
+            modelBuilder.Entity("PerfumexWms.Domain.Companies.Branch", b =>
+                {
+                    b.Navigation("Warehouses");
                 });
 
+            modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Warehouse", b =>
+            {
+                b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier");
+                b.Property<Guid>("CompanyId").HasColumnType("uniqueidentifier");
+                b.Property<Guid>("BranchId").HasColumnType("uniqueidentifier");
+                b.Property<string>("Code").IsRequired().HasMaxLength(50).HasColumnType("nvarchar(50)");
+                b.Property<string>("Name").IsRequired().HasMaxLength(200).HasColumnType("nvarchar(200)");
+                b.Property<string>("Type").IsRequired().HasMaxLength(50).HasColumnType("nvarchar(50)");
+                b.Property<string>("Address").HasMaxLength(1000).HasColumnType("nvarchar(1000)");
+                b.Property<Guid?>("ManagerUserId").HasColumnType("uniqueidentifier");
+                b.Property<decimal?>("Capacity").HasPrecision(18, 3).HasColumnType("decimal(18,3)");
+                b.Property<bool>("IsActive").ValueGeneratedOnAdd().HasDefaultValue(true).HasColumnType("bit");
+                b.Property<DateTime>("CreatedAt").HasColumnType("datetime2");
+                b.Property<string>("CreatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)");
+                b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2");
+                b.Property<string>("UpdatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)");
+                b.Property<bool>("IsDeleted").HasColumnType("bit");
+                b.Property<byte[]>("RowVersion").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("rowversion");
+                b.HasKey("Id");
+                b.HasAlternateKey("CompanyId", "Id");
+                b.HasIndex("CompanyId", "Code").IsUnique();
+                b.HasIndex("CompanyId", "BranchId");
+                b.HasIndex("ManagerUserId");
+                b.ToTable("Warehouses", (string)null);
+            });
             modelBuilder.Entity("PerfumexWms.Domain.Identity.User", b =>
             {
                 b.Property<DateTime>("CreatedAt").HasColumnType("datetime2");
@@ -132,6 +162,13 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                 b.HasIndex("UserName").IsUnique();
                 b.HasIndex("Email").IsUnique();
                 b.ToTable("Users", (string)null);
+            });
+            modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Warehouse", b =>
+            {
+                b.HasOne("PerfumexWms.Domain.Companies.Company", "Company").WithMany("Warehouses").HasForeignKey("CompanyId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                b.HasOne("PerfumexWms.Domain.Companies.Branch", "Branch").WithMany("Warehouses").HasForeignKey("CompanyId", "BranchId").HasPrincipalKey("CompanyId", "Id").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                b.HasOne("PerfumexWms.Domain.Identity.User", "Manager").WithMany().HasForeignKey("ManagerUserId").OnDelete(DeleteBehavior.Restrict);
+                b.Navigation("Company"); b.Navigation("Branch"); b.Navigation("Manager");
             });
             modelBuilder.Entity("PerfumexWms.Domain.Identity.Role", b =>
             {

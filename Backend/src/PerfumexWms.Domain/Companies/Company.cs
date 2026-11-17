@@ -49,4 +49,5 @@ public sealed class Company : BaseEntity
     public bool IsActive { get; private set; } = true;
 
     public ICollection<Branch> Branches { get; private set; } = new List<Branch>();
+    public ICollection<PerfumexWms.Domain.Warehouses.Warehouse> Warehouses { get; private set; } = new List<PerfumexWms.Domain.Warehouses.Warehouse>();
 }

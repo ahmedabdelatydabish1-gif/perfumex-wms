@@ -36,4 +36,5 @@ public sealed class Branch : BaseEntity, ICompanyScoped
     public string? ContactEmail { get; private set; }
     public string? ContactPhone { get; private set; }
     public bool IsActive { get; private set; } = true;
+    public ICollection<PerfumexWms.Domain.Warehouses.Warehouse> Warehouses { get; private set; } = new List<PerfumexWms.Domain.Warehouses.Warehouse>();
 }
