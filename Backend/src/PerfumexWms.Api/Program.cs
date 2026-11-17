@@ -103,6 +103,9 @@ builder.Services.AddSwaggerGen(options =>
         Version = "v1",
         Description = "Warehouse management for perfumes and related B2B products.",
     });
+    options.CustomSchemaIds(type => type.FullName?.Replace('+', '.') ?? type.Name);
+    options.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
+    options.DocInclusionPredicate((docName, apiDesc) => string.IsNullOrEmpty(apiDesc.GroupName) || string.Equals(apiDesc.GroupName, docName, StringComparison.OrdinalIgnoreCase));
 });
 
 builder.Services.AddInfrastructure(builder.Configuration);
