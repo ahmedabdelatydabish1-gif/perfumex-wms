@@ -433,33 +433,33 @@
 - [x] **P11-01** [DB] `SalesOrders`, `SalesOrderLines` (customer, dates, warehouse, item, qty, UOM, priority, batch requirement, min remaining shelf life, shipping instructions).
 - [x] **P11-02** [BE] Sales Order create/import with validation (items, quantities, customer, shelf-life rules); idempotent external reference.
 - [x] **P11-03** [FE] Sales Orders screens (customer select with Quick Add, item lines grid, defaults for warehouse/priority).
-- [x] **P11-04** [DB] `Allocations`, `Reservations`, `ReservationPolicies`, `AllocationRules`.
-- [x] **P11-05** [BE] Allocation engine strategies: FIFO, FEFO, Fixed Location/Zone, Batch-Specific, Serial-Specific, Partial, Full.
-- [x] **P11-06** [BE] Exclude Quarantined/Rejected/Damaged/Expired/Blocked/recalled stock; enforce customer minimum remaining shelf life and product condition sellability.
-- [x] **P11-07** [BE] Reserve, cancel reservation (reason, approval if required), reservation expiry job, competing-order priority policy.
-- [x] **P11-08** [FE] Reservation screen (allocation preview, strategy select, manual batch override with reason).
-- [x] **P11-09** [DB] `Waves`, `WaveOrders`.
-- [x] **P11-10** [BE] Wave planning: choose ready orders, priority, picking method (Single / Batch / Zone / Cluster), assign teams, generate picking tasks.
-- [x] **P11-11** [FE] Wave Planning screen (order multi-select, method radio, assignment).
-- [x] **P11-12** [DB] `PickingTasks`, `PickingLines`, `PickPathRules`, `ShortPickRecords`.
-- [x] **P11-13** [BE] Pick Path Optimization using Zone/Aisle/Rack/Bin sequence rules (no AI), reroute on blocked location.
-- [x] **P11-14** [BE] Picking by scan (location → item/carton/pallet → quantity); Item Mismatch rejection; ledger move to staging.
-- [x] **P11-15** [BE] Short Pick: capture reason, find alternate eligible stock, create Replenishment/Cycle Count/Exception, set Backorder reference, block unverified quantities.
-- [x] **P11-16** [FE] Picking screen (path order list, scan prompts, short pick dialog with reason select).
-- [x] **P11-17** [BE] + [FE] Zone Picking with consolidation area matching.
-- [x] **P11-18** [BE] + [FE] Cluster Picking with a tote/bin per order and verification before packing.
-- [x] **P11-19** [DB] `PackingOrders`, `Packages`, `PackageContents`, `PackageTypes`, `PackageValidationRules`.
-- [x] **P11-20** [BE] Packing: scan items, match quantities/batch/serial, suggest package type from dimensions/weight/fragility, expected vs actual weight tolerance, generate package barcode.
-- [x] **P11-21** [FE] Packing screen (scan loop, package type select, weight input, validation result, print label).
-- [x] **P11-22** [DB] `KittingTemplates`, `KittingComponents`; [BE] Kitting consumption + assembly + kit barcode; blocked when components unavailable.
-- [x] **P11-23** [FE] Kitting screen (template select, component scan checklist).
-- [x] **P11-24** [DB] `Dispatches`, `Shipments`, `ShipmentConsolidations`, `PartialShipmentRecords`.
-- [x] **P11-25** [BE] Shipment consolidation (customer/destination/carrier rules), partial shipment (shipped vs remaining, backorder ref), prevent double shipping.
-- [x] **P11-26** [BE] Dispatch: scan packages, verify completeness, carrier/vehicle/driver, post outbound ledger movement.
-- [x] **P11-27** [BE] + [FE] Loading sessions (scan packages, compare expected vs loaded, block duplicates, close).
-- [x] **P11-28** [DB] `DeliveryConfirmations`; [BE] + [FE] Delivery confirmation (status, received by, proof of delivery attachments, carrier update intake).
-- [x] **P11-29** [FE] Dispatch & Shipping screens (carrier select, vehicle/driver, shipping status timeline).
-- [x] **P11-30** [TEST] Allocation (FEFO, shelf life), short pick, partial shipment, double-ship prevention tests.
+- [ ] **P11-04** [DB] `Allocations`, `Reservations`, `ReservationPolicies`, `AllocationRules`.
+- [ ] **P11-05** [BE] Allocation engine strategies: FIFO, FEFO, Fixed Location/Zone, Batch-Specific, Serial-Specific, Partial, Full.
+- [ ] **P11-06** [BE] Exclude Quarantined/Rejected/Damaged/Expired/Blocked/recalled stock; enforce customer minimum remaining shelf life and product condition sellability.
+- [ ] **P11-07** [BE] Reserve, cancel reservation (reason, approval if required), reservation expiry job, competing-order priority policy.
+- [ ] **P11-08** [FE] Reservation screen (allocation preview, strategy select, manual batch override with reason).
+- [ ] **P11-09** [DB] `Waves`, `WaveOrders`.
+- [ ] **P11-10** [BE] Wave planning: choose ready orders, priority, picking method (Single / Batch / Zone / Cluster), assign teams, generate picking tasks.
+- [ ] **P11-11** [FE] Wave Planning screen (order multi-select, method radio, assignment).
+- [ ] **P11-12** [DB] `PickingTasks`, `PickingLines`, `PickPathRules`, `ShortPickRecords`.
+- [ ] **P11-13** [BE] Pick Path Optimization using Zone/Aisle/Rack/Bin sequence rules (no AI), reroute on blocked location.
+- [ ] **P11-14** [BE] Picking by scan (location → item/carton/pallet → quantity); Item Mismatch rejection; ledger move to staging.
+- [ ] **P11-15** [BE] Short Pick: capture reason, find alternate eligible stock, create Replenishment/Cycle Count/Exception, set Backorder reference, block unverified quantities.
+- [ ] **P11-16** [FE] Picking screen (path order list, scan prompts, short pick dialog with reason select).
+- [ ] **P11-17** [BE] + [FE] Zone Picking with consolidation area matching.
+- [ ] **P11-18** [BE] + [FE] Cluster Picking with a tote/bin per order and verification before packing.
+- [ ] **P11-19** [DB] `PackingOrders`, `Packages`, `PackageContents`, `PackageTypes`, `PackageValidationRules`.
+- [ ] **P11-20** [BE] Packing: scan items, match quantities/batch/serial, suggest package type from dimensions/weight/fragility, expected vs actual weight tolerance, generate package barcode.
+- [ ] **P11-21** [FE] Packing screen (scan loop, package type select, weight input, validation result, print label).
+- [ ] **P11-22** [DB] `KittingTemplates`, `KittingComponents`; [BE] Kitting consumption + assembly + kit barcode; blocked when components unavailable.
+- [ ] **P11-23** [FE] Kitting screen (template select, component scan checklist).
+- [ ] **P11-24** [DB] `Dispatches`, `Shipments`, `ShipmentConsolidations`, `PartialShipmentRecords`.
+- [ ] **P11-25** [BE] Shipment consolidation (customer/destination/carrier rules), partial shipment (shipped vs remaining, backorder ref), prevent double shipping.
+- [ ] **P11-26** [BE] Dispatch: scan packages, verify completeness, carrier/vehicle/driver, post outbound ledger movement.
+- [ ] **P11-27** [BE] + [FE] Loading sessions (scan packages, compare expected vs loaded, block duplicates, close).
+- [ ] **P11-28** [DB] `DeliveryConfirmations`; [BE] + [FE] Delivery confirmation (status, received by, proof of delivery attachments, carrier update intake).
+- [ ] **P11-29** [FE] Dispatch & Shipping screens (carrier select, vehicle/driver, shipping status timeline).
+- [ ] **P11-30** [TEST] Allocation (FEFO, shelf life), short pick, partial shipment, double-ship prevention tests.
 
 ---
 
