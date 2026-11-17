@@ -217,7 +217,7 @@ public sealed class BrandsController(
     }
 
     [HttpPost("{id:guid}/logo"), HasPermission("Brand.Edit")]
-    public async Task<ActionResult<object>> UploadLogo(Guid id, [FromForm] IFormFile? file, CancellationToken cancellationToken)
+    public async Task<ActionResult<object>> UploadLogo(Guid id, IFormFile? file, CancellationToken cancellationToken)
     {
         if (file is null || file.Length == 0)
         {
