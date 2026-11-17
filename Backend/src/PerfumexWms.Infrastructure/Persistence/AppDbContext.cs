@@ -277,6 +277,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<PerfumexWms.Domain.ImportExport.ImportBatch> ImportBatches => Set<PerfumexWms.Domain.ImportExport.ImportBatch>();
     public DbSet<PerfumexWms.Domain.ImportExport.ImportRowError> ImportRowErrors => Set<PerfumexWms.Domain.ImportExport.ImportRowError>();
 
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+        configurationBuilder.Properties<decimal>().HavePrecision(18, 4);
+        configurationBuilder.Properties<decimal?>().HavePrecision(18, 4);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

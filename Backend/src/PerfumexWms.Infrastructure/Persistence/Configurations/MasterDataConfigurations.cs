@@ -204,7 +204,7 @@ public sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(i => i.Brand)
-            .WithMany()
+            .WithMany(b => b.Items)
             .HasForeignKey(i => i.BrandId)
             .OnDelete(DeleteBehavior.SetNull);
 

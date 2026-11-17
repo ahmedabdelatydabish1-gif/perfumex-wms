@@ -38,7 +38,7 @@ public sealed class ZoneConfiguration : IEntityTypeConfiguration<Zone>
         b.Property(x => x.Name).HasMaxLength(200).IsRequired(); b.Property(x => x.Type).HasMaxLength(50).IsRequired();
         b.Property(x => x.TemperatureZone).HasMaxLength(50); b.Property(x => x.Description).HasMaxLength(500);
         b.HasIndex(x => new { x.WarehouseId, x.Code }).IsUnique();
-        b.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.Warehouse).WithMany(x => x.Locations).HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -90,7 +90,7 @@ public sealed class LocationConfiguration : IEntityTypeConfiguration<Location>
         b.Property(x => x.Capacity).HasPrecision(18, 3); b.Property(x => x.MaxWeight).HasPrecision(18, 3); b.Property(x => x.UsedCapacity).HasPrecision(18, 3); b.Property(x => x.UsedWeight).HasPrecision(18, 3);
         b.Property(x => x.MinTemperature).HasPrecision(8, 2); b.Property(x => x.MaxTemperature).HasPrecision(8, 2); b.Property(x => x.MinHumidity).HasPrecision(8, 2); b.Property(x => x.MaxHumidity).HasPrecision(8, 2);
         b.HasIndex(x => new { x.WarehouseId, x.Code }).IsUnique(); b.HasIndex(x => x.Barcode).IsUnique();
-        b.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.Warehouse).WithMany(x => x.Locations).HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Zone).WithMany(x => x.Locations).HasForeignKey(x => x.ZoneId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Aisle).WithMany(x => x.Locations).HasForeignKey(x => x.AisleId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Rack).WithMany(x => x.Locations).HasForeignKey(x => x.RackId).OnDelete(DeleteBehavior.Restrict);
@@ -150,7 +150,7 @@ public sealed class EnvironmentalReadingConfiguration : IEntityTypeConfiguration
 public sealed class WarehouseMapLayoutConfiguration : IEntityTypeConfiguration<WarehouseMapLayout>
 {
     public void Configure(EntityTypeBuilder<WarehouseMapLayout> b)
-    { b.ToTable("WarehouseMapLayouts"); b.HasKey(x => x.Id); b.Property(x => x.Name).HasMaxLength(200).IsRequired(); b.Property(x => x.LayoutJson).HasColumnType("nvarchar(max)").IsRequired(); b.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict); }
+    { b.ToTable("WarehouseMapLayouts"); b.HasKey(x => x.Id); b.Property(x => x.Name).HasMaxLength(200).IsRequired(); b.Property(x => x.LayoutJson).HasColumnType("nvarchar(max)").IsRequired(); b.HasOne(x => x.Warehouse).WithMany(x => x.Locations).HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict); }
 }
 
 public sealed class LocationOccupancySnapshotConfiguration : IEntityTypeConfiguration<LocationOccupancySnapshot>
@@ -162,7 +162,7 @@ public sealed class LocationOccupancySnapshotConfiguration : IEntityTypeConfigur
 public sealed class WarehouseEquipmentConfiguration : IEntityTypeConfiguration<WarehouseEquipment>
 {
     public void Configure(EntityTypeBuilder<WarehouseEquipment> b)
-    { b.ToTable("Equipment"); b.HasKey(x => x.Id); b.Property(x => x.Code).HasMaxLength(50).IsRequired(); b.Property(x => x.Name).HasMaxLength(200).IsRequired(); b.Property(x => x.Type).HasMaxLength(50).IsRequired(); b.Property(x => x.Status).HasMaxLength(30).IsRequired(); b.HasIndex(x => new { x.WarehouseId, x.Code }).IsUnique(); b.HasOne(x => x.Warehouse).WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict); }
+    { b.ToTable("Equipment"); b.HasKey(x => x.Id); b.Property(x => x.Code).HasMaxLength(50).IsRequired(); b.Property(x => x.Name).HasMaxLength(200).IsRequired(); b.Property(x => x.Type).HasMaxLength(50).IsRequired(); b.Property(x => x.Status).HasMaxLength(30).IsRequired(); b.HasIndex(x => new { x.WarehouseId, x.Code }).IsUnique(); b.HasOne(x => x.Warehouse).WithMany(x => x.Locations).HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict); }
 }
 
 public sealed class EquipmentMaintenanceRecordConfiguration : IEntityTypeConfiguration<EquipmentMaintenanceRecord>
