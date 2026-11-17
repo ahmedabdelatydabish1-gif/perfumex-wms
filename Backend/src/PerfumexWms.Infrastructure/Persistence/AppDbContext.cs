@@ -45,6 +45,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<GiftSetDefinition> GiftSetDefinitions => Set<GiftSetDefinition>();
     public DbSet<GiftSetComponent> GiftSetComponents => Set<GiftSetComponent>();
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<SupplierContact> SupplierContacts => Set<SupplierContact>();
+    public DbSet<SupplierDocument> SupplierDocuments => Set<SupplierDocument>();
+    public DbSet<SupplierBrand> SupplierBrands => Set<SupplierBrand>();
+    public DbSet<SupplierItem> SupplierItems => Set<SupplierItem>();
+    public DbSet<SupplierPriceList> SupplierPriceLists => Set<SupplierPriceList>();
+    public DbSet<SupplierPerformanceRecord> SupplierPerformanceRecords => Set<SupplierPerformanceRecord>();
+    public DbSet<Barcode> Barcodes => Set<Barcode>();
+    public DbSet<BarcodeTemplate> BarcodeTemplates => Set<BarcodeTemplate>();
+    public DbSet<BarcodePrintJob> BarcodePrintJobs => Set<BarcodePrintJob>();
+    public DbSet<BarcodePrintHistory> BarcodePrintHistories => Set<BarcodePrintHistory>();
 
 
     /// <summary>

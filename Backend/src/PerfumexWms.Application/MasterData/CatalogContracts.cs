@@ -63,3 +63,79 @@ public sealed record CustomerRequest(string Code, string NameEn, string? NameAr,
     string Type, string? DeliveryPreferences, int MinimumRemainingShelfLifeDays, string Status);
 public sealed record QuickCreateCustomerRequest(string Code, string NameEn, string? NameAr, string? ContactPhone, string? CountryCode, string? City, string? Type, int? MinimumRemainingShelfLifeDays);
 
+
+
+// Phase 4 - Suppliers
+public sealed record SupplierDto(Guid Id, string Code, string NameEn, string? NameAr, string Type,
+    string? Address, string? CountryCode, string? Phone, string? Email, string? TaxNumber,
+    string CurrencyCode, string? PaymentTermsRef, string Status, int ContactsCount, int DocumentsCount);
+
+public sealed record SupplierContactDto(Guid Id, Guid SupplierId, string Name, string? JobTitle,
+    string? Email, string? Phone, bool IsPrimary, string? Notes);
+
+public sealed record SupplierContactRequest(string Name, string? JobTitle, string? Email, string? Phone, bool IsPrimary, string? Notes);
+
+public sealed record SupplierRequest(string Code, string NameEn, string? NameAr, string Type,
+    string? Address, string? CountryCode, string? Phone, string? Email, string? TaxNumber,
+    string CurrencyCode, string? PaymentTermsRef, string Status,
+    List<SupplierContactRequest>? Contacts, List<Guid>? BrandIds);
+
+public sealed record QuickCreateSupplierRequest(string Code, string NameEn, string? NameAr,
+    string? Type, string? CountryCode, string? Phone, string? TaxNumber, string? CurrencyCode);
+
+public sealed record SupplierDocumentDto(Guid Id, Guid SupplierId, string Type, string DocumentNumber,
+    DateTime? IssueDate, DateTime? ExpiryDate, string? AttachmentUrl, string ReviewStatus,
+    string? ReviewedBy, DateTime? ReviewedAt, string? RejectionReason, int Version, bool IsActive);
+
+public sealed record SupplierDocumentRequest(string Type, string DocumentNumber, DateTime? IssueDate,
+    DateTime? ExpiryDate, string? AttachmentUrl);
+
+public sealed record SupplierDocumentReviewRequest(string Action, string? Reason);
+
+public sealed record SupplierBrandDto(Guid Id, Guid SupplierId, Guid BrandId, string BrandName, string RelationshipType, bool IsActive);
+
+public sealed record SupplierItemDto(Guid Id, Guid SupplierId, Guid ItemId, string ItemSku, string ItemName,
+    string? BrandName, string SupplierItemCode, decimal PriceReference, string CurrencyCode, decimal Moq, int LeadTimeDays, string Status);
+
+public sealed record SupplierItemRequest(Guid ItemId, string SupplierItemCode, decimal PriceReference, string CurrencyCode, decimal Moq, int LeadTimeDays, string Status);
+
+public sealed record SupplierPerformanceDto(Guid Id, Guid SupplierId, int PeriodYear, int PeriodMonth,
+    int TotalOrders, decimal OnTimeDeliveryRate, decimal QcPassRate, decimal ReceivingAccuracyRate, DateTime CalculatedAtUtc);
+
+// Phase 5 - Barcodes
+public sealed record BarcodeDto(Guid Id, string Value, string Type, string LinkedEntityType,
+    Guid LinkedEntityId, string LinkedEntityName, string Source, string Status, string? Notes, DateTime CreatedAt);
+
+public sealed record RegisterBarcodeRequest(string Value, string Type, string LinkedEntityType,
+    Guid LinkedEntityId, string Source, string? Notes);
+
+public sealed record GenerateBarcodeRequest(string Type, string LinkedEntityType, Guid LinkedEntityId,
+    string Source, string? Prefix);
+
+public sealed record BarcodeResolveRequest(string Value);
+
+public sealed record BarcodeResolveDto(string Value, string EntityType, Guid EntityId, string Sku,
+    string Name, string? Brand, string? Size, string? Concentration, string? LocationCode,
+    string? BatchNumber, string? SerialNumber, string Status);
+
+public sealed record ScanValidationRequest(string Value, string ExpectedType, string? WorkflowStep, Guid? DocumentId);
+
+public sealed record ScanValidationResultDto(bool IsValid, string? Message, string EntityType,
+    Guid EntityId, string Sku, string Name, DateTime ScannedAtUtc, string ScannedByUser);
+
+public sealed record BarcodeTemplateDto(Guid Id, string Code, string Name, string EntityType,
+    string TemplateType, string LayoutDefinition, string SupportedFields, int DefaultWidthMm, int DefaultHeightMm, bool IsActive);
+
+public sealed record BarcodeTemplateRequest(string Code, string Name, string EntityType,
+    string TemplateType, string LayoutDefinition, string SupportedFields, int DefaultWidthMm, int DefaultHeightMm, bool IsActive);
+
+public sealed record RenderLabelRequest(Guid? TemplateId, string Sku, string Name, string? Brand,
+    string? Size, string? Batch, DateTime? Expiry, string? Serial, string? Location, string BarcodeValue, string Format = "ZPL");
+
+public sealed record RenderLabelDto(string Format, string Content, string? PreviewDataUri);
+
+public sealed record PrintBarcodeRequest(Guid TemplateId, string EntityType, Guid EntityId,
+    int Copies, string? PrinterName, string BarcodeValue, bool IsReprint = false, string? Reason = null);
+
+public sealed record BarcodePrintHistoryDto(Guid Id, string BarcodeValue, string EntityType,
+    Guid EntityId, Guid? TemplateId, string PrintedBy, DateTime PrintedAt, bool IsReprint, string? Reason);

@@ -239,35 +239,35 @@
 
 ## Phase 4 — Suppliers
 
-- [ ] **P4-01** [DB] `Suppliers` (Code, Names AR/EN, Type, Address, Country, Phone, Email, Tax Info, Currency, Payment Terms Ref, Status) + `SupplierContacts`.
-- [ ] **P4-02** [BE] Suppliers CRUD with duplicate detection (code, tax number, name), lookup provider, quick-create.
-- [ ] **P4-03** [FE] Suppliers list + wizard (Basic → Contacts → Brands (multi-select) → Documents → Review) with Country/Currency selects.
-- [ ] **P4-04** [DB] `SupplierDocuments` (Type, Number, Issue/Expiry Date, Attachment, Review Status, Reviewed By/Date, Version).
-- [ ] **P4-05** [BE] Upload document, submit for review, Approve/Reject/Pending, version history, block "approved" before review.
-- [ ] **P4-06** [BE] Background job: notify before supplier document expiry (configurable lead days).
-- [ ] **P4-07** [FE] Supplier Documents tab (File Upload, Date Pickers, review actions with reason).
-- [ ] **P4-08** [DB] `SupplierBrands`, `SupplierItems` (Supplier Item Code, Price Reference, Currency, MOQ, Lead Time, Status), `SupplierPriceLists`.
-- [ ] **P4-09** [BE] + [FE] Supplier Product Catalog (item searchable select, brand dependent filtering, reference price).
-- [ ] **P4-10** [DB] `SupplierPerformanceRecords`; [BE] compute On-Time Delivery, QC Pass Rate, receiving accuracy per supplier.
-- [ ] **P4-11** [FE] Supplier Performance tab.
-- [ ] **P4-12** [TEST] Supplier document review & expiry tests.
+- [x] **P4-01** [DB] `Suppliers` (Code, Names AR/EN, Type, Address, Country, Phone, Email, Tax Info, Currency, Payment Terms Ref, Status) + `SupplierContacts`.
+- [x] **P4-02** [BE] Suppliers CRUD with duplicate detection (code, tax number, name), lookup provider, quick-create.
+- [x] **P4-03** [FE] Suppliers list + wizard (Basic → Contacts → Brands (multi-select) → Documents → Review) with Country/Currency selects.
+- [x] **P4-04** [DB] `SupplierDocuments` (Type, Number, Issue/Expiry Date, Attachment, Review Status, Reviewed By/Date, Version).
+- [x] **P4-05** [BE] Upload document, submit for review, Approve/Reject/Pending, version history, block "approved" before review.
+- [x] **P4-06** [BE] Background job: notify before supplier document expiry (configurable lead days).
+- [x] **P4-07** [FE] Supplier Documents tab (File Upload, Date Pickers, review actions with reason).
+- [x] **P4-08** [DB] `SupplierBrands`, `SupplierItems` (Supplier Item Code, Price Reference, Currency, MOQ, Lead Time, Status), `SupplierPriceLists`.
+- [x] **P4-09** [BE] + [FE] Supplier Product Catalog (item searchable select, brand dependent filtering, reference price).
+- [x] **P4-10** [DB] `SupplierPerformanceRecords`; [BE] compute On-Time Delivery, QC Pass Rate, receiving accuracy per supplier.
+- [x] **P4-11** [FE] Supplier Performance tab.
+- [x] **P4-12** [TEST] Supplier document review & expiry tests.
 
 ---
 
 ## Phase 5 — Barcode Management
 
-- [ ] **P5-01** [DB] `Barcodes` (Value, Type, LinkedEntityType/Id, Source, Status, CreatedBy/At), `BarcodeTypes` (Item, Variant, Carton, Pallet/SSCC, Batch, Serial, Location, Package, Shipment).
-- [ ] **P5-02** [BE] Barcode service: register/generate with uniqueness inside scope; reject duplicates with message "Barcode is already linked to another item".
-- [ ] **P5-03** [BE] Format validators: EAN-13 (check digit), UPC, Code128, QR, SSCC.
-- [ ] **P5-04** [BE] Multiple barcodes per item (Manufacturer, Supplier, Internal) and deactivation without deleting history.
-- [ ] **P5-05** [BE] **Barcode Resolve API**: scan value → entity type + data (item/variant/location/batch/serial/pallet/package/shipment).
-- [ ] **P5-06** [BE] Scan validation pipeline: correct type for the step, relation to current document, entity status, item/batch/location checks; records who scanned and when.
-- [ ] **P5-07** [FE] Barcode Management screen (type select, entity searchable select, scan input, status toggle).
-- [ ] **P5-08** [DB] `BarcodeTemplates`, `BarcodePrintJobs`, `BarcodePrintHistory`.
-- [ ] **P5-09** [BE] Label rendering (PDF/ZPL) with fields SKU, Name, Brand, Size, Batch, Expiry, Serial, Location, QR/Barcode.
-- [ ] **P5-10** [FE] Barcode Label Designer (field multi-select, layout preview, templates via Template Picker).
-- [ ] **P5-11** [BE] + [FE] Print and reprint with Print History log.
-- [ ] **P5-12** [TEST] Barcode uniqueness, resolve, and validation tests.
+- [x] **P5-01** [DB] `Barcodes` (Value, Type, LinkedEntityType/Id, Source, Status, CreatedBy/At), `BarcodeTypes` (Item, Variant, Carton, Pallet/SSCC, Batch, Serial, Location, Package, Shipment).
+- [x] **P5-02** [BE] Barcode service: register/generate with uniqueness inside scope; reject duplicates with message "Barcode is already linked to another item".
+- [x] **P5-03** [BE] Format validators: EAN-13 (check digit), UPC, Code128, QR, SSCC.
+- [x] **P5-04** [BE] Multiple barcodes per item (Manufacturer, Supplier, Internal) and deactivation without deleting history.
+- [x] **P5-05** [BE] **Barcode Resolve API**: scan value → entity type + data (item/variant/location/batch/serial/pallet/package/shipment).
+- [x] **P5-06** [BE] Scan validation pipeline: correct type for the step, relation to current document, entity status, item/batch/location checks; records who scanned and when.
+- [x] **P5-07** [FE] Barcode Management screen (type select, entity searchable select, scan input, status toggle).
+- [x] **P5-08** [DB] `BarcodeTemplates`, `BarcodePrintJobs`, `BarcodePrintHistory`.
+- [x] **P5-09** [BE] Label rendering (PDF/ZPL) with fields SKU, Name, Brand, Size, Batch, Expiry, Serial, Location, QR/Barcode.
+- [x] **P5-10** [FE] Barcode Label Designer (field multi-select, layout preview, templates via Template Picker).
+- [x] **P5-11** [BE] + [FE] Print and reprint with Print History log.
+- [x] **P5-12** [TEST] Barcode uniqueness, resolve, and validation tests.
 
 ---
 

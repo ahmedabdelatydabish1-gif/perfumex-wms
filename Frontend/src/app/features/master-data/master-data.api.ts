@@ -676,4 +676,91 @@ export class MasterDataApi {
     return this.http.post<any>(`${this.base}/customers/quick-create`, request);
   }
 
+
+  // Suppliers (Phase 4: P4-02, P4-05, P4-09, P4-10)
+  listSuppliers(params: { search?: string; type?: string; country?: string; status?: string; page?: number; pageSize?: number } = {}): Observable<{ items: any[]; total: number; page: number; pageSize: number }> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") httpParams = httpParams.set(k, String(v)); });
+    return this.http.get<{ items: any[]; total: number; page: number; pageSize: number }>(`${this.base}/suppliers`, { params: httpParams });
+  }
+  getSupplier(id: string): Observable<any> {
+    return this.http.get<any>(`${this.base}/suppliers/${id}`);
+  }
+  createSupplier(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/suppliers`, request);
+  }
+  quickCreateSupplier(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/suppliers/quick-create`, request);
+  }
+  updateSupplier(id: string, request: any): Observable<any> {
+    return this.http.put<any>(`${this.base}/suppliers/${id}`, request);
+  }
+  deactivateSupplier(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/suppliers/${id}`);
+  }
+  getSupplierDocuments(id: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/suppliers/${id}/documents`);
+  }
+  uploadSupplierDocument(id: string, request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/suppliers/${id}/documents`, request);
+  }
+  reviewSupplierDocument(id: string, docId: string, request: { action: string; reason?: string }): Observable<any> {
+    return this.http.post<any>(`${this.base}/suppliers/${id}/documents/${docId}/review`, request);
+  }
+  getExpiringSupplierDocuments(leadDays: number = 30): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/suppliers/documents/expiring`, { params: { leadDays: String(leadDays) } });
+  }
+  getSupplierItems(id: string, params: { brandId?: string; search?: string } = {}): Observable<any[]> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([k, v]) => { if (v) httpParams = httpParams.set(k, v); });
+    return this.http.get<any[]>(`${this.base}/suppliers/${id}/items`, { params: httpParams });
+  }
+  addSupplierItem(id: string, request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/suppliers/${id}/items`, request);
+  }
+  getSupplierPerformance(id: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/suppliers/${id}/performance`);
+  }
+  calculateSupplierPerformance(id: string): Observable<any> {
+    return this.http.post<any>(`${this.base}/suppliers/${id}/performance/calculate`, {});
+  }
+
+  // Barcodes (Phase 5: P5-02, P5-05, P5-06, P5-09, P5-11)
+  listBarcodes(params: { search?: string; type?: string; entityType?: string; entityId?: string; status?: string; page?: number; pageSize?: number } = {}): Observable<{ items: any[]; total: number; page: number; pageSize: number }> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") httpParams = httpParams.set(k, String(v)); });
+    return this.http.get<{ items: any[]; total: number; page: number; pageSize: number }>(`${this.base}/barcodes`, { params: httpParams });
+  }
+  registerBarcode(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/barcodes`, request);
+  }
+  generateBarcode(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/barcodes/generate`, request);
+  }
+  toggleBarcodeStatus(id: string, status: string, reason?: string): Observable<void> {
+    return this.http.put<void>(`${this.base}/barcodes/${id}/status`, { status, reason });
+  }
+  resolveBarcode(value: string): Observable<any> {
+    return this.http.post<any>(`${this.base}/barcodes/resolve`, { value });
+  }
+  validateScan(request: { value: string; expectedType?: string; workflowStep?: string; documentId?: string }): Observable<any> {
+    return this.http.post<any>(`${this.base}/barcodes/validate-scan`, request);
+  }
+  listBarcodeTemplates(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/barcodes/templates`);
+  }
+  createBarcodeTemplate(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/barcodes/templates`, request);
+  }
+  renderBarcodeLabel(request: any): Observable<{ format: string; content: string; previewDataUri: string }> {
+    return this.http.post<any>(`${this.base}/barcodes/render-label`, request);
+  }
+  printBarcode(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/barcodes/print`, request);
+  }
+  getBarcodePrintHistory(barcodeValue?: string): Observable<any[]> {
+    let httpParams = new HttpParams();
+    if (barcodeValue) httpParams = httpParams.set('barcodeValue', barcodeValue);
+    return this.http.get<any[]>(`${this.base}/barcodes/print-history`, { params: httpParams });
+  }
 }

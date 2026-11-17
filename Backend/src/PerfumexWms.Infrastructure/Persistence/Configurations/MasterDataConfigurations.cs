@@ -432,3 +432,210 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
             .OnDelete(DeleteBehavior.SetNull);
     }
 }
+
+
+public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
+{
+    public void Configure(EntityTypeBuilder<Supplier> builder)
+    {
+        builder.ToTable("Suppliers");
+        builder.HasKey(s => s.Id);
+        builder.Property(s => s.Code).HasMaxLength(50).IsRequired();
+        builder.Property(s => s.NameEn).HasMaxLength(200).IsRequired();
+        builder.Property(s => s.NameAr).HasMaxLength(200);
+        builder.Property(s => s.Type).HasMaxLength(50).IsRequired().HasDefaultValue("Distributor");
+        builder.Property(s => s.Address).HasMaxLength(500);
+        builder.Property(s => s.CountryCode).HasMaxLength(2);
+        builder.Property(s => s.Phone).HasMaxLength(50);
+        builder.Property(s => s.Email).HasMaxLength(200);
+        builder.Property(s => s.TaxNumber).HasMaxLength(100);
+        builder.Property(s => s.CurrencyCode).HasMaxLength(3).IsRequired().HasDefaultValue("SAR");
+        builder.Property(s => s.PaymentTermsRef).HasMaxLength(100);
+        builder.Property(s => s.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Active");
+
+        builder.HasIndex(s => s.Code).IsUnique();
+
+        builder.HasOne(s => s.Country)
+            .WithMany()
+            .HasForeignKey(s => s.CountryCode)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasMany(s => s.Contacts)
+            .WithOne(c => c.Supplier)
+            .HasForeignKey(c => c.SupplierId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(s => s.Documents)
+            .WithOne(d => d.Supplier)
+            .HasForeignKey(d => d.SupplierId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(s => s.Brands)
+            .WithOne(b => b.Supplier)
+            .HasForeignKey(b => b.SupplierId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(s => s.Items)
+            .WithOne(i => i.Supplier)
+            .HasForeignKey(i => i.SupplierId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(s => s.PerformanceRecords)
+            .WithOne(p => p.Supplier)
+            .HasForeignKey(p => p.SupplierId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class SupplierContactConfiguration : IEntityTypeConfiguration<SupplierContact>
+{
+    public void Configure(EntityTypeBuilder<SupplierContact> builder)
+    {
+        builder.ToTable("SupplierContacts");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Name).HasMaxLength(100).IsRequired();
+        builder.Property(c => c.JobTitle).HasMaxLength(100);
+        builder.Property(c => c.Email).HasMaxLength(200);
+        builder.Property(c => c.Phone).HasMaxLength(50);
+        builder.Property(c => c.Notes).HasMaxLength(500);
+    }
+}
+
+public sealed class SupplierDocumentConfiguration : IEntityTypeConfiguration<SupplierDocument>
+{
+    public void Configure(EntityTypeBuilder<SupplierDocument> builder)
+    {
+        builder.ToTable("SupplierDocuments");
+        builder.HasKey(d => d.Id);
+        builder.Property(d => d.Type).HasMaxLength(100).IsRequired();
+        builder.Property(d => d.DocumentNumber).HasMaxLength(100).IsRequired();
+        builder.Property(d => d.AttachmentUrl).HasMaxLength(1000);
+        builder.Property(d => d.ReviewStatus).HasMaxLength(50).IsRequired().HasDefaultValue("Pending");
+        builder.Property(d => d.ReviewedBy).HasMaxLength(100);
+        builder.Property(d => d.RejectionReason).HasMaxLength(500);
+        builder.Property(d => d.Version).HasDefaultValue(1);
+    }
+}
+
+public sealed class SupplierBrandConfiguration : IEntityTypeConfiguration<SupplierBrand>
+{
+    public void Configure(EntityTypeBuilder<SupplierBrand> builder)
+    {
+        builder.ToTable("SupplierBrands");
+        builder.HasKey(b => b.Id);
+        builder.Property(b => b.RelationshipType).HasMaxLength(100).IsRequired().HasDefaultValue("AuthorizedDistributor");
+
+        builder.HasOne(b => b.Brand)
+            .WithMany()
+            .HasForeignKey(b => b.BrandId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class SupplierItemConfiguration : IEntityTypeConfiguration<SupplierItem>
+{
+    public void Configure(EntityTypeBuilder<SupplierItem> builder)
+    {
+        builder.ToTable("SupplierItems");
+        builder.HasKey(i => i.Id);
+        builder.Property(i => i.SupplierItemCode).HasMaxLength(100).IsRequired();
+        builder.Property(i => i.PriceReference).HasPrecision(18, 4).IsRequired();
+        builder.Property(i => i.CurrencyCode).HasMaxLength(3).IsRequired().HasDefaultValue("SAR");
+        builder.Property(i => i.Moq).HasPrecision(18, 4).HasDefaultValue(1);
+        builder.Property(i => i.LeadTimeDays).HasDefaultValue(7);
+        builder.Property(i => i.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Active");
+
+        builder.HasOne(i => i.Item)
+            .WithMany()
+            .HasForeignKey(i => i.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class SupplierPriceListConfiguration : IEntityTypeConfiguration<SupplierPriceList>
+{
+    public void Configure(EntityTypeBuilder<SupplierPriceList> builder)
+    {
+        builder.ToTable("SupplierPriceLists");
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.Name).HasMaxLength(200).IsRequired();
+        builder.Property(p => p.CurrencyCode).HasMaxLength(3).IsRequired().HasDefaultValue("SAR");
+        builder.Property(p => p.Notes).HasMaxLength(500);
+    }
+}
+
+public sealed class SupplierPerformanceRecordConfiguration : IEntityTypeConfiguration<SupplierPerformanceRecord>
+{
+    public void Configure(EntityTypeBuilder<SupplierPerformanceRecord> builder)
+    {
+        builder.ToTable("SupplierPerformanceRecords");
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.OnTimeDeliveryRate).HasPrecision(5, 2);
+        builder.Property(p => p.QcPassRate).HasPrecision(5, 2);
+        builder.Property(p => p.ReceivingAccuracyRate).HasPrecision(5, 2);
+    }
+}
+
+public sealed class BarcodeConfiguration : IEntityTypeConfiguration<Barcode>
+{
+    public void Configure(EntityTypeBuilder<Barcode> builder)
+    {
+        builder.ToTable("Barcodes");
+        builder.HasKey(b => b.Id);
+        builder.Property(b => b.Value).HasMaxLength(100).IsRequired();
+        builder.Property(b => b.Type).HasMaxLength(50).IsRequired();
+        builder.Property(b => b.LinkedEntityType).HasMaxLength(50).IsRequired();
+        builder.Property(b => b.Source).HasMaxLength(50).IsRequired().HasDefaultValue("Internal");
+        builder.Property(b => b.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Active");
+        builder.Property(b => b.Notes).HasMaxLength(500);
+
+        builder.HasIndex(b => new { b.Value, b.Type });
+    }
+}
+
+public sealed class BarcodeTemplateConfiguration : IEntityTypeConfiguration<BarcodeTemplate>
+{
+    public void Configure(EntityTypeBuilder<BarcodeTemplate> builder)
+    {
+        builder.ToTable("BarcodeTemplates");
+        builder.HasKey(t => t.Id);
+        builder.Property(t => t.Code).HasMaxLength(50).IsRequired();
+        builder.Property(t => t.Name).HasMaxLength(200).IsRequired();
+        builder.Property(t => t.EntityType).HasMaxLength(50).IsRequired();
+        builder.Property(t => t.TemplateType).HasMaxLength(20).IsRequired().HasDefaultValue("ZPL");
+        builder.Property(t => t.LayoutDefinition).HasMaxLength(4000).IsRequired();
+        builder.Property(t => t.SupportedFields).HasMaxLength(1000);
+
+        builder.HasIndex(t => t.Code).IsUnique();
+    }
+}
+
+public sealed class BarcodePrintJobConfiguration : IEntityTypeConfiguration<BarcodePrintJob>
+{
+    public void Configure(EntityTypeBuilder<BarcodePrintJob> builder)
+    {
+        builder.ToTable("BarcodePrintJobs");
+        builder.HasKey(j => j.Id);
+        builder.Property(j => j.EntityType).HasMaxLength(50).IsRequired();
+        builder.Property(j => j.PrinterName).HasMaxLength(100);
+        builder.Property(j => j.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Completed");
+
+        builder.HasOne(j => j.Template)
+            .WithMany()
+            .HasForeignKey(j => j.TemplateId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class BarcodePrintHistoryConfiguration : IEntityTypeConfiguration<BarcodePrintHistory>
+{
+    public void Configure(EntityTypeBuilder<BarcodePrintHistory> builder)
+    {
+        builder.ToTable("BarcodePrintHistories");
+        builder.HasKey(h => h.Id);
+        builder.Property(h => h.BarcodeValue).HasMaxLength(100).IsRequired();
+        builder.Property(h => h.EntityType).HasMaxLength(50).IsRequired();
+        builder.Property(h => h.PrintedBy).HasMaxLength(100);
+        builder.Property(h => h.Reason).HasMaxLength(500);
+    }
+}

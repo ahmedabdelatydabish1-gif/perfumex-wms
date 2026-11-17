@@ -82,6 +82,8 @@ public static class DependencyInjection
         services.AddLookupProvider<ProductConditionLookupProvider>();
         services.AddLookupProvider<GiftSetLookupProvider>();
         services.AddLookupProvider<CustomerLookupProvider>();
+        services.AddLookupProvider<SupplierLookupProvider>();
+        services.AddScoped<PerfumexWms.Application.Barcodes.IBarcodeService, PerfumexWms.Infrastructure.Barcodes.BarcodeService>();
         services.AddScoped<IQuickCreator<QuickCreateCategoryRequest>, CategoryQuickCreator>();
         services.AddScoped<IQuickCreator<QuickCreateBrandRequest>, BrandQuickCreator>();
         services.AddScoped<IUomConversionService, UomConversionService>();
