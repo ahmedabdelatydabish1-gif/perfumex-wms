@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.Abstractions;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Domain.Common;
+using PerfumexWms.Domain.Companies;
 using PerfumexWms.Infrastructure.Persistence.Idempotency;
 
 namespace PerfumexWms.Infrastructure.Persistence;
@@ -10,6 +11,10 @@ namespace PerfumexWms.Infrastructure.Persistence;
 public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser currentUser) : DbContext(options)
 {
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+
+    public DbSet<Company> Companies => Set<Company>();
+
+    public DbSet<Branch> Branches => Set<Branch>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
