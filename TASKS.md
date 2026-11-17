@@ -57,6 +57,26 @@
 
 ---
 
+## Execution Prerequisites — Security & Identity Foundation
+
+> Complete these existing Phase 2 tasks before the Smart Data Entry tasks below. Their original IDs stay unchanged. This places authentication, permissions, user scope, and company/branch data isolation before APIs that depend on them.
+> Before implementing JWT-dependent work, document the trusted issuer/audience and the claim names for user, company, branch, warehouses, and permissions; do not infer or invent claims.
+
+- [ ] **P2-01** [DB] `Companies` (Code, Name, LegalName, Tax Info, Address, Country, Base Currency, Contact, Status) + `Branches`.
+- [ ] **P2-02** [BE] CRUD Companies with validation + lookup provider.
+- [ ] **P2-03** [BE] CRUD Branches (linked to Company) + lookup provider (dependent on Company).
+- [ ] **P2-06** [DB] `Users`, `Roles`, `Permissions`, `RolePermissions`, `UserRoles`.
+- [ ] **P2-07** [DB] `UserCompanies`, `UserBranches`, `UserWarehouses`, `UserDefaults` (default company/branch/warehouse/language).
+- [ ] **P2-08** [BE] Password hashing (Argon2/PBKDF2), password policy, lockout, change/reset password.
+- [ ] **P2-09** [BE] JWT access tokens + refresh tokens with rotation and revocation.
+- [ ] **P2-11** [BE] Permission catalog on operation level: View, Create, Edit, Submit, Approve, Reject, Execute, Cancel, Reverse, Export — per module/document.
+- [ ] **P2-12** [BE] `[HasPermission]` attribute + policy provider + permission caching.
+- [ ] **P2-13** [BE] Seed the 17 roles (System Admin … Auditor) with default permission sets.
+- [ ] **P2-14** [BE] Data isolation: EF global query filters by Company/Branch/Warehouse scope and a guard that blocks cross-scope writes.
+- [ ] **P2-15** [BE] Users CRUD (assign roles, companies, branches, warehouses, defaults) + lookup provider.
+
+---
+
 ## Phase 1 — Smart Data Entry & User-Friendly Interface Framework
 
 > Build this BEFORE business screens. Every later FE task consumes these components and APIs.
@@ -116,21 +136,9 @@
 
 ## Phase 2 — Security, Users, RBAC, Multi-Company
 
-- [ ] **P2-01** [DB] `Companies` (Code, Name, LegalName, Tax Info, Address, Country, Base Currency, Contact, Status) + `Branches`.
-- [ ] **P2-02** [BE] CRUD Companies with validation + lookup provider.
-- [ ] **P2-03** [BE] CRUD Branches (linked to Company) + lookup provider (dependent on Company).
 - [ ] **P2-04** [FE] Companies screen (grid + form, Country/Currency selects, Quick Add where relevant).
 - [ ] **P2-05** [FE] Branches screen (Company dependent select, Manager select).
-- [ ] **P2-06** [DB] `Users`, `Roles`, `Permissions`, `RolePermissions`, `UserRoles`.
-- [ ] **P2-07** [DB] `UserCompanies`, `UserBranches`, `UserWarehouses`, `UserDefaults` (default company/branch/warehouse/language).
-- [ ] **P2-08** [BE] Password hashing (Argon2/PBKDF2), password policy, lockout, change/reset password.
-- [ ] **P2-09** [BE] JWT access tokens + refresh tokens with rotation and revocation.
 - [ ] **P2-10** [BE] MFA (TOTP) enrollment, verification, recovery codes.
-- [ ] **P2-11** [BE] Permission catalog on operation level: View, Create, Edit, Submit, Approve, Reject, Execute, Cancel, Reverse, Export — per module/document.
-- [ ] **P2-12** [BE] `[HasPermission]` attribute + policy provider + permission caching.
-- [ ] **P2-13** [BE] Seed the 17 roles (System Admin … Auditor) with default permission sets.
-- [ ] **P2-14** [BE] Data isolation: EF global query filters by Company/Branch/Warehouse scope and a guard that blocks cross-scope writes.
-- [ ] **P2-15** [BE] Users CRUD (assign roles, companies, branches, warehouses, defaults) + lookup provider.
 - [ ] **P2-16** [BE] Roles & Permissions CRUD/assignment API.
 - [ ] **P2-17** [BE] `UserSessions` and `UserDevices`: list active sessions, terminate session (with permission), log successful/failed logins, unusual-activity alert hook.
 - [ ] **P2-18** [BE] Audit trail via SaveChanges interceptor (old/new values, user, IP/session, reason) + protected, append-only storage.
