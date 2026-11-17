@@ -59,21 +59,25 @@
 
 ## Execution Prerequisites — Security & Identity Foundation
 
-> Complete these existing Phase 2 tasks before the Smart Data Entry tasks below. Their original IDs stay unchanged. This places authentication, permissions, user scope, and company/branch data isolation before APIs that depend on them.
+> Complete these existing database and security tasks before protected APIs, lookups, or dependent screens. Original task IDs, descriptions, and checkbox states are preserved.
+> Foundational tables are ordered before tables that reference them; authentication, permissions, audit, and company/branch/warehouse isolation precede business endpoints.
 > Before implementing JWT-dependent work, document the trusted issuer/audience and the claim names for user, company, branch, warehouses, and permissions; do not infer or invent claims.
 
 - [x] **P2-01** [DB] `Companies` (Code, Name, LegalName, Tax Info, Address, Country, Base Currency, Contact, Status) + `Branches`.
-- [ ] **P2-02** [BE] CRUD Companies with validation + lookup provider.
-- [ ] **P2-03** [BE] CRUD Branches (linked to Company) + lookup provider (dependent on Company).
 - [ ] **P2-06** [DB] `Users`, `Roles`, `Permissions`, `RolePermissions`, `UserRoles`.
+- [ ] **P6-01** [DB] `Warehouses` (Code, Name, Address, Type, Manager, Branch, Company, Capacity, Status).
 - [ ] **P2-07** [DB] `UserCompanies`, `UserBranches`, `UserWarehouses`, `UserDefaults` (default company/branch/warehouse/language).
 - [ ] **P2-08** [BE] Password hashing (Argon2/PBKDF2), password policy, lockout, change/reset password.
 - [ ] **P2-09** [BE] JWT access tokens + refresh tokens with rotation and revocation.
+- [ ] **P2-10** [BE] MFA (TOTP) enrollment, verification, recovery codes.
 - [ ] **P2-11** [BE] Permission catalog on operation level: View, Create, Edit, Submit, Approve, Reject, Execute, Cancel, Reverse, Export — per module/document.
 - [ ] **P2-12** [BE] `[HasPermission]` attribute + policy provider + permission caching.
 - [ ] **P2-13** [BE] Seed the 17 roles (System Admin … Auditor) with default permission sets.
 - [ ] **P2-14** [BE] Data isolation: EF global query filters by Company/Branch/Warehouse scope and a guard that blocks cross-scope writes.
-- [ ] **P2-15** [BE] Users CRUD (assign roles, companies, branches, warehouses, defaults) + lookup provider.
+- [ ] **P2-16** [BE] Roles & Permissions CRUD/assignment API.
+- [ ] **P2-17** [BE] `UserSessions` and `UserDevices`: list active sessions, terminate session (with permission), log successful/failed logins, unusual-activity alert hook.
+- [ ] **P2-18** [BE] Audit trail via SaveChanges interceptor (old/new values, user, IP/session, reason) + protected, append-only storage.
+- [ ] **P2-19** [BE] Audit trail query API (user, module, record, period).
 
 ---
 
@@ -136,13 +140,19 @@
 
 ## Phase 2 — Security, Users, RBAC, Multi-Company
 
+### Execution order — reference data and protected APIs
+
+> These APIs are placed before their dependent screens. Existing task descriptions, IDs, and statuses remain unchanged.
+- [ ] **P3-01** [DB] `Countries`, `Currencies` (+ seed) and lookup providers.
+- [ ] **P2-02** [BE] CRUD Companies with validation + lookup provider.
+- [ ] **P2-03** [BE] CRUD Branches (linked to Company) + lookup provider (dependent on Company).
+- [ ] **P6-02** [BE] Warehouses CRUD + lookup provider (Company → Branch → Warehouse dependent) + user assignment.
+- [ ] **P2-15** [BE] Users CRUD (assign roles, companies, branches, warehouses, defaults) + lookup provider.
+
+### Phase 2 screens and verification
+
 - [ ] **P2-04** [FE] Companies screen (grid + form, Country/Currency selects, Quick Add where relevant).
 - [ ] **P2-05** [FE] Branches screen (Company dependent select, Manager select).
-- [ ] **P2-10** [BE] MFA (TOTP) enrollment, verification, recovery codes.
-- [ ] **P2-16** [BE] Roles & Permissions CRUD/assignment API.
-- [ ] **P2-17** [BE] `UserSessions` and `UserDevices`: list active sessions, terminate session (with permission), log successful/failed logins, unusual-activity alert hook.
-- [ ] **P2-18** [BE] Audit trail via SaveChanges interceptor (old/new values, user, IP/session, reason) + protected, append-only storage.
-- [ ] **P2-19** [BE] Audit trail query API (user, module, record, period).
 - [ ] **P2-20** [FE] Login screen, MFA step, refresh-token flow, route guards.
 - [ ] **P2-21** [FE] `*hasPermission` directive and permission-aware navigation/buttons.
 - [ ] **P2-22** [FE] Users screen (wizard: Basic info → Roles → Scope (Company/Branch/Warehouse multi-selects) → Defaults → Review).
@@ -151,13 +161,10 @@
 - [ ] **P2-25** [FE] Active Sessions screen and Audit Trail screen (Date Range Picker, user/module selects).
 - [ ] **P2-26** [TEST] Auth, RBAC, data-isolation, lockout, token rotation tests.
 
----
-
 ## Phase 3 — Master Data
 
 ### 3.1 Reference Data
 
-- [ ] **P3-01** [DB] `Countries`, `Currencies` (+ seed) and lookup providers.
 - [ ] **P3-02** [DB] `Manufacturers` + BE CRUD + lookup + FE screen with Quick Add.
 - [ ] **P3-03** [DB] `UOMs` (Piece, Carton, Pallet, L, ml, Kg, g …) + BE CRUD + lookup + FE screen.
 - [ ] **P3-04** [DB] `ProductTypes` and `TrackingMethods` as managed reference data (Normal, Batch, Batch+Expiry, Serial, Batch+Serial) + lookups.
@@ -264,8 +271,6 @@
 
 ## Phase 6 — Warehouse Structure
 
-- [ ] **P6-01** [DB] `Warehouses` (Code, Name, Address, Type, Manager, Branch, Company, Capacity, Status).
-- [ ] **P6-02** [BE] Warehouses CRUD + lookup provider (Company → Branch → Warehouse dependent) + user assignment.
 - [ ] **P6-03** [FE] Warehouses screen (Type select, Manager select, Company → Branch dependent selects).
 - [ ] **P6-04** [DB] `Zones`, `Aisles`, `Racks`, `Shelves`, `Bins`, `Locations`, `LocationBarcodes`.
 - [ ] **P6-05** [BE] CRUD for the hierarchy Warehouse → Zone → Aisle → Rack → Shelf/Level → Bin with dependent lookups.
