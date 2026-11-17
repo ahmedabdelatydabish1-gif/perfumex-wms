@@ -256,12 +256,15 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                 b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier");
                 b.Property<bool>("IsActive").ValueGeneratedOnAdd().HasColumnType("bit").HasDefaultValue(true);
                 b.Property<bool>("IsDeleted").HasColumnType("bit");
+                b.Property<string>("Module").IsRequired().HasMaxLength(100).HasColumnType("nvarchar(100)");
+                b.Property<string>("Operation").IsRequired().HasMaxLength(30).HasColumnType("nvarchar(30)");
                 b.Property<string>("Name").IsRequired().HasMaxLength(200).HasColumnType("nvarchar(200)");
                 b.Property<byte[]>("RowVersion").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("rowversion");
                 b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2");
                 b.Property<string>("UpdatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)");
                 b.HasKey("Id");
                 b.HasIndex("Code").IsUnique();
+                b.HasIndex("Module", "Operation");
                 b.ToTable("Permissions", (string)null);
             });
             modelBuilder.Entity("PerfumexWms.Domain.Identity.RolePermission", b =>
