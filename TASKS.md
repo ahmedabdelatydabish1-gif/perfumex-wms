@@ -62,7 +62,7 @@
 > Complete these existing Phase 2 tasks before the Smart Data Entry tasks below. Their original IDs stay unchanged. This places authentication, permissions, user scope, and company/branch data isolation before APIs that depend on them.
 > Before implementing JWT-dependent work, document the trusted issuer/audience and the claim names for user, company, branch, warehouses, and permissions; do not infer or invent claims.
 
-- [ ] **P2-01** [DB] `Companies` (Code, Name, LegalName, Tax Info, Address, Country, Base Currency, Contact, Status) + `Branches`.
+- [x] **P2-01** [DB] `Companies` (Code, Name, LegalName, Tax Info, Address, Country, Base Currency, Contact, Status) + `Branches`.
 - [ ] **P2-02** [BE] CRUD Companies with validation + lookup provider.
 - [ ] **P2-03** [BE] CRUD Branches (linked to Company) + lookup provider (dependent on Company).
 - [ ] **P2-06** [DB] `Users`, `Roles`, `Permissions`, `RolePermissions`, `UserRoles`.
