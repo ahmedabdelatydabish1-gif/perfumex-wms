@@ -27,10 +27,10 @@ interface ItemLineRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6 max-w-6xl mx-auto">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Create Sales Order</h1>
-          <p class="text-sm text-gray-500">Enter customer details, warehouse, priority defaults, and order line items.</p>
+          <h1 class="page-title">Create Sales Order</h1>
+          <p class="page-subtitle">Enter customer details, warehouse, priority defaults, and order line items.</p>
         </div>
         <a routerLink="/sales-orders" mat-stroked-button>Back to List</a>
       </div>

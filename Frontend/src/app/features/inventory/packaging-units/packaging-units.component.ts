@@ -12,10 +12,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Packaging Units (Pallets & Cartons)</h1>
-          <p class="text-sm text-gray-500">Build pallets, scan cartons, process partial openings, and execute pallet relocations.</p>
+          <h1 class="page-title">Packaging Units (Pallets & Cartons)</h1>
+          <p class="page-subtitle">Build pallets, scan cartons, process partial openings, and execute pallet relocations.</p>
         </div>
         <a routerLink="/inventory" mat-stroked-button>Back to Overview</a>
       </div>
@@ -43,7 +43,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       </div>
 
       <!-- Packaging Units List -->
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-50 border-b text-gray-700">
             <tr>

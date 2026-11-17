@@ -20,7 +20,7 @@ import { RouterLink } from '@angular/router';
         <a routerLink="/inventory" mat-stroked-button>Back to Overview</a>
       </div>
 
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-red-50 border-b text-red-900">
             <tr>

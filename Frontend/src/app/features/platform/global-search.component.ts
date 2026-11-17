@@ -10,8 +10,8 @@ import { PlatformService } from './platform.service';
   template: `
     <div class="p-6 space-y-6 max-w-4xl mx-auto">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">Global System Search</h1>
-        <p class="text-sm text-gray-500">Search instantly across SKUs, items, batches, locations, serials, and transactions in Arabic and English.</p>
+        <h1 class="page-title">Global System Search</h1>
+        <p class="page-subtitle">Search instantly across SKUs, items, batches, locations, serials, and transactions in Arabic and English.</p>
       </div>
 
       <div class="relative">

@@ -12,7 +12,7 @@ import { MasterDataApi } from '../master-data.api';
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="ui-s-72a5885d">Interactive Warehouse Map & Heatmap</h1>
+          <h1 class="page-title">Interactive Warehouse Map & Heatmap</h1>
           <p class="ui-s-3bcfb9c8">Visual 2D floor plan colored by status (Available, Occupied, Full, Blocked) with click-to-inspect.</p>
         </div>
         <button mat-stroked-button (click)="load()">Refresh Map</button>

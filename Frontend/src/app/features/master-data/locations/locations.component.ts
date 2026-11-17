@@ -18,7 +18,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
     <section class="master-data ui-s-07547272">
       <header class="ui-s-002b9bf2">
         <div>
-          <h1 class="ui-s-72a5885d">Zones & Locations Management</h1>
+          <h1 class="page-title">Zones & Locations Management</h1>
           <p class="ui-s-3bcfb9c8">Hierarchy navigation (Warehouse → Zone → Aisle → Rack → Shelf → Bin), Bulk Generator, and Barcode printing.</p>
         </div>
         <div class="ui-s-9c68691e">

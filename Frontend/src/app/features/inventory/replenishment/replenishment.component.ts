@@ -13,10 +13,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Replenishment Engine & Execution</h1>
-          <p class="text-sm text-gray-500">Min/Max, Demand-Based, and Pick-Face forward replenishment tasks.</p>
+          <h1 class="page-title">Replenishment Engine & Execution</h1>
+          <p class="page-subtitle">Min/Max, Demand-Based, and Pick-Face forward replenishment tasks.</p>
         </div>
         <div class="flex gap-2">
           <button mat-flat-button color="primary" (click)="runEvaluation()">Evaluate Rules & Generate Tasks</button>

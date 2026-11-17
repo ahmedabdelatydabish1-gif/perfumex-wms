@@ -9,7 +9,7 @@ import { FormsModule } from '@angular/forms';
   template: `
     <div class="p-6 space-y-6">
       <div class="flex justify-between items-center">
-        <h1 class="text-2xl font-bold">Integration Hub & Webhooks</h1>
+        <h1 class="page-title">Integration Hub & Webhooks</h1>
         <button class="px-4 py-2 bg-slate-600 text-white rounded">Replay Dead-Letter Queue</button>
       </div>
       <div class="bg-white p-4 rounded shadow border">

@@ -9,7 +9,7 @@ import { FormsModule } from '@angular/forms';
   template: `
     <div class="p-6 space-y-6">
       <div class="flex justify-between items-center">
-        <h1 class="text-2xl font-bold">Workflow Builder & States</h1>
+        <h1 class="page-title">Workflow Builder & States</h1>
         <button class="px-4 py-2 bg-slate-600 text-white rounded">New Definition</button>
       </div>
       <div class="grid grid-cols-3 gap-6">

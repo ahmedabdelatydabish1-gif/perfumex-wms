@@ -12,10 +12,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Kitting & Gift Set Assembly</h1>
-          <p class="text-sm text-gray-500">Assemble perfume gift sets, check component availability, and generate kit barcodes.</p>
+          <h1 class="page-title">Kitting & Gift Set Assembly</h1>
+          <p class="page-subtitle">Assemble perfume gift sets, check component availability, and generate kit barcodes.</p>
         </div>
       </div>
 

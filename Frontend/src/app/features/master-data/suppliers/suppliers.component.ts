@@ -19,7 +19,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
     <section class="master-data ui-s-07547272">
       <header class="master-data__header ui-s-002b9bf2">
         <div>
-          <h1 class="ui-s-72a5885d">Suppliers & Vendors</h1>
+          <h1 class="page-title">Suppliers & Vendors</h1>
           <p class="master-data__hint ui-s-3bcfb9c8">Fragrance houses, packaging vendors, compliance certificates and product catalogs.</p>
         </div>
         <div class="ui-s-9c68691e">

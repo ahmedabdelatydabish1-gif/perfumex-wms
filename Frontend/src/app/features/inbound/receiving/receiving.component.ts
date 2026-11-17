@@ -12,10 +12,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Inbound Receiving & GRN Scan</h1>
-          <p class="text-sm text-gray-500">Scan items, validate batch codes & serial numbers, calculate variances and post GRN.</p>
+          <h1 class="page-title">Inbound Receiving & GRN Scan</h1>
+          <p class="page-subtitle">Scan items, validate batch codes & serial numbers, calculate variances and post GRN.</p>
         </div>
         <div class="flex gap-2">
           <button mat-flat-button color="primary" [disabled]="scannedLines().length === 0" (click)="postGrn()">Post Goods Receipt (GRN)</button>
@@ -76,7 +76,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       }
 
       <!-- Scanned Lines Grid -->
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-50 border-b text-gray-700">
             <tr>

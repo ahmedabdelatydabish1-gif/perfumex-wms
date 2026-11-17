@@ -18,7 +18,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="ui-s-72a5885d">Warehouse Management</h1>
+          <h1 class="page-title">Warehouse Management</h1>
           <p class="ui-s-3bcfb9c8">Company, Branch, Warehouse hierarchy with manager assignment and storage capacity.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Add Warehouse</button>

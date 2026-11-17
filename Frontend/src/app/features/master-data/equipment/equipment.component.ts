@@ -18,7 +18,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="ui-s-72a5885d">Warehouse Equipment & Maintenance</h1>
+          <h1 class="page-title">Warehouse Equipment & Maintenance</h1>
           <p class="ui-s-3bcfb9c8">Forklifts, Hand Pallet Trucks, Barcode Scanners, and scheduled maintenance tracking.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Register Equipment</button>

@@ -12,7 +12,7 @@ import { MasterDataApi } from '../master-data.api';
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="ui-s-72a5885d">Capacity Management & Threshold Alerts</h1>
+          <h1 class="page-title">Capacity Management & Threshold Alerts</h1>
           <p class="ui-s-3bcfb9c8">Real-time location occupancy percentages, weight load tracking, and >85% threshold alerts.</p>
         </div>
         <button mat-stroked-button (click)="load()">Refresh Data</button>

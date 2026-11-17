@@ -9,10 +9,10 @@ import { ReportsService } from './reports.service';
   imports: [CommonModule, FormsModule],
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold text-gray-800">Warehouse Reports Center</h1>
-          <p class="text-sm text-gray-500">Comprehensive reporting across inventory, inbound, outbound, perfume ops, and quality.</p>
+          <h1 class="page-title">Warehouse Reports Center</h1>
+          <p class="page-subtitle">Comprehensive reporting across inventory, inbound, outbound, perfume ops, and quality.</p>
         </div>
         <div class="flex gap-2">
           <button (click)="exportCurrent('Excel')" class="px-4 py-2 bg-green-700 text-white rounded hover:bg-green-800 font-medium">Export Excel</button>

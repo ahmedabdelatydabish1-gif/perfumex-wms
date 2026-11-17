@@ -12,10 +12,10 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Serial Number Tracking</h1>
-          <p class="text-sm text-gray-500">Scan or input bottle serial number to inspect entire movement lifecycle.</p>
+          <h1 class="page-title">Serial Number Tracking</h1>
+          <p class="page-subtitle">Scan or input bottle serial number to inspect entire movement lifecycle.</p>
         </div>
         <a routerLink="/inventory" mat-stroked-button>Back to Overview</a>
       </div>

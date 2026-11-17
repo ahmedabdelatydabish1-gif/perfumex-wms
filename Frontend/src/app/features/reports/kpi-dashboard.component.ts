@@ -11,7 +11,7 @@ import { ReportsService } from './reports.service';
       <!-- Header Banner -->
       <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pb-2 border-b border-slate-200">
         <div>
-          <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Warehouse KPI Analytics</h1>
+          <h1 class="page-title">Warehouse KPI Analytics</h1>
           <p class="text-sm text-slate-500 mt-1">Real-time operational benchmarks, perfume decanting yields, and fulfillment accuracy.</p>
         </div>
         <div class="flex items-center gap-3">

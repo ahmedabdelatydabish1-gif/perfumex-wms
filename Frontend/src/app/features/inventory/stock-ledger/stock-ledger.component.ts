@@ -12,10 +12,10 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Stock Ledger (Append-Only)</h1>
-          <p class="text-sm text-gray-500">Immutable audit log of all quantity movements, before/after balances, and reversals.</p>
+          <h1 class="page-title">Stock Ledger (Append-Only)</h1>
+          <p class="page-subtitle">Immutable audit log of all quantity movements, before/after balances, and reversals.</p>
         </div>
         <a routerLink="/inventory" mat-stroked-button>Back to Overview</a>
       </div>
@@ -46,7 +46,7 @@ import { RouterLink } from '@angular/router';
         </div>
       </div>
 
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-50 border-b text-gray-700">
             <tr>

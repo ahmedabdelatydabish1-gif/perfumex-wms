@@ -19,7 +19,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
     <section class="master-data ui-s-07547272">
       <header class="master-data__header ui-s-002b9bf2">
         <div>
-          <h1 class="ui-s-72a5885d">Barcode Management & Label Designer</h1>
+          <h1 class="page-title">Barcode Management & Label Designer</h1>
           <p class="master-data__hint ui-s-3bcfb9c8">EAN-13, UPC, Code128, QR, and SSCC pallet tracking with ZPL thermal label designer.</p>
         </div>
         <div class="ui-s-9c68691e">

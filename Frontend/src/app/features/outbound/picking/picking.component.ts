@@ -11,10 +11,10 @@ import { OutboundService, PickingLineDto, PickingTaskDto } from "../services/out
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Order Picking Execution</h1>
-          <p class="text-sm text-gray-500">Pick by scan (location -> item/tote), short pick handling, and zone/cluster verification.</p>
+          <h1 class="page-title">Order Picking Execution</h1>
+          <p class="page-subtitle">Pick by scan (location -> item/tote), short pick handling, and zone/cluster verification.</p>
         </div>
       </div>
 

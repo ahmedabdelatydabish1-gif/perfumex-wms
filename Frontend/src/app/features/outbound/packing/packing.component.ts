@@ -11,10 +11,10 @@ import { OutboundService, PackingOrderDto } from "../services/outbound.service";
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Packing Station Execution</h1>
-          <p class="text-sm text-gray-500">Scan picked items, match quantities, suggest package types, verify weight tolerance, and generate labels.</p>
+          <h1 class="page-title">Packing Station Execution</h1>
+          <p class="page-subtitle">Scan picked items, match quantities, suggest package types, verify weight tolerance, and generate labels.</p>
         </div>
       </div>
 

@@ -12,10 +12,10 @@ import { AllocationDto, AllocationPreviewItemDto, OutboundService } from "../ser
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Stock Allocation & Reservation</h1>
-          <p class="text-sm text-gray-500">Preview inventory allocation strategies (FIFO/FEFO), shelf-life compliance, and override batches.</p>
+          <h1 class="page-title">Stock Allocation & Reservation</h1>
+          <p class="page-subtitle">Preview inventory allocation strategies (FIFO/FEFO), shelf-life compliance, and override batches.</p>
         </div>
       </div>
 

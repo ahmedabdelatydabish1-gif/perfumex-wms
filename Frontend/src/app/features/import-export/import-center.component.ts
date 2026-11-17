@@ -10,8 +10,8 @@ import { ImportExportService } from './import-export.service';
   template: `
     <div class="p-6 space-y-6 max-w-5xl mx-auto">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">Bulk Data Import & Template Center</h1>
-        <p class="text-sm text-gray-500">Fast, validated import wizard with duplicate checks, preview, and Excel/CSV template generator.</p>
+        <h1 class="page-title">Bulk Data Import & Template Center</h1>
+        <p class="page-subtitle">Fast, validated import wizard with duplicate checks, preview, and Excel/CSV template generator.</p>
       </div>
 
       <!-- Step 1: Select Entity -->

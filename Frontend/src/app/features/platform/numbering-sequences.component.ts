@@ -19,8 +19,8 @@ interface NumberingSequence {
   template: `
     <div class="p-6 space-y-6">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">Numbering Sequences</h1>
-        <p class="text-sm text-gray-500">
+        <h1 class="page-title">Numbering Sequences</h1>
+        <p class="page-subtitle">
           Auto-generated prefixes and counters for transactions and documents. Counters advance when a document is created.
         </p>
       </div>

@@ -9,7 +9,7 @@ import { FormsModule } from '@angular/forms';
   template: `
     <div class="p-6 space-y-6">
       <div class="flex justify-between items-center">
-        <h1 class="text-2xl font-bold">Cycle Counting & Physical Inventory</h1>
+        <h1 class="page-title">Cycle Counting & Physical Inventory</h1>
         <div class="space-x-2">
           <button class="px-4 py-2 bg-slate-600 text-white rounded">New Cycle Count</button>
           <button class="px-4 py-2 bg-green-600 text-white rounded">Start Full Inventory</button>

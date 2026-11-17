@@ -12,10 +12,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Fragrance Authenticity & Anti-Counterfeit</h1>
-          <p class="text-sm text-gray-500">Certificate verification, micro-engraving evidence inspection, and automated suspicious stock isolation.</p>
+          <h1 class="page-title">Fragrance Authenticity & Anti-Counterfeit</h1>
+          <p class="page-subtitle">Certificate verification, micro-engraving evidence inspection, and automated suspicious stock isolation.</p>
         </div>
         <a routerLink="/quality/inspections" mat-stroked-button>Back to QC</a>
       </div>
@@ -25,7 +25,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         ℹ <strong>Golden Rule:</strong> Barcode match alone never marks an item as "Verified". A certified Certificate of Origin or Brand Authorization document is strictly enforced.
       </div>
 
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-50 border-b text-gray-700">
             <tr>

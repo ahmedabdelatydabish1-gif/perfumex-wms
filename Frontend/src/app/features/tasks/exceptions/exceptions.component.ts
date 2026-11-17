@@ -22,7 +22,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       </div>
 
       <!-- Exceptions Table -->
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-red-50 border-b text-red-900">
             <tr>

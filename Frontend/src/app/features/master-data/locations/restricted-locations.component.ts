@@ -16,7 +16,7 @@ import { MasterDataApi } from '../master-data.api';
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="ui-s-72a5885d">Restricted Locations & Access Security</h1>
+          <h1 class="page-title">Restricted Locations & Access Security</h1>
           <p class="ui-s-3bcfb9c8">High-value perfume vaults and quarantine zones requiring supervisor approval and audit logs.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Add Location Restriction</button>

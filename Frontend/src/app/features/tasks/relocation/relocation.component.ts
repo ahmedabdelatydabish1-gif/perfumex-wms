@@ -13,10 +13,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Intra-Warehouse Relocation</h1>
-          <p class="text-sm text-gray-500">Relocate stock within the same warehouse. Total stock balance is unchanged, ledger movement recorded.</p>
+          <h1 class="page-title">Intra-Warehouse Relocation</h1>
+          <p class="page-subtitle">Relocate stock within the same warehouse. Total stock balance is unchanged, ledger movement recorded.</p>
         </div>
         <a routerLink="/tasks/transfers" mat-flat-button color="primary">Inter-Warehouse Transfers</a>
       </div>
@@ -48,7 +48,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       </div>
 
       <!-- Relocation History Table -->
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-50 border-b text-gray-700">
             <tr>

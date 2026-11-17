@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="p-6 space-y-6">
-      <h1 class="text-2xl font-bold">Notification & Alert Center</h1>
+      <h1 class="page-title">Notification & Alert Center</h1>
       <div class="bg-white p-4 rounded shadow border space-y-3">
         <div class="p-3 bg-red-50 border-l-4 border-red-600 rounded flex justify-between items-center">
           <div>

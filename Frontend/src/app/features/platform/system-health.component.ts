@@ -8,10 +8,10 @@ import { PlatformService } from './platform.service';
   imports: [CommonModule],
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold text-gray-800">System Health & Diagnostic Telemetry</h1>
-          <p class="text-sm text-gray-500">Live operational status of APIs, SQL Server, Background Jobs, and Connectors.</p>
+          <h1 class="page-title">System Health & Diagnostic Telemetry</h1>
+          <p class="page-subtitle">Live operational status of APIs, SQL Server, Background Jobs, and Connectors.</p>
         </div>
         <span class="px-3 py-1 bg-green-100 text-green-800 font-bold rounded-full text-xs">All Systems Operational</span>
       </div>

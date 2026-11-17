@@ -17,7 +17,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="ui-s-72a5885d">Environmental Monitoring (Sensors & QC)</h1>
+          <h1 class="page-title">Environmental Monitoring (Sensors & QC)</h1>
           <p class="ui-s-3bcfb9c8">Real-time temperature and humidity tracking for perfumes and cosmetics cold-storage compliance.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Log Sensor Reading</button>

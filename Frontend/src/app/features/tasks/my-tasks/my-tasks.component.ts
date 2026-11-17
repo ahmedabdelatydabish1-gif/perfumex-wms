@@ -12,9 +12,9 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6 max-w-5xl mx-auto">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-3xl font-bold tracking-tight text-gray-900">My Mobile Task Queue</h1>
+          <h1 class="page-title">My Mobile Task Queue</h1>
           <p class="text-base text-gray-500">Scanner & tablet optimized view with large touch targets and instant status execution.</p>
         </div>
         <a routerLink="/tasks/putaway" mat-flat-button color="primary" class="h-12 px-6 text-base font-bold">Go to Putaway</a>

@@ -11,10 +11,10 @@ import { OutboundService, ShipmentDto } from "../services/outbound.service";
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Dispatch, Shipping & Loading</h1>
-          <p class="text-sm text-gray-500">Carrier selection, vehicle/driver assignment, package loading scan verification, and proof of delivery.</p>
+          <h1 class="page-title">Dispatch, Shipping & Loading</h1>
+          <p class="page-subtitle">Carrier selection, vehicle/driver assignment, package loading scan verification, and proof of delivery.</p>
         </div>
       </div>
 

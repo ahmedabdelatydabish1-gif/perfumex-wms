@@ -12,10 +12,10 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Brand Batch Rules & Parser</h1>
-          <p class="text-sm text-gray-500">Configure regex extraction patterns for perfume brands. Rules require review before use.</p>
+          <h1 class="page-title">Brand Batch Rules & Parser</h1>
+          <p class="page-subtitle">Configure regex extraction patterns for perfume brands. Rules require review before use.</p>
         </div>
         <a routerLink="/inventory/batches" mat-stroked-button>Back to Batches</a>
       </div>
@@ -42,7 +42,7 @@ import { RouterLink } from '@angular/router';
       </div>
 
       <!-- Rules List -->
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-50 border-b text-gray-700">
             <tr>

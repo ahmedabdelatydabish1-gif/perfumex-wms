@@ -13,10 +13,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Expiry & Aging Dashboard</h1>
-          <p class="text-sm text-gray-500">Aging bucket distribution and automated FEFO expiration safeguards.</p>
+          <h1 class="page-title">Expiry & Aging Dashboard</h1>
+          <p class="page-subtitle">Aging bucket distribution and automated FEFO expiration safeguards.</p>
         </div>
         <div class="flex gap-2">
           <button mat-flat-button color="warn" (click)="triggerDailyCheck()">Run Expiry Check</button>

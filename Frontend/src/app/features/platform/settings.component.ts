@@ -8,10 +8,10 @@ import { FormsModule } from '@angular/forms';
   imports: [CommonModule, FormsModule],
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold text-gray-800">System Configuration Hierarchy</h1>
-          <p class="text-sm text-gray-500">Settings inherit from System → Company → Branch → Warehouse → Item level.</p>
+          <h1 class="page-title">System Configuration Hierarchy</h1>
+          <p class="page-subtitle">Settings inherit from System → Company → Branch → Warehouse → Item level.</p>
         </div>
         <button class="px-4 py-2 bg-slate-600 text-white rounded hover:bg-slate-700 font-medium">Save Changes</button>
       </div>

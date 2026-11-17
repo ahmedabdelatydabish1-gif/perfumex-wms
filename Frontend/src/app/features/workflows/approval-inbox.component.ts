@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
   imports: [CommonModule, FormsModule],
   template: `
     <div class="p-6 space-y-6">
-      <h1 class="text-2xl font-bold">Approval Inbox & Tasks</h1>
+      <h1 class="page-title">Approval Inbox & Tasks</h1>
       <div class="bg-white p-4 rounded shadow border">
         <div class="flex space-x-4 mb-4">
           <input type="text" placeholder="Filter requests..." class="border p-2 rounded w-64" />

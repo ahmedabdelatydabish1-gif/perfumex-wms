@@ -13,10 +13,10 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Sales Orders Management</h1>
-          <p class="text-sm text-gray-500">Outbound customer orders, delivery dates, shelf-life compliance, and allocation status.</p>
+          <h1 class="page-title">Sales Orders Management</h1>
+          <p class="page-subtitle">Outbound customer orders, delivery dates, shelf-life compliance, and allocation status.</p>
         </div>
         <a routerLink="/sales-orders/create" mat-flat-button color="primary">+ New Sales Order</a>
       </div>
@@ -57,7 +57,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
       </div>
 
       <!-- Orders Table -->
-      <div class="bg-white rounded-lg shadow-sm border overflow-x-auto">
+      <div class="table-card">
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-50 border-b text-gray-700">
             <tr>

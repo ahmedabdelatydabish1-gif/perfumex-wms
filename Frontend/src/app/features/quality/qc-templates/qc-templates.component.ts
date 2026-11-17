@@ -12,10 +12,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
+      <div class="page-header">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">QC Inspection Templates</h1>
-          <p class="text-sm text-gray-500">Configured checklists for Perfume & Cosmetics, checkpoint evidence rules, and sampling policies.</p>
+          <h1 class="page-title">QC Inspection Templates</h1>
+          <p class="page-subtitle">Configured checklists for Perfume & Cosmetics, checkpoint evidence rules, and sampling policies.</p>
         </div>
         <div class="flex gap-2">
           <button mat-stroked-button (click)="seedDefaults()">Seed Default Checklists</button>

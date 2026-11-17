@@ -611,3 +611,39 @@ tbody tr:hover {
 .ui-s-fa3e1c7d{margin-bottom:12px}
 .ui-s-fbf92c22{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .ui-s-fd4168fe{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+
+/* ==========================================================================
+   Shared page building blocks: every feature page uses these for its header,
+   title, subtitle and table card so the screens read as one system.
+   ========================================================================== */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 2rem;
+  letter-spacing: -0.02em;
+  color: var(--color-brand);
+}
+
+.page-subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.table-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
