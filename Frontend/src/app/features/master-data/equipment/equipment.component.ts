@@ -14,20 +14,20 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="master-data" style="padding:24px;max-width:1440px;margin:auto">
-      <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+    <section class="master-data ui-s-07547272">
+      <header class="ui-s-aca4bc4d">
         <div>
-          <h1 style="margin:0;font-size:24px;font-weight:700">Warehouse Equipment & Maintenance</h1>
-          <p style="margin:4px 0 0;color:#64748b">Forklifts, Hand Pallet Trucks, Barcode Scanners, and scheduled maintenance tracking.</p>
+          <h1 class="ui-s-72a5885d">Warehouse Equipment & Maintenance</h1>
+          <p class="ui-s-3bcfb9c8">Forklifts, Hand Pallet Trucks, Barcode Scanners, and scheduled maintenance tracking.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Register Equipment</button>
       </header>
 
-      <div style="background:white;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
-        <table style="width:100%;border-collapse:collapse">
+      <div class="ui-s-6cde60af">
+        <table class="ui-s-778eabe3">
           <thead>
-            <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:left">
-              <th style="padding:12px">Code</th>
+            <tr class="ui-s-f5990321">
+              <th class="ui-s-176884ac">Code</th>
               <th>Name</th>
               <th>Type</th>
               <th>Status</th>
@@ -37,12 +37,12 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           </thead>
           <tbody>
             @for(e of items();track e.id){
-              <tr style="border-bottom:1px solid #f1f5f9">
-                <td style="padding:12px;font-family:monospace;font-weight:700">{{e.code}}</td>
+              <tr class="ui-s-c4ad1892">
+                <td class="ui-s-66171906">{{e.code}}</td>
                 <td>{{e.name}}</td>
-                <td><span style="padding:2px 8px;background:#f1f5f9;border-radius:12px;font-size:12px">{{e.type}}</span></td>
+                <td><span class="ui-s-33afd5c6">{{e.type}}</span></td>
                 <td>
-                  <span [style.background]="e.status==='Operational'?'#dcfce7':'#fee2e2'" [style.color]="e.status==='Operational'?'#166534':'#991b1b'" style="padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600">
+                  <span class="ui-s-cfcba830" [style.background]="e.status==='Operational'?'#dcfce7':'#fee2e2'" [style.color]="e.status==='Operational'?'#166534':'#991b1b'">
                     {{e.status}}
                   </span>
                 </td>
@@ -52,7 +52,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 </td>
               </tr>
             }@empty{
-              <tr><td colspan="6" style="padding:24px;text-align:center;color:#94a3b8">No equipment registered.</td></tr>
+              <tr><td class="ui-s-f74003bc" colspan="6">No equipment registered.</td></tr>
             }
           </tbody>
         </table>
@@ -60,10 +60,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Register Modal -->
       @if(showModal()){
-        <div style="position:fixed;inset:0;background:#0008;z-index:50;display:grid;place-items:center">
-          <form [formGroup]="form" (ngSubmit)="save()" style="background:white;padding:24px;border-radius:12px;width:520px;max-width:92vw">
-            <h2 style="margin:0 0 16px">Register New Equipment</h2>
-            <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="ui-s-76f55ef9">
+          <form class="ui-s-81c5bc8c" [formGroup]="form" (ngSubmit)="save()">
+            <h2 class="ui-s-d3747de8">Register New Equipment</h2>
+            <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Code *</mat-label><input matInput formControlName="code" placeholder="e.g. FL-01"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Name *</mat-label><input matInput formControlName="name" placeholder="Electric Reach Truck"></mat-form-field>
               <mat-form-field appearance="outline">
@@ -76,7 +76,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 </mat-select>
               </mat-form-field>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+            <div class="ui-s-fd4168fe">
               <button mat-button type="button" (click)="showModal.set(false)">Cancel</button>
               <button mat-flat-button color="primary" [disabled]="form.invalid">Register</button>
             </div>

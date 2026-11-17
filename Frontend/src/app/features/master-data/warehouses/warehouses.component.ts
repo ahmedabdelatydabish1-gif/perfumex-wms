@@ -15,20 +15,20 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="master-data" style="padding:24px;max-width:1440px;margin:auto">
-      <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+    <section class="master-data ui-s-07547272">
+      <header class="ui-s-aca4bc4d">
         <div>
-          <h1 style="margin:0;font-size:24px;font-weight:700">Warehouse Management</h1>
-          <p style="margin:4px 0 0;color:#64748b">Company, Branch, Warehouse hierarchy with manager assignment and storage capacity.</p>
+          <h1 class="ui-s-72a5885d">Warehouse Management</h1>
+          <p class="ui-s-3bcfb9c8">Company, Branch, Warehouse hierarchy with manager assignment and storage capacity.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Add Warehouse</button>
       </header>
 
-      <div style="background:white;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
-        <table style="width:100%;border-collapse:collapse">
+      <div class="ui-s-6cde60af">
+        <table class="ui-s-778eabe3">
           <thead>
-            <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:left">
-              <th style="padding:12px">Code</th>
+            <tr class="ui-s-f5990321">
+              <th class="ui-s-176884ac">Code</th>
               <th>Name</th>
               <th>Type</th>
               <th>Company / Branch</th>
@@ -39,21 +39,21 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           </thead>
           <tbody>
             @for(w of warehouses();track w.id){
-              <tr style="border-bottom:1px solid #f1f5f9">
-                <td style="padding:12px;font-weight:600">{{w.code}}</td>
+              <tr class="ui-s-c4ad1892">
+                <td class="ui-s-df90185d">{{w.code}}</td>
                 <td>{{w.name}}</td>
-                <td><span style="padding:2px 8px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:12px;font-size:12px">{{w.type}}</span></td>
+                <td><span class="ui-s-d8091d5b">{{w.type}}</span></td>
                 <td>Branch ID: {{w.branchId | slice:0:8}}...</td>
                 <td>{{w.managerUserId ? (w.managerUserId | slice:0:8) : 'Not Assigned'}}</td>
                 <td>{{w.capacity ? (w.capacity | number) + ' m³' : 'Unlimited'}}</td>
                 <td>
-                  <span [style.background]="w.isActive?'#dcfce7':'#fee2e2'" [style.color]="w.isActive?'#166534':'#991b1b'" style="padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600">
+                  <span class="ui-s-cfcba830" [style.background]="w.isActive?'#dcfce7':'#fee2e2'" [style.color]="w.isActive?'#166534':'#991b1b'">
                     {{w.isActive ? 'Active' : 'Inactive'}}
                   </span>
                 </td>
               </tr>
             }@empty{
-              <tr><td colspan="7" style="padding:24px;text-align:center;color:#94a3b8">No warehouses found.</td></tr>
+              <tr><td class="ui-s-f74003bc" colspan="7">No warehouses found.</td></tr>
             }
           </tbody>
         </table>
@@ -61,10 +61,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Add Warehouse Modal -->
       @if(showModal()){
-        <div style="position:fixed;inset:0;background:#0008;z-index:50;display:grid;place-items:center">
-          <form [formGroup]="form" (ngSubmit)="save()" style="background:white;padding:24px;border-radius:12px;width:560px;max-width:92vw">
-            <h2 style="margin:0 0 16px">Create New Warehouse</h2>
-            <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="ui-s-76f55ef9">
+          <form class="ui-s-445332e1" [formGroup]="form" (ngSubmit)="save()">
+            <h2 class="ui-s-d3747de8">Create New Warehouse</h2>
+            <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Code *</mat-label><input matInput formControlName="code" placeholder="e.g. WH-CAI-01"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Name *</mat-label><input matInput formControlName="name" placeholder="Cairo Central Distribution Hub"></mat-form-field>
               <mat-form-field appearance="outline">
@@ -77,7 +77,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                   <mat-option value="Cold Storage">Cold Storage</mat-option>
                 </mat-select>
               </mat-form-field>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="ui-s-35e6307a">
                 <mat-form-field appearance="outline">
                   <mat-label>Company *</mat-label>
                   <mat-select formControlName="companyId">
@@ -93,7 +93,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                   </mat-select>
                 </mat-form-field>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="ui-s-35e6307a">
                 <mat-form-field appearance="outline">
                   <mat-label>Warehouse Manager</mat-label>
                   <mat-select formControlName="managerUserId">
@@ -105,7 +105,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
               </div>
               <mat-form-field appearance="outline"><mat-label>Address</mat-label><input matInput formControlName="address"></mat-form-field>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+            <div class="ui-s-fd4168fe">
               <button mat-button type="button" (click)="showModal.set(false)">Cancel</button>
               <button mat-flat-button color="primary" [disabled]="form.invalid">Create Warehouse</button>
             </div>

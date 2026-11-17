@@ -411,7 +411,7 @@ import {
               </div>
             </div>
 
-            <h3 style="margin-top: 24px;">{{ 'masterData.brands.warehouseBreakdown' | t }}</h3>
+            <h3 class="ui-s-5e029f69">{{ 'masterData.brands.warehouseBreakdown' | t }}</h3>
             <table class="detail-table">
               <thead>
                 <tr>

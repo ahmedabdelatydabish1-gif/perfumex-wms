@@ -15,20 +15,20 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="master-data" style="padding:24px;max-width:1440px;margin:auto">
-      <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <section class="master-data ui-s-07547272">
+      <header class="ui-s-002b9bf2">
         <div>
-          <h1 style="margin:0;font-size:24px;font-weight:700">Zones & Locations Management</h1>
-          <p style="margin:4px 0 0;color:#64748b">Hierarchy navigation (Warehouse → Zone → Aisle → Rack → Shelf → Bin), Bulk Generator, and Barcode printing.</p>
+          <h1 class="ui-s-72a5885d">Zones & Locations Management</h1>
+          <p class="ui-s-3bcfb9c8">Hierarchy navigation (Warehouse → Zone → Aisle → Rack → Shelf → Bin), Bulk Generator, and Barcode printing.</p>
         </div>
-        <div style="display:flex;gap:8px">
+        <div class="ui-s-9c68691e">
           <button mat-stroked-button (click)="showBulkModal.set(true)">Bulk Location Generator</button>
           <button mat-flat-button color="primary" (click)="showCreateModal.set(true)">Add Location</button>
         </div>
       </header>
 
       <!-- Cascade Filter Bar -->
-      <div style="display:grid;grid-template-columns:repeat(5, 1fr);gap:12px;margin-bottom:20px">
+      <div class="ui-s-598af83a">
         <mat-form-field appearance="outline">
           <mat-label>Warehouse</mat-label>
           <mat-select [value]="selectedWarehouse()" (selectionChange)="selectedWarehouse.set($event.value);loadZones($event.value)">
@@ -69,11 +69,11 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       </div>
 
       <!-- Locations Grid -->
-      <div style="background:white;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
-        <table style="width:100%;border-collapse:collapse">
+      <div class="ui-s-6cde60af">
+        <table class="ui-s-778eabe3">
           <thead>
-            <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:left">
-              <th style="padding:12px">Location Code</th>
+            <tr class="ui-s-f5990321">
+              <th class="ui-s-176884ac">Location Code</th>
               <th>Barcode</th>
               <th>Zone / Hierarchy</th>
               <th>Storage Type</th>
@@ -84,21 +84,21 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           </thead>
           <tbody>
             @for(l of locations();track l.id){
-              <tr style="border-bottom:1px solid #f1f5f9">
-                <td style="padding:12px;font-family:monospace;font-weight:700">{{l.code}}</td>
-                <td style="font-family:monospace;font-size:12px;color:#475569">{{l.barcode}}</td>
+              <tr class="ui-s-c4ad1892">
+                <td class="ui-s-66171906">{{l.code}}</td>
+                <td class="ui-s-770d3287">{{l.barcode}}</td>
                 <td>{{l.zoneName || 'General'}} | {{l.aisleCode || 'A01'}} - {{l.rackCode || 'R01'}}</td>
-                <td><span style="padding:2px 8px;background:#f1f5f9;border-radius:12px;font-size:12px">{{l.storageType}}</span></td>
+                <td><span class="ui-s-33afd5c6">{{l.storageType}}</span></td>
                 <td>
-                  <div style="display:flex;align-items:center;gap:8px">
-                    <div style="width:80px;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden">
+                  <div class="ui-s-2a9780cb">
+                    <div class="ui-s-b1fe13ad">
                       <div [style.width.%]="l.occupancyPercent" [style.background]="l.occupancyPercent>85?'#ef4444':'var(--color-brand)'" style="height:100%"></div>
                     </div>
-                    <span style="font-size:12px">{{l.occupancyPercent}}%</span>
+                    <span class="ui-s-6b9c179a">{{l.occupancyPercent}}%</span>
                   </div>
                 </td>
                 <td>
-                  <span [style.background]="l.status==='Available'?'#dcfce7':l.status==='Full'?'#fee2e2':'#fef3c7'" [style.color]="l.status==='Available'?'#166534':l.status==='Full'?'#991b1b':'#92400e'" style="padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600">
+                  <span class="ui-s-cfcba830" [style.background]="l.status==='Available'?'#dcfce7':l.status==='Full'?'#fee2e2':'#fef3c7'" [style.color]="l.status==='Available'?'#166534':l.status==='Full'?'#991b1b':'#92400e'">
                     {{l.status}}
                   </span>
                 </td>
@@ -107,7 +107,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 </td>
               </tr>
             }@empty{
-              <tr><td colspan="7" style="padding:24px;text-align:center;color:#94a3b8">No locations configured.</td></tr>
+              <tr><td class="ui-s-f74003bc" colspan="7">No locations configured.</td></tr>
             }
           </tbody>
         </table>
@@ -115,11 +115,11 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Bulk Generator Modal (P6-07) -->
       @if(showBulkModal()){
-        <div style="position:fixed;inset:0;background:#0008;z-index:50;display:grid;place-items:center">
-          <form [formGroup]="bulkForm" style="background:white;padding:24px;border-radius:12px;width:720px;max-width:92vw;max-height:90vh;overflow:auto">
-            <h2 style="margin:0 0 8px">Bulk Location Pattern Generator</h2>
-            <p style="color:#64748b;margin:0 0 16px">Pattern format: [AislePrefix]-[Aisle]-[Rack]-[Shelf]-[Bin]</p>
-            <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px">
+        <div class="ui-s-76f55ef9">
+          <form class="ui-s-8dfd808e" [formGroup]="bulkForm">
+            <h2 class="ui-s-4c7b292d">Bulk Location Pattern Generator</h2>
+            <p class="ui-s-a03aa25e">Pattern format: [AislePrefix]-[Aisle]-[Rack]-[Shelf]-[Bin]</p>
+            <div class="ui-s-2d447751">
               <mat-form-field appearance="outline"><mat-label>Aisle Prefix</mat-label><input matInput formControlName="aislePrefix"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Aisle Start</mat-label><input matInput type="number" formControlName="aisleStart"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Aisle End</mat-label><input matInput type="number" formControlName="aisleEnd"></mat-form-field>
@@ -131,23 +131,23 @@ import { ToastService } from '../../../shared/feedback/toast.service';
               <mat-form-field appearance="outline"><mat-label>Max Weight (kg)</mat-label><input matInput type="number" formControlName="defaultMaxWeight"></mat-form-field>
             </div>
 
-            <div style="display:flex;gap:8px;margin:16px 0">
+            <div class="ui-s-c3d65aa0">
               <button mat-stroked-button type="button" (click)="previewBulk()">Generate Preview</button>
             </div>
 
             @if(bulkPreview().length > 0){
-              <div style="max-height:200px;overflow:auto;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:16px">
-                <table style="width:100%;font-size:12px;border-collapse:collapse">
-                  <tr style="background:#f1f5f9;border-bottom:1px solid #cbd5e1"><th style="padding:6px">Code</th><th>Barcode</th><th>Storage</th><th>Capacity</th></tr>
+              <div class="ui-s-cd2c96c0">
+                <table class="ui-s-1ab7b62e">
+                  <tr class="ui-s-1de216c0"><th class="ui-s-0a9f554f">Code</th><th>Barcode</th><th>Storage</th><th>Capacity</th></tr>
                   @for(item of bulkPreview();track item.code){
-                    <tr style="border-bottom:1px solid #e2e8f0"><td style="padding:4px 6px;font-family:monospace">{{item.code}}</td><td>{{item.barcode}}</td><td>{{item.storageType}}</td><td>{{item.capacity}}</td></tr>
+                    <tr class="ui-s-f9828e90"><td class="ui-s-661a4505">{{item.code}}</td><td>{{item.barcode}}</td><td>{{item.storageType}}</td><td>{{item.capacity}}</td></tr>
                   }
                 </table>
               </div>
-              <p style="color:#0f766e;font-weight:600">Total preview locations: {{bulkPreview().length}}</p>
+              <p class="ui-s-15e0bc32">Total preview locations: {{bulkPreview().length}}</p>
             }
 
-            <div style="display:flex;justify-content:flex-end;gap:8px">
+            <div class="ui-s-143882ac">
               <button mat-button type="button" (click)="showBulkModal.set(false)">Cancel</button>
               <button mat-flat-button color="primary" type="button" (click)="submitBulk()" [disabled]="bulkPreview().length===0">Create Locations in DB</button>
             </div>

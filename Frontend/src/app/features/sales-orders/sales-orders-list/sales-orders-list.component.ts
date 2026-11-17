@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { SalesOrderDto, SalesOrderService } from '../services/sales-order.service';
+import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 
 @Component({
   selector: 'app-sales-orders-list',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe, ConfirmDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">
@@ -102,9 +103,17 @@ import { SalesOrderDto, SalesOrderService } from '../services/sales-order.servic
         </table>
       </div>
     </div>
+
+    <app-confirm-dialog
+      [open]="pendingCancel() !== null"
+      [action]="'cancel'"
+      (confirmed)="confirmCancel($event)"
+      (cancelled)="pendingCancel.set(null)"
+    />
   `
 })
 export class SalesOrdersListComponent implements OnInit {
+  readonly pendingCancel = signal<string | null>(null);
   private readonly soService = inject(SalesOrderService);
   readonly orders = signal<SalesOrderDto[]>([]);
 
@@ -133,11 +142,15 @@ export class SalesOrdersListComponent implements OnInit {
   }
 
   cancel(id: string): void {
-    const reason = prompt('Enter cancellation reason:');
-    if (reason) {
-      this.soService.cancelOrder(id, reason).subscribe({
-        next: () => this.loadOrders(),
-      });
-    }
+    this.pendingCancel.set(id);
+  }
+
+  confirmCancel(reason: string | null): void {
+    const id = this.pendingCancel();
+    this.pendingCancel.set(null);
+    if (!id || !reason) return;
+    this.soService.cancelOrder(id, reason).subscribe({
+      next: () => this.loadOrders(),
+    });
   }
 }

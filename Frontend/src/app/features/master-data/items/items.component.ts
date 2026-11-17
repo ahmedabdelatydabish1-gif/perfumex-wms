@@ -78,7 +78,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Bulk Actions Bar (P3-24) -->
       @if (selectedIds().size > 0) {
-        <div class="master-data__bulk-bar" style="background:#f1f5f9; padding:8px 16px; border-radius:6px; margin-bottom:12px; display:flex; gap:12px; align-items:center;">
+        <div class="master-data__bulk-bar ui-s-831963a1">
           <span><strong>{{ selectedIds().size }}</strong> items selected</span>
           <button mat-stroked-button (click)="bulkStatus('Active')">Set Active</button>
           <button mat-stroked-button color="warn" (click)="bulkStatus('Inactive')">Set Inactive</button>
@@ -97,7 +97,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
             <table class="master-data__table">
               <thead>
                 <tr>
-                  <th style="width:40px;">
+                  <th class="ui-s-93de2d4b">
                     <mat-checkbox [checked]="isAllSelected()" [indeterminate]="isPartiallySelected()" (change)="toggleSelectAll($event.checked)"></mat-checkbox>
                   </th>
                   <th>SKU / Barcode</th>
@@ -118,36 +118,36 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                     <td>
                       <strong>{{ item.sku }}</strong>
                       @if (item.barcode) {
-                        <div style="font-size:11px; color:#64748b;">🏷️ {{ item.barcode }}</div>
+                        <div class="ui-s-efd0e5e6">🏷️ {{ item.barcode }}</div>
                       }
                     </td>
                     <td>
                       <div>{{ item.nameEn }}</div>
                       @if (item.nameAr) {
-                        <div style="font-size:12px; color:#64748b;" dir="rtl">{{ item.nameAr }}</div>
+                        <div class="ui-s-58aa1b8a" dir="rtl">{{ item.nameAr }}</div>
                       }
                     </td>
                     <td>
                       <div>{{ item.categoryName || '—' }}</div>
-                      <div style="font-size:12px; color:#475569;">{{ item.brandName || '—' }}</div>
+                      <div class="ui-s-efa9f1f9">{{ item.brandName || '—' }}</div>
                     </td>
                     <td>
                       <div>{{ item.productTypeName || 'Standard' }}</div>
-                      <div style="font-size:11px; color:#64748b;">{{ item.trackingMethodName || 'Base' }}</div>
+                      <div class="ui-s-efd0e5e6">{{ item.trackingMethodName || 'Base' }}</div>
                     </td>
                     <td>
                       {{ item.size || '—' }}
                       @if (item.concentration) {
-                        <span style="font-size:11px; color:#64748b;">({{ item.concentration }})</span>
+                        <span class="ui-s-efd0e5e6">({{ item.concentration }})</span>
                       }
                     </td>
                     <td>
-                      <span class="badge" [style.background]="item.status === 'Active' ? '#dcfce7' : '#fee2e2'" [style.color]="item.status === 'Active' ? '#166534' : '#991b1b'" style="padding:2px 8px; border-radius:12px; font-size:12px; font-weight:600;">
+                      <span class="badge ui-s-b6def6e8" [style.background]="item.status === 'Active' ? '#dcfce7' : '#fee2e2'" [style.color]="item.status === 'Active' ? '#166534' : '#991b1b'">
                         {{ item.status }}
                       </span>
                     </td>
                     <td>
-                      <div style="display:flex; gap:4px;">
+                      <div class="ui-s-e5e86cb2">
                         <button mat-button color="primary" (click)="openPreview(item)">Preview</button>
                         <button mat-button (click)="startEdit(item)">Edit</button>
                         <button mat-button color="warn" (click)="deactivate(item)">Deactivate</button>
@@ -163,17 +163,17 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Preview Summary Card Modal/Drawer (P3-28) -->
       @if (previewItem(); as item) {
-        <div class="preview-modal" style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:20px; margin:16px 0; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:12px;">
-            <h3 style="margin:0;">Item Summary Preview</h3>
+        <div class="preview-modal ui-s-10a62243">
+          <div class="ui-s-9e02a1da">
+            <h3 class="ui-s-1386d503">Item Summary Preview</h3>
             <button mat-button (click)="previewItem.set(null)">✕ Close</button>
           </div>
-          <div class="item-summary-card" style="background:#f8fafc; border-left:4px solid var(--color-accent); padding:16px; border-radius:4px;">
-            <div style="font-size:18px; font-weight:bold; color:#0f172a; margin-bottom:6px;">
+          <div class="item-summary-card ui-s-55173e0c">
+            <div class="ui-s-3e5d6308">
               {{ item.nameEn }}
-              @if (item.nameAr) { <span style="font-size:15px; color:#64748b; margin-left:8px;">({{ item.nameAr }})</span> }
+              @if (item.nameAr) { <span class="ui-s-f247895e">({{ item.nameAr }})</span> }
             </div>
-            <div style="font-size:14px; color:#334155; line-height:1.6;">
+            <div class="ui-s-85a182a0">
               <strong>SKU:</strong> {{ item.sku }} · 
               <strong>Category:</strong> {{ item.categoryName || 'Finished Products' }} · 
               <strong>Brand:</strong> {{ item.brandName || '—' }} · 
@@ -183,7 +183,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
               <strong>Status:</strong> {{ item.status }}
             </div>
             @if (item.barcode) {
-              <div style="margin-top:8px; font-size:13px; color:#475569;">
+              <div class="ui-s-d1f2f617">
                 <strong>Barcode:</strong> <code>{{ item.barcode }}</code>
               </div>
             }
@@ -193,15 +193,15 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Form: Wizard (Create) or Tabs (Edit) (P3-25, P3-26, P3-27) -->
       @if (isFormOpen()) {
-        <div class="master-data__form" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:24px; margin-top:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-            <h2 style="margin:0;">{{ editingId() ? 'Edit Item: ' + form.value.sku : 'Create Item Wizard' }}</h2>
+        <div class="master-data__form ui-s-6dfb6fb2">
+          <div class="ui-s-cc5279e3">
+            <h2 class="ui-s-1386d503">{{ editingId() ? 'Edit Item: ' + form.value.sku : 'Create Item Wizard' }}</h2>
             <button mat-button type="button" (click)="cancelForm()">✕ Close</button>
           </div>
 
           <!-- Stepper Navigation for Wizard (P3-25) -->
           @if (!editingId()) {
-            <nav class="master-data__steps" style="display:flex; gap:8px; margin-bottom:24px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
+            <nav class="master-data__steps ui-s-5e1b1d3a">
               @for (step of wizardSteps; track step; let i = $index) {
                 <button mat-button type="button" [class.active-step]="activeStep() === i" (click)="activeStep.set(i)" [style.font-weight]="activeStep() === i ? 'bold' : 'normal'" [style.color]="activeStep() === i ? 'var(--color-brand)' : 'var(--color-muted)'">
                   Step {{ i + 1 }}: {{ step }}
@@ -210,7 +210,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
             </nav>
           } @else {
             <!-- Tabbed navigation for Edit (P3-27) -->
-            <nav class="master-data__steps" style="display:flex; gap:8px; margin-bottom:24px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
+            <nav class="master-data__steps ui-s-5e1b1d3a">
               <button mat-button type="button" (click)="activeStep.set(0)" [style.font-weight]="activeStep() === 0 ? 'bold' : 'normal'">Basic Info</button>
               <button mat-button type="button" (click)="activeStep.set(1)" [style.font-weight]="activeStep() === 1 ? 'bold' : 'normal'">Product Details</button>
               <button mat-button type="button" (click)="activeStep.set(2)" [style.font-weight]="activeStep() === 2 ? 'bold' : 'normal'">Inventory & Packaging</button>
@@ -226,10 +226,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           <form [formGroup]="form" (ngSubmit)="save()">
             <!-- Step 1: Basic Information -->
             @if (activeStep() === 0) {
-              <div class="form-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+              <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
                   <mat-label>SKU (Unique)</mat-label>
-                  <input matInput formControlName="sku" [readonly]="!!editingId()" placeholder="e.g. DIOR-SAUV-100" style="text-transform:uppercase;" />
+                  <input class="ui-s-5f7abeb8" matInput formControlName="sku" [readonly]="!!editingId()" placeholder="e.g. DIOR-SAUV-100" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
@@ -272,7 +272,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
             <!-- Step 2: Product Details & Conditional Attributes (P3-26) -->
             @if (activeStep() === 1) {
-              <div class="form-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+              <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
                   <mat-label>Size / Volume</mat-label>
                   <input matInput formControlName="size" placeholder="e.g. 50ml, 100ml, 250g" />
@@ -283,16 +283,16 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                   <input matInput formControlName="concentration" placeholder="e.g. Parfum, EDP, EDT, EDC" />
                 </mat-form-field>
 
-                <mat-form-field appearance="outline" style="grid-column:1 / -1;">
+                <mat-form-field class="ui-s-b4526548" appearance="outline">
                   <mat-label>Description</mat-label>
                   <textarea matInput formControlName="description" rows="2" placeholder="Product description, scent notes, details..."></textarea>
                 </mat-form-field>
 
                 <!-- Conditional Perfume Fields (P3-26) -->
                 @if (form.value.productType === 'Perfume' || form.value.productType === 'FragranceOil') {
-                  <div style="grid-column:1 / -1; background:#f0fdf4; border:1px solid #bbf7d0; padding:16px; border-radius:6px; margin-top:8px;">
-                    <h4 style="margin-top:0; color:#166534;">🌸 Fragrance Attributes (Specialized)</h4>
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                  <div class="ui-s-f46f3636">
+                    <h4 class="ui-s-596a0b4e">🌸 Fragrance Attributes (Specialized)</h4>
+                    <div class="ui-s-e467e11a">
                       <mat-form-field appearance="outline">
                         <mat-label>Fragrance Family</mat-label>
                         <input matInput formControlName="fragranceFamily" placeholder="Woody, Oriental, Fresh, Floral" />
@@ -315,9 +315,9 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
                 <!-- Conditional Cosmetics Fields (P3-26) -->
                 @if (form.value.productType === 'Cosmetics') {
-                  <div style="grid-column:1 / -1; background:#fdf2f8; border:1px solid #fbcfe8; padding:16px; border-radius:6px; margin-top:8px;">
-                    <h4 style="margin-top:0; color:#9d174d;">💄 Cosmetics Attributes</h4>
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                  <div class="ui-s-5e4e1d85">
+                    <h4 class="ui-s-b791af6a">💄 Cosmetics Attributes</h4>
+                    <div class="ui-s-e467e11a">
                       <mat-form-field appearance="outline">
                         <mat-label>Ingredients (INCI)</mat-label>
                         <input matInput formControlName="ingredients" placeholder="Water, Glycerin, Niacinamide..." />
@@ -342,7 +342,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
             <!-- Step 3: Inventory Settings (P3-25 & P3-26) -->
             @if (activeStep() === 2) {
-              <div class="form-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+              <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
                   <mat-label>Base UOM ID / Code</mat-label>
                   <input matInput formControlName="baseUomId" placeholder="Base UOM GUID" />
@@ -369,7 +369,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
                 <mat-form-field appearance="outline">
                   <mat-label>Dimensions (L × W × H cm)</mat-label>
-                  <div style="display:flex; gap:6px;">
+                  <div class="ui-s-0d55f66a">
                     <input matInput type="number" formControlName="lengthCm" placeholder="L" />
                     <input matInput type="number" formControlName="widthCm" placeholder="W" />
                     <input matInput type="number" formControlName="heightCm" placeholder="H" />
@@ -378,7 +378,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
                 <!-- Packaging tab if editing -->
                 @if (editingId()) {
-                  <div style="grid-column:1 / -1; margin-top:16px;">
+                  <div class="ui-s-552d062b">
                     <app-item-packaging-tab [itemId]="editingId()!"></app-item-packaging-tab>
                   </div>
                 }
@@ -387,7 +387,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
             <!-- Step 4: Storage Settings (P3-25) -->
             @if (activeStep() === 3) {
-              <div class="form-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+              <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
                   <mat-label>Storage Type</mat-label>
                   <mat-select formControlName="storageType">
@@ -438,13 +438,13 @@ import { ToastService } from '../../../shared/feedback/toast.service';
             <!-- Step 5: Review & Save with Item Preview Card (P3-25 & P3-28) -->
             @if (activeStep() === 4) {
               <div>
-                <div class="item-summary-card" style="background:#f8fafc; border-left:4px solid var(--color-accent); padding:20px; border-radius:6px; margin-bottom:20px;">
-                  <h4 style="margin-top:0; color:var(--color-brand);">Item Summary Preview</h4>
-                  <div style="font-size:16px; margin-bottom:8px;">
+                <div class="item-summary-card ui-s-08546229">
+                  <h4 class="ui-s-c33d33c0">Item Summary Preview</h4>
+                  <div class="ui-s-001c2204">
                     <strong>{{ form.value.nameEn || 'Untitled Item' }}</strong>
-                    @if (form.value.nameAr) { <span style="color:#64748b;">({{ form.value.nameAr }})</span> }
+                    @if (form.value.nameAr) { <span class="ui-s-d2abea56">({{ form.value.nameAr }})</span> }
                   </div>
-                  <div style="font-size:14px; color:#334155; line-height:1.7;">
+                  <div class="ui-s-f256a7ed">
                     <strong>Category:</strong> Finished Products · 
                     <strong>Brand:</strong> {{ form.value.brandId || 'Standard' }} · 
                     <strong>Product:</strong> {{ form.value.nameEn || '—' }} · 
@@ -455,12 +455,12 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 </div>
 
                 @if (form.invalid) {
-                  <div style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:12px; border-radius:6px; margin-bottom:16px;">
+                  <div class="ui-s-1d5ed02c">
                     ⚠️ Please fill all required fields before saving: SKU, Name (English), Category, Product Type, Base UOM, and Tracking Method.
                   </div>
                 }
 
-                <div style="margin-bottom:16px;">
+                <div class="ui-s-8e86974b">
                   <mat-checkbox formControlName="isDraft">Save as Draft (Item will not be published to active stock until published)</mat-checkbox>
                 </div>
               </div>
@@ -469,9 +469,9 @@ import { ToastService } from '../../../shared/feedback/toast.service';
             <!-- Step 6 (Edit Mode only): Status Change with Reason & History (P3-27) -->
             @if (activeStep() === 5 && editingId()) {
               <div>
-                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:16px; margin-bottom:20px;">
-                  <h4 style="margin-top:0;">Change Item Status</h4>
-                  <div style="display:flex; gap:12px; align-items:center;">
+                <div class="ui-s-79d61e54">
+                  <h4 class="ui-s-53896af7">Change Item Status</h4>
+                  <div class="ui-s-92c46feb">
                     <mat-form-field appearance="outline">
                       <mat-label>New Status</mat-label>
                       <mat-select [(value)]="newStatusSelected">
@@ -479,7 +479,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                         <mat-option value="Inactive">Inactive</mat-option>
                       </mat-select>
                     </mat-form-field>
-                    <mat-form-field appearance="outline" style="flex:1;">
+                    <mat-form-field class="ui-s-da5cd676" appearance="outline">
                       <mat-label>Reason for change</mat-label>
                       <input matInput [(ngModel)]="statusChangeReason" [ngModelOptions]="{standalone:true}" placeholder="e.g. Discontinued by supplier, QA inspection..." />
                     </mat-form-field>
@@ -491,7 +491,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 @if (statusHistory().length === 0) {
                   <p class="master-data__hint">No status change history recorded for this item.</p>
                 } @else {
-                  <table class="master-data__table" style="width:100%;">
+                  <table class="master-data__table ui-s-6d567387">
                     <thead>
                       <tr>
                         <th>Date & Time</th>
@@ -518,9 +518,9 @@ import { ToastService } from '../../../shared/feedback/toast.service';
             }
 
             @if (activeStep() === 6 && editingId()) {
-              <section style="padding:12px 0">
+              <section class="ui-s-de1f41bc">
                 <h3>Product variants</h3>
-                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <div class="ui-s-d436e303">
                   <mat-form-field appearance="outline"><mat-label>Variant SKU</mat-label><input matInput [value]="variantSku()" (input)="variantSku.set($any($event.target).value)" placeholder="Auto-suggested"></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Size</mat-label><mat-select [value]="variantSize()" (selectionChange)="variantSize.set($event.value)"><mat-option value="30ml">30ml</mat-option><mat-option value="50ml">50ml</mat-option><mat-option value="75ml">75ml</mat-option><mat-option value="100ml">100ml</mat-option><mat-option value="200ml">200ml</mat-option></mat-select></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Concentration</mat-label><mat-select [value]="variantConcentration()" (selectionChange)="variantConcentration.set($event.value)"><mat-option value="Parfum">Parfum</mat-option><mat-option value="Eau de Parfum">Eau de Parfum</mat-option><mat-option value="Eau de Toilette">Eau de Toilette</mat-option><mat-option value="Eau de Cologne">Eau de Cologne</mat-option></mat-select></mat-form-field>
@@ -534,8 +534,8 @@ import { ToastService } from '../../../shared/feedback/toast.service';
               </section>
             }
             @if (activeStep() === 7 && editingId()) {
-              <section style="padding:12px 0"><h3>Fragrance attributes</h3>
-                <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+              <section class="ui-s-de1f41bc"><h3>Fragrance attributes</h3>
+                <div class="form-grid ui-s-b6cf4042">
                   <mat-form-field appearance="outline"><mat-label>Family</mat-label><mat-select [(value)]="fragranceFamily"><mat-option value="Floral">Floral</mat-option><mat-option value="Woody">Woody</mat-option><mat-option value="Oriental">Oriental / Amber</mat-option><mat-option value="Fresh">Fresh</mat-option><mat-option value="Citrus">Citrus</mat-option><mat-option value="Gourmand">Gourmand</mat-option></mat-select></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Season</mat-label><mat-select [(value)]="fragranceSeason"><mat-option value="Spring">Spring</mat-option><mat-option value="Summer">Summer</mat-option><mat-option value="Fall">Fall</mat-option><mat-option value="Winter">Winter</mat-option><mat-option value="All Season">All season</mat-option></mat-select></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Occasion</mat-label><mat-select [(value)]="fragranceOccasion"><mat-option value="Daily">Daily</mat-option><mat-option value="Evening">Evening</mat-option><mat-option value="Formal">Formal</mat-option><mat-option value="Casual">Casual</mat-option><mat-option value="Special">Special occasion</mat-option></mat-select></mat-form-field>
@@ -547,7 +547,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
               </section>
             }
             @if (activeStep() === 8 && editingId() && form.value.productType === 'Cosmetics') {
-              <section style="padding:12px 0"><h3>Cosmetics attributes</h3><div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+              <section class="ui-s-de1f41bc"><h3>Cosmetics attributes</h3><div class="form-grid ui-s-b6cf4042">
                 <mat-form-field appearance="outline"><mat-label>Ingredients</mat-label><textarea matInput [(ngModel)]="cosmeticsIngredients" [ngModelOptions]="{standalone:true}"></textarea></mat-form-field>
                 <mat-form-field appearance="outline"><mat-label>Skin type</mat-label><mat-select [(value)]="cosmeticsSkinType"><mat-option value="All">All</mat-option><mat-option value="Dry">Dry</mat-option><mat-option value="Oily">Oily</mat-option><mat-option value="Sensitive">Sensitive</mat-option><mat-option value="Combination">Combination</mat-option></mat-select></mat-form-field>
                 <mat-form-field appearance="outline"><mat-label>Shade</mat-label><input matInput [(ngModel)]="cosmeticsShade" [ngModelOptions]="{standalone:true}"></mat-form-field>
@@ -557,13 +557,13 @@ import { ToastService } from '../../../shared/feedback/toast.service';
             }
 
             <!-- Footer Pager & Save Actions -->
-            <footer class="master-data__pager" style="margin-top:24px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; padding-top:16px;">
+            <footer class="master-data__pager ui-s-5142ab0c">
               <div>
                 @if (!editingId() && activeStep() > 0) {
                   <button mat-button type="button" (click)="activeStep.set(activeStep() - 1)">← Back</button>
                 }
               </div>
-              <div style="display:flex; gap:8px;">
+              <div class="ui-s-38861b51">
                 <button mat-button type="button" (click)="cancelForm()">Cancel</button>
                 @if (!editingId() && activeStep() < 4) {
                   <button mat-flat-button color="primary" type="button" (click)="activeStep.set(activeStep() + 1)">Next Step →</button>

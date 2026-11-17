@@ -15,22 +15,22 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="master-data" style="padding:24px;max-width:1440px;margin:auto">
-      <header class="master-data__header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <section class="master-data ui-s-07547272">
+      <header class="master-data__header ui-s-002b9bf2">
         <div>
-          <h1 style="margin:0;font-size:24px;font-weight:700">Barcode Management & Label Designer</h1>
-          <p class="master-data__hint" style="margin:4px 0 0;color:#64748b">EAN-13, UPC, Code128, QR, and SSCC pallet tracking with ZPL thermal label designer.</p>
+          <h1 class="ui-s-72a5885d">Barcode Management & Label Designer</h1>
+          <p class="master-data__hint ui-s-3bcfb9c8">EAN-13, UPC, Code128, QR, and SSCC pallet tracking with ZPL thermal label designer.</p>
         </div>
-        <div style="display:flex;gap:8px">
+        <div class="ui-s-9c68691e">
           <button mat-stroked-button (click)="openPrintHistory()">Print History</button>
           <button mat-flat-button color="primary" (click)="showRegisterModal.set(true)">Register Barcode</button>
         </div>
       </header>
 
       <!-- Quick Scan & Resolve Simulator -->
-      <div style="background:#f8fafc;border:1px solid #cbd5e1;padding:16px;border-radius:8px;margin-bottom:20px;display:flex;gap:12px;align-items:center">
-        <div style="font-weight:600;min-width:110px">Scan Simulator:</div>
-        <mat-form-field appearance="outline" style="flex:1;margin-bottom:-1.25em">
+      <div class="ui-s-49200a2c">
+        <div class="ui-s-52b016f1">Scan Simulator:</div>
+        <mat-form-field class="ui-s-7cfa7597" appearance="outline">
           <mat-label>Scan barcode or enter EAN/UPC/SSCC</mat-label>
           <input matInput [value]="scanValue()" (input)="scanValue.set($any($event.target).value)" (keydown.enter)="resolveScan()" placeholder="e.g. 3348901428514">
         </mat-form-field>
@@ -38,18 +38,18 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       </div>
 
       @if(scanResult()){
-        <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:8px;margin-bottom:20px">
-          <div style="font-weight:700;color:var(--color-brand);margin-bottom:4px">Resolved Entity: {{scanResult().sku}} - {{scanResult().name}}</div>
-          <div style="color:var(--color-brand);font-size:14px">Type: <strong>{{scanResult().entityType}}</strong> | Brand: {{scanResult().brand || 'N/A'}} | Size: {{scanResult().size || 'N/A'}} | Status: {{scanResult().status}}</div>
+        <div class="ui-s-b71c895a">
+          <div class="ui-s-60cea5e5">Resolved Entity: {{scanResult().sku}} - {{scanResult().name}}</div>
+          <div class="ui-s-136f13d6">Type: <strong>{{scanResult().entityType}}</strong> | Brand: {{scanResult().brand || 'N/A'}} | Size: {{scanResult().size || 'N/A'}} | Status: {{scanResult().status}}</div>
         </div>
       }
 
       <mat-tab-group>
         <!-- Tab 1: Barcode Registry -->
         <mat-tab label="Barcode Registry">
-          <div style="padding:16px 0">
-            <div style="display:flex;gap:12px;margin-bottom:16px">
-              <mat-form-field appearance="outline" style="flex:1">
+          <div class="ui-s-c92a50e3">
+            <div class="ui-s-ddb2e40d">
+              <mat-form-field class="ui-s-da5cd676" appearance="outline">
                 <mat-label>Search barcodes</mat-label>
                 <input matInput [value]="search()" (input)="search.set($any($event.target).value);load()" placeholder="Barcode value...">
               </mat-form-field>
@@ -76,11 +76,11 @@ import { ToastService } from '../../../shared/feedback/toast.service';
               </mat-form-field>
             </div>
 
-            <div style="overflow:auto;border:1px solid #e2e8f0;border-radius:8px">
-              <table style="width:100%;border-collapse:collapse;background:white">
+            <div class="ui-s-b9b8d4ff">
+              <table class="ui-s-9deb61ba">
                 <thead>
-                  <tr style="background:#f8fafc;text-align:left;border-bottom:1px solid #e2e8f0">
-                    <th style="padding:12px">Barcode Value</th>
+                  <tr class="ui-s-279cd03c">
+                    <th class="ui-s-176884ac">Barcode Value</th>
                     <th>Type</th>
                     <th>Linked Entity</th>
                     <th>Source</th>
@@ -91,13 +91,13 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 </thead>
                 <tbody>
                   @for(b of rows();track b.id){
-                    <tr style="border-bottom:1px solid #f1f5f9">
-                      <td style="padding:12px;font-family:monospace;font-size:14px;font-weight:600">{{b.value}}</td>
+                    <tr class="ui-s-c4ad1892">
+                      <td class="ui-s-eb4dbe2b">{{b.value}}</td>
                       <td>{{b.type}}</td>
                       <td>{{b.linkedEntityType}} ({{b.linkedEntityId | slice:0:8}}...)</td>
-                      <td><span style="padding:2px 8px;background:#f1f5f9;border-radius:12px;font-size:12px">{{b.source}}</span></td>
+                      <td><span class="ui-s-33afd5c6">{{b.source}}</span></td>
                       <td>
-                        <span [style.background]="b.status==='Active'?'#dcfce7':'#fee2e2'" [style.color]="b.status==='Active'?'#166534':'#991b1b'" style="padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600">
+                        <span class="ui-s-cfcba830" [style.background]="b.status==='Active'?'#dcfce7':'#fee2e2'" [style.color]="b.status==='Active'?'#166534':'#991b1b'">
                           {{b.status}}
                         </span>
                       </td>
@@ -108,7 +108,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                       </td>
                     </tr>
                   }@empty{
-                    <tr><td colspan="7" style="padding:24px;text-align:center;color:#94a3b8">No barcodes registered.</td></tr>
+                    <tr><td class="ui-s-f74003bc" colspan="7">No barcodes registered.</td></tr>
                   }
                 </tbody>
               </table>
@@ -118,10 +118,10 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
         <!-- Tab 2: Barcode Label Designer (P5-10) -->
         <mat-tab label="Label Designer & Preview">
-          <div style="padding:20px 0;display:grid;grid-template-columns:360px 1fr;gap:24px">
-            <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:20px;border-radius:8px">
-              <h3 style="margin:0 0 16px">Label Configuration</h3>
-              <mat-form-field appearance="outline" style="width:100%">
+          <div class="ui-s-6fba5948">
+            <div class="ui-s-152b38d7">
+              <h3 class="ui-s-d3747de8">Label Configuration</h3>
+              <mat-form-field class="ui-s-6d567387" appearance="outline">
                 <mat-label>Template</mat-label>
                 <mat-select [value]="designerTemplate()" (selectionChange)="designerTemplate.set($event.value)">
                   <mat-option value="Perfume-100x150">Perfume 100x150mm (ZPL)</mat-option>
@@ -130,7 +130,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 </mat-select>
               </mat-form-field>
 
-              <mat-form-field appearance="outline" style="width:100%">
+              <mat-form-field class="ui-s-6d567387" appearance="outline">
                 <mat-label>Include Fields</mat-label>
                 <mat-select [value]="selectedFields()" (selectionChange)="selectedFields.set($event.value)" multiple>
                   <mat-option value="SKU">SKU Code</mat-option>
@@ -145,7 +145,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 </mat-select>
               </mat-form-field>
 
-              <mat-form-field appearance="outline" style="width:100%">
+              <mat-form-field class="ui-s-6d567387" appearance="outline">
                 <mat-label>Printer Format</mat-label>
                 <mat-select [value]="labelFormat()" (selectionChange)="labelFormat.set($event.value)">
                   <mat-option value="ZPL">Zebra ZPL (Direct Thermal)</mat-option>
@@ -153,27 +153,27 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 </mat-select>
               </mat-form-field>
 
-              <div style="display:flex;gap:8px;margin-top:12px">
-                <button mat-stroked-button style="flex:1" (click)="refreshPreview()">Generate Preview</button>
-                <button mat-flat-button color="primary" style="flex:1" (click)="printLabel()">Print Label</button>
+              <div class="ui-s-1d73260a">
+                <button class="ui-s-da5cd676" mat-stroked-button (click)="refreshPreview()">Generate Preview</button>
+                <button class="ui-s-da5cd676" mat-flat-button color="primary" (click)="printLabel()">Print Label</button>
               </div>
             </div>
 
             <!-- Preview Card -->
-            <div style="border:1px solid #cbd5e1;padding:24px;border-radius:8px;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center">
-              <div style="border:2px solid #334155;border-radius:4px;padding:20px;width:300px;background:#fefefe;box-shadow:0 4px 6px -1px #0001">
-                <div style="text-align:center;font-weight:700;font-size:16px;border-bottom:1px solid #334155;padding-bottom:6px">DIOR PARFUMS</div>
-                <div style="margin:8px 0;font-size:14px;font-weight:600">Sauvage Eau de Parfum</div>
-                <div style="font-size:12px;color:#475569">SKU: DIOR-SAUV-100 | 100ml</div>
-                <div style="font-size:11px;color:#475569;margin-top:4px">Batch: B-2026-X01 | Exp: 2028-11</div>
-                <div style="font-size:11px;color:#475569">Loc: A-01-04-02</div>
-                <div style="margin:16px 0;text-align:center;font-family:monospace;letter-spacing:2px;font-size:18px;font-weight:700">
+            <div class="ui-s-791fc17a">
+              <div class="ui-s-03cff8e2">
+                <div class="ui-s-f8e22a80">DIOR PARFUMS</div>
+                <div class="ui-s-7f605320">Sauvage Eau de Parfum</div>
+                <div class="ui-s-561e8018">SKU: DIOR-SAUV-100 | 100ml</div>
+                <div class="ui-s-a1b5186e">Batch: B-2026-X01 | Exp: 2028-11</div>
+                <div class="ui-s-c1e05aec">Loc: A-01-04-02</div>
+                <div class="ui-s-a9d68a61">
                   ||||| |||| |||||| ||||||| |||||
-                  <div style="font-size:11px;letter-spacing:0;font-family:sans-serif">3348901428514</div>
+                  <div class="ui-s-49386d99">3348901428514</div>
                 </div>
-                <div style="text-align:center;font-size:10px;color:#64748b">Perfumex WMS Authenticity Verified</div>
+                <div class="ui-s-ee663d66">Perfumex WMS Authenticity Verified</div>
               </div>
-              <small style="color:#64748b;margin-top:12px">100mm &times; 150mm Thermal Label Preview</small>
+              <small class="ui-s-a6e47c2f">100mm &times; 150mm Thermal Label Preview</small>
             </div>
           </div>
         </mat-tab>
@@ -181,17 +181,17 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Register Modal -->
       @if(showRegisterModal()){
-        <div style="position:fixed;inset:0;background:#0008;z-index:40;display:grid;place-items:center">
-          <form [formGroup]="registerForm" (ngSubmit)="saveRegister()" style="background:white;padding:24px;border-radius:12px;width:520px;max-width:92vw">
+        <div class="ui-s-ac24e74a">
+          <form class="ui-s-81c5bc8c" [formGroup]="registerForm" (ngSubmit)="saveRegister()">
             <h2>Register New Barcode</h2>
-            <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Barcode Value *</mat-label><input matInput formControlName="value"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Barcode Type</mat-label><mat-select formControlName="type"><mat-option value="Item">Item</mat-option><mat-option value="Variant">Variant</mat-option><mat-option value="Carton">Carton</mat-option><mat-option value="Pallet">Pallet / SSCC</mat-option><mat-option value="Location">Location</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Linked Entity Type</mat-label><mat-select formControlName="linkedEntityType"><mat-option value="Item">Item</mat-option><mat-option value="Variant">Variant</mat-option><mat-option value="Location">Location</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Linked Entity ID</mat-label><input matInput formControlName="linkedEntityId" placeholder="Entity GUID"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Source</mat-label><mat-select formControlName="source"><mat-option value="Manufacturer">Manufacturer</mat-option><mat-option value="Supplier">Supplier</mat-option><mat-option value="Internal">Internal</mat-option></mat-select></mat-form-field>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+            <div class="ui-s-fd4168fe">
               <button mat-button type="button" (click)="showRegisterModal.set(false)">Cancel</button>
               <button mat-flat-button color="primary" [disabled]="registerForm.invalid">Register</button>
             </div>

@@ -13,21 +13,21 @@ import { MasterDataApi } from '../master-data.api';
   imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="master-data" style="padding:24px;max-width:1440px;margin:auto">
-      <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+    <section class="master-data ui-s-07547272">
+      <header class="ui-s-aca4bc4d">
         <div>
-          <h1 style="margin:0;font-size:24px;font-weight:700">Environmental Monitoring (Sensors & QC)</h1>
-          <p style="margin:4px 0 0;color:#64748b">Real-time temperature and humidity tracking for perfumes and cosmetics cold-storage compliance.</p>
+          <h1 class="ui-s-72a5885d">Environmental Monitoring (Sensors & QC)</h1>
+          <p class="ui-s-3bcfb9c8">Real-time temperature and humidity tracking for perfumes and cosmetics cold-storage compliance.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Log Sensor Reading</button>
       </header>
 
       <!-- Readings Table -->
-      <div style="background:white;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
-        <table style="width:100%;border-collapse:collapse">
+      <div class="ui-s-6cde60af">
+        <table class="ui-s-778eabe3">
           <thead>
-            <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:left">
-              <th style="padding:12px">Location</th>
+            <tr class="ui-s-f5990321">
+              <th class="ui-s-176884ac">Location</th>
               <th>Metric</th>
               <th>Value</th>
               <th>Safe Thresholds</th>
@@ -38,27 +38,27 @@ import { MasterDataApi } from '../master-data.api';
           </thead>
           <tbody>
             @for(r of readings();track r.id){
-              <tr style="border-bottom:1px solid #f1f5f9">
-                <td style="padding:12px;font-family:monospace;font-weight:700">{{r.locationCode || 'LOC-COLD-01'}}</td>
+              <tr class="ui-s-c4ad1892">
+                <td class="ui-s-66171906">{{r.locationCode || 'LOC-COLD-01'}}</td>
                 <td>{{r.readingType}}</td>
-                <td style="font-weight:700;font-size:15px">{{r.value}} {{r.readingType==='Temperature'?'°C':'%'}}</td>
-                <td style="color:#64748b">{{r.minThreshold}} - {{r.maxThreshold}}</td>
+                <td class="ui-s-6bd33ad2">{{r.value}} {{r.readingType==='Temperature'?'°C':'%'}}</td>
+                <td class="ui-s-d2abea56">{{r.minThreshold}} - {{r.maxThreshold}}</td>
                 <td>{{r.recordedAt | slice:0:16}}</td>
                 <td>
-                  <span [style.background]="r.isAlert?'#fee2e2':'#dcfce7'" [style.color]="r.isAlert?'#991b1b':'#166534'" style="padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600">
+                  <span class="ui-s-cfcba830" [style.background]="r.isAlert?'#fee2e2':'#dcfce7'" [style.color]="r.isAlert?'#991b1b':'#166534'">
                     {{r.isAlert ? 'OUT OF SPEC' : 'NORMAL'}}
                   </span>
                 </td>
                 <td>
                   @if(r.correctiveAction){
-                    <span style="font-size:12px;color:#1e3a8a">{{r.correctiveAction}}</span>
+                    <span class="ui-s-de020168">{{r.correctiveAction}}</span>
                   }@else if(r.isAlert){
                     <button mat-button color="warn" (click)="promptAction(r)">Log Action</button>
                   }
                 </td>
               </tr>
             }@empty{
-              <tr><td colspan="7" style="padding:24px;text-align:center;color:#94a3b8">No readings logged.</td></tr>
+              <tr><td class="ui-s-f74003bc" colspan="7">No readings logged.</td></tr>
             }
           </tbody>
         </table>
@@ -66,19 +66,19 @@ import { MasterDataApi } from '../master-data.api';
 
       <!-- Log Reading Modal -->
       @if(showModal()){
-        <div style="position:fixed;inset:0;background:#0008;z-index:50;display:grid;place-items:center">
-          <form [formGroup]="form" (ngSubmit)="save()" style="background:white;padding:24px;border-radius:12px;width:520px;max-width:92vw">
-            <h2 style="margin:0 0 16px">Log Environmental Reading</h2>
-            <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="ui-s-76f55ef9">
+          <form class="ui-s-81c5bc8c" [formGroup]="form" (ngSubmit)="save()">
+            <h2 class="ui-s-d3747de8">Log Environmental Reading</h2>
+            <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Location ID (GUID)</mat-label><input matInput formControlName="locationId"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Metric</mat-label><mat-select formControlName="readingType"><mat-option value="Temperature">Temperature (°C)</mat-option><mat-option value="Humidity">Humidity (%)</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Value</mat-label><input matInput type="number" formControlName="value"></mat-form-field>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="ui-s-35e6307a">
                 <mat-form-field appearance="outline"><mat-label>Min Threshold</mat-label><input matInput type="number" formControlName="minThreshold"></mat-form-field>
                 <mat-form-field appearance="outline"><mat-label>Max Threshold</mat-label><input matInput type="number" formControlName="maxThreshold"></mat-form-field>
               </div>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+            <div class="ui-s-fd4168fe">
               <button mat-button type="button" (click)="showModal.set(false)">Cancel</button>
               <button mat-flat-button color="primary">Submit Reading</button>
             </div>

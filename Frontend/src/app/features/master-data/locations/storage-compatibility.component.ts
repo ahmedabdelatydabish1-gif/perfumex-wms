@@ -13,21 +13,21 @@ import { MasterDataApi } from '../master-data.api';
   imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="master-data" style="padding:24px;max-width:1440px;margin:auto">
-      <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+    <section class="master-data ui-s-07547272">
+      <header class="ui-s-aca4bc4d">
         <div>
-          <h1 style="margin:0;font-size:24px;font-weight:700">Storage Compatibility Engine</h1>
-          <p style="margin:4px 0 0;color:#64748b">Category separation rules, flammable hazmat isolation, and putaway validation exceptions.</p>
+          <h1 class="ui-s-72a5885d">Storage Compatibility Engine</h1>
+          <p class="ui-s-3bcfb9c8">Category separation rules, flammable hazmat isolation, and putaway validation exceptions.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Add Compatibility Rule</button>
       </header>
 
       <!-- Rules Table -->
-      <div style="background:white;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:24px">
-        <table style="width:100%;border-collapse:collapse">
+      <div class="ui-s-d0076bab">
+        <table class="ui-s-778eabe3">
           <thead>
-            <tr style="background:#f8fafc;border-bottom:1px solid #e2e8f0;text-align:left">
-              <th style="padding:12px">Category</th>
+            <tr class="ui-s-f5990321">
+              <th class="ui-s-176884ac">Category</th>
               <th>Storage Type</th>
               <th>Hazard Class</th>
               <th>Compatibility</th>
@@ -36,19 +36,19 @@ import { MasterDataApi } from '../master-data.api';
           </thead>
           <tbody>
             @for(r of rules();track r.id){
-              <tr style="border-bottom:1px solid #f1f5f9">
-                <td style="padding:12px;font-weight:600">{{r.categoryId}}</td>
+              <tr class="ui-s-c4ad1892">
+                <td class="ui-s-df90185d">{{r.categoryId}}</td>
                 <td>{{r.storageType}}</td>
                 <td>{{r.hazardClass || 'Standard'}}</td>
                 <td>
-                  <span [style.background]="r.isCompatible?'#dcfce7':'#fee2e2'" [style.color]="r.isCompatible?'#166534':'#991b1b'" style="padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600">
+                  <span class="ui-s-cfcba830" [style.background]="r.isCompatible?'#dcfce7':'#fee2e2'" [style.color]="r.isCompatible?'#166534':'#991b1b'">
                     {{r.isCompatible ? 'Permitted' : 'Strictly Restricted'}}
                   </span>
                 </td>
-                <td style="color:#64748b">{{r.reason}}</td>
+                <td class="ui-s-d2abea56">{{r.reason}}</td>
               </tr>
             }@empty{
-              <tr><td colspan="5" style="padding:24px;text-align:center;color:#94a3b8">No compatibility rules defined.</td></tr>
+              <tr><td class="ui-s-f74003bc" colspan="5">No compatibility rules defined.</td></tr>
             }
           </tbody>
         </table>
@@ -56,16 +56,16 @@ import { MasterDataApi } from '../master-data.api';
 
       <!-- Add Rule Modal -->
       @if(showModal()){
-        <div style="position:fixed;inset:0;background:#0008;z-index:50;display:grid;place-items:center">
-          <form [formGroup]="form" (ngSubmit)="save()" style="background:white;padding:24px;border-radius:12px;width:520px;max-width:92vw">
-            <h2 style="margin:0 0 16px">New Storage Rule</h2>
-            <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="ui-s-76f55ef9">
+          <form class="ui-s-81c5bc8c" [formGroup]="form" (ngSubmit)="save()">
+            <h2 class="ui-s-d3747de8">New Storage Rule</h2>
+            <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Product Category</mat-label><mat-select formControlName="categoryId"><mat-option value="Perfume Concentrates">Perfume Concentrates</mat-option><mat-option value="Alcohol / Solvents">Alcohol / Solvents</mat-option><mat-option value="Aerosols / Deodorants">Aerosols / Deodorants</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Storage Type</mat-label><mat-select formControlName="storageType"><mat-option value="Ambient">Ambient</mat-option><mat-option value="Cold Storage">Cold Storage</mat-option><mat-option value="Flammable / Hazmat">Flammable / Hazmat</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Hazard Class</mat-label><mat-select formControlName="hazardClass"><mat-option value="Class 3 - Flammable Liquid">Class 3 - Flammable Liquid</mat-option><mat-option value="Class 2.1 - Flammable Gas">Class 2.1 - Flammable Gas</mat-option><mat-option value="None">None</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Enforcement Reason</mat-label><input matInput formControlName="reason" placeholder="e.g. Explosion proof containment required"></mat-form-field>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+            <div class="ui-s-fd4168fe">
               <button mat-button type="button" (click)="showModal.set(false)">Cancel</button>
               <button mat-flat-button color="primary">Save Rule</button>
             </div>

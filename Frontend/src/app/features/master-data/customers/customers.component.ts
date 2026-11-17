@@ -12,26 +12,26 @@ import { MasterDataApi } from '../master-data.api';
   imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="master-data" style="padding:24px;max-width:1400px;margin:auto">
-      <header class="master-data__header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <section class="master-data ui-s-be8868be">
+      <header class="master-data__header ui-s-002b9bf2">
         <div><h1>Customers</h1><p class="master-data__hint">Customer accounts, delivery preferences and shelf-life requirements.</p></div>
         <button mat-flat-button color="primary" (click)="start()">New customer</button>
       </header>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <mat-form-field appearance="outline" style="flex:1;min-width:240px"><mat-label>Search</mat-label><input matInput [value]="search()" (input)="search.set($any($event.target).value);load()"></mat-form-field>
+      <div class="ui-s-0a8321c2">
+        <mat-form-field class="ui-s-7b62ef99" appearance="outline"><mat-label>Search</mat-label><input matInput [value]="search()" (input)="search.set($any($event.target).value);load()"></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Type</mat-label><mat-select [value]="typeFilter()" (selectionChange)="typeFilter.set($event.value);load()"><mat-option value="">All types</mat-option><mat-option value="Wholesale">Wholesale</mat-option><mat-option value="Retail">Retail</mat-option><mat-option value="Distributor">Distributor</mat-option><mat-option value="VIP">VIP</mat-option></mat-select></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Status</mat-label><mat-select [value]="statusFilter()" (selectionChange)="statusFilter.set($event.value);load()"><mat-option value="">All statuses</mat-option><mat-option value="Active">Active</mat-option><mat-option value="Inactive">Inactive</mat-option></mat-select></mat-form-field>
       </div>
-      <div style="overflow:auto;border:1px solid #e2e8f0;border-radius:8px">
-        <table class="master-data__table" style="width:100%;border-collapse:collapse"><thead><tr style="background:#f1f5f9;text-align:left"><th>Code</th><th>Name</th><th>Type</th><th>Country / City</th><th>Contact</th><th>Min shelf life</th><th>Delivery preference</th><th>Status</th><th></th></tr></thead>
-          <tbody>@for(c of rows();track c.id){<tr style="border-top:1px solid #e2e8f0"><td>{{c.code}}</td><td>{{c.nameEn}}<br>{{c.nameAr}}</td><td>{{c.type}}</td><td>{{c.countryCode}} / {{c.city}}</td><td>{{c.contactName}}<br>{{c.contactPhone||c.contactEmail}}</td><td>{{c.minimumRemainingShelfLifeDays}} days</td><td>{{c.deliveryPreferences||'Standard'}}</td><td>{{c.status}}</td><td><button mat-button (click)="edit(c)">Edit</button></td></tr>}@empty{<tr><td colspan="9" style="padding:24px;text-align:center">No customers found.</td></tr>}</tbody>
+      <div class="ui-s-b9b8d4ff">
+        <table class="master-data__table ui-s-778eabe3"><thead><tr class="ui-s-b9a7bef7"><th>Code</th><th>Name</th><th>Type</th><th>Country / City</th><th>Contact</th><th>Min shelf life</th><th>Delivery preference</th><th>Status</th><th></th></tr></thead>
+          <tbody>@for(c of rows();track c.id){<tr class="ui-s-3b4707b4"><td>{{c.code}}</td><td>{{c.nameEn}}<br>{{c.nameAr}}</td><td>{{c.type}}</td><td>{{c.countryCode}} / {{c.city}}</td><td>{{c.contactName}}<br>{{c.contactPhone||c.contactEmail}}</td><td>{{c.minimumRemainingShelfLifeDays}} days</td><td>{{c.deliveryPreferences||'Standard'}}</td><td>{{c.status}}</td><td><button mat-button (click)="edit(c)">Edit</button></td></tr>}@empty{<tr><td class="ui-s-6252573d" colspan="9">No customers found.</td></tr>}</tbody>
         </table>
       </div>
       @if(editing()){
-        <form [formGroup]="form" (ngSubmit)="save()" style="position:fixed;inset:0;background:#0008;z-index:10;display:flex;justify-content:flex-end">
-          <div style="background:white;width:620px;max-width:95vw;height:100%;overflow:auto;padding:24px;box-sizing:border-box">
+        <form class="ui-s-97cbbf23" [formGroup]="form" (ngSubmit)="save()">
+          <div class="ui-s-24385db9">
             <h2>{{id()?'Edit customer':'New customer'}}</h2>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="ui-s-35e6307a">
               <mat-form-field appearance="outline"><mat-label>Code *</mat-label><input matInput formControlName="code" [readonly]="!!id()"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Type</mat-label><mat-select formControlName="type"><mat-option value="Wholesale">Wholesale</mat-option><mat-option value="Retail">Retail</mat-option><mat-option value="Distributor">Distributor</mat-option><mat-option value="VIP">VIP</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Name EN *</mat-label><input matInput formControlName="nameEn"></mat-form-field>
@@ -41,12 +41,12 @@ import { MasterDataApi } from '../master-data.api';
               <mat-form-field appearance="outline"><mat-label>Email</mat-label><input matInput type="email" formControlName="contactEmail"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Country</mat-label><mat-select formControlName="countryCode" (selectionChange)="onCountryChange($event.value)">@for(country of countries;track country.code){<mat-option [value]="country.code">{{country.name}}</mat-option>}</mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>City</mat-label><mat-select formControlName="city"><mat-option value="">Choose city</mat-option>@for(city of availableCities();track city){<mat-option [value]="city">{{city}}</mat-option>}</mat-select></mat-form-field>
-              <mat-form-field appearance="outline" style="grid-column:1/-1"><mat-label>Address</mat-label><textarea matInput formControlName="address" rows="2"></textarea></mat-form-field>
+              <mat-form-field class="ui-s-1b9b41ec" appearance="outline"><mat-label>Address</mat-label><textarea matInput formControlName="address" rows="2"></textarea></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Delivery preference</mat-label><mat-select formControlName="deliveryPreferences"><mat-option value="Standard">Standard</mat-option><mat-option value="Temperature Controlled">Temperature controlled</mat-option><mat-option value="Fragile">Fragile care</mat-option><mat-option value="Express">Express</mat-option><mat-option value="Morning Delivery">Morning delivery</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Minimum remaining shelf life (days)</mat-label><input matInput type="number" min="0" formControlName="minimumRemainingShelfLifeDays"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Status</mat-label><mat-select formControlName="status"><mat-option value="Active">Active</mat-option><mat-option value="Inactive">Inactive</mat-option></mat-select></mat-form-field>
             </div>
-            <div style="display:flex;justify-content:flex-end;gap:8px"><button mat-button type="button" (click)="editing.set(false)">Cancel</button><button mat-flat-button color="primary" [disabled]="form.invalid">Save</button></div>
+            <div class="ui-s-143882ac"><button mat-button type="button" (click)="editing.set(false)">Cancel</button><button mat-flat-button color="primary" [disabled]="form.invalid">Save</button></div>
           </div>
         </form>
       }
