@@ -173,7 +173,7 @@ export interface SupplierReturnDto {
 @Injectable({ providedIn: 'root' })
 export class InboundService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${environment.apiBaseUrl}/api/v1`;
+  private readonly base = environment.apiBaseUrl;
 
   // ASN
   createAsn(req: any): Observable<AsnDto> {

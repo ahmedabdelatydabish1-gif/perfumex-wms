@@ -329,7 +329,7 @@ export interface QuarantineItem {
 @Injectable({ providedIn: 'root' })
 export class InventoryService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${environment.apiBaseUrl}/api/v1`;
+  private readonly base = environment.apiBaseUrl;
 
   postTransaction(req: any): Observable<any> {
     return this.http.post(`${this.base}/stock/post`, req);

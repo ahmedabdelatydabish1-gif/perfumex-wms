@@ -80,7 +80,7 @@ export interface CreateSalesOrderRequest {
 @Injectable({ providedIn: 'root' })
 export class SalesOrderService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${environment.apiBaseUrl}/api/v1/sales-orders`;
+  private readonly base = `${environment.apiBaseUrl}/sales-orders`;
 
   getOrders(filter?: {
     customerId?: string;

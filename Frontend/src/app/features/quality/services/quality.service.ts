@@ -104,7 +104,7 @@ export interface AuthenticityReviewDto {
 @Injectable({ providedIn: 'root' })
 export class QualityService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${environment.apiBaseUrl}/api/v1/qc`;
+  private readonly base = `${environment.apiBaseUrl}/qc`;
 
   getTemplates(targetType?: string): Observable<QcInspectionTemplateDto[]> {
     let params = new HttpParams();

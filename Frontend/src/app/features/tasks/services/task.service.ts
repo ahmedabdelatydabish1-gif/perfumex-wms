@@ -95,7 +95,7 @@ export interface WarehouseExceptionDto {
 @Injectable({ providedIn: 'root' })
 export class TaskService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${environment.apiBaseUrl}/api/v1`;
+  private readonly base = environment.apiBaseUrl;
 
   // Warehouse Tasks
   getMyTasks(userId: string): Observable<WarehouseTaskDto[]> {

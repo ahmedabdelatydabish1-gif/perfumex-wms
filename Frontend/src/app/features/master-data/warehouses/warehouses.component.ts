@@ -117,7 +117,7 @@ import { environment } from '../../../../environments/environment';
 export class WarehousesComponent {
   private http = inject(HttpClient);
   private fb = inject(FormBuilder);
-  private base = `${environment.apiBaseUrl}/api/v1/warehouses`;
+  private base = `${environment.apiBaseUrl}/warehouses`;
 
   warehouses = signal<any[]>([]);
   showModal = signal(false);
