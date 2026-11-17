@@ -91,7 +91,7 @@ import { MasterDataApi } from '../master-data.api';
                 <td>
                   <div style="display:flex;align-items:center;gap:8px">
                     <div style="width:80px;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden">
-                      <div [style.width.%]="l.occupancyPercent" [style.background]="l.occupancyPercent>85?'#ef4444':'#3b82f6'" style="height:100%"></div>
+                      <div [style.width.%]="l.occupancyPercent" [style.background]="l.occupancyPercent>85?'#ef4444':'var(--color-brand)'" style="height:100%"></div>
                     </div>
                     <span style="font-size:12px">{{l.occupancyPercent}}%</span>
                   </div>

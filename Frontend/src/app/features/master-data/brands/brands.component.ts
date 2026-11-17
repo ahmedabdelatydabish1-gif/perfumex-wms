@@ -218,7 +218,7 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
       .field-with-add { display: flex; align-items: center; gap: 8px; }
       .badge { padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
       .badge--class { background: #fef3c7; color: #92400e; }
-      .brand-link { color: #2563eb; cursor: pointer; text-decoration: underline; font-weight: 500; }
+      .brand-link { color: var(--color-accent); cursor: pointer; text-decoration: none; font-weight: 600; } .brand-link:hover { color: var(--color-accent-hover); text-decoration: underline; }
       .action-buttons { display: flex; gap: 4px; }
     `,
   ],

@@ -41,7 +41,7 @@ import { environment } from '../../../../environments/environment';
               <tr style="border-bottom:1px solid #f1f5f9">
                 <td style="padding:12px;font-weight:600">{{w.code}}</td>
                 <td>{{w.name}}</td>
-                <td><span style="padding:2px 8px;background:#e0f2fe;color:#0369a1;border-radius:12px;font-size:12px">{{w.type}}</span></td>
+                <td><span style="padding:2px 8px;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:12px;font-size:12px">{{w.type}}</span></td>
                 <td>Branch ID: {{w.branchId | slice:0:8}}...</td>
                 <td>{{w.managerUserId ? (w.managerUserId | slice:0:8) : 'Not Assigned'}}</td>
                 <td>{{w.capacity ? (w.capacity | number) + ' m³' : 'Unlimited'}}</td>

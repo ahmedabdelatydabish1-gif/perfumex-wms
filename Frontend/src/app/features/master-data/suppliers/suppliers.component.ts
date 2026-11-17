@@ -205,9 +205,9 @@ import { MasterDataApi } from '../master-data.api';
                       <small style="color:#166534">Target: &ge; 95%</small>
                     </div>
                     <div style="padding:16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px">
-                      <div style="font-size:12px;color:#1e40af;font-weight:600">QC PASS RATE</div>
-                      <div style="font-size:28px;font-weight:700;color:#1d4ed8;margin-top:4px">98.2%</div>
-                      <small style="color:#1e40af">Cosmetics & Fragrance standards</small>
+                      <div style="font-size:12px;color:var(--color-muted);font-weight:600">QC PASS RATE</div>
+                      <div style="font-size:28px;font-weight:700;color:var(--color-accent);margin-top:4px">98.2%</div>
+                      <small style="color:var(--color-muted)">Cosmetics & Fragrance standards</small>
                     </div>
                     <div style="padding:16px;background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px">
                       <div style="font-size:12px;color:#6b21a8;font-weight:600">RECEIVING ACCURACY</div>

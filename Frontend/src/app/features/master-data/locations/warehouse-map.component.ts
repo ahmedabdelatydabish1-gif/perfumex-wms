@@ -44,7 +44,7 @@ import { MasterDataApi } from '../master-data.api';
 
       <!-- Node Inspector Panel -->
       @if(selectNode()){
-        <div style="position:fixed;bottom:24px;right:24px;background:white;border:2px solid #3b82f6;border-radius:12px;padding:20px;box-shadow:0 10px 15px -3px #0002;width:340px;z-index:40">
+        <div style="position:fixed;bottom:24px;right:24px;background:white;border:1px solid var(--color-border);box-shadow:var(--shadow-lg);border-radius:12px;padding:20px;box-shadow:0 10px 15px -3px #0002;width:340px;z-index:40">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <h4 style="margin:0;font-family:monospace;font-size:16px">{{selectNode().code}}</h4>
             <button mat-button (click)="selectNode.set(null)" style="min-width:32px;padding:0">✕</button>

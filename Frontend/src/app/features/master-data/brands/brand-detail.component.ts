@@ -446,7 +446,7 @@ import {
   styles: [
     `
       .brand-detail { display: grid; gap: 16px; }
-      .card { background: #fff; border: 1px solid rgb(0 0 0 / 0.08); border-radius: 12px; padding: 20px; }
+      .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 20px; }
       .brand-header { display: flex; justify-content: space-between; align-items: center; }
       .brand-header__main { display: flex; gap: 16px; align-items: center; }
       .brand-header__logo { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; }
@@ -455,10 +455,10 @@ import {
       .brand-header__titles h1 { margin: 0; font-size: 1.5rem; }
       .brand-header__ar { color: #64748b; font-size: 1.1rem; }
       .brand-header__meta { display: flex; gap: 16px; margin-top: 6px; font-size: 0.9rem; color: #475569; }
-      .brand-tabs { display: flex; gap: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 2px; overflow-x: auto; }
+      .brand-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--color-border); padding-bottom: 2px; overflow-x: auto; }
       .brand-tab { background: transparent; border: none; padding: 10px 16px; font: inherit; font-weight: 500; color: #64748b; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; border-radius: 6px 6px 0 0; }
       .brand-tab:hover { color: #1e293b; background: rgb(0 0 0 / 0.02); }
-      .brand-tab--active { color: #2563eb; border-bottom-color: #2563eb; background: rgb(37 99 235 / 0.04); }
+      .brand-tab--active { color: var(--color-brand); border-bottom-color: var(--color-accent); background: #fbf8f2; font-weight: 600; }
       .tab-content { display: grid; gap: 16px; }
       .tab-header { display: flex; justify-content: space-between; align-items: center; }
       .tab-header h2 { margin: 0; font-size: 1.25rem; }

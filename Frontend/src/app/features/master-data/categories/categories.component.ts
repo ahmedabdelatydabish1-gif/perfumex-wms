@@ -196,7 +196,7 @@ import { ItemCategoryDto, ItemCategoryTreeNode, MasterDataApi } from '../master-
       .cat-node__name { color: #334155; }
       .cat-node__ar { color: #64748b; font-size: 0.88rem; }
       .badge { padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
-      .badge--storage { background: #e0f2fe; color: #0369a1; }
+      .badge--storage { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
       .cat-form__body { display: grid; gap: 12px; margin-top: 12px; }
       .cat-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
       .cat-page__hint { opacity: 0.7; margin: 0; }

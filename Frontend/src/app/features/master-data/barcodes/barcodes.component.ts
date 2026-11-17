@@ -38,8 +38,8 @@ import { MasterDataApi } from '../master-data.api';
 
       @if(scanResult()){
         <div style="background:#eff6ff;border:1px solid #bfdbfe;padding:16px;border-radius:8px;margin-bottom:20px">
-          <div style="font-weight:700;color:#1e40af;margin-bottom:4px">Resolved Entity: {{scanResult().sku}} - {{scanResult().name}}</div>
-          <div style="color:#1e3a8a;font-size:14px">Type: <strong>{{scanResult().entityType}}</strong> | Brand: {{scanResult().brand || 'N/A'}} | Size: {{scanResult().size || 'N/A'}} | Status: {{scanResult().status}}</div>
+          <div style="font-weight:700;color:var(--color-brand);margin-bottom:4px">Resolved Entity: {{scanResult().sku}} - {{scanResult().name}}</div>
+          <div style="color:var(--color-brand);font-size:14px">Type: <strong>{{scanResult().entityType}}</strong> | Brand: {{scanResult().brand || 'N/A'}} | Size: {{scanResult().size || 'N/A'}} | Status: {{scanResult().status}}</div>
         </div>
       }
 

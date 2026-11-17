@@ -167,7 +167,7 @@ import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.compo
             <h3 style="margin:0;">Item Summary Preview</h3>
             <button mat-button (click)="previewItem.set(null)">✕ Close</button>
           </div>
-          <div class="item-summary-card" style="background:#f8fafc; border-left:4px solid #3b82f6; padding:16px; border-radius:4px;">
+          <div class="item-summary-card" style="background:#f8fafc; border-left:4px solid var(--color-accent); padding:16px; border-radius:4px;">
             <div style="font-size:18px; font-weight:bold; color:#0f172a; margin-bottom:6px;">
               {{ item.nameEn }}
               @if (item.nameAr) { <span style="font-size:15px; color:#64748b; margin-left:8px;">({{ item.nameAr }})</span> }
@@ -202,7 +202,7 @@ import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.compo
           @if (!editingId()) {
             <nav class="master-data__steps" style="display:flex; gap:8px; margin-bottom:24px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
               @for (step of wizardSteps; track step; let i = $index) {
-                <button mat-button type="button" [class.active-step]="activeStep() === i" (click)="activeStep.set(i)" [style.font-weight]="activeStep() === i ? 'bold' : 'normal'" [style.color]="activeStep() === i ? '#2563eb' : '#64748b'">
+                <button mat-button type="button" [class.active-step]="activeStep() === i" (click)="activeStep.set(i)" [style.font-weight]="activeStep() === i ? 'bold' : 'normal'" [style.color]="activeStep() === i ? 'var(--color-brand)' : 'var(--color-muted)'">
                   Step {{ i + 1 }}: {{ step }}
                 </button>
               }
@@ -437,8 +437,8 @@ import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.compo
             <!-- Step 5: Review & Save with Item Preview Card (P3-25 & P3-28) -->
             @if (activeStep() === 4) {
               <div>
-                <div class="item-summary-card" style="background:#f8fafc; border-left:4px solid #2563eb; padding:20px; border-radius:6px; margin-bottom:20px;">
-                  <h4 style="margin-top:0; color:#1e40af;">Item Summary Preview</h4>
+                <div class="item-summary-card" style="background:#f8fafc; border-left:4px solid var(--color-accent); padding:20px; border-radius:6px; margin-bottom:20px;">
+                  <h4 style="margin-top:0; color:var(--color-brand);">Item Summary Preview</h4>
                   <div style="font-size:16px; margin-bottom:8px;">
                     <strong>{{ form.value.nameEn || 'Untitled Item' }}</strong>
                     @if (form.value.nameAr) { <span style="color:#64748b;">({{ form.value.nameAr }})</span> }
