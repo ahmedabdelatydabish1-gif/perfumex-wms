@@ -106,6 +106,7 @@ builder.Services.AddSwaggerGen(options =>
     options.CustomSchemaIds(type => type.FullName?.Replace('+', '.') ?? type.Name);
     options.ResolveConflictingActions(apiDescriptions => apiDescriptions.First());
     options.DocInclusionPredicate((docName, apiDesc) => string.IsNullOrEmpty(apiDesc.GroupName) || string.Equals(apiDesc.GroupName, docName, StringComparison.OrdinalIgnoreCase));
+    options.MapType<Microsoft.AspNetCore.Http.IFormFile>(() => new Microsoft.OpenApi.Models.OpenApiSchema { Type = "string", Format = "binary" });
 });
 
 builder.Services.AddInfrastructure(builder.Configuration);
