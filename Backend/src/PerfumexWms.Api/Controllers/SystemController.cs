@@ -6,6 +6,7 @@ namespace PerfumexWms.Api.Controllers;
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/system")]
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 public sealed class SystemController(IWebHostEnvironment environment) : ControllerBase
 {
     /// <summary>Basic information about the running API.</summary>
