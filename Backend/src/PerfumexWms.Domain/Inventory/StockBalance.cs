@@ -76,6 +76,9 @@ public sealed class StockBalance : BaseEntity
     public decimal AllocatedQuantity { get; private set; }
 
     public decimal AvailableQuantity => Math.Max(0, Quantity - AllocatedQuantity);
+    public decimal OnHandQuantity => Quantity;
+    public decimal ReservedQuantity => AllocatedQuantity;
+    public string Status => StockStatus?.Code ?? "Available";
 
     public void AdjustQuantity(decimal delta)
     {

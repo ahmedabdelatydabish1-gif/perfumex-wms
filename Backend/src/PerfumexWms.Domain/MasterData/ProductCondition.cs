@@ -37,6 +37,7 @@ public sealed class ProductCondition : BaseEntity
 
     public string Code { get; private set; } = string.Empty;
     public string NameEn { get; private set; } = string.Empty;
+    public string Name => NameEn;
     public string? NameAr { get; private set; }
     public bool IsSellable { get; private set; }
     public bool IsQcRequired { get; private set; }

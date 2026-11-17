@@ -4,6 +4,8 @@ namespace PerfumexWms.Application.Abstractions;
 public interface ICurrentUser
 {
     string UserId { get; }
+    string? Username => UserId;
+    Guid Id => Guid.TryParse(UserId, out var g) ? g : Guid.Empty;
     IReadOnlyCollection<Guid> CompanyIds => Array.Empty<Guid>();
     IReadOnlyCollection<Guid> BranchIds => Array.Empty<Guid>();
     IReadOnlyCollection<Guid> WarehouseIds => Array.Empty<Guid>();

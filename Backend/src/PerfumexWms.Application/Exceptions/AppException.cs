@@ -13,6 +13,7 @@ public class AppException : Exception
     }
 
     public string Code { get; }
+    public string ErrorCode => Code;
 
     /// <summary>Localization key of the message shown to the user.</summary>
     public string MessageKey { get; }

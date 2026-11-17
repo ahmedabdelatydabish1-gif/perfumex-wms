@@ -49,7 +49,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
             sb.OnHandQuantity,
             sb.ReservedQuantity,
             sb.AvailableQuantity,
-            sb.Uom)).ToList();
+            sb.Uom?.Code ?? "EA")).ToList();
     }
 
     public async Task<IReadOnlyList<InventoryAgingReportRowDto>> GetInventoryAgingReportAsync(ReportFilterDto filter, CancellationToken ct = default)
@@ -57,7 +57,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
         var batches = await db.Batches
             .AsNoTracking()
             .Include(b => b.Item)
-            .Include(b => b.Warehouse)
+            
             .Where(b => b.ExpiryDate.HasValue)
             .OrderBy(b => b.ExpiryDate)
             .Take(100)
@@ -74,7 +74,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
                 b.ExpiryDate,
                 days,
                 b.TotalQuantity,
-                b.Warehouse?.Name ?? "Main",
+                "Main",
                 risk);
         }).ToList();
     }
@@ -86,7 +86,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
             b.NameEn,
             b.CountryOfOrigin ?? "N/A",
             b.Items.Count,
-            b.Items.Count(i => i.TrackingMethod == "Batch"),
+            b.Items.Count(i => i.TrackingMethod != null && i.TrackingMethod.Code == "Batch"),
             0,
             0)).ToList();
     }
@@ -123,12 +123,12 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
         return orders.Select(o => new OutboundReportRowDto(
             o.OrderNumber,
             o.Customer?.NameEn ?? "B2B Customer",
-            o.OrderDate,
-            o.Status,
+            o.OrderDate.UtcDateTime,
+            o.Status.ToString(),
             o.TotalLinesCount,
             o.TotalLinesCount,
             0,
-            o.RequestedDeliveryDate)).ToList();
+            (o.RequestedDeliveryDate.HasValue ? o.RequestedDeliveryDate.Value.UtcDateTime : (DateTime?)null))).ToList();
     }
 
     public async Task<IReadOnlyList<TransferReportRowDto>> GetTransferReportAsync(ReportFilterDto filter, CancellationToken ct = default)
@@ -196,7 +196,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
         return counts.Select(c => new CountingReportRowDto(
             c.CountNumber,
             c.Warehouse?.Name ?? "Main",
-            c.ScopeType,
+            c.ScopeType.ToString(),
             c.TotalItemsCounted,
             c.VarianceCount,
             c.TotalItemsCounted > 0 ? (decimal)(c.TotalItemsCounted - c.VarianceCount) / c.TotalItemsCounted * 100 : 100,

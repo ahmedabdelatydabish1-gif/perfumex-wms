@@ -40,9 +40,12 @@ public sealed class Brand : BaseEntity
 
     public string Code { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;
+    public string NameEn => Name;
+    public ICollection<Item> Items { get; private set; } = new List<Item>();
     public string? NameAr { get; private set; }
     public string? LogoUrl { get; private set; }
     public string? CountryCode { get; private set; }
+    public string? CountryOfOrigin => CountryCode;
     public Country? Country { get; private set; }
     public Guid? ManufacturerId { get; private set; }
     public Manufacturer? Manufacturer { get; private set; }
@@ -53,6 +56,17 @@ public sealed class Brand : BaseEntity
 
     public ICollection<BrandSupplier> Suppliers { get; private set; } = new List<BrandSupplier>();
     public ICollection<BrandDocument> Documents { get; private set; } = new List<BrandDocument>();
+
+    public void Update(
+        string name,
+        string? nameAr,
+        string? countryCode,
+        Guid? manufacturerId,
+        string? website,
+        string? classification,
+        string? description,
+        bool isActive)
+        => Update(name, nameAr, null, countryCode, manufacturerId, website, classification, description, isActive);
 
     public void Update(
         string name,

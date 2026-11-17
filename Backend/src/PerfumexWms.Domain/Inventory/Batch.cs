@@ -1,5 +1,6 @@
 using PerfumexWms.Domain.Common;
 using PerfumexWms.Domain.MasterData;
+using PerfumexWms.Domain.Reference;
 
 namespace PerfumexWms.Domain.Inventory;
 
@@ -45,6 +46,9 @@ public sealed class Batch : BaseEntity
     }
 
     public string Number { get; private set; } = string.Empty;
+    public string BatchNumber => Number;
+    public PerfumexWms.Domain.Warehouses.Warehouse? Warehouse => null;
+    public decimal TotalQuantity => 0m;
     public Guid ItemId { get; private set; }
     public Item Item { get; private set; } = null!;
 

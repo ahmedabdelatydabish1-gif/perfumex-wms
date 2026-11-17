@@ -27,6 +27,7 @@ public sealed class StockStatus : BaseEntity
     public string Name { get; private set; } = string.Empty;
     public string? NameAr { get; private set; }
     public bool IsAvailable { get; private set; }
+    public bool IsAvailableForSale => IsAvailable;
     public string? Description { get; private set; }
     public bool IsSystem { get; private set; } = true;
     public bool IsActive { get; private set; } = true;

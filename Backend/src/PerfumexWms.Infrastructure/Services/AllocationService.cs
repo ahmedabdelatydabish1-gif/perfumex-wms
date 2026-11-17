@@ -75,7 +75,7 @@ public sealed class AllocationService : IAllocationService
             // Strategy sorting
             stockList = chosenStrategy switch
             {
-                AllocationStrategy.FIFO => stockList.OrderBy(sb => sb.Batch != null && sb.Batch.ReceivingDate.HasValue ? sb.Batch.ReceivingDate.Value : sb.CreatedAt.UtcDateTime).ToList(),
+                AllocationStrategy.FIFO => stockList.OrderBy(sb => sb.Batch != null && sb.Batch.ReceivingDate.HasValue ? sb.Batch.ReceivingDate.Value : sb.CreatedAt).ToList(),
                 AllocationStrategy.FEFO => stockList.OrderBy(sb => sb.Batch != null && sb.Batch.ExpiryDate.HasValue ? sb.Batch.ExpiryDate.Value : DateTime.MaxValue).ToList(),
                 AllocationStrategy.FixedLocation => stockList.OrderBy(sb => sb.Location.Code).ToList(),
                 _ => stockList.OrderBy(sb => sb.Batch != null && sb.Batch.ExpiryDate.HasValue ? sb.Batch.ExpiryDate.Value : DateTime.MaxValue).ToList()

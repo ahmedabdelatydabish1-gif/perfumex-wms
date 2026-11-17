@@ -117,7 +117,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<QcSamplingRule> QcSamplingRules => Set<QcSamplingRule>();
     public DbSet<QcInspection> QcInspections => Set<QcInspection>();
     public DbSet<QcInspectionLine> QcInspectionLines => Set<QcInspectionLine>();
-    public DbSet<Quarantine> Quarantines => Set<Quarantine>();
+    public DbSet<QuarantineRecord> QuarantineRecords => Set<QuarantineRecord>();
     public DbSet<NonConformanceReport> NonConformanceReports => Set<NonConformanceReport>();
     public DbSet<CorrectiveAction> CorrectiveActions => Set<CorrectiveAction>();
     public DbSet<AuthenticityReview> AuthenticityReviews => Set<AuthenticityReview>();
@@ -407,7 +407,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         return Expression.Lambda(body, parameter);
     }
 
-    private Expression BuildScopePredicate(ParameterExpression entity, string idsProperty, string entityIdProperty)
+    private Expression BuildScopePredicate(Expression entity, string idsProperty, string entityIdProperty)
     {
         var context = Expression.Constant(this);
         var ids = Expression.Property(context, idsProperty);
@@ -477,7 +477,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
                 if (entry.State == EntityState.Added)
                 {
                     var hasAuthorizedMembership = ChangeTracker.Entries<UserCompany>()
-                        .Any(link => link.State == EntityState.Added && link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId));
+                        .Any(link => link.State == EntityState.Added && link.Entity.UserId == user.Id && currentUser.CompanyIds.Contains(link.Entity.CompanyId));
                     if (!hasAuthorizedMembership) throw new ScopeForbiddenException();
                 }
                 else if (!IsAuthenticationCounterOnly(entry)
@@ -510,7 +510,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
             if (isNew)
             {
                 var hasAuthorizedMembership = ChangeTracker.Entries<UserCompany>()
-                    .Any(link => link.State == EntityState.Added && link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId));
+                    .Any(link => link.State == EntityState.Added && link.Entity.UserId == user.Id && currentUser.CompanyIds.Contains(link.Entity.CompanyId));
                 if (!hasAuthorizedMembership) throw new ScopeForbiddenException();
             }
             else if (!IsAuthenticationCounterOnly(entry)

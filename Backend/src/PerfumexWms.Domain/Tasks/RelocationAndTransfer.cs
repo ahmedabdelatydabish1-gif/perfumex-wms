@@ -69,6 +69,10 @@ public class InterWarehouseTransfer : BaseEntity
 {
     public string TransferNumber { get; private set; } = string.Empty;
     public Guid SourceWarehouseId { get; private set; }
+    public PerfumexWms.Domain.Warehouses.Warehouse? SourceWarehouse { get; set; }
+    public PerfumexWms.Domain.Warehouses.Warehouse? DestinationWarehouse { get; set; }
+    public decimal TotalQuantity => Lines.Sum(l => l.RequestedQuantity);
+    public decimal VarianceQuantity => Variances.Sum(v => v.VarianceQuantity);
     public Guid DestinationWarehouseId { get; private set; }
 
     public string Status { get; private set; } = "Draft"; 

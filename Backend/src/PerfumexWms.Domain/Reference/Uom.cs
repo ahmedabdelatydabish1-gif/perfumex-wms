@@ -34,6 +34,7 @@ public sealed class Uom : BaseEntity
 
     public string Code { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;
+    public string NameEn => Name;
     public string? NameAr { get; private set; }
     public string? Symbol { get; private set; }
     public string Category { get; private set; } = "Quantity";

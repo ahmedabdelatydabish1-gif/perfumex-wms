@@ -4,4 +4,5 @@ namespace PerfumexWms.Application.Abstractions;
 public interface IRequestValidator
 {
     Task EnsureValidAsync<T>(T request, CancellationToken cancellationToken = default);
+    Task ValidateAsync<T>(T request, CancellationToken cancellationToken = default) => EnsureValidAsync(request, cancellationToken);
 }

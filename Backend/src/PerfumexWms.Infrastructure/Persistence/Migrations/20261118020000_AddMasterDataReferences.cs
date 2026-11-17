@@ -33,7 +33,7 @@ public partial class AddMasterDataReferences : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_Manufacturers", x => x.Id));
 
@@ -57,7 +57,7 @@ public partial class AddMasterDataReferences : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_Uoms", x => x.Id));
 
@@ -79,7 +79,7 @@ public partial class AddMasterDataReferences : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_ProductTypes", x => x.Id));
 
@@ -104,7 +104,7 @@ public partial class AddMasterDataReferences : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_TrackingMethods", x => x.Id));
 

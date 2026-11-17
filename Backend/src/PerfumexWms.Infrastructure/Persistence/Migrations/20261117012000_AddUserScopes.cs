@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using PerfumexWms.Infrastructure.Persistence;
 #nullable disable
 namespace PerfumexWms.Infrastructure.Persistence.Migrations;
-[DbContext(typeof(AppDbContext))]
-[Migration("20261117012000_AddUserScopes")]
 public partial class AddUserScopes : Migration
 {
  protected override void Up(MigrationBuilder migrationBuilder)

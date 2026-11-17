@@ -18,7 +18,84 @@ public sealed record PostStockItemRequest(
     Guid? FromProductConditionId = null,
     Guid? ToProductConditionId = null,
     string? PackagingUnit = null,
-    string? Reason = null);
+    string? Reason = null,
+    string? Notes = null,
+    string? TransactionType = null)
+{
+    // ReceivingService constructor
+    public PostStockItemRequest(
+        Guid itemId,
+        Guid destinationLocationId,
+        decimal quantity,
+        Guid uomId,
+        Guid? productVariantId,
+        Guid? batchId,
+        Guid? serialId,
+        Guid? stockStatusId = null,
+        string? notes = null)
+        : this(
+            ItemId: itemId,
+            Quantity: quantity,
+            UomId: uomId,
+            ProductVariantId: productVariantId,
+            BatchId: batchId,
+            SerialId: serialId,
+            ToLocationId: destinationLocationId != Guid.Empty ? destinationLocationId : null,
+            ToStockStatusId: stockStatusId,
+            Notes: notes)
+    {
+    }
+
+    // SupplierReturnService constructor
+    public PostStockItemRequest(
+        Guid itemId,
+        Guid sourceLocationId,
+        decimal quantity,
+        Guid uomId,
+        Guid? productVariantId,
+        Guid? batchId,
+        Guid? serialId,
+        string? notes = null)
+        : this(
+            ItemId: itemId,
+            Quantity: quantity,
+            UomId: uomId,
+            ProductVariantId: productVariantId,
+            BatchId: batchId,
+            SerialId: serialId,
+            FromLocationId: sourceLocationId != Guid.Empty ? sourceLocationId : null,
+            Notes: notes)
+    {
+    }
+
+    // TransferService constructor
+    public PostStockItemRequest(
+        Guid itemId,
+        Guid? productVariantId,
+        Guid? batchId,
+        Guid? serialId,
+        Guid? fromStockStatusId,
+        Guid? fromProductConditionId,
+        Guid uomId,
+        decimal quantity,
+        Guid? fromLocationId,
+        Guid? toLocationId,
+        string? Notes = null)
+        : this(
+            ItemId: itemId,
+            Quantity: quantity,
+            UomId: uomId,
+            ProductVariantId: productVariantId,
+            BatchId: batchId,
+            SerialId: serialId,
+            FromStockStatusId: fromStockStatusId,
+            FromProductConditionId: fromProductConditionId,
+            FromLocationId: fromLocationId,
+            ToLocationId: toLocationId,
+            Notes: Notes)
+    {
+    }
+}
 
 public sealed record PostStockRequest(
     string TransactionNumber,
@@ -29,7 +106,48 @@ public sealed record PostStockRequest(
     string? ApprovalRef = null,
     string? Notes = null,
     bool AllowNegativeStockOverride = false,
-    List<PostStockItemRequest>? Items = null);
+    List<PostStockItemRequest>? Items = null)
+{
+    // TransferService constructor
+    public PostStockRequest(
+        Guid warehouseId,
+        string transactionType,
+        string transactionNumber,
+        List<PostStockItemRequest>? items,
+        string? Reason = null,
+        string? Notes = null)
+        : this(
+            TransactionNumber: transactionNumber,
+            TransactionType: transactionType,
+            DocumentType: transactionType,
+            DocumentRef: transactionNumber,
+            Reason: Reason,
+            Notes: Notes,
+            Items: items)
+    {
+    }
+}
+
+public sealed record PostStockTransactionRequest(
+    Guid WarehouseId,
+    string TransactionType,
+    string DocumentRef,
+    List<PostStockItemRequest> Items,
+    string? reason = null,
+    string? notes = null,
+    object? approvalRef = null)
+{
+    public static implicit operator PostStockRequest(PostStockTransactionRequest r) =>
+        new(
+            TransactionNumber: $"TXN-{Guid.NewGuid():N}"[..12].ToUpperInvariant(),
+            TransactionType: r.TransactionType,
+            DocumentType: r.TransactionType,
+            DocumentRef: r.DocumentRef,
+            Reason: r.reason,
+            Notes: r.notes,
+            ApprovalRef: r.approvalRef?.ToString(),
+            Items: r.Items);
+}
 
 public sealed record StockPostingResultDto(
     Guid TransactionId,
@@ -518,3 +636,4 @@ public sealed record ExecuteReplenishmentTaskRequest(
     decimal ActualQuantity,
     Guid? BatchId = null,
     string? Notes = null);
+

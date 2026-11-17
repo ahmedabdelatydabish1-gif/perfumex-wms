@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 namespace PerfumexWms.Infrastructure.Identity;
-internal sealed class MfaCryptography(IOptions<MfaOptions> options)
+public sealed class MfaCryptography(IOptions<MfaOptions> options)
 {
     private byte[] Key
     {

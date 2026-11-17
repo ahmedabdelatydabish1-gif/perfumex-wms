@@ -20,6 +20,11 @@ public class DecantingOrder : BaseEntity, ICompanyScoped, IWarehouseScoped
     public Guid WarehouseId { get; set; }
     public string OrderNumber { get; set; } = string.Empty;
     public Guid SourceItemId { get; set; }
+    public PerfumexWms.Domain.MasterData.Item? SourceItem { get; set; }
+    public decimal PlannedSourceQuantity => PlannedSourceVolumeMl;
+    public decimal ActualSourceQuantity => ActualSourceVolumeUsedMl;
+    public decimal TotalLossQuantity => ActualLossMl;
+    public decimal LossPercentage => ActualSourceVolumeUsedMl > 0 ? (ActualLossMl / ActualSourceVolumeUsedMl) * 100 : 0m;
     public Guid SourceBatchId { get; set; }
     public Guid SourceLocationId { get; set; }
     public decimal PlannedSourceVolumeMl { get; set; }

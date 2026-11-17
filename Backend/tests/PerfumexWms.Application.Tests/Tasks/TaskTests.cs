@@ -1,3 +1,4 @@
+using TaskStatus = PerfumexWms.Domain.Tasks.TaskStatus;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Domain.Tasks;
 using Xunit;

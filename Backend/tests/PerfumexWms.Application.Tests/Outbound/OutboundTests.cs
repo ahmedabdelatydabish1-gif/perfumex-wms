@@ -12,9 +12,9 @@ public class OutboundTests
     [Fact]
     public void FEFO_Strategy_Sorts_Batches_By_Earliest_Expiry_Date()
     {
-        var batch1 = new Batch(Guid.NewGuid(), "BATCH-2026-A") { ExpiryDate = DateTime.UtcNow.AddDays(120) };
-        var batch2 = new Batch(Guid.NewGuid(), "BATCH-2026-B") { ExpiryDate = DateTime.UtcNow.AddDays(45) };
-        var batch3 = new Batch(Guid.NewGuid(), "BATCH-2026-C") { ExpiryDate = DateTime.UtcNow.AddDays(300) };
+        var batch1 = new Batch("BATCH-2026-A", Guid.NewGuid(), expiryDate: DateTime.UtcNow.AddDays(120));
+        var batch2 = new Batch("BATCH-2026-B", Guid.NewGuid(), expiryDate: DateTime.UtcNow.AddDays(45));
+        var batch3 = new Batch("BATCH-2026-C", Guid.NewGuid(), expiryDate: DateTime.UtcNow.AddDays(300));
 
         var batches = new List<Batch> { batch1, batch2, batch3 };
 
@@ -29,10 +29,7 @@ public class OutboundTests
     public void Shelf_Life_Enforcement_Rejects_Batch_Below_Customer_Minimum_Days()
     {
         int customerMinShelfLifeDays = 90;
-        var batchNearExpiry = new Batch(Guid.NewGuid(), "EXP-SOON")
-        {
-            ExpiryDate = DateTime.UtcNow.AddDays(45)
-        };
+        var batchNearExpiry = new Batch("EXP-SOON", Guid.NewGuid(), expiryDate: DateTime.UtcNow.AddDays(45));
 
         var remainingDays = (batchNearExpiry.ExpiryDate.Value.Date - DateTime.UtcNow.Date).Days;
         bool isEligible = remainingDays >= customerMinShelfLifeDays;
@@ -61,11 +58,13 @@ public class OutboundTests
     [Fact]
     public void Short_Pick_Records_Discrepancy_Correctly()
     {
-        var line = new PickingLine(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), 10m, Guid.NewGuid(), 1);
+        var pickingLineId = Guid.NewGuid();
+        var itemId = Guid.NewGuid();
+        decimal requestedQty = 10m;
         decimal pickedQty = 7m;
-        decimal shortQty = line.RequestedQuantity - pickedQty;
+        decimal shortQty = requestedQty - pickedQty;
 
-        var record = new ShortPickRecord(line.Id, line.RequestedQuantity, pickedQty, "DamagedStockInBin");
+        var record = new ShortPickRecord(pickingLineId, itemId, requestedQty, pickedQty, "DamagedStockInBin");
 
         Assert.Equal(3m, shortQty);
         Assert.Equal(10m, record.RequestedQuantity);
@@ -89,11 +88,8 @@ public class OutboundTests
     [Fact]
     public void Double_Ship_Prevention_Blocks_Dispatch_If_Already_Shipped()
     {
-        var shipment = new Shipment(Guid.NewGuid(), "SHP-001", Guid.NewGuid(), Guid.NewGuid())
-        {
-            Status = ShipmentStatus.Shipped,
-            ShippedAt = DateTime.UtcNow
-        };
+        var shipment = new Shipment("SHP-001", Guid.NewGuid(), Guid.NewGuid());
+        shipment.MarkShipped();
 
         bool canShipAgain = shipment.Status != ShipmentStatus.Shipped && shipment.Status != ShipmentStatus.Delivered;
 

@@ -16,7 +16,7 @@ public class NotificationsController : ControllerBase
         Ok(await _service.SendNotificationAsync(req, ct));
 
     [HttpGet("user/{userId:guid}")]
-    public async Task<IActionResult> GetUserNotifications(Guid userId, [FromQuery] bool unreadOnly = false, CancellationToken ct) =>
+    public async Task<IActionResult> GetUserNotifications(Guid userId, [FromQuery] bool unreadOnly = false, CancellationToken ct = default) =>
         Ok(await _service.GetUserNotificationsAsync(userId, unreadOnly, ct));
 
     [HttpPut("{id:guid}/read")]

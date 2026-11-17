@@ -35,6 +35,6 @@ public class SqlTestcontainerFixture : IAsyncLifetime
             .UseSqlServer(ConnectionString)
             .Options;
 
-        return new AppDbContext(options);
+        return new AppDbContext(options, new FixedCurrentUser("test-system"));
     }
 }

@@ -51,6 +51,7 @@ public sealed class BrandDocument : BaseEntity
     public string? VerificationNotes { get; private set; }
     public string? Notes { get; private set; }
 
+    public void Verify(string status, string? verifiedBy, string? notes) => SetVerification(status, verifiedBy, notes);
     public void SetVerification(string status, string? verifiedBy, string? notes)
     {
         VerificationStatus = string.IsNullOrWhiteSpace(status) ? "NotReviewed" : status.Trim();

@@ -6,8 +6,6 @@ using PerfumexWms.Infrastructure.Persistence;
 
 namespace PerfumexWms.Infrastructure.Persistence.Migrations;
 
-[DbContext(typeof(AppDbContext))]
-[Migration("20261117005100_AddUsersRolesAndPermissions")]
 public partial class AddUsersRolesAndPermissions : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)

@@ -10,25 +10,17 @@ public class AuthRbacDataIsolationTests
     public void Account_Should_Lockout_After_Max_Failed_Attempts()
     {
         // P2-26 Lockout verification
-        var user = new User
-        {
-            Email = "operator@perfumex.com",
-            FailedLoginAttempts = 0
-        };
+        var user = new User("operator", "operator@perfumex.com", "Operator", true);
 
         const int maxAttempts = 5;
         for (int i = 1; i <= maxAttempts; i++)
         {
-            user.FailedLoginAttempts++;
-            if (user.FailedLoginAttempts >= maxAttempts)
-            {
-                user.LockoutEnd = DateTime.UtcNow.AddMinutes(15);
-            }
+            user.RecordFailedLogin(DateTime.UtcNow, maxAttempts, TimeSpan.FromMinutes(15));
         }
 
-        user.FailedLoginAttempts.Should().Be(maxAttempts);
-        user.LockoutEnd.Should().NotBeNull();
-        user.LockoutEnd.Should().BeAfter(DateTime.UtcNow);
+        user.FailedLoginCount.Should().Be(maxAttempts);
+        user.LockoutEndUtc.Should().NotBeNull();
+        user.LockoutEndUtc.Should().BeAfter(DateTime.UtcNow);
     }
 
     [Fact]

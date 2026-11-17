@@ -35,6 +35,7 @@ public sealed class Warehouse : BaseEntity, ICompanyScoped, IBranchScoped
     public decimal? Capacity { get; private set; }
     public bool IsActive { get; private set; } = true;
     public ICollection<UserWarehouse> UserAssignments { get; private set; } = new List<UserWarehouse>();
+    public ICollection<Location> Locations { get; private set; } = new List<Location>();
 
     public void SetActive(bool isActive) => IsActive = isActive;
 

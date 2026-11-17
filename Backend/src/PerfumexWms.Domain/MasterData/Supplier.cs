@@ -50,6 +50,7 @@ public sealed class Supplier : BaseEntity
 
     public string Code { get; private set; } = string.Empty;
     public string NameEn { get; private set; } = string.Empty;
+    public string Name => NameEn;
     public string? NameAr { get; private set; }
     public string Type { get; private set; } = "Distributor";
     public string? Address { get; private set; }

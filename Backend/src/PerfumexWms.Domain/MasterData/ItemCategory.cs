@@ -38,6 +38,7 @@ public sealed class ItemCategory : BaseEntity
 
     public string Code { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;
+    public string NameEn => Name;
     public string? NameAr { get; private set; }
     public Guid? ParentId { get; private set; }
     public ItemCategory? Parent { get; private set; }

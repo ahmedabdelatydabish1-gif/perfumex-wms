@@ -43,6 +43,7 @@ public sealed class ProductVariant : BaseEntity
     public Guid ItemId { get; private set; }
     public Item? Item { get; private set; }
     public string VariantSku { get; private set; } = string.Empty;
+    public string NameEn => !string.IsNullOrWhiteSpace(Size) ? $"{Size} {Concentration}".Trim() : VariantSku;
     public string? Size { get; private set; }
     public string? Concentration { get; private set; }
     public string? Gender { get; private set; }

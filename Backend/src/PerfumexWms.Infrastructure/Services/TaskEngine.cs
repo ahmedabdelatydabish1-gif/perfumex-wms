@@ -1,3 +1,4 @@
+using TaskStatus = PerfumexWms.Domain.Tasks.TaskStatus;
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.Abstractions;
 using PerfumexWms.Application.Exceptions;

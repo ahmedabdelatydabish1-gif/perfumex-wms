@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using PerfumexWms.Infrastructure.Persistence;
 #nullable disable
 namespace PerfumexWms.Infrastructure.Persistence.Migrations;
-[DbContext(typeof(AppDbContext))]
-[Migration("20261117014000_AddRefreshTokens")]
 public partial class AddRefreshTokens:Migration
 {
  protected override void Up(MigrationBuilder m)

@@ -38,6 +38,9 @@ public sealed class Location : BaseEntity
     public Shelf? Shelf { get; private set; }
     public Guid? BinId { get; private set; }
     public Bin? Bin { get; private set; }
+    public LocationType Type { get; private set; } = LocationType.Storage;
+    public string OccupancyStatus => Status;
+    public bool IsLocked => Status == "Blocked" || Status == "Maintenance";
     public string Code { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;
     public string Barcode { get; private set; } = string.Empty;

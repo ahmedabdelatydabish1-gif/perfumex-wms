@@ -38,6 +38,7 @@ public sealed class TrackingMethod : BaseEntity
     public string? NameAr { get; private set; }
     public bool RequiresBatch { get; private set; }
     public bool RequiresExpiry { get; private set; }
+    public bool RequiresExpiryDate => RequiresExpiry;
     public bool RequiresSerial { get; private set; }
     public string? Description { get; private set; }
     public bool IsActive { get; private set; } = true;

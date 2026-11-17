@@ -38,7 +38,9 @@ public sealed class Grn : BaseEntity
     public string GrnNumber { get; private set; } = null!;
     public Guid WarehouseId { get; private set; }
     public Guid? SupplierId { get; private set; }
+    public PerfumexWms.Domain.MasterData.Supplier? Supplier { get; set; }
     public Guid? AsnId { get; private set; }
+    public Asn? Asn { get; set; }
     public Guid? ReceivingSessionId { get; private set; }
     public string? PoReference { get; private set; }
     public string? InvoiceNumber { get; private set; }
@@ -48,6 +50,9 @@ public sealed class Grn : BaseEntity
     public string PostingStatus { get; private set; } = "Draft";
     public Guid? PostedStockTransactionId { get; private set; }
     public string? Notes { get; private set; }
+    public decimal TotalExpectedQuantity => Lines.Sum(l => l.ExpectedQuantity);
+    public decimal TotalReceivedQuantity => Lines.Sum(l => l.ReceivedQuantity);
+    public decimal TotalVarianceQuantity => Math.Max(0, TotalExpectedQuantity - TotalReceivedQuantity);
 
     public IReadOnlyCollection<GrnLine> Lines => _lines.AsReadOnly();
     public IReadOnlyCollection<ReceivingVariance> Variances => _variances.AsReadOnly();
@@ -113,6 +118,9 @@ public sealed class GrnLine : BaseEntity
 
     public Guid GrnId { get; private set; }
     public Guid ItemId { get; private set; }
+    public PerfumexWms.Domain.MasterData.Item? Item { get; set; }
+    public string ItemSku => Item?.Sku ?? string.Empty;
+    public string ItemName => Item?.NameEn ?? string.Empty;
     public Guid? ProductVariantId { get; private set; }
     public decimal ExpectedQuantity { get; private set; }
     public decimal ReceivedQuantity { get; private set; }
@@ -159,6 +167,9 @@ public sealed class ReceivingVariance : BaseEntity
 
     public Guid GrnId { get; private set; }
     public Guid ItemId { get; private set; }
+    public PerfumexWms.Domain.MasterData.Item? Item { get; set; }
+    public string ItemSku => Item?.Sku ?? string.Empty;
+    public string ItemName => Item?.NameEn ?? string.Empty;
     public decimal ExpectedQuantity { get; private set; }
     public decimal ReceivedQuantity { get; private set; }
     public Guid UomId { get; private set; }

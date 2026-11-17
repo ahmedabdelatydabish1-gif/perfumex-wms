@@ -14,7 +14,9 @@ public enum SalesOrderStatus
     Packed = 6,
     Shipped = 7,
     Delivered = 8,
-    Cancelled = 9
+    Cancelled = 9,
+    PartiallyAllocated = 10,
+    InPicking = 11
 }
 
 public enum SalesOrderPriority
@@ -90,6 +92,8 @@ public sealed class SalesOrder : BaseEntity
     public decimal ShippedQuantity { get; private set; }
     public string? Notes { get; private set; }
     public string? CancellationReason { get; private set; }
+    public int TotalLinesCount => _lines.Count;
+    public void SetStatus(SalesOrderStatus status) => Status = status;
 
     public IReadOnlyCollection<SalesOrderLine> Lines => _lines.AsReadOnly();
 
@@ -236,6 +240,15 @@ public sealed class SalesOrderLine : BaseEntity
     public int MinRemainingShelfLifeDays { get; private set; }
     public string? Notes { get; private set; }
     public string Status { get; private set; } = "Open";
+
+    public void Allocate(decimal qty) => RecordAllocation(qty);
+    public void Deallocate(decimal qty)
+    {
+        AllocatedQuantity = Math.Max(0, AllocatedQuantity - qty);
+        Status = AllocatedQuantity == 0 ? "Open" : "PartiallyAllocated";
+    }
+    public void Pick(decimal qty) => RecordPick(qty);
+    public void Ship(decimal qty) => RecordShip(qty);
 
     public void RecordAllocation(decimal qty)
     {

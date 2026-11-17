@@ -6,8 +6,6 @@ using PerfumexWms.Infrastructure.Persistence;
 
 namespace PerfumexWms.Infrastructure.Persistence.Migrations;
 
-[DbContext(typeof(AppDbContext))]
-[Migration("20261117011000_AddWarehouses")]
 public partial class AddWarehouses : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)

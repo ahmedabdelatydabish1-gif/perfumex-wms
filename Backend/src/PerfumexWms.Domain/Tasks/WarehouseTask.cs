@@ -68,7 +68,6 @@ public class WarehouseTask : BaseEntity
     public DateTime? CompletedAt { get; private set; }
     public string? FailureReason { get; private set; }
     public string? Notes { get; private set; }
-    public byte[] RowVersion { get; private set; } = [];
 
     public ICollection<TaskAssignment> Assignments { get; private set; } = new List<TaskAssignment>();
     public ICollection<TaskDependency> Prerequisites { get; private set; } = new List<TaskDependency>();

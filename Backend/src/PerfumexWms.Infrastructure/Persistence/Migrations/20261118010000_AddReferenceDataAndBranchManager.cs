@@ -27,7 +27,7 @@ public partial class AddReferenceDataAndBranchManager : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_Countries", x => x.Id));
 
@@ -49,7 +49,7 @@ public partial class AddReferenceDataAndBranchManager : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table => table.PrimaryKey("PK_Currencies", x => x.Id));
 

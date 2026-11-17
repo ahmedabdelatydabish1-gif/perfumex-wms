@@ -23,6 +23,9 @@ public sealed class StockPostingService(
         StockStatus.UnderInspection
     ];
 
+    public Task<StockPostingResultDto> PostTransactionAsync(PostStockTransactionRequest request, CancellationToken cancellationToken = default) =>
+        PostTransactionAsync((PostStockRequest)request, cancellationToken);
+
     public async Task<StockPostingResultDto> PostTransactionAsync(PostStockRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

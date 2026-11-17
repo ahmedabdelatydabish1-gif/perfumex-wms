@@ -33,7 +33,7 @@ public partial class AddCategoriesBrandsAndPackaging : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table =>
             {
@@ -82,7 +82,7 @@ public partial class AddCategoriesBrandsAndPackaging : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table =>
             {
@@ -119,7 +119,7 @@ public partial class AddCategoriesBrandsAndPackaging : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table =>
             {
@@ -159,7 +159,7 @@ public partial class AddCategoriesBrandsAndPackaging : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table =>
             {
@@ -191,7 +191,7 @@ public partial class AddCategoriesBrandsAndPackaging : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table =>
             {
@@ -237,7 +237,7 @@ public partial class AddCategoriesBrandsAndPackaging : Migration
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedBy = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                 IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                RowVersion = table.Column<byte[]>(type: "rowversion", rowversion: true, nullable: false)
+                RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
             },
             constraints: table =>
             {

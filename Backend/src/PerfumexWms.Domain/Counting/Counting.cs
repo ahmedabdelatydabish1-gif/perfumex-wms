@@ -10,6 +10,9 @@ public class CycleCount : BaseEntity
 {
     public string CountNumber { get; set; } = string.Empty;
     public Guid WarehouseId { get; set; }
+    public PerfumexWms.Domain.Warehouses.Warehouse? Warehouse { get; set; }
+    public int TotalItemsCounted => Lines.Count(l => l.CountedQuantity.HasValue);
+    public int VarianceCount => Lines.Count(l => l.Variance.HasValue && l.Variance.Value != 0);
     public CycleCountScopeType ScopeType { get; set; }
     public CycleCountStatus Status { get; set; } = CycleCountStatus.Scheduled;
     public bool IsBlindCount { get; set; } = true;

@@ -16,6 +16,7 @@ public sealed class User : BaseEntity
     }
 
     public string UserName { get; private set; } = string.Empty;
+    public string Username => UserName;
     public string Email { get; private set; } = string.Empty;
     public string DisplayName { get; private set; } = string.Empty;
     public bool IsActive { get; private set; } = true;
