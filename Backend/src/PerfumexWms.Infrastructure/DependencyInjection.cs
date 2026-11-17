@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         services.AddDatabaseSeeding();
         services.AddSeeder<PermissionCatalogSeeder>();
+        services.AddSeeder<DefaultRoleSeeder>();
         return services;
     }
 }

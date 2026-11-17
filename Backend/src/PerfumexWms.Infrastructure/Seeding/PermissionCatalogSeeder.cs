@@ -10,7 +10,7 @@ public sealed class PermissionCatalogSeeder : IdempotentSeeder
     private static readonly (string Code,string Name)[] Modules = [
         ("Auth","Authentication"),("Company","Companies"),("Branch","Branches"),("Warehouse","Warehouses"),("User","Users"),("Role","Roles"),("Permission","Permissions"),("Audit","Audit Trail"),
         ("Item","Items"),("Category","Categories"),("Brand","Brands"),("Supplier","Suppliers"),("Customer","Customers"),("Location","Locations"),("Barcode","Barcode Management"),
-        ("Batch","Batches"),("Receiving","Receiving"),("QC","Quality Control"),("Putaway","Putaway"),("Inventory","Inventory"),("Transfer","Transfers"),("Decanting","Decanting"),
+        ("Batch","Batches"),("Authenticity","Authenticity Management"),("Receiving","Receiving"),("QC","Quality Control"),("Putaway","Putaway"),("Inventory","Inventory"),("Transfer","Transfers"),("Decanting","Decanting"),
         ("SalesOrder","Sales Orders"),("Picking","Picking"),("Packing","Packing"),("Shipping","Shipping"),("Return","Returns"),("CycleCount","Cycle Count"),("Recall","Batch Recall"),("Report","Reports")
     ];
     public override async Task SeedAsync(AppDbContext context,CancellationToken cancellationToken)

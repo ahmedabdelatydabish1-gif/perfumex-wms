@@ -14,6 +14,7 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.Property(role => role.Name).HasMaxLength(200).IsRequired();
         builder.Property(role => role.Description).HasMaxLength(500);
         builder.Property(role => role.IsSystemRole).HasDefaultValue(false);
+        builder.Property(role => role.IsSeeded).HasDefaultValue(false);
         builder.Property(role => role.IsActive).HasDefaultValue(true);
         builder.HasIndex(role => role.Code).IsUnique();
         builder.HasMany(role => role.Users)

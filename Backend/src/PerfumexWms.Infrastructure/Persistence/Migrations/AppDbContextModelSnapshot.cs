@@ -239,6 +239,7 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                 b.Property<bool>("IsActive").ValueGeneratedOnAdd().HasColumnType("bit").HasDefaultValue(true);
                 b.Property<bool>("IsDeleted").HasColumnType("bit");
                 b.Property<bool>("IsSystemRole").ValueGeneratedOnAdd().HasColumnType("bit").HasDefaultValue(false);
+                b.Property<bool>("IsSeeded").ValueGeneratedOnAdd().HasColumnType("bit").HasDefaultValue(false);
                 b.Property<string>("Name").IsRequired().HasMaxLength(200).HasColumnType("nvarchar(200)");
                 b.Property<byte[]>("RowVersion").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("rowversion");
                 b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2");

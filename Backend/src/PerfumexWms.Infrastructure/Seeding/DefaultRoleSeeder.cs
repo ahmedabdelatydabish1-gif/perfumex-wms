@@ -1,0 +1,44 @@
+using Microsoft.EntityFrameworkCore;
+using PerfumexWms.Domain.Identity;
+using PerfumexWms.Infrastructure.Persistence;
+namespace PerfumexWms.Infrastructure.Seeding;
+public sealed class DefaultRoleSeeder : IdempotentSeeder
+{
+    public override int Order => 20;
+    private static readonly (string Code,string Name,string[] Modules)[] Roles = [
+        ("SYSTEM_ADMIN","System Admin",["Auth","Company","Branch","Warehouse","User","Role","Permission","Audit","Item","Category","Brand","Supplier","Customer","Location","Barcode","Batch","Authenticity","Receiving","QC","Putaway","Inventory","Transfer","Decanting","SalesOrder","Picking","Packing","Shipping","Return","CycleCount","Recall","Report"]),
+        ("COMPANY_ADMIN","Company Admin",["Company","Branch","Warehouse","User","Role","Permission","Audit","Item","Category","Brand","Supplier","Customer","Location","Barcode","Batch","Authenticity","Receiving","QC","Putaway","Inventory","Transfer","Decanting","SalesOrder","Picking","Packing","Shipping","Return","CycleCount","Recall","Report"]),
+        ("WAREHOUSE_MANAGER","Warehouse Manager",["Warehouse","Location","User","Audit","Receiving","QC","Putaway","Inventory","Transfer","Picking","Packing","Shipping","Return","CycleCount","Recall","Report"]),
+        ("WAREHOUSE_SUPERVISOR","Warehouse Supervisor",["Warehouse","Location","Audit","Receiving","QC","Putaway","Inventory","Transfer","Picking","Packing","Shipping","Return","CycleCount","Report"]),
+        ("RECEIVING_OPERATOR","Receiving Operator",["Receiving","Batch","Barcode"]),
+        ("QC_INSPECTOR","QC Inspector",["QC","Batch","Authenticity"]),
+        ("PUTAWAY_OPERATOR","Putaway Operator",["Putaway","Location","Inventory"]),
+        ("INVENTORY_CONTROLLER","Inventory Controller",["Inventory","Transfer","CycleCount","Recall","Batch"]),
+        ("PICKER","Picker",["Picking","Inventory","Barcode"]),
+        ("PACKER","Packer",["Packing","Barcode"]),
+        ("SHIPPING_OPERATOR","Shipping Operator",["Shipping","Packing","Barcode"]),
+        ("SUPPLIER_COORDINATOR","Supplier Coordinator",["Supplier","Receiving","Return"]),
+        ("BRAND_MANAGER","Brand Manager",["Brand","Item","Supplier","Batch","Authenticity"]),
+        ("AUTHENTICITY_REVIEWER","Authenticity Reviewer",["Authenticity","Brand","Supplier","Batch"]),
+        ("DECANTING_OPERATOR","Decanting Operator",["Decanting","Inventory","Batch"]),
+        ("SAFETY_OFFICER","Safety Officer",["Warehouse","Location","Inventory","Audit"]),
+        ("AUDITOR","Auditor",["Audit","Report","Inventory","Receiving","QC","Transfer","Return","Shipping","User","Role"])
+    ];
+    public override async Task SeedAsync(AppDbContext context,CancellationToken cancellationToken)
+    {
+        var available=await context.Permissions.AsNoTracking().Where(x=>x.IsActive).Select(x=>new{x.Id,x.Module,x.Operation}).ToListAsync(cancellationToken);
+        foreach(var definition in Roles)
+        {
+            var role=await context.Roles.IgnoreQueryFilters().SingleOrDefaultAsync(x=>x.Code==definition.Code,cancellationToken);
+            if(role is null){role=new Role(definition.Code,definition.Name,$"Built-in role: {definition.Name}.",true,true);role.MarkAsSeeded();context.Roles.Add(role);await context.SaveChangesAsync(cancellationToken);}
+            else if(!role.IsSeeded)continue;
+            if(!role.IsActive)continue;
+            foreach(var permission in available.Where(x=>definition.Modules.Contains(x.Module,StringComparer.Ordinal)&&x.Operation=="View"))
+            {
+                var assigned=await context.RolePermissions.IgnoreQueryFilters().AnyAsync(x=>x.RoleId==role.Id&&x.PermissionId==permission.Id&&!x.IsDeleted,cancellationToken);
+                if(!assigned)context.RolePermissions.Add(new RolePermission(role.Id,permission.Id));
+            }
+            await context.SaveChangesAsync(cancellationToken);
+        }
+    }
+}
