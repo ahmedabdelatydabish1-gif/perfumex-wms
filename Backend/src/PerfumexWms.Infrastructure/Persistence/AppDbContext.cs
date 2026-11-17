@@ -35,6 +35,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<BrandDocument> BrandDocuments => Set<BrandDocument>();
     public DbSet<ItemUomConversion> ItemUomConversions => Set<ItemUomConversion>();
     public DbSet<PackagingDefinition> PackagingDefinitions => Set<PackagingDefinition>();
+    public DbSet<Item> Items => Set<Item>();
+    public DbSet<ItemStatusHistory> ItemStatusHistories => Set<ItemStatusHistory>();
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+    public DbSet<FragranceAttribute> FragranceAttributes => Set<FragranceAttribute>();
+    public DbSet<CosmeticsAttribute> CosmeticsAttributes => Set<CosmeticsAttribute>();
+    public DbSet<ProductCondition> ProductConditions => Set<ProductCondition>();
+    public DbSet<ProductConditionHistory> ProductConditionHistories => Set<ProductConditionHistory>();
+    public DbSet<GiftSetDefinition> GiftSetDefinitions => Set<GiftSetDefinition>();
+    public DbSet<GiftSetComponent> GiftSetComponents => Set<GiftSetComponent>();
+    public DbSet<Customer> Customers => Set<Customer>();
 
 
     /// <summary>

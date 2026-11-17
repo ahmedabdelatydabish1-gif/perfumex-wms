@@ -10,6 +10,8 @@ export interface PagedResult<T> {
   pageSize: number;
 }
 
+export interface ItemDto { id: string; sku: string; nameEn: string; nameAr?: string | null; description?: string | null; categoryId: string; categoryName?: string | null; brandId?: string | null; brandName?: string | null; manufacturerId?: string | null; manufacturerName?: string | null; productTypeId: string; productTypeName?: string | null; baseUomId: string; baseUomCode?: string | null; trackingMethodId: string; trackingMethodName?: string | null; weightKg?: number | null; lengthCm?: number | null; widthCm?: number | null; heightCm?: number | null; temperatureMin?: number | null; temperatureMax?: number | null; humidityMin?: number | null; humidityMax?: number | null; storageType?: string | null; minStock?: number | null; maxStock?: number | null; reorderPoint?: number | null; safetyStock?: number | null; status: string; barcode?: string | null; size?: string | null; concentration?: string | null; isDraft: boolean; }
+
 export interface ManufacturerDto {
   id: string;
   code: string;
@@ -551,4 +553,14 @@ export class MasterDataApi {
   convertUom(itemId: string, request: ConvertUomRequest): Observable<ConvertUomResponse> {
     return this.http.post<ConvertUomResponse>(`${this.base}/items/${itemId}/convert-uom`, request);
   }
+
+  listItems(params: { search?: string; brandId?: string; categoryId?: string; status?: string; trackingMethodId?: string; productTypeId?: string; page?: number; pageSize?: number } = {}): Observable<PagedResult<ItemDto>> {
+    let httpParams = new HttpParams(); Object.entries(params).forEach(([key, value]) => { if (value !== undefined && value !== null && value !== '') httpParams = httpParams.set(key, value); });
+    return this.http.get<PagedResult<ItemDto>>(`${this.base}/items`, { params: httpParams });
+  }
+  getItem(id: string): Observable<ItemDto> { return this.http.get<ItemDto>(`${this.base}/items/${id}`); }
+  createItem(request: Partial<ItemDto>): Observable<ItemDto> { return this.http.post<ItemDto>(`${this.base}/items`, request); }
+  updateItem(id: string, request: Partial<ItemDto>): Observable<ItemDto> { return this.http.put<ItemDto>(`${this.base}/items/${id}`, request); }
+  deactivateItem(id: string): Observable<void> { return this.http.delete<void>(`${this.base}/items/${id}`); }
+
 }

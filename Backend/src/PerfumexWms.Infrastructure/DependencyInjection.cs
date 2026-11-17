@@ -76,6 +76,10 @@ public static class DependencyInjection
         services.AddLookupProvider<TrackingMethodLookupProvider>();
         services.AddLookupProvider<CategoryLookupProvider>();
         services.AddLookupProvider<BrandLookupProvider>();
+        services.AddLookupProvider<ItemLookupProvider>();
+        services.AddLookupProvider<ProductConditionLookupProvider>();
+        services.AddLookupProvider<GiftSetLookupProvider>();
+        services.AddLookupProvider<CustomerLookupProvider>();
         services.AddScoped<IQuickCreator<QuickCreateCategoryRequest>, CategoryQuickCreator>();
         services.AddScoped<IQuickCreator<QuickCreateBrandRequest>, BrandQuickCreator>();
         services.AddScoped<IUomConversionService, UomConversionService>();
@@ -91,6 +95,7 @@ public static class DependencyInjection
         services.AddSeeder<PermissionCatalogSeeder>();
         services.AddSeeder<DefaultRoleSeeder>();
         services.AddSeeder<CategorySeeder>();
+        services.AddSeeder<ProductConditionSeeder>();
 
         return services;
     }

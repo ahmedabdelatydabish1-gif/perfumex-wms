@@ -156,3 +156,279 @@ public sealed class PackagingDefinitionConfiguration : IEntityTypeConfiguration<
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
+{
+    public void Configure(EntityTypeBuilder<Item> builder)
+    {
+        builder.ToTable("Items");
+        builder.HasKey(i => i.Id);
+        builder.Property(i => i.Sku).HasMaxLength(100).IsRequired();
+        builder.Property(i => i.NameEn).HasMaxLength(200).IsRequired();
+        builder.Property(i => i.NameAr).HasMaxLength(200);
+        builder.Property(i => i.Description).HasMaxLength(1000);
+        builder.Property(i => i.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Active");
+        builder.Property(i => i.Barcode).HasMaxLength(100);
+        builder.Property(i => i.Size).HasMaxLength(50);
+        builder.Property(i => i.Concentration).HasMaxLength(50);
+        builder.Property(i => i.StorageType).HasMaxLength(50);
+
+        builder.Property(i => i.WeightKg).HasPrecision(10, 3);
+        builder.Property(i => i.LengthCm).HasPrecision(10, 2);
+        builder.Property(i => i.WidthCm).HasPrecision(10, 2);
+        builder.Property(i => i.HeightCm).HasPrecision(10, 2);
+        builder.Property(i => i.TemperatureMin).HasPrecision(6, 2);
+        builder.Property(i => i.TemperatureMax).HasPrecision(6, 2);
+        builder.Property(i => i.HumidityMin).HasPrecision(6, 2);
+        builder.Property(i => i.HumidityMax).HasPrecision(6, 2);
+
+        builder.Property(i => i.MinStock).HasPrecision(18, 4);
+        builder.Property(i => i.MaxStock).HasPrecision(18, 4);
+        builder.Property(i => i.ReorderPoint).HasPrecision(18, 4);
+        builder.Property(i => i.SafetyStock).HasPrecision(18, 4);
+
+        builder.HasIndex(i => i.Sku).IsUnique();
+        builder.HasIndex(i => i.Barcode).HasFilter("[Barcode] IS NOT NULL");
+        builder.HasIndex(i => new { i.CategoryId, i.BrandId, i.Status });
+
+        builder.HasOne(i => i.Category)
+            .WithMany()
+            .HasForeignKey(i => i.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(i => i.Brand)
+            .WithMany()
+            .HasForeignKey(i => i.BrandId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasOne(i => i.Manufacturer)
+            .WithMany()
+            .HasForeignKey(i => i.ManufacturerId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasOne(i => i.ProductType)
+            .WithMany()
+            .HasForeignKey(i => i.ProductTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(i => i.BaseUom)
+            .WithMany()
+            .HasForeignKey(i => i.BaseUomId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(i => i.TrackingMethod)
+            .WithMany()
+            .HasForeignKey(i => i.TrackingMethodId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(i => i.Variants)
+            .WithOne(v => v.Item)
+            .HasForeignKey(v => v.ItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(i => i.StatusHistory)
+            .WithOne(h => h.Item)
+            .HasForeignKey(h => h.ItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(i => i.UomConversions)
+            .WithOne()
+            .HasForeignKey(c => c.ItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(i => i.PackagingDefinitions)
+            .WithOne()
+            .HasForeignKey(p => p.ItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(i => i.FragranceAttributes)
+            .WithOne(f => f.Item)
+            .HasForeignKey<FragranceAttribute>(f => f.ItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(i => i.CosmeticsAttributes)
+            .WithOne(c => c.Item)
+            .HasForeignKey<CosmeticsAttribute>(c => c.ItemId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class ItemStatusHistoryConfiguration : IEntityTypeConfiguration<ItemStatusHistory>
+{
+    public void Configure(EntityTypeBuilder<ItemStatusHistory> builder)
+    {
+        builder.ToTable("ItemStatusHistories");
+        builder.HasKey(h => h.Id);
+        builder.Property(h => h.OldStatus).HasMaxLength(50).IsRequired();
+        builder.Property(h => h.NewStatus).HasMaxLength(50).IsRequired();
+        builder.Property(h => h.Reason).HasMaxLength(500);
+        builder.Property(h => h.ChangedByUser).HasMaxLength(100);
+
+        builder.HasIndex(h => new { h.ItemId, h.ChangedAt });
+    }
+}
+
+public sealed class ProductVariantConfiguration : IEntityTypeConfiguration<ProductVariant>
+{
+    public void Configure(EntityTypeBuilder<ProductVariant> builder)
+    {
+        builder.ToTable("ProductVariants");
+        builder.HasKey(v => v.Id);
+        builder.Property(v => v.VariantSku).HasMaxLength(100).IsRequired();
+        builder.Property(v => v.Size).HasMaxLength(50);
+        builder.Property(v => v.Concentration).HasMaxLength(50);
+        builder.Property(v => v.Gender).HasMaxLength(50);
+        builder.Property(v => v.PackagingType).HasMaxLength(50);
+        builder.Property(v => v.Barcode).HasMaxLength(100);
+        builder.Property(v => v.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Active");
+
+        builder.Property(v => v.WeightKg).HasPrecision(10, 3);
+        builder.Property(v => v.LengthCm).HasPrecision(10, 2);
+        builder.Property(v => v.WidthCm).HasPrecision(10, 2);
+        builder.Property(v => v.HeightCm).HasPrecision(10, 2);
+
+        builder.HasIndex(v => v.VariantSku).IsUnique();
+        builder.HasIndex(v => v.Barcode).HasFilter("[Barcode] IS NOT NULL");
+        builder.HasIndex(v => new { v.ItemId, v.Status });
+    }
+}
+
+public sealed class FragranceAttributeConfiguration : IEntityTypeConfiguration<FragranceAttribute>
+{
+    public void Configure(EntityTypeBuilder<FragranceAttribute> builder)
+    {
+        builder.ToTable("FragranceAttributes");
+        builder.HasKey(f => f.Id);
+        builder.Property(f => f.Family).HasMaxLength(100).IsRequired();
+        builder.Property(f => f.TopNotes).HasMaxLength(500);
+        builder.Property(f => f.MiddleNotes).HasMaxLength(500);
+        builder.Property(f => f.BaseNotes).HasMaxLength(500);
+        builder.Property(f => f.Season).HasMaxLength(100);
+        builder.Property(f => f.Occasion).HasMaxLength(100);
+        builder.Property(f => f.Description).HasMaxLength(1000);
+
+        builder.HasIndex(f => f.ItemId).IsUnique();
+    }
+}
+
+public sealed class CosmeticsAttributeConfiguration : IEntityTypeConfiguration<CosmeticsAttribute>
+{
+    public void Configure(EntityTypeBuilder<CosmeticsAttribute> builder)
+    {
+        builder.ToTable("CosmeticsAttributes");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Ingredients).HasMaxLength(2000);
+        builder.Property(c => c.SkinType).HasMaxLength(100);
+        builder.Property(c => c.Shade).HasMaxLength(100);
+        builder.Property(c => c.RegulatoryDocuments).HasMaxLength(1000);
+        builder.Property(c => c.Description).HasMaxLength(1000);
+
+        builder.HasIndex(c => c.ItemId).IsUnique();
+    }
+}
+
+public sealed class ProductConditionConfiguration : IEntityTypeConfiguration<ProductCondition>
+{
+    public void Configure(EntityTypeBuilder<ProductCondition> builder)
+    {
+        builder.ToTable("ProductConditions");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Code).HasMaxLength(50).IsRequired();
+        builder.Property(c => c.NameEn).HasMaxLength(100).IsRequired();
+        builder.Property(c => c.NameAr).HasMaxLength(100);
+        builder.Property(c => c.DefaultStockStatus).HasMaxLength(50).IsRequired().HasDefaultValue("Available");
+        builder.Property(c => c.AllowedOperations).HasMaxLength(500).IsRequired();
+        builder.Property(c => c.IsActive).HasDefaultValue(true);
+
+        builder.HasIndex(c => c.Code).IsUnique();
+    }
+}
+
+public sealed class ProductConditionHistoryConfiguration : IEntityTypeConfiguration<ProductConditionHistory>
+{
+    public void Configure(EntityTypeBuilder<ProductConditionHistory> builder)
+    {
+        builder.ToTable("ProductConditionHistories");
+        builder.HasKey(h => h.Id);
+        builder.Property(h => h.BatchNumber).HasMaxLength(100);
+        builder.Property(h => h.OldConditionCode).HasMaxLength(50).IsRequired();
+        builder.Property(h => h.NewConditionCode).HasMaxLength(50).IsRequired();
+        builder.Property(h => h.Reason).HasMaxLength(500);
+        builder.Property(h => h.ChangedByUser).HasMaxLength(100);
+
+        builder.HasIndex(h => new { h.ItemId, h.ChangedAt });
+    }
+}
+
+public sealed class GiftSetDefinitionConfiguration : IEntityTypeConfiguration<GiftSetDefinition>
+{
+    public void Configure(EntityTypeBuilder<GiftSetDefinition> builder)
+    {
+        builder.ToTable("GiftSetDefinitions");
+        builder.HasKey(g => g.Id);
+        builder.Property(g => g.BundleSku).HasMaxLength(100).IsRequired();
+        builder.Property(g => g.NameEn).HasMaxLength(200).IsRequired();
+        builder.Property(g => g.NameAr).HasMaxLength(200);
+        builder.Property(g => g.Type).HasMaxLength(50).IsRequired().HasDefaultValue("PreAssembled");
+        builder.Property(g => g.PackagingMaterials).HasMaxLength(500);
+        builder.Property(g => g.AssemblyMethod).HasMaxLength(500);
+        builder.Property(g => g.Barcode).HasMaxLength(100);
+        builder.Property(g => g.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Active");
+
+        builder.HasIndex(g => g.BundleSku).IsUnique();
+
+        builder.HasMany(g => g.Components)
+            .WithOne(c => c.GiftSetDefinition)
+            .HasForeignKey(c => c.GiftSetDefinitionId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class GiftSetComponentConfiguration : IEntityTypeConfiguration<GiftSetComponent>
+{
+    public void Configure(EntityTypeBuilder<GiftSetComponent> builder)
+    {
+        builder.ToTable("GiftSetComponents");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Quantity).HasPrecision(18, 4).IsRequired();
+        builder.Property(c => c.Notes).HasMaxLength(500);
+
+        builder.HasOne(c => c.Item)
+            .WithMany()
+            .HasForeignKey(c => c.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(c => c.Variant)
+            .WithMany()
+            .HasForeignKey(c => c.VariantId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
+{
+    public void Configure(EntityTypeBuilder<Customer> builder)
+    {
+        builder.ToTable("Customers");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Code).HasMaxLength(50).IsRequired();
+        builder.Property(c => c.NameEn).HasMaxLength(200).IsRequired();
+        builder.Property(c => c.NameAr).HasMaxLength(200);
+        builder.Property(c => c.ContactName).HasMaxLength(100);
+        builder.Property(c => c.ContactEmail).HasMaxLength(200);
+        builder.Property(c => c.ContactPhone).HasMaxLength(50);
+        builder.Property(c => c.Address).HasMaxLength(500);
+        builder.Property(c => c.CountryCode).HasMaxLength(2);
+        builder.Property(c => c.City).HasMaxLength(100);
+        builder.Property(c => c.Type).HasMaxLength(50).IsRequired().HasDefaultValue("Retail");
+        builder.Property(c => c.DeliveryPreferences).HasMaxLength(500);
+        builder.Property(c => c.Status).HasMaxLength(50).IsRequired().HasDefaultValue("Active");
+
+        builder.HasIndex(c => c.Code).IsUnique();
+
+        builder.HasOne(c => c.Country)
+            .WithMany()
+            .HasForeignKey(c => c.CountryCode)
+            .OnDelete(DeleteBehavior.SetNull);
+    }
+}

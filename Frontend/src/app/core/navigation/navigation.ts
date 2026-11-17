@@ -10,6 +10,10 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'inventory', labelKey: 'nav.inventory', icon: 'inventory_2', route: '/inventory', permission: 'Inventory.View' },
+  { id: 'customers', labelKey: 'nav.customers', icon: 'groups', route: '/master-data/customers', permission: 'Customer.View' },
+  { id: 'gift-sets', labelKey: 'nav.giftSets', icon: 'redeem', route: '/master-data/gift-sets', permission: 'GiftSet.View' },
+  { id: 'product-conditions', labelKey: 'nav.productConditions', icon: 'fact_check', route: '/master-data/product-conditions', permission: 'ProductCondition.View' },
+  { id: 'items', labelKey: 'nav.items', icon: 'inventory_2', route: '/master-data/items', permission: 'Item.View' },
   { id: "categories", labelKey: "nav.categories", icon: "account_tree", route: "/master-data/categories", permission: "Category.View" },
   { id: "brands", labelKey: "nav.brands", icon: "loyalty", route: "/master-data/brands", permission: "Brand.View" },
   { id: 'manufacturers', labelKey: 'nav.manufacturers', icon: 'factory', route: '/master-data/manufacturers', permission: 'Item.View' },
