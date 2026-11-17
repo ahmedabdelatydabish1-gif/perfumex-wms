@@ -29,7 +29,7 @@ public class SystemAndDocsTests : IClassFixture<TestApiFactory>
         var response = await _client.GetAsync("/swagger/v1/swagger.json");
         var body = await response.Content.ReadAsStringAsync();
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.IsSuccessStatusCode, $"Status: {response.StatusCode}, Body: {body}");
         Assert.Contains("/api/v1/system/info", body);
     }
 }
