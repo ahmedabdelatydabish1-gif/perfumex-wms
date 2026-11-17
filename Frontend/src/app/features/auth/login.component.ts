@@ -32,6 +32,9 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
             </mat-form-field>
             @if (error()) { <p class="login__error" role="alert">{{ error() }}</p> }
             <button mat-flat-button type="submit" [disabled]="busy()">{{ 'auth.signIn' | t }}</button>
+            <button mat-stroked-button type="button" class="login__admin-btn" [disabled]="busy()" (click)="loginAsAdmin()">
+              {{ 'auth.signInAsAdmin' | t }}
+            </button>
           </form>
         } @else {
           <form [formGroup]="mfaForm" (ngSubmit)="submitMfa()" class="login__form">
@@ -55,6 +58,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       .login__form { display: grid; gap: 12px; }
       .login__hint { margin: 0; opacity: 0.8; }
       .login__error { margin: 0; color: #b3261e; }
+      .login__admin-btn { width: 100%; margin-top: 4px; }
     `,
   ],
 })
@@ -74,6 +78,14 @@ export class LoginComponent {
 
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  protected loginAsAdmin(): void {
+    this.form.setValue({
+      userNameOrEmail: 'admin',
+      password: 'Admin@123456!',
+    });
+    this.submit();
+  }
 
   protected submit(): void {
     if (this.form.invalid) {
