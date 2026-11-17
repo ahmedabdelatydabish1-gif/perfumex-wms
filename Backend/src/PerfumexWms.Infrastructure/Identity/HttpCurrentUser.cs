@@ -3,7 +3,23 @@ using PerfumexWms.Application.Abstractions;
 namespace PerfumexWms.Infrastructure.Identity;
 public sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
-    public string UserId => accessor.HttpContext?.User.FindFirst("sub")?.Value
-        ?? accessor.HttpContext?.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+    private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
+    public string UserId => Principal?.FindFirst("sub")?.Value
+        ?? Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
         ?? "system";
+    // The HTTP implementation never grants the system bypass. Requests with absent claims fail closed.
+    public bool IsSystemContext => false;
+    public IReadOnlyCollection<Guid> CompanyIds => ReadIds(JwtClaimNames.CompanyId);
+    public IReadOnlyCollection<Guid> BranchIds => ReadIds(JwtClaimNames.BranchId);
+    public IReadOnlyCollection<Guid> WarehouseIds => ReadIds(JwtClaimNames.WarehouseId);
+    public IReadOnlyCollection<(Guid CompanyId, Guid BranchId)> CompanyBranchScopes => ReadPairs(JwtClaimNames.CompanyBranch);
+    public IReadOnlyCollection<(Guid CompanyId, Guid WarehouseId)> CompanyWarehouseScopes => ReadPairs(JwtClaimNames.CompanyWarehouse);
+    private IReadOnlyCollection<Guid> ReadIds(string claimType) => Principal?.FindAll(claimType)
+        .Select(x => Guid.TryParse(x.Value, out var id) ? id : Guid.Empty)
+        .Where(x => x != Guid.Empty).Distinct().ToArray() ?? Array.Empty<Guid>();
+    private IReadOnlyCollection<(Guid, Guid)> ReadPairs(string claimType) => Principal?.FindAll(claimType)
+        .Select(x => x.Value.Split(':'))
+        .Where(parts => parts.Length == 2 && Guid.TryParse(parts[0], out _) && Guid.TryParse(parts[1], out _))
+        .Select(parts => (Guid.Parse(parts[0]), Guid.Parse(parts[1])))
+        .Distinct().ToArray() ?? Array.Empty<(Guid, Guid)>();
 }

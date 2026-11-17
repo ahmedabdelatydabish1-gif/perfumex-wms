@@ -5,6 +5,7 @@ public static class MessageKeys
 {
     public const string ValidationFailed = "error.validation_failed";
     public const string NotFound = "error.not_found";
+    public const string ScopeForbidden = "error.scope_forbidden";
     public const string ConcurrencyConflict = "error.concurrency_conflict";
     public const string Unexpected = "error.unexpected";
 

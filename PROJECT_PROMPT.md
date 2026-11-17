@@ -283,3 +283,13 @@ Full accounting system; full financial management; full purchasing/sales systems
 ## MFA configuration note
 
 - Set `Authentication__Mfa__EncryptionKey` through a deployment secret/environment variable with at least 32 UTF-8 bytes; do not commit it. MFA secrets are encrypted at rest, TOTP replay is rejected, and recovery codes are one-time.
+
+
+## P2-14 data-isolation implementation notes (2026-11-17)
+
+- Authenticated requests are restricted by the signed `company_id`, `branch_id`, and `warehouse_id` claims. `Company`, `Branch`, `Warehouse`, company/branch/warehouse assignment records, and `User` records use global query filters; scoped reads with missing or malformed claims return no rows.
+- The HTTP current-user implementation never receives the system bypass. The bypass exists only for an explicitly registered `SystemCurrentUser` background/migration context; do not register that implementation for API requests.
+- Write guards reject missing/out-of-scope IDs, changing scope IDs on existing records, and mismatched company/branch or company/warehouse assignment pairs. For updates/deletes, the guard reads the persisted scope values and compares them with both original and submitted values, so attaching a forged entity cannot bypass the global read filters. Creating a branch requires an assigned company; creating a warehouse requires an assigned company+branch pair. Existing branch/warehouse edits also require assignment to that branch/warehouse.
+- Scope IDs and pair claims are derived from user assignments when JWTs are issued. Existing access tokens do not contain pair claims; clients must obtain a fresh access token after deployment.
+- Assumption pending owner confirmation: access is the intersection of explicit company, branch, and warehouse assignments (least privilege); company admins do not implicitly receive all branches/warehouses. Future company/branch/warehouse-scoped entities must implement the corresponding domain scope interface and enforce any multi-key relationship with a composite FK.
+- P2-14 code was pushed, but its checkbox remains `[ ]` until the repository's required build and tests pass. The owner requested that build/tests not be run for this change.

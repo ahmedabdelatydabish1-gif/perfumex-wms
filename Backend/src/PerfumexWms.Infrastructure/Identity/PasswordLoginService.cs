@@ -13,14 +13,14 @@ public sealed class PasswordLoginService(AppDbContext db, PasswordSecurityServic
     {
         var result = await VerifyAsync(userNameOrEmail, password, cancellationToken);
         if (result != PasswordLoginResult.Authenticated) return null;
-        return await db.Users.Where(x => x.IsActive && (x.UserName == userNameOrEmail || x.Email == userNameOrEmail))
+        return await db.Users.IgnoreQueryFilters().Where(x => x.IsActive && (x.UserName == userNameOrEmail || x.Email == userNameOrEmail))
             .Select(x => (Guid?)x.Id).SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task<PasswordLoginResult> VerifyAsync(string userNameOrEmail, string password, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(userNameOrEmail) || password is null) return PasswordLoginResult.InvalidCredentials;
-        var user = await db.Users.SingleOrDefaultAsync(x => x.UserName == userNameOrEmail || x.Email == userNameOrEmail, cancellationToken);
+        var user = await db.Users.IgnoreQueryFilters().SingleOrDefaultAsync(x => x.UserName == userNameOrEmail || x.Email == userNameOrEmail, cancellationToken);
         if (user is null || !user.IsActive || user.PasswordHash is null) return PasswordLoginResult.InvalidCredentials;
         var now = DateTime.UtcNow;
         if (user.IsLockedOut(now)) return PasswordLoginResult.LockedOut;

@@ -5,7 +5,7 @@ using PerfumexWms.Domain.Identity;
 namespace PerfumexWms.Domain.Warehouses;
 
 /// <summary>A physical or operational warehouse owned by a company and branch.</summary>
-public sealed class Warehouse : BaseEntity, ICompanyScoped
+public sealed class Warehouse : BaseEntity, ICompanyScoped, IBranchScoped
 {
     private Warehouse() { }
 
@@ -22,9 +22,9 @@ public sealed class Warehouse : BaseEntity, ICompanyScoped
         Address = address; ManagerUserId = managerUserId; Capacity = capacity; IsActive = isActive;
     }
 
-    public Guid CompanyId { get; private set; }
+    public Guid CompanyId { get; set; }
     public Company Company { get; private set; } = null!;
-    public Guid BranchId { get; private set; }
+    public Guid BranchId { get; set; }
     public Branch Branch { get; private set; } = null!;
     public string Code { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;

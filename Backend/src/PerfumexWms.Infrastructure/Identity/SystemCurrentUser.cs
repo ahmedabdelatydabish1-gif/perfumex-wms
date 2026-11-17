@@ -2,8 +2,9 @@ using PerfumexWms.Application.Abstractions;
 
 namespace PerfumexWms.Infrastructure.Identity;
 
-/// <summary>Fallback user for work that runs without a signed-in user (seeding, background jobs).</summary>
+/// <summary>Trusted non-HTTP identity for migrations and controlled background work.</summary>
 public sealed class SystemCurrentUser : ICurrentUser
 {
     public string UserId => "system";
+    public bool IsSystemContext => true;
 }

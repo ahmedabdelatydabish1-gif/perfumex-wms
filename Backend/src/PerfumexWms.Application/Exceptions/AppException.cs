@@ -25,6 +25,9 @@ public class AppException : Exception
 public sealed class ValidationAppException(IEnumerable<FieldError> errors)
     : AppException("validation_failed", Localization.MessageKeys.ValidationFailed, 400, errors.ToList());
 
+public sealed class ScopeForbiddenException()
+    : AppException("scope_forbidden", Localization.MessageKeys.ScopeForbidden, 403);
+
 public sealed class NotFoundException(string entityName, object? key)
     : AppException("not_found", Localization.MessageKeys.NotFound, 404)
 {

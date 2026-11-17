@@ -1,7 +1,8 @@
 namespace PerfumexWms.Domain.Common;
 
-/// <summary>Marks data that belongs to one warehouse and must be isolated per warehouse.</summary>
+/// <summary>Marks data isolated to a company and warehouse pair.</summary>
 public interface IWarehouseScoped
 {
+    Guid CompanyId { get; set; }
     Guid WarehouseId { get; set; }
 }

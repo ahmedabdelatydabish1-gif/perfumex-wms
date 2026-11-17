@@ -14,8 +14,8 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
     public async Task<(TokenPair Pair, RefreshToken Record)> CreateAsync(Guid userId,Guid? familyId=null,CancellationToken cancellationToken=default)
     {
         ValidateOptions();
-        var user=await db.Users.Include(x=>x.Roles).ThenInclude(x=>x.Role).ThenInclude(x=>x.Permissions).ThenInclude(x=>x.Permission)
-            .Include(x=>x.Companies).Include(x=>x.Branches).Include(x=>x.Warehouses)
+        var user=await db.Users.IgnoreQueryFilters().Include(x=>x.Roles.Where(link=>!link.IsDeleted)).ThenInclude(x=>x.Role).ThenInclude(x=>x.Permissions.Where(link=>!link.IsDeleted)).ThenInclude(x=>x.Permission)
+            .Include(x=>x.Companies.Where(link=>!link.IsDeleted)).Include(x=>x.Branches.Where(link=>!link.IsDeleted)).Include(x=>x.Warehouses.Where(link=>!link.IsDeleted)).ThenInclude(x=>x.Warehouse)
             .SingleOrDefaultAsync(x=>x.Id==userId && x.IsActive,cancellationToken)
             ?? throw new InvalidOperationException("Active user was not found.");
         var now=DateTime.UtcNow;var accessExpiry=now.AddMinutes(_options.AccessTokenMinutes);var refreshExpiry=now.AddDays(_options.RefreshTokenDays);
@@ -25,6 +25,10 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
         claims.AddRange(user.Companies.Select(x=>new Claim(JwtClaimNames.CompanyId,x.CompanyId.ToString())));
         claims.AddRange(user.Branches.Select(x=>new Claim(JwtClaimNames.BranchId,x.BranchId.ToString())));
         claims.AddRange(user.Warehouses.Select(x=>new Claim(JwtClaimNames.WarehouseId,x.WarehouseId.ToString())));
+        claims.AddRange(user.Branches.Select(x=>new Claim(JwtClaimNames.CompanyBranch,$"{x.CompanyId:D}:{x.BranchId:D}")));
+        claims.AddRange(user.Warehouses.Select(x=>new Claim(JwtClaimNames.BranchId,x.Warehouse.BranchId.ToString())));
+        claims.AddRange(user.Warehouses.Select(x=>new Claim(JwtClaimNames.CompanyBranch,$"{x.CompanyId:D}:{x.Warehouse.BranchId:D}")));
+        claims.AddRange(user.Warehouses.Select(x=>new Claim(JwtClaimNames.CompanyWarehouse,$"{x.CompanyId:D}:{x.WarehouseId:D}")));
         var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
         var token=new JwtSecurityToken(_options.Issuer,_options.Audience,claims,now,accessExpiry,new SigningCredentials(key,SecurityAlgorithms.HmacSha256));
         var access=new JwtSecurityTokenHandler().WriteToken(token);

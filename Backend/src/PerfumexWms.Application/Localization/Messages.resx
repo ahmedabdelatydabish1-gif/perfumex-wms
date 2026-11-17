@@ -137,4 +137,10 @@
   <data name="hint.validation.ids_limit" xml:space="preserve">
     <value>Split the list into several requests.</value>
   </data>
+  <data name="error.scope_forbidden" xml:space="preserve">
+    <value>You do not have access to this company, branch, or warehouse scope.</value>
+  </data>
+  <data name="hint.error.scope_forbidden" xml:space="preserve">
+    <value>Use an assigned scope or ask an administrator to grant access.</value>
+  </data>
 </root>

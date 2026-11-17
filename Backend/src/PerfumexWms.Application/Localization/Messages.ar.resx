@@ -137,4 +137,10 @@
   <data name="hint.validation.ids_limit" xml:space="preserve">
     <value>قسّم القائمة إلى عدة طلبات.</value>
   </data>
+  <data name="error.scope_forbidden" xml:space="preserve">
+    <value>ليس لديك صلاحية الوصول إلى نطاق هذه الشركة أو الفرع أو المخزن.</value>
+  </data>
+  <data name="hint.error.scope_forbidden" xml:space="preserve">
+    <value>استخدم نطاقًا مسندًا إليك أو اطلب من المسؤول منحك الصلاحية.</value>
+  </data>
 </root>
