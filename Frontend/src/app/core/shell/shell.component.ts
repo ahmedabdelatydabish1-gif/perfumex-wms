@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
@@ -20,11 +22,14 @@ import { ContextSwitcherComponent } from './context-switcher.component';
 /** Application frame: header with language and user menu, sidebar from permissions, breadcrumbs and progress bar. */
 @Component({
   selector: 'app-shell',
+  standalone: true,
   imports: [
+    FormsModule,
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
     MatButtonModule,
+    MatDividerModule,
     MatIconModule,
     MatListModule,
     MatMenuModule,
@@ -45,7 +50,22 @@ export class ShellComponent {
   private readonly router = inject(Router);
 
   protected readonly sidenavOpened = signal(true);
+  protected readonly filterQuery = signal('');
+
   protected readonly navItems = computed(() => visibleNavItems(NAV_ITEMS, this.auth.permissions()));
+
+  protected readonly filteredNavItems = computed(() => {
+    const query = this.filterQuery().trim().toLowerCase();
+    const items = this.navItems();
+    if (!query) {
+      return items;
+    }
+    return items.filter((item) => {
+      const idMatch = item.id.toLowerCase().includes(query);
+      const labelMatch = item.labelKey.toLowerCase().includes(query);
+      return idMatch || labelMatch;
+    });
+  });
 
   private readonly url = toSignal(
     this.router.events.pipe(

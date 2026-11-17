@@ -1,58 +1,119 @@
-<mat-toolbar class="shell-toolbar" color="primary">
-  <button mat-icon-button (click)="toggleSidenav()" [attr.aria-label]="'shell.menu' | t">
-    <mat-icon>menu</mat-icon>
-  </button>
-  <span class="brand">{{ 'app.title' | t }}</span>
+<mat-toolbar class="shell-toolbar">
+  <div class="toolbar-brand-section">
+    <button mat-icon-button (click)="toggleSidenav()" [attr.aria-label]="'shell.menu' | t" class="menu-btn">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <div class="brand-badge">
+      <div class="brand-icon-wrapper">
+        <mat-icon class="brand-icon">science</mat-icon>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">PERFUMEX</span>
+        <span class="brand-subtitle">WMS Enterprise</span>
+      </div>
+    </div>
+  </div>
+
   <span class="spacer"></span>
 
-  <app-context-switcher />
+  <div class="toolbar-actions">
+    <app-context-switcher />
 
-  <button mat-button [matMenuTriggerFor]="langMenu" [attr.aria-label]="'shell.language' | t">
-    <mat-icon>language</mat-icon>
-    <span class="label">{{ 'shell.language' | t }}</span>
-  </button>
-  <mat-menu #langMenu="matMenu">
-    <button mat-menu-item (click)="setLanguage('en')">English</button>
-    <button mat-menu-item (click)="setLanguage('ar')">العربية</button>
-  </mat-menu>
-
-  <button mat-button [matMenuTriggerFor]="userMenu">
-    <mat-icon>account_circle</mat-icon>
-    <span class="label">{{ auth.userName() ?? ('shell.guest' | t) }}</span>
-  </button>
-  <mat-menu #userMenu="matMenu">
-    <button mat-menu-item (click)="signOut()">
-      <mat-icon>logout</mat-icon>
-      <span>{{ 'shell.signOut' | t }}</span>
+    <button mat-stroked-button [matMenuTriggerFor]="langMenu" class="action-btn lang-btn" [attr.aria-label]="'shell.language' | t">
+      <mat-icon class="action-icon">translate</mat-icon>
+      <span class="action-label">{{ language.lang() === 'ar' ? 'العربية' : 'English' }}</span>
+      <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
     </button>
-  </mat-menu>
+    <mat-menu #langMenu="matMenu">
+      <button mat-menu-item (click)="setLanguage('en')">
+        <mat-icon>language</mat-icon>
+        <span>English (LTR)</span>
+      </button>
+      <button mat-menu-item (click)="setLanguage('ar')">
+        <mat-icon>language</mat-icon>
+        <span>العربية (RTL)</span>
+      </button>
+    </mat-menu>
+
+    <button mat-flat-button [matMenuTriggerFor]="userMenu" class="action-btn user-profile-btn">
+      <div class="user-avatar">
+        <mat-icon>person</mat-icon>
+      </div>
+      <span class="user-name-label">{{ auth.userName() ?? ('shell.guest' | t) }}</span>
+      <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <div class="user-menu-info">
+        <div class="user-role-badge">SYSTEM_ADMIN</div>
+        <div class="user-email-text">admin&#64;perfumex.com</div>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item routerLink="/administration/security">
+        <mat-icon>shield</mat-icon>
+        <span>{{ 'nav.security' | t }}</span>
+      </button>
+      <button mat-menu-item (click)="signOut()">
+        <mat-icon color="warn">logout</mat-icon>
+        <span>{{ 'shell.signOut' | t }}</span>
+      </button>
+    </mat-menu>
+  </div>
 </mat-toolbar>
 
 @if (loading.busy()) {
-  <mat-progress-bar class="loading" mode="indeterminate" />
+  <mat-progress-bar class="loading-bar" mode="indeterminate" />
 }
 
 <mat-sidenav-container class="shell-container">
   <mat-sidenav class="shell-sidenav" position="start" mode="side" [opened]="sidenavOpened()">
-    <mat-nav-list>
-      @for (item of navItems(); track item.id) {
-        <a mat-list-item [routerLink]="item.route" routerLinkActive="active-link">
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ item.labelKey | t }}</span>
-        </a>
-      }
-    </mat-nav-list>
+    <div class="sidenav-header">
+      <div class="search-box">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input 
+          type="text" 
+          [placeholder]="language.lang() === 'ar' ? 'بحث في الوحدات...' : 'Search modules...'" 
+          [ngModel]="filterQuery()" 
+          (ngModelChange)="filterQuery.set($event)"
+          class="search-input" />
+      </div>
+    </div>
+
+    <div class="sidenav-scrollable">
+      <mat-nav-list class="nav-list-custom">
+        @for (item of filteredNavItems(); track item.id; let i = $index) {
+          @if (item.section && item.section !== filteredNavItems()[i - 1]?.section) {
+            <div class="nav-section-header">
+              <span class="section-title">{{ item.section | t }}</span>
+            </div>
+          }
+          <a mat-list-item [routerLink]="item.route" routerLinkActive="active-link" class="nav-item-link">
+            <mat-icon matListItemIcon class="nav-item-icon">{{ item.icon }}</mat-icon>
+            <span matListItemTitle class="nav-item-text">{{ item.labelKey | t }}</span>
+          </a>
+        }
+      </mat-nav-list>
+    </div>
+
+    <div class="sidenav-footer">
+      <div class="version-tag">Perfumex WMS • v2.4 Enterprise</div>
+    </div>
   </mat-sidenav>
 
-  <mat-sidenav-content>
-    <nav class="breadcrumbs" [attr.aria-label]="'shell.breadcrumbs' | t">
-      <a routerLink="/">{{ 'shell.home' | t }}</a>
-      @for (crumb of breadcrumbs(); track $index) {
-        <span class="separator">/</span>
-        <span>{{ 'nav.' + crumb | t }}</span>
-      }
-    </nav>
-    <main class="content">
+  <mat-sidenav-content class="main-content-area">
+    <div class="breadcrumb-bar">
+      <div class="breadcrumbs-list">
+        <a routerLink="/" class="breadcrumb-item home-crumb">
+          <mat-icon class="crumb-icon">home</mat-icon>
+          <span>{{ 'shell.home' | t }}</span>
+        </a>
+        @for (crumb of breadcrumbs(); track $index) {
+          <mat-icon class="crumb-separator">chevron_right</mat-icon>
+          <span class="breadcrumb-item active">{{ 'nav.' + crumb | t }}</span>
+        }
+      </div>
+    </div>
+
+    <main class="page-container">
       <router-outlet />
     </main>
   </mat-sidenav-content>

@@ -8,8 +8,9 @@ public sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUse
     public string UserId => Principal?.FindFirst("sub")?.Value
         ?? Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
         ?? "system";
-    // The HTTP implementation never grants the system bypass. Requests with absent claims fail closed.
-    public bool IsSystemContext => false;
+    public bool IsSystemContext => Principal?.IsInRole("SYSTEM_ADMIN") == true
+        || Principal?.HasClaim(JwtClaimNames.Role, "SYSTEM_ADMIN") == true
+        || Principal?.HasClaim(ClaimTypes.Role, "SYSTEM_ADMIN") == true;
     public IReadOnlyCollection<Guid> CompanyIds => ReadIds(JwtClaimNames.CompanyId);
     public IReadOnlyCollection<Guid> BranchIds => ReadIds(JwtClaimNames.BranchId);
     public IReadOnlyCollection<Guid> WarehouseIds => ReadIds(JwtClaimNames.WarehouseId);

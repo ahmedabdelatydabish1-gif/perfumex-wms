@@ -1,51 +1,112 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { ApiError } from '../../core/http/api-error';
+import { LanguageService } from '../../core/i18n/language.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 /** Sign-in: user name or email and password, then the MFA code when the account requires it. */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDividerModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    TranslatePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="login">
-      <section class="login__card" aria-labelledby="login-title">
-        <h1 id="login-title">{{ 'app.title' | t }}</h1>
+    <main class="login-page">
+      <div class="login-lang-switch">
+        <button mat-button class="lang-toggle-btn" (click)="toggleLanguage()">
+          <mat-icon>translate</mat-icon>
+          <span>{{ language.lang() === 'ar' ? 'English' : 'العربية' }}</span>
+        </button>
+      </div>
+
+      <section class="login-card" aria-labelledby="login-title">
+        <div class="brand-header">
+          <div class="brand-logo-circle">
+            <mat-icon class="brand-icon">science</mat-icon>
+          </div>
+          <h1 id="login-title" class="brand-name">PERFUMEX</h1>
+          <p class="brand-caption">Warehouse Management System • Luxury Fragrance Ops</p>
+        </div>
 
         @if (!auth.mfaPending()) {
-          <form [formGroup]="form" (ngSubmit)="submit()" class="login__form">
-            <p class="login__hint">{{ 'auth.signInHint' | t }}</p>
-            <mat-form-field appearance="outline">
+          <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
+            <p class="login-hint">{{ 'auth.signInHint' | t }}</p>
+            
+            <mat-form-field appearance="outline" class="w-full">
               <mat-label>{{ 'auth.userNameOrEmail' | t }}</mat-label>
               <input matInput formControlName="userNameOrEmail" autocomplete="username" required />
+              <mat-icon matPrefix class="form-icon">person</mat-icon>
             </mat-form-field>
-            <mat-form-field appearance="outline">
+
+            <mat-form-field appearance="outline" class="w-full">
               <mat-label>{{ 'auth.password' | t }}</mat-label>
-              <input matInput type="password" formControlName="password" autocomplete="current-password" required />
+              <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" autocomplete="current-password" required />
+              <mat-icon matPrefix class="form-icon">lock</mat-icon>
+              <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())" [attr.aria-label]="'Toggle password'">
+                <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
             </mat-form-field>
-            @if (error()) { <p class="login__error" role="alert">{{ error() }}</p> }
-            <button mat-flat-button type="submit" [disabled]="busy()">{{ 'auth.signIn' | t }}</button>
-            <button mat-stroked-button type="button" class="login__admin-btn" [disabled]="busy()" (click)="loginAsAdmin()">
-              {{ 'auth.signInAsAdmin' | t }}
+
+            @if (error(); as err) { 
+              <div class="error-banner" role="alert">
+                <mat-icon class="error-icon">error_outline</mat-icon>
+                <span>{{ err | t }}</span>
+              </div> 
+            }
+
+            <button mat-flat-button color="primary" type="submit" class="submit-btn" [disabled]="busy()">
+              @if (busy()) {
+                <span>...</span>
+              } @else {
+                <span>{{ 'auth.signIn' | t }}</span>
+              }
+            </button>
+
+            <div class="divider-section">
+              <span class="divider-label">{{ language.lang() === 'ar' ? 'دخول تجريبي سريع' : 'Quick Demo Access' }}</span>
+            </div>
+
+            <button mat-stroked-button type="button" class="admin-quick-btn" [disabled]="busy()" (click)="loginAsAdmin()">
+              <mat-icon class="admin-badge-icon">admin_panel_settings</mat-icon>
+              <span>{{ 'auth.signInAsAdmin' | t }}</span>
             </button>
           </form>
         } @else {
-          <form [formGroup]="mfaForm" (ngSubmit)="submitMfa()" class="login__form">
-            <p class="login__hint">{{ 'auth.mfaHint' | t }}</p>
-            <mat-form-field appearance="outline">
+          <form [formGroup]="mfaForm" (ngSubmit)="submitMfa()" class="login-form">
+            <p class="login-hint">{{ 'auth.mfaHint' | t }}</p>
+            <mat-form-field appearance="outline" class="w-full">
               <mat-label>{{ 'auth.mfaCode' | t }}</mat-label>
               <input matInput formControlName="code" autocomplete="one-time-code" required />
+              <mat-icon matPrefix class="form-icon">security</mat-icon>
             </mat-form-field>
-            @if (error()) { <p class="login__error" role="alert">{{ error() }}</p> }
-            <button mat-flat-button type="submit" [disabled]="busy()">{{ 'auth.verify' | t }}</button>
-            <button mat-button type="button" (click)="cancelMfa()">{{ 'auth.backToSignIn' | t }}</button>
+            @if (error(); as err) { 
+              <div class="error-banner" role="alert">
+                <mat-icon class="error-icon">error_outline</mat-icon>
+                <span>{{ err | t }}</span>
+              </div> 
+            }
+            <button mat-flat-button color="primary" type="submit" class="submit-btn" [disabled]="busy()">
+              {{ 'auth.verify' | t }}
+            </button>
+            <button mat-button type="button" class="back-btn" (click)="cancelMfa()">
+              {{ 'auth.backToSignIn' | t }}
+            </button>
           </form>
         }
       </section>
@@ -53,21 +114,186 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
   `,
   styles: [
     `
-      .login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-      .login__card { width: min(420px, 100%); padding: 32px; border-radius: 12px; background: var(--mat-sys-surface-container, #fff); box-shadow: 0 6px 24px rgb(0 0 0 / 0.08); }
-      .login__form { display: grid; gap: 12px; }
-      .login__hint { margin: 0; opacity: 0.8; }
-      .login__error { margin: 0; color: #b3261e; }
-      .login__admin-btn { width: 100%; margin-top: 4px; }
+      .login-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        position: relative;
+      }
+
+      .login-lang-switch {
+        position: absolute;
+        top: 20px;
+        inset-inline-end: 20px;
+      }
+
+      .lang-toggle-btn {
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(8px);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        &:hover {
+          background: rgba(255, 255, 255, 0.2);
+        }
+      }
+
+      .login-card {
+        width: min(440px, 100%);
+        padding: 36px 32px;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .brand-header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      .brand-logo-circle {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 12px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #b08d57 0%, #755833 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(176, 141, 87, 0.35);
+      }
+
+      .brand-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: #ffffff;
+      }
+
+      .brand-name {
+        font-size: 1.6rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        color: #0f172a;
+        margin: 0 0 4px;
+      }
+
+      .brand-caption {
+        font-size: 0.75rem;
+        color: #64748b;
+        margin: 0;
+        font-weight: 500;
+      }
+
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .login-hint {
+        font-size: 0.85rem;
+        color: #475569;
+        margin: 0 0 6px;
+        text-align: center;
+      }
+
+      .form-icon {
+        color: #94a3b8;
+        margin-inline-end: 8px;
+      }
+
+      .submit-btn {
+        height: 44px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 8px;
+        background: #0f172a !important;
+        color: #ffffff !important;
+        &:hover {
+          background: #1e293b !important;
+        }
+      }
+
+      .divider-section {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 6px 0;
+        &::before, &::after {
+          content: '';
+          flex: 1;
+          border-bottom: 1px solid #e2e8f0;
+        }
+      }
+
+      .divider-label {
+        padding: 0 10px;
+        font-size: 0.72rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .admin-quick-btn {
+        height: 42px;
+        border-radius: 8px;
+        border-color: #b08d57 !important;
+        color: #755833 !important;
+        background: #fdfbf7;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        &:hover {
+          background: #f5eedf !important;
+        }
+      }
+
+      .admin-badge-icon {
+        color: #b08d57;
+      }
+
+      .error-banner {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        font-size: 0.85rem;
+      }
+
+      .error-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+
+      .back-btn {
+        margin-top: 4px;
+      }
     `,
   ],
 })
 export class LoginComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly language = inject(LanguageService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder).nonNullable;
 
+  protected readonly hidePassword = signal(true);
   protected readonly form = this.fb.group({
     userNameOrEmail: ['', [Validators.required, Validators.maxLength(320)]],
     password: ['', [Validators.required]],
@@ -78,6 +304,11 @@ export class LoginComponent {
 
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  protected toggleLanguage(): void {
+    const next = this.language.lang() === 'ar' ? 'en' : 'ar';
+    this.language.set(next);
+  }
 
   protected loginAsAdmin(): void {
     this.form.setValue({
@@ -129,7 +360,6 @@ export class LoginComponent {
 
   private done(): void {
     const requested = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/';
-    // Only in-app paths are accepted, so the return address cannot send the user elsewhere.
     const target = requested.startsWith('/') && !requested.startsWith('//') ? requested : '/';
     void this.router.navigateByUrl(target);
   }
