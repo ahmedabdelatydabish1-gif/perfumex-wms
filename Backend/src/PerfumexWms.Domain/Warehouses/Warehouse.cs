@@ -22,9 +22,9 @@ public sealed class Warehouse : BaseEntity, ICompanyScoped, IBranchScoped
         Address = address; ManagerUserId = managerUserId; Capacity = capacity; IsActive = isActive;
     }
 
-    public Guid CompanyId { get; set; }
+    public Guid CompanyId { get; private set; }
     public Company Company { get; private set; } = null!;
-    public Guid BranchId { get; set; }
+    public Guid BranchId { get; private set; }
     public Branch Branch { get; private set; } = null!;
     public string Code { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;

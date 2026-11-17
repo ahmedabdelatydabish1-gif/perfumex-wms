@@ -74,7 +74,7 @@
 - [ ] **P2-12** [BE] `[HasPermission]` attribute + policy provider + permission caching.
 - [ ] **P2-13** [BE] Seed the 17 roles (System Admin … Auditor) with default permission sets.
 - [ ] **P2-14** [BE] Data isolation: EF global query filters by Company/Branch/Warehouse scope and a guard that blocks cross-scope writes.
-  > Implementation pushed; build/tests not run by owner request, so this task remains open pending verification.
+  > Implementation submitted; build/tests not run by owner request, so this task remains open pending verification.
 - [ ] **P2-16** [BE] Roles & Permissions CRUD/assignment API.
 - [ ] **P2-17** [BE] `UserSessions` and `UserDevices`: list active sessions, terminate session (with permission), log successful/failed logins, unusual-activity alert hook.
 - [ ] **P2-18** [BE] Audit trail via SaveChanges interceptor (old/new values, user, IP/session, reason) + protected, append-only storage.

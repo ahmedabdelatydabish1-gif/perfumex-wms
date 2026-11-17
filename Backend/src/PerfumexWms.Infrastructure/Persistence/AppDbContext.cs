@@ -131,19 +131,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         Expression body = Expression.Equal(Expression.Property(parameter, nameof(BaseEntity.IsDeleted)), Expression.Constant(false));
         if (entityType == typeof(Company))
             body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(Company.Id)));
-        else if (typeof(ICompanyScoped).IsAssignableFrom(entityType))
-            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(ICompanyScoped.CompanyId)));
-        if (entityType == typeof(Branch))
+        else if (entityType == typeof(Branch))
             body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(Branch.CompanyId), nameof(Branch.Id), nameof(CurrentCompanyBranchKeys)));
-        else if (typeof(IBranchScoped).IsAssignableFrom(entityType))
-            body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(IBranchScoped.CompanyId), nameof(IBranchScoped.BranchId), nameof(CurrentCompanyBranchKeys)));
-        if (entityType == typeof(Warehouse))
+        else if (entityType == typeof(Warehouse))
         {
             body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(Warehouse.CompanyId), nameof(Warehouse.BranchId), nameof(CurrentCompanyBranchKeys)));
             body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(Warehouse.CompanyId), nameof(Warehouse.Id), nameof(CurrentCompanyWarehouseKeys)));
         }
+        else if (typeof(IBranchScoped).IsAssignableFrom(entityType))
+            body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(IBranchScoped.CompanyId), nameof(IBranchScoped.BranchId), nameof(CurrentCompanyBranchKeys)));
         else if (typeof(IWarehouseScoped).IsAssignableFrom(entityType))
             body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(IWarehouseScoped.CompanyId), nameof(IWarehouseScoped.WarehouseId), nameof(CurrentCompanyWarehouseKeys)));
+        else if (typeof(ICompanyScoped).IsAssignableFrom(entityType))
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(ICompanyScoped.CompanyId)));
         if (entityType == typeof(User))
             body = Expression.AndAlso(body, BuildUserCompanyPredicate(parameter));
         return Expression.Lambda(body, parameter);
@@ -210,12 +210,24 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
                         .Any(link => link.State == EntityState.Added && link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId));
                     if (!hasAuthorizedMembership) throw new ScopeForbiddenException();
                 }
-                else if (!await UserCompanies.IgnoreQueryFilters().AnyAsync(link => link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId), cancellationToken))
+                else if (!IsAuthenticationCounterOnly(entry)
+                    && !await UserCompanies.IgnoreQueryFilters().AnyAsync(link => link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId), cancellationToken))
                     throw new ScopeForbiddenException();
                 continue;
             }
             ValidateScopeEntry(entry, databaseValues);
         }
+    }
+
+    private static bool IsAuthenticationCounterOnly(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry)
+    {
+        if (entry.State != EntityState.Modified) return false;
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+        {
+            nameof(User.FailedLoginCount), nameof(User.LockoutEndUtc), nameof(BaseEntity.UpdatedAt), nameof(BaseEntity.UpdatedBy)
+        };
+        var changed = entry.Properties.Where(property => property.IsModified).Select(property => property.Metadata.Name);
+        return changed.Any() && changed.All(allowed.Contains);
     }
 
     private void ValidateScopeEntry(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry, Microsoft.EntityFrameworkCore.ChangeTracking.PropertyValues? databaseValues)
@@ -231,7 +243,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
                     .Any(link => link.State == EntityState.Added && link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId));
                 if (!hasAuthorizedMembership) throw new ScopeForbiddenException();
             }
-            else if (!UserCompanies.IgnoreQueryFilters().Any(link => link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId)))
+            else if (!IsAuthenticationCounterOnly(entry)
+                && !UserCompanies.IgnoreQueryFilters().Any(link => link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId)))
                 throw new ScopeForbiddenException();
             return;
         }
@@ -241,36 +254,62 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
             ValidateScopeProperty(entry, databaseValues, nameof(Company.Id), currentUser.CompanyIds, isNew, compareOriginal: !isNew);
             return;
         }
-        if (entry.Entity is Branch)
+        if (entry.Entity is Branch branch)
         {
-            if (!isNew && !currentUser.CompanyBranchScopes.Contains((branch.CompanyId, branch.Id))) throw new ScopeForbiddenException();
-            ValidateScopeProperty(entry, databaseValues, nameof(Branch.CompanyId), currentUser.CompanyIds, isNew);
-            if (!isNew) ValidateScopeProperty(entry, databaseValues, nameof(Branch.Id), currentUser.BranchIds, false, compareOriginal: true);
+            if (isNew)
+                ValidateScopeProperty(entry, databaseValues, nameof(Branch.CompanyId), currentUser.CompanyIds, true);
+            else
+            {
+                if (!currentUser.CompanyBranchScopes.Contains((branch.CompanyId, branch.Id))) throw new ScopeForbiddenException();
+                ValidateStoredProperty(entry, databaseValues, nameof(Branch.CompanyId));
+                ValidateStoredProperty(entry, databaseValues, nameof(Branch.Id));
+            }
             return;
         }
 
-        if (entry.Entity is ICompanyScoped)
+        if (entry.Entity is ICompanyScoped companyScoped && entry.Entity is not IBranchScoped && entry.Entity is not IWarehouseScoped)
             ValidateScopeProperty(entry, databaseValues, nameof(ICompanyScoped.CompanyId), currentUser.CompanyIds, isNew);
+        if (entry.Entity is UserCompany userCompany && !currentUser.CompanyIds.Contains(userCompany.CompanyId))
+            throw new ScopeForbiddenException();
         if (entry.Entity is IBranchScoped branchScoped)
         {
             if (!currentUser.CompanyBranchScopes.Contains((branchScoped.CompanyId, branchScoped.BranchId))) throw new ScopeForbiddenException();
-            ValidateScopeProperty(entry, databaseValues, nameof(IBranchScoped.BranchId), currentUser.BranchIds, isNew);
-            if (!isNew) ValidateScopeProperty(entry, databaseValues, nameof(IBranchScoped.CompanyId), currentUser.CompanyIds, false);
+            if (!isNew)
+            {
+                ValidateStoredProperty(entry, databaseValues, nameof(IBranchScoped.BranchId));
+                ValidateStoredProperty(entry, databaseValues, nameof(IBranchScoped.CompanyId));
+            }
         }
         if (entry.Entity is IWarehouseScoped warehouseScoped && entry.Entity is not Warehouse)
         {
             if (!currentUser.CompanyWarehouseScopes.Contains((warehouseScoped.CompanyId, warehouseScoped.WarehouseId))) throw new ScopeForbiddenException();
-            ValidateScopeProperty(entry, databaseValues, nameof(IWarehouseScoped.WarehouseId), currentUser.WarehouseIds, isNew);
-            if (!isNew) ValidateScopeProperty(entry, databaseValues, nameof(IWarehouseScoped.CompanyId), currentUser.CompanyIds, false);
+            if (!isNew)
+            {
+                ValidateStoredProperty(entry, databaseValues, nameof(IWarehouseScoped.WarehouseId));
+                ValidateStoredProperty(entry, databaseValues, nameof(IWarehouseScoped.CompanyId));
+            }
         }
 
         if (entry.Entity is Warehouse warehouse)
         {
-            if (!currentUser.CompanyBranchScopes.Contains((warehouse.CompanyId, warehouse.BranchId))) throw new ScopeForbiddenException();
-            if (!isNew && !currentUser.CompanyWarehouseScopes.Contains((warehouse.CompanyId, warehouse.Id))) throw new ScopeForbiddenException();
+            if (!isNew && (!currentUser.CompanyBranchScopes.Contains((warehouse.CompanyId, warehouse.BranchId))
+                || !currentUser.CompanyWarehouseScopes.Contains((warehouse.CompanyId, warehouse.Id)))) throw new ScopeForbiddenException();
             if (!isNew && (!Equals(databaseValues![nameof(Warehouse.CompanyId)], warehouse.CompanyId)
-                || !Equals(databaseValues[nameof(Warehouse.BranchId)], warehouse.BranchId))) throw new ScopeForbiddenException();
+                || !Equals(databaseValues[nameof(Warehouse.BranchId)], warehouse.BranchId)
+                || !Equals(databaseValues[nameof(Warehouse.Id)], warehouse.Id))) throw new ScopeForbiddenException();
         }
+    }
+
+    private static void ValidateStoredProperty(
+        Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry,
+        Microsoft.EntityFrameworkCore.ChangeTracking.PropertyValues? databaseValues,
+        string propertyName)
+    {
+        var current = entry.Property(propertyName).CurrentValue;
+        var original = entry.Property(propertyName).OriginalValue;
+        var stored = databaseValues?[propertyName];
+        if (stored is not Guid storedId || storedId == Guid.Empty || !Equals(current, stored) || !Equals(original, stored))
+            throw new ScopeForbiddenException();
     }
 
     private static void ValidateScopeProperty(
