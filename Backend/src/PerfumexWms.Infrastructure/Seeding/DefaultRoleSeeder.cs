@@ -6,8 +6,8 @@ public sealed class DefaultRoleSeeder : IdempotentSeeder
 {
     public override int Order => 20;
     private static readonly (string Code,string Name,string[] Modules)[] Roles = [
-        ("SYSTEM_ADMIN","System Admin",["Auth","Company","Branch","Warehouse","User","Role","Permission","Audit","Item","Category","Brand","Supplier","Customer","Location","Barcode","Batch","Authenticity","Receiving","QC","Putaway","Inventory","Transfer","Decanting","SalesOrder","Picking","Packing","Shipping","Return","CycleCount","Recall","Report"]),
-        ("COMPANY_ADMIN","Company Admin",["Company","Branch","Warehouse","User","Role","Permission","Audit","Item","Category","Brand","Supplier","Customer","Location","Barcode","Batch","Authenticity","Receiving","QC","Putaway","Inventory","Transfer","Decanting","SalesOrder","Picking","Packing","Shipping","Return","CycleCount","Recall","Report"]),
+        ("SYSTEM_ADMIN","System Admin",["Auth","Company","Branch","Warehouse","User","Role","Permission","Audit","Item","Category","Brand","Supplier","Customer","Location","Barcode","Batch","Authenticity","Receiving","QC","Putaway","Inventory","Transfer","Decanting","SalesOrder","Picking","Packing","Shipping","Return","CycleCount","Recall","Report","Allocations","Dispatch","Exceptions","Inbound","Kitting","Packaging","Replenishment","Reservations","SalesOrders","Serial","Shipments","Tasks","Transfers","Waves","ProductCondition","GiftSet"]),
+        ("COMPANY_ADMIN","Company Admin",["Company","Branch","Warehouse","User","Role","Permission","Audit","Item","Category","Brand","Supplier","Customer","Location","Barcode","Batch","Authenticity","Receiving","QC","Putaway","Inventory","Transfer","Decanting","SalesOrder","Picking","Packing","Shipping","Return","CycleCount","Recall","Report","Allocations","Dispatch","Exceptions","Inbound","Kitting","Packaging","Replenishment","Reservations","SalesOrders","Serial","Shipments","Tasks","Transfers","Waves","ProductCondition","GiftSet"]),
         ("WAREHOUSE_MANAGER","Warehouse Manager",["Warehouse","Location","User","Audit","Receiving","QC","Putaway","Inventory","Transfer","Picking","Packing","Shipping","Return","CycleCount","Recall","Report"]),
         ("WAREHOUSE_SUPERVISOR","Warehouse Supervisor",["Warehouse","Location","Audit","Receiving","QC","Putaway","Inventory","Transfer","Picking","Packing","Shipping","Return","CycleCount","Report"]),
         ("RECEIVING_OPERATOR","Receiving Operator",["Receiving","Batch","Barcode"]),
@@ -33,7 +33,8 @@ public sealed class DefaultRoleSeeder : IdempotentSeeder
             if(role is null){role=new Role(definition.Code,definition.Name,$"Built-in role: {definition.Name}.",true,true);role.MarkAsSeeded();context.Roles.Add(role);await context.SaveChangesAsync(cancellationToken);}
             else if(!role.IsSeeded)continue;
             if(!role.IsActive)continue;
-            foreach(var permission in available.Where(x=>definition.Modules.Contains(x.Module,StringComparer.Ordinal)&&x.Operation=="View"))
+            var grantAllOperations=definition.Code is "SYSTEM_ADMIN" or "COMPANY_ADMIN";
+            foreach(var permission in available.Where(x=>definition.Modules.Contains(x.Module,StringComparer.Ordinal)&&(grantAllOperations||x.Operation=="View")))
             {
                 var assigned=await context.RolePermissions.IgnoreQueryFilters().AnyAsync(x=>x.RoleId==role.Id&&x.PermissionId==permission.Id&&!x.IsDeleted,cancellationToken);
                 if(!assigned)context.RolePermissions.Add(new RolePermission(role.Id,permission.Id));
