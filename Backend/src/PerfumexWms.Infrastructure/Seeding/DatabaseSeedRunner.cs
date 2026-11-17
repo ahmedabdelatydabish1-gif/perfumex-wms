@@ -52,10 +52,18 @@ public sealed class DatabaseSeedRunner(
     {
         await context.Database.MigrateAsync(cancellationToken);
 
-        foreach (var seeder in seeders.OrderBy(seeder => seeder.Order))
+        context.AllowSystemScopeBypass = true;
+        try
         {
-            logger.LogInformation("Running seeder {Seeder}", seeder.GetType().Name);
-            await seeder.SeedAsync(context, cancellationToken);
+            foreach (var seeder in seeders.OrderBy(seeder => seeder.Order))
+            {
+                logger.LogInformation("Running seeder {Seeder}", seeder.GetType().Name);
+                await seeder.SeedAsync(context, cancellationToken);
+            }
+        }
+        finally
+        {
+            context.AllowSystemScopeBypass = false;
         }
     }
 }

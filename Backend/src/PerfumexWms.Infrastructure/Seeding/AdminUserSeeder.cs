@@ -17,7 +17,10 @@ public sealed class AdminUserSeeder(PasswordSecurityService passwordSecurityServ
 
     public override async Task SeedAsync(AppDbContext context, CancellationToken cancellationToken)
     {
-        var existingUser = await context.Users
+        context.AllowSystemScopeBypass = true;
+        try
+        {
+            var existingUser = await context.Users
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(u => u.UserName == AdminUserName || u.Email == AdminEmail, cancellationToken);
 
@@ -74,6 +77,11 @@ public sealed class AdminUserSeeder(PasswordSecurityService passwordSecurityServ
                     await context.SaveChangesAsync(cancellationToken);
                 }
             }
+        }
+        }
+        finally
+        {
+            context.AllowSystemScopeBypass = false;
         }
     }
 }

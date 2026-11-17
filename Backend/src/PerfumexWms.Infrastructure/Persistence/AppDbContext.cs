@@ -69,6 +69,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     /// </summary>
     public bool AllowCompanyCreation { get; set; }
 
+    /// <summary>
+    /// Trusted system bypass for migrations, seeding, and controlled background operations.
+    /// </summary>
+    public bool AllowSystemScopeBypass { get; set; }
+
     public DbSet<User> Users => Set<User>();
 
     public DbSet<Role> Roles => Set<Role>();
@@ -306,7 +311,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public IReadOnlyCollection<Guid> CurrentCompanyIds => currentUser.CompanyIds;
     public IReadOnlyCollection<Guid> CurrentBranchIds => currentUser.BranchIds;
     public IReadOnlyCollection<Guid> CurrentWarehouseIds => currentUser.WarehouseIds;
-    public bool IsSystemContext => currentUser.IsSystemContext;
+    public bool IsSystemContext => currentUser.IsSystemContext || AllowSystemScopeBypass;
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -457,7 +462,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
     private void EnforceScopeBoundaries()
     {
-        if (currentUser.IsSystemContext) return;
+        if (IsSystemContext) return;
         foreach (var entry in ChangeTracker.Entries<BaseEntity>().Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
             var databaseValues = entry.State == EntityState.Added ? null : entry.GetDatabaseValues();
@@ -467,7 +472,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
     private async Task EnforceScopeBoundariesAsync(CancellationToken cancellationToken)
     {
-        if (currentUser.IsSystemContext) return;
+        if (IsSystemContext) return;
         cancellationToken.ThrowIfCancellationRequested();
         foreach (var entry in ChangeTracker.Entries<BaseEntity>().Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
