@@ -12,6 +12,11 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
       },
+      {
+        path: 'style-guide',
+        loadComponent: () =>
+          import('./features/style-guide/style-guide.component').then((m) => m.StyleGuideComponent),
+      },
       { path: '**', redirectTo: 'inventory' },
     ],
   },

@@ -129,14 +129,14 @@
 - [x] **P1-35** [FE] **Draft** support: autosave to Drafts API, "Resume draft" list, discard draft, conflict handling.
 - [x] **P1-36** [FE] Validation service: field-level + form-level error summary, server error mapping to fields, localized messages with fix hints.
 - [x] **P1-37** [FE] **Keyboard navigation**: logical Tab order, Enter does NOT submit while choosing from a list, Esc closes dropdowns/dialogs, arrow-key navigation, shortcuts (Ctrl+S save, Ctrl+N new, Ctrl+K search) + shortcuts help overlay.
-- [ ] **P1-38** [FE] Confirmation dialog for sensitive actions (cancel, reverse, delete, approve, write-off) with reason input when required.
-- [ ] **P1-39** [FE] Success/error toasts, loading skeletons, empty states, and unsaved-changes guard.
-- [ ] **P1-40** [FE] Responsive layout for forms: tablet-friendly touch targets, collapsible sections, sticky action bar.
-- [ ] **P1-41** [FE] **Template Picker** component (apply Input Template to a form, then edit per record; save current form as template).
-- [ ] **P1-42** [FE] Reusable **Data Grid** (server-side paging/sort/filter, column chooser, row actions, export, saved filters hook).
-- [ ] **P1-43** [FE] Living style guide / demo page showing every control in AR and EN.
-- [ ] **P1-44** [TEST] Component tests for every control; E2E test: searchable select over 10,000 records stays responsive and only requests pages on demand.
-- [ ] **P1-45** [TEST] Architecture/lint check in CI that fails on hardcoded reference option arrays in FE feature code and on raw text inputs for lookup-backed fields.
+- [x] **P1-38** [FE] Confirmation dialog for sensitive actions (cancel, reverse, delete, approve, write-off) with reason input when required.
+- [x] **P1-39** [FE] Success/error toasts, loading skeletons, empty states, and unsaved-changes guard.
+- [x] **P1-40** [FE] Responsive layout for forms: tablet-friendly touch targets, collapsible sections, sticky action bar.
+- [x] **P1-41** [FE] **Template Picker** component (apply Input Template to a form, then edit per record; save current form as template).
+- [x] **P1-42** [FE] Reusable **Data Grid** (server-side paging/sort/filter, column chooser, row actions, export, saved filters hook).
+- [x] **P1-43** [FE] Living style guide / demo page showing every control in AR and EN.
+- [x] **P1-44** [TEST] Component tests for every control; E2E test: searchable select over 10,000 records stays responsive and only requests pages on demand.
+- [x] **P1-45** [TEST] Architecture/lint check in CI that fails on hardcoded reference option arrays in FE feature code and on raw text inputs for lookup-backed fields.
 
 ---
 
