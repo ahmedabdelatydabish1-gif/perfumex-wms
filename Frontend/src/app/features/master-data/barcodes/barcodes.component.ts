@@ -225,7 +225,7 @@ export class BarcodesComponent {
     value: ['', Validators.required],
     type: ['Item', Validators.required],
     linkedEntityType: ['Item', Validators.required],
-    linkedEntityId: ['00000000-0000-0000-0000-000000000000', Validators.required],
+    linkedEntityId: ['', Validators.required],
     source: ['Internal', Validators.required]
   });
 
@@ -291,12 +291,18 @@ export class BarcodesComponent {
   }
 
   printLabel() {
+    const resolved = this.scanResult();
+    const entityId = resolved?.entityId ?? resolved?.id;
+    if (!entityId) {
+      this.toast.show('Scan a barcode first so the label is linked to its entity.');
+      return;
+    }
     this.api.printBarcode({
       templateId: '00000000-0000-0000-0000-000000000001',
-      entityType: 'Item',
-      entityId: '00000000-0000-0000-0000-000000000000',
+      entityType: resolved?.entityType ?? 'Item',
+      entityId,
       copies: 1,
-      barcodeValue: '3348901428514'
+      barcodeValue: resolved?.value ?? this.scanValue().trim()
     }).subscribe(() => this.toast.show('Label sent to thermal printer.'));
   }
 

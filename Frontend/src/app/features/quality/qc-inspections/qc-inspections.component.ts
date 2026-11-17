@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { QualityService, QcInspectionDto } from '../services/quality.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-qc-inspections',
@@ -126,6 +127,7 @@ import { RouterLink } from '@angular/router';
 })
 export class QcInspectionsComponent implements OnInit {
   private readonly quality = inject(QualityService);
+  private readonly toast = inject(ToastService);
   readonly inspections = signal<QcInspectionDto[]>([]);
   readonly activeInspection = signal<QcInspectionDto | null>(null);
 
@@ -163,7 +165,7 @@ export class QcInspectionsComponent implements OnInit {
       outcome: this.rejectedQty > 0 ? 'PartiallyAccepted' : 'Accepted'
     }).subscribe({
       next: () => {
-        alert('QC inspection completed. Stock status updated.');
+        this.toast.show('QC inspection completed. Stock status updated.');
         this.activeInspection.set(null);
         this.ngOnInit();
       }
