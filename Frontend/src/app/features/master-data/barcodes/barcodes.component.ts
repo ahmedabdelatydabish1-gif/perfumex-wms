@@ -277,7 +277,7 @@ export class BarcodesComponent {
   }
 
   refreshPreview() {
-    this.api.renderLabel({
+    this.api.renderBarcodeLabel({
       sku: 'DIOR-SAUV-100',
       name: 'Sauvage Eau de Parfum',
       brand: 'Dior',

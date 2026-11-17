@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 /** Placeholder lines shown while content loads. Announced once as a loading status. */
@@ -8,7 +8,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="sk" role="status" aria-busy="true">
-      @for (line of lines(); track $index) {
+      @for (line of lineItems(); track $index) {
         <span class="sk__line" [style.width.%]="widths[$index % widths.length]"></span>
       }
       <span class="sk__sr">{{ 'form.loading' | t }}</span>
@@ -54,5 +54,6 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 })
 export class LoadingSkeletonComponent {
   readonly lines = input(3);
+  readonly lineItems = computed(() => Array.from({ length: Math.max(0, this.lines()) }, (_, i) => i));
   readonly widths = [100, 85, 92, 70];
 }

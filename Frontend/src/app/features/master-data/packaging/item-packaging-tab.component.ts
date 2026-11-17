@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -18,6 +18,7 @@ import {
 @Component({
   selector: 'app-item-packaging-tab',
   imports: [
+    FormsModule,
     ReactiveFormsModule,
     MatButtonModule,
     MatCheckboxModule,
@@ -53,7 +54,7 @@ import {
             lookup="uoms"
             [label]="'masterData.packaging.fromUom' | t"
             [ngModel]="calcFromUomId()"
-            (ngModelChange)="calcFromUomId.set($event); updateLivePreview()"
+            (ngModelChange)="calcFromUomId.set($event ?? ''); updateLivePreview()"
           />
 
           <span class="calc-arrow">➔</span>
@@ -62,7 +63,7 @@ import {
             lookup="uoms"
             [label]="'masterData.packaging.toUom' | t"
             [ngModel]="calcToUomId()"
-            (ngModelChange)="calcToUomId.set($event); updateLivePreview()"
+            (ngModelChange)="calcToUomId.set($event ?? ''); updateLivePreview()"
           />
         </div>
 

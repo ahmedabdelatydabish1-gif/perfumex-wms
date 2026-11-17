@@ -1,3 +1,4 @@
+import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,7 +8,7 @@ import { SalesOrderDto, SalesOrderService } from '../services/sales-order.servic
 @Component({
   selector: 'app-sales-orders-list',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="p-6 space-y-6">

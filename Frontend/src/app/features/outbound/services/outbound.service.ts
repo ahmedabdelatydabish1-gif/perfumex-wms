@@ -144,7 +144,7 @@ export interface ShipmentDto {
 @Injectable({ providedIn: "root" })
 export class OutboundService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/v1`;
+  private readonly baseUrl = environment.apiBaseUrl;
 
   // Allocation & Reservation
   previewAllocation(orderId: string, strategy?: string): Observable<AllocationPreviewItemDto[]> {

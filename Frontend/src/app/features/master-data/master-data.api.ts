@@ -752,6 +752,9 @@ export class MasterDataApi {
   createBarcodeTemplate(request: any): Observable<any> {
     return this.http.post<any>(`${this.base}/barcodes/templates`, request);
   }
+  renderLabel(request: any): Observable<{ format: string; content: string; previewDataUri: string }> {
+    return this.renderBarcodeLabel(request);
+  }
   renderBarcodeLabel(request: any): Observable<{ format: string; content: string; previewDataUri: string }> {
     return this.http.post<any>(`${this.base}/barcodes/render-label`, request);
   }

@@ -115,13 +115,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Companies.Company", b =>
                 {
                     b.Navigation("Branches");
-                    b.Navigation("Warehouses");
-                    b.Navigation("UserMemberships");
-                });
-            modelBuilder.Entity("PerfumexWms.Domain.Companies.Branch", b =>
-                {
-                    b.Navigation("Warehouses");
-                    b.Navigation("UserMemberships");
                 });
 
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Warehouse", b =>
@@ -324,6 +317,16 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.User", b =>
                 {
                     b.Navigation("Roles");
+                });
+            modelBuilder.Entity("PerfumexWms.Domain.Companies.Company", b =>
+                {
+                    b.Navigation("Warehouses");
+                    b.Navigation("UserMemberships");
+                });
+            modelBuilder.Entity("PerfumexWms.Domain.Companies.Branch", b =>
+                {
+                    b.Navigation("Warehouses");
+                    b.Navigation("UserMemberships");
                 });
 
 

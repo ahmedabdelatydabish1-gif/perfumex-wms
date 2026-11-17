@@ -33,6 +33,14 @@ export class ToastService {
     this.push('info', messageKey, params);
   }
 
+  show(messageKey: string, params?: Record<string, string | number>): void {
+    const kind: ToastKind =
+      messageKey.toLowerCase().includes('fail') || messageKey.toLowerCase().includes('error')
+        ? 'error'
+        : 'success';
+    this.push(kind, messageKey, params);
+  }
+
   dismiss(id: number): void {
     this.toasts.update((list) => list.filter((toast) => toast.id !== id));
   }
