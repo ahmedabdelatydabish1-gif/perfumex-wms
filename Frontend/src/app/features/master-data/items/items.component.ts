@@ -10,10 +10,11 @@ import { MasterDataApi, ItemDto, ItemStatusHistoryDto } from '../master-data.api
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.component';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 
 @Component({
   selector: 'app-items',
-  imports: [
+  imports: [ConfirmDialogComponent, 
     ReactiveFormsModule,
     FormsModule,
     MatButtonModule,
@@ -578,9 +579,17 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         </div>
       }
     </section>
+
+    <app-confirm-dialog
+      [open]="pendingDeactivateItem() !== null"
+      [action]="'deactivate'"
+      (confirmed)="confirmDeactivateItem()"
+      (cancelled)="pendingDeactivateItem.set(null)"
+    />
   `
 })
 export class ItemsComponent implements OnInit {
+  readonly pendingDeactivateItem = signal<ItemDto | null>(null);
   private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
@@ -752,9 +761,14 @@ export class ItemsComponent implements OnInit {
   }
 
   deactivate(item: ItemDto) {
-    if (confirm(`Deactivate ${item.sku}? Inventory history will be preserved.`)) {
-      this.api.deactivateItem(item.id).subscribe(() => this.load());
-    }
+    this.pendingDeactivateItem.set(item);
+  }
+
+  confirmDeactivateItem(): void {
+    const item = this.pendingDeactivateItem();
+    this.pendingDeactivateItem.set(null);
+    if (!item) return;
+    this.api.deactivateItem(item.id).subscribe(() => this.load());
   }
 
   loadHistory() {

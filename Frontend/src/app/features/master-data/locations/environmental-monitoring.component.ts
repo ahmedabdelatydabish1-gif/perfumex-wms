@@ -6,11 +6,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MasterDataApi } from '../master-data.api';
+import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 
 @Component({
   selector: 'app-environmental-monitoring',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
@@ -86,9 +87,17 @@ import { MasterDataApi } from '../master-data.api';
         </div>
       }
     </section>
+
+    <app-confirm-dialog
+      [open]="pendingAction() !== null"
+      [action]="'correct'"
+      (confirmed)="confirmAction($event)"
+      (cancelled)="pendingAction.set(null)"
+    />
   `
 })
 export class EnvironmentalMonitoringComponent {
+  readonly pendingAction = signal<any | null>(null);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
 
@@ -120,9 +129,13 @@ export class EnvironmentalMonitoringComponent {
   }
 
   promptAction(r: any) {
-    const action = prompt(`Enter corrective action for location ${r.locationCode}:`);
-    if (action) {
-      this.api.submitCorrectiveAction(r.id, action).subscribe(() => this.load());
-    }
+    this.pendingAction.set(r);
+  }
+
+  confirmAction(action: string | null): void {
+    const r = this.pendingAction();
+    this.pendingAction.set(null);
+    if (!r || !action) return;
+    this.api.submitCorrectiveAction(r.id, action).subscribe(() => this.load());
   }
 }

@@ -8,11 +8,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi } from '../master-data.api';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 
 @Component({
   selector: 'app-barcodes',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
+  imports: [ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
@@ -199,9 +200,17 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         </div>
       }
     </section>
+
+    <app-confirm-dialog
+      [open]="pendingDeactivate() !== null"
+      [action]="'suspend'"
+      (confirmed)="confirmDeactivate($event)"
+      (cancelled)="pendingDeactivate.set(null)"
+    />
   `
 })
 export class BarcodesComponent {
+  readonly pendingDeactivate = signal<any | null>(null);
   private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
@@ -253,8 +262,18 @@ export class BarcodesComponent {
 
   toggleStatus(b: any) {
     const nextStatus = b.status === 'Active' ? 'Inactive' : 'Active';
-    const reason = nextStatus === 'Inactive' ? (prompt('Reason for deactivation:') || 'Manual deactivation') : undefined;
-    this.api.toggleBarcodeStatus(b.id, nextStatus, reason).subscribe(() => this.load());
+    if (nextStatus === 'Inactive') {
+      this.pendingDeactivate.set(b);
+      return;
+    }
+    this.api.toggleBarcodeStatus(b.id, nextStatus, undefined).subscribe(() => this.load());
+  }
+
+  confirmDeactivate(reason: string | null): void {
+    const b = this.pendingDeactivate();
+    this.pendingDeactivate.set(null);
+    if (!b || !reason) return;
+    this.api.toggleBarcodeStatus(b.id, 'Inactive', reason).subscribe(() => this.load());
   }
 
   saveRegister() {

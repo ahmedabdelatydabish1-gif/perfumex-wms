@@ -7,11 +7,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MasterDataApi } from '../master-data.api';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 
 @Component({
   selector: 'app-equipment',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
@@ -84,9 +85,17 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         </div>
       }
     </section>
+
+    <app-confirm-dialog
+      [open]="pendingFault() !== null"
+      [action]="'report'"
+      (confirmed)="confirmFault($event)"
+      (cancelled)="pendingFault.set(null)"
+    />
   `
 })
 export class EquipmentComponent {
+  readonly pendingFault = signal<any | null>(null);
   private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
@@ -118,12 +127,16 @@ export class EquipmentComponent {
   }
 
   reportFault(e: any) {
-    const desc = prompt(`Log fault for equipment ${e.code}:`);
-    if (desc) {
-      this.api.logEquipmentFault(e.id, desc).subscribe(() => {
-        this.toast.show('Fault logged and maintenance ticket created.');
-        this.load();
-      });
-    }
+    this.pendingFault.set(e);
+  }
+
+  confirmFault(desc: string | null): void {
+    const e = this.pendingFault();
+    this.pendingFault.set(null);
+    if (!e || !desc) return;
+    this.api.logEquipmentFault(e.id, desc).subscribe(() => {
+      this.toast.show('Fault logged and maintenance ticket created.');
+      this.load();
+    });
   }
 }

@@ -8,11 +8,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi } from '../master-data.api';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 
 @Component({
   selector: 'app-suppliers',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
+  imports: [ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
@@ -333,9 +334,17 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         </div>
       }
     </section>
+
+    <app-confirm-dialog
+      [open]="pendingReject() !== null"
+      [action]="'reject'"
+      (confirmed)="confirmReject($event)"
+      (cancelled)="pendingReject.set(null)"
+    />
   `
 })
 export class SuppliersComponent {
+  readonly pendingReject = signal<string | null>(null);
   private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
@@ -443,10 +452,21 @@ export class SuppliersComponent {
 
   reviewDoc(docId: string, action: string) {
     if (!this.selectedSupplier()) return;
-    let reason = '';
     if (action === 'Reject') {
-      reason = prompt('Enter rejection reason:') || 'Document not verified';
+      this.pendingReject.set(docId);
+      return;
     }
+    this.submitReview(docId, action, '');
+  }
+
+  confirmReject(reason: string | null): void {
+    const docId = this.pendingReject();
+    this.pendingReject.set(null);
+    if (!docId || !reason) return;
+    this.submitReview(docId, 'Reject', reason);
+  }
+
+  private submitReview(docId: string, action: string, reason: string): void {
     this.api.reviewSupplierDocument(this.selectedSupplier().id, docId, { action, reason }).subscribe(() => {
       this.openDetail(this.selectedSupplier());
     });

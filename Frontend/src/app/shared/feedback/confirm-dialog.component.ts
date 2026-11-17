@@ -6,7 +6,9 @@ import { translateText, TranslatePipe } from '../../core/i18n/translate.pipe';
 import { nextFormId } from '../forms/form-control';
 import { FormFieldComponent } from '../forms/form-field.component';
 
-export type SensitiveAction = 'cancel' | 'reverse' | 'delete' | 'approve' | 'writeOff';
+export type SensitiveAction =
+  | 'cancel' | 'reverse' | 'delete' | 'approve' | 'writeOff'
+  | 'deactivate' | 'suspend' | 'report' | 'correct' | 'reject';
 
 export interface SensitiveActionRule {
   /** The user must type a reason before the action can run. */
@@ -22,6 +24,11 @@ export const SENSITIVE_ACTIONS: Record<SensitiveAction, SensitiveActionRule> = {
   delete: { reasonRequired: false, danger: true },
   approve: { reasonRequired: false, danger: false },
   writeOff: { reasonRequired: true, danger: true },
+  deactivate: { reasonRequired: false, danger: true },
+  suspend: { reasonRequired: true, danger: true },
+  report: { reasonRequired: true, danger: false },
+  correct: { reasonRequired: true, danger: false },
+  reject: { reasonRequired: true, danger: true },
 };
 
 export const MIN_REASON_LENGTH = 3;
