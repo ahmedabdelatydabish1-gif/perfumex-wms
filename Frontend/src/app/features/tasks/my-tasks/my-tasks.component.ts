@@ -26,11 +26,11 @@ import { RouterLink } from '@angular/router';
             <div class="flex justify-between items-start">
               <div>
                 <span class="text-xs font-mono px-2.5 py-1 rounded bg-gray-100 font-bold uppercase">{{ task.type }}</span>
-                <span [class]="'ml-2 text-xs px-2.5 py-1 rounded font-bold uppercase ' + (task.priority === 'Critical' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800')">
+                <span [class]="'ml-2 text-xs px-2.5 py-1 rounded font-bold uppercase ' + (task.priority === 'Critical' ? 'bg-red-100 text-red-800' : 'bg-slate-50 text-slate-800')">
                   {{ task.priority }} Priority
                 </span>
                 @if (task.isBlocked) {
-                  <span class="ml-2 text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-bold">BLOCKED BY QC</span>
+                  <span class="ml-2 text-xs px-2.5 py-1 rounded bg-amber-50 text-amber-800 font-bold">BLOCKED BY QC</span>
                 }
                 <h2 class="text-xl font-bold mt-2 text-gray-900">{{ task.taskNumber }}</h2>
               </div>

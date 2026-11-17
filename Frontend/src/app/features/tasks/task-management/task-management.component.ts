@@ -79,7 +79,7 @@ import { RouterLink } from '@angular/router';
                 <td class="p-3 font-semibold">{{ t.taskNumber }}</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-gray-100 font-bold uppercase">{{ t.type }}</span></td>
                 <td class="p-3">
-                  <span [class]="'px-2 py-0.5 rounded text-xs font-bold ' + (t.priority === 'Critical' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800')">
+                  <span [class]="'px-2 py-0.5 rounded text-xs font-bold ' + (t.priority === 'Critical' ? 'bg-red-100 text-red-800' : 'bg-slate-50 text-slate-800')">
                     {{ t.priority }}
                   </span>
                 </td>
@@ -87,7 +87,7 @@ import { RouterLink } from '@angular/router';
                 <td class="p-3 text-right font-bold">{{ t.quantity }}</td>
                 <td class="p-3">{{ t.assignedUserName || 'Unassigned' }}</td>
                 <td class="p-3">
-                  <span [class]="t.isBlocked ? 'px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-bold' : 'px-2 py-0.5 rounded text-xs bg-green-100 text-green-800'">
+                  <span [class]="t.isBlocked ? 'px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-800 font-bold' : 'px-2 py-0.5 rounded text-xs bg-green-100 text-green-800'">
                     {{ t.isBlocked ? 'Blocked (QC)' : t.status }}
                   </span>
                 </td>

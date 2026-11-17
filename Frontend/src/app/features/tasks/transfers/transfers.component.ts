@@ -42,7 +42,7 @@ import { RouterLink } from '@angular/router';
                 <td class="p-3 text-xs text-gray-500">{{ t.shippingCarrier || '-' }} {{ t.trackingNumber ? '(' + t.trackingNumber + ')' : '' }}</td>
                 <td class="p-3">{{ t.lines.length }} items</td>
                 <td class="p-3">
-                  <span [class]="'px-2 py-0.5 rounded text-xs font-semibold ' + (t.status === 'InTransit' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800')">
+                  <span [class]="'px-2 py-0.5 rounded text-xs font-semibold ' + (t.status === 'InTransit' ? 'bg-amber-50 text-amber-800' : 'bg-slate-50 text-slate-800')">
                     {{ t.status }}
                   </span>
                 </td>

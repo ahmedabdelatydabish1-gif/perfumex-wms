@@ -47,7 +47,7 @@ import { FormsModule } from '@angular/forms';
               <td>Zone B (Fragrance Racks)</td>
               <td>Cluster Pick #WP-104</td>
               <td><span class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Active</span></td>
-              <td><button class="text-blue-600 underline text-xs">Reassign Zone</button></td>
+              <td><button class="text-slate-600 underline text-xs">Reassign Zone</button></td>
             </tr>
           </tbody>
         </table>

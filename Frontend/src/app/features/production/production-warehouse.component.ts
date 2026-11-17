@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms';
       <div *ngIf="activeTab === 'issue'" class="space-y-3">
         <label class="block text-sm font-medium">Production Order Reference</label>
         <input [(ngModel)]="orderRef" class="w-full border p-2 rounded" placeholder="PO-2026-XXXX" />
-        <button class="px-4 py-2 bg-blue-600 text-white rounded">Issue Stock</button>
+        <button class="px-4 py-2 bg-slate-600 text-white rounded">Issue Stock</button>
       </div>
       <div *ngIf="activeTab === 'return'" class="space-y-3">
         <label class="block text-sm font-medium">Item Condition (Must be inspected before Available)</label>

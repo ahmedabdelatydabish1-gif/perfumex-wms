@@ -74,14 +74,14 @@ import { SalesOrderDto, SalesOrderService } from '../services/sales-order.servic
           <tbody class="divide-y">
             @for (so of orders(); track so.id) {
               <tr class="hover:bg-gray-50">
-                <td class="p-3 font-semibold text-indigo-700">{{ so.orderNumber }}</td>
+                <td class="p-3 font-semibold text-slate-700">{{ so.orderNumber }}</td>
                 <td class="p-3 font-mono text-xs text-gray-600">{{ so.externalReference || '-' }}</td>
                 <td class="p-3 font-medium">{{ so.customerName }} <span class="text-xs text-gray-400">({{ so.customerCode }})</span></td>
                 <td class="p-3">{{ so.warehouseName }}</td>
                 <td class="p-3 text-xs">{{ so.requestedDeliveryDate ? (so.requestedDeliveryDate | slice:0:10) : '-' }}</td>
                 <td class="p-3 text-right font-bold">{{ so.totalQuantity }}</td>
                 <td class="p-3">
-                  <span [class]="'px-2 py-0.5 rounded text-xs font-bold ' + (so.priority === 'Critical' ? 'bg-red-100 text-red-800' : so.priority === 'High' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800')">
+                  <span [class]="'px-2 py-0.5 rounded text-xs font-bold ' + (so.priority === 'Critical' ? 'bg-red-100 text-red-800' : so.priority === 'High' ? 'bg-amber-50 text-amber-800' : 'bg-slate-50 text-slate-800')">
                     {{ so.priority }}
                   </span>
                 </td>

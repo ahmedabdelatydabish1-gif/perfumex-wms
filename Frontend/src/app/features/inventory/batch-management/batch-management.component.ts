@@ -46,7 +46,7 @@ import { RouterLink } from '@angular/router';
                 <td class="p-3">{{ b.manufacturingDate ? (b.manufacturingDate | slice:0:10) : '-' }}</td>
                 <td class="p-3" [class.text-red-600]="b.isExpired">{{ b.expiryDate ? (b.expiryDate | slice:0:10) : '-' }}</td>
                 <td class="p-3">
-                  <span class="px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">{{ b.qcStatus }}</span>
+                  <span class="px-2 py-0.5 rounded text-xs font-medium bg-slate-50 text-slate-800">{{ b.qcStatus }}</span>
                 </td>
                 <td class="p-3">
                   <span [class]="'px-2 py-0.5 rounded text-xs font-medium ' + (b.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800')">{{ b.status }}</span>
@@ -70,13 +70,13 @@ import { RouterLink } from '@angular/router';
             </div>
             <div class="grid grid-cols-3 gap-2 bg-gray-50 p-3 rounded text-sm text-center">
               <div>Received: <strong class="text-green-700">{{ tr.totalReceived }}</strong></div>
-              <div>On Hand: <strong class="text-blue-700">{{ tr.totalOnHand }}</strong></div>
-              <div>Dispatched: <strong class="text-purple-700">{{ tr.totalDispatched }}</strong></div>
+              <div>On Hand: <strong class="text-slate-700">{{ tr.totalOnHand }}</strong></div>
+              <div>Dispatched: <strong class="text-slate-700">{{ tr.totalDispatched }}</strong></div>
             </div>
             <div class="space-y-2">
               <h3 class="text-xs font-semibold text-gray-500 uppercase">Movement History</h3>
               @for (node of tr.traceabilityTimeline; track node.timestamp) {
-                <div class="border-l-2 border-blue-500 pl-3 py-1 text-xs">
+                <div class="border-l-2 border-slate-500 pl-3 py-1 text-xs">
                   <div class="font-bold text-gray-800">{{ node.stage }} — {{ node.timestamp | slice:0:19 }}</div>
                   <div class="text-gray-600">{{ node.location }} | Qty: {{ node.quantity }} | Ref: {{ node.documentRef || 'N/A' }}</div>
                   <div class="text-gray-400">By: {{ node.userId || 'System' }}</div>

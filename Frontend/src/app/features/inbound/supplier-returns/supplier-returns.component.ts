@@ -36,7 +36,7 @@ import { RouterLink } from '@angular/router';
               <tr class="hover:bg-gray-50">
                 <td class="p-3 font-semibold">{{ r.returnNumber }}</td>
                 <td class="p-3">{{ r.supplierName || 'Primary Distributor' }}</td>
-                <td class="p-3 text-blue-600">{{ r.originalGrnNumber || 'GRN-2026-004' }}</td>
+                <td class="p-3 text-slate-600">{{ r.originalGrnNumber || 'GRN-2026-004' }}</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800">{{ r.reasonCode }}</span></td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-gray-100 font-semibold">{{ r.status }}</span></td>
                 <td class="p-3 text-center">

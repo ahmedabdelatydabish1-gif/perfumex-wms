@@ -68,7 +68,7 @@ import { OutboundService, WaveDto } from "../services/outbound.service";
               <td class="p-3 font-semibold">{{ w.waveNumber }}</td>
               <td class="p-3">{{ w.pickingMethod }}</td>
               <td class="p-3">
-                <span class="px-2 py-0.5 rounded text-xs" [ngClass]="w.status === 'Released' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'">
+                <span class="px-2 py-0.5 rounded text-xs" [ngClass]="w.status === 'Released' ? 'bg-slate-50 text-slate-800' : 'bg-gray-100 text-gray-800'">
                   {{ w.status }}
                 </span>
               </td>

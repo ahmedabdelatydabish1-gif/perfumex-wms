@@ -43,7 +43,7 @@ import { RouterLink } from '@angular/router';
                         <span>• {{ item.checkpointName }}</span>
                         <div class="flex gap-1">
                           @if (item.isMandatory) { <span class="text-red-600 font-bold">Mandatory</span> }
-                          @if (item.evidenceRequired) { <span class="text-blue-600 font-semibold">(Evidence Req.)</span> }
+                          @if (item.evidenceRequired) { <span class="text-slate-600 font-semibold">(Evidence Req.)</span> }
                         </div>
                       </li>
                     }

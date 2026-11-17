@@ -38,7 +38,7 @@ import { RouterLink } from '@angular/router';
             @for (grn of grns(); track grn.id) {
               <tr class="hover:bg-gray-50">
                 <td class="p-3 font-semibold">{{ grn.grnNumber }}</td>
-                <td class="p-3 text-blue-600">{{ grn.asnNumber || '-' }}</td>
+                <td class="p-3 text-slate-600">{{ grn.asnNumber || '-' }}</td>
                 <td class="p-3">{{ grn.supplierName || 'Distributor Fragrance' }}</td>
                 <td class="p-3">{{ grn.receivedAt | slice:0:19 }}</td>
                 <td class="p-3">{{ grn.lines.length }} lines</td>

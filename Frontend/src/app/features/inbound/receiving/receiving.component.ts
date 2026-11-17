@@ -23,8 +23,8 @@ import { RouterLink } from '@angular/router';
       </div>
 
       <!-- Scanning Station Panel (P8-08, P8-12) -->
-      <div class="bg-blue-50 border border-blue-200 p-6 rounded-lg space-y-4">
-        <h2 class="text-base font-bold text-blue-900 uppercase">Barcode Scanner Station</h2>
+      <div class="bg-white border border-slate-200 p-6 rounded-lg space-y-4">
+        <h2 class="text-base font-bold text-slate-900 uppercase">Barcode Scanner Station</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">1. Scan SKU / EAN-13 *</label>
@@ -50,8 +50,8 @@ import { RouterLink } from '@angular/router';
           <!-- Conditional Serial -->
           @if (requiresSerial()) {
             <div class="col-span-2">
-              <label class="block text-xs font-semibold text-purple-700 mb-1">Scan Serial Number * (Unique)</label>
-              <input type="text" [(ngModel)]="scannedSerial" placeholder="Scan unit serial number..." class="w-full border border-purple-300 rounded px-3 py-2 text-sm bg-purple-50" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Scan Serial Number * (Unique)</label>
+              <input type="text" [(ngModel)]="scannedSerial" placeholder="Scan unit serial number..." class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white" />
             </div>
           }
         </div>

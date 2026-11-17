@@ -40,7 +40,7 @@ interface ItemLineRow {
           <div>
             <div class="flex justify-between items-center mb-1">
               <label class="block text-xs font-semibold text-gray-700">Customer *</label>
-              <button type="button" class="text-xs text-indigo-600 hover:underline font-bold" (click)="toggleQuickAddCustomer()">+ Quick Add</button>
+              <button type="button" class="text-xs text-slate-600 hover:underline font-bold" (click)="toggleQuickAddCustomer()">+ Quick Add</button>
             </div>
             <select [(ngModel)]="customerId" (change)="onCustomerSelected()" class="w-full border rounded px-3 py-2 text-sm bg-white">
               <option value="">Select Customer...</option>
@@ -108,9 +108,9 @@ interface ItemLineRow {
 
       <!-- Quick Add Customer Dialog (P11-03) -->
       @if (showQuickAddCustomer()) {
-        <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-lg space-y-3">
+        <div class="bg-white border border-slate-200 p-4 rounded-lg space-y-3">
           <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-indigo-900">Quick Add Customer</h3>
+            <h3 class="text-sm font-bold text-slate-900">Quick Add Customer</h3>
             <button class="text-xs text-gray-500 hover:text-black" (click)="toggleQuickAddCustomer()">Close</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -176,7 +176,7 @@ interface ItemLineRow {
 
         <div class="flex justify-between items-center pt-2 border-t">
           <div class="text-sm font-semibold text-gray-600">
-            Total Lines: {{ lines().length }} | Total Quantity: <span class="text-indigo-700 font-bold">{{ totalQuantity() }}</span>
+            Total Lines: {{ lines().length }} | Total Quantity: <span class="text-slate-700 font-bold">{{ totalQuantity() }}</span>
           </div>
           <button mat-flat-button color="primary" class="px-8 py-2" (click)="submitOrder()">Save Sales Order</button>
         </div>

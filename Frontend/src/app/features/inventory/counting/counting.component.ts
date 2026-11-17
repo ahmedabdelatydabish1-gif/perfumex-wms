@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
       <div class="flex justify-between items-center">
         <h1 class="text-2xl font-bold">Cycle Counting & Physical Inventory</h1>
         <div class="space-x-2">
-          <button class="px-4 py-2 bg-blue-600 text-white rounded">New Cycle Count</button>
+          <button class="px-4 py-2 bg-slate-600 text-white rounded">New Cycle Count</button>
           <button class="px-4 py-2 bg-green-600 text-white rounded">Start Full Inventory</button>
         </div>
       </div>
@@ -35,8 +35,8 @@ import { FormsModule } from '@angular/forms';
               <td>Velocity ABC (A-Items)</td>
               <td><span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Blind</span></td>
               <td>±3.0%</td>
-              <td><span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">In Progress</span></td>
-              <td><button class="text-blue-600 underline">Record Scan</button></td>
+              <td><span class="px-2 py-1 bg-slate-50 text-slate-800 rounded text-xs">In Progress</span></td>
+              <td><button class="text-slate-600 underline">Record Scan</button></td>
             </tr>
           </tbody>
         </table>

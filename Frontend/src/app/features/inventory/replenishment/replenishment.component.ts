@@ -24,9 +24,9 @@ import { RouterLink } from '@angular/router';
 
       <!-- Execution via Scan (P7-36) -->
       @if (activeTask(); as task) {
-        <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg space-y-3">
+        <div class="bg-white border border-slate-200 p-4 rounded-lg space-y-3">
           <div class="flex justify-between items-center">
-            <h2 class="text-sm font-bold uppercase text-blue-900">Task Execution: {{ task.taskNumber }}</h2>
+            <h2 class="text-sm font-bold uppercase text-slate-900">Task Execution: {{ task.taskNumber }}</h2>
             <button (click)="activeTask.set(null)" class="text-gray-500">✕</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -72,7 +72,7 @@ import { RouterLink } from '@angular/router';
                 <td class="p-3">{{ t.sourceLocationBarcode }}</td>
                 <td class="p-3">{{ t.destinationLocationBarcode }}</td>
                 <td class="p-3 text-right font-bold">{{ t.requestedQuantity }} {{ t.uomCode }}</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800">{{ t.status }}</span></td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-800">{{ t.status }}</span></td>
                 <td class="p-3 text-center">
                   @if (t.status === 'Pending') {
                     <button mat-stroked-button color="primary" (click)="startTask(t)">Scan & Execute</button>

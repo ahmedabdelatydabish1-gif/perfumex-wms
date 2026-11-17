@@ -21,8 +21,8 @@ import { RouterLink } from '@angular/router';
       </div>
 
       <!-- Live Parser Test Tool (P7-21) -->
-      <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg space-y-3">
-        <h2 class="text-sm font-bold text-blue-900 uppercase">Test Batch Code Parser (Requires User Confirmation)</h2>
+      <div class="bg-white border border-slate-200 p-4 rounded-lg space-y-3">
+        <h2 class="text-sm font-bold text-slate-900 uppercase">Test Batch Code Parser (Requires User Confirmation)</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <input type="text" [(ngModel)]="testCode" placeholder="Enter batch code (e.g. 3B01, 22M101)..." class="border rounded px-3 py-2 text-sm bg-white" />
           <button mat-flat-button color="primary" (click)="testParser()">Parse Code</button>

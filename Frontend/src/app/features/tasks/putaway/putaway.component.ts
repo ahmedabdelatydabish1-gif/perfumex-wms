@@ -20,8 +20,8 @@ import { RouterLink } from '@angular/router';
       </div>
 
       <!-- Putaway Scan Flow Panel (P10-09, P10-11) -->
-      <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-lg space-y-4">
-        <h2 class="text-base font-bold text-indigo-900 uppercase">Putaway Guided Scan Station</h2>
+      <div class="bg-white border border-slate-200 p-6 rounded-lg space-y-4">
+        <h2 class="text-base font-bold text-slate-900 uppercase">Putaway Guided Scan Station</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">1. Scan Source Staging *</label>
@@ -36,13 +36,13 @@ import { RouterLink } from '@angular/router';
             <input type="number" [(ngModel)]="scannedQty" class="w-full border rounded px-3 py-2 text-sm bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-indigo-900 mb-1">4. Destination Bin *</label>
-            <input type="text" [(ngModel)]="scannedDest" placeholder="Scan suggested bin..." class="w-full border border-indigo-300 rounded px-3 py-2 text-sm bg-indigo-50" />
+            <label class="block text-xs font-semibold text-slate-900 mb-1">4. Destination Bin *</label>
+            <input type="text" [(ngModel)]="scannedDest" placeholder="Scan suggested bin..." class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white" />
           </div>
         </div>
 
         <!-- Override Bin Option with Reason (P10-11) -->
-        <div class="border-t border-indigo-200 pt-3 flex items-center gap-4 text-xs">
+        <div class="border-t border-slate-200 pt-3 flex items-center gap-4 text-xs">
           <label class="flex items-center gap-2 text-gray-700 font-semibold">
             <input type="checkbox" [(ngModel)]="isOverride" /> Override Suggested Destination Bin
           </label>
@@ -76,9 +76,9 @@ import { RouterLink } from '@angular/router';
                 <td class="p-3 font-semibold">{{ p.taskNumber }}</td>
                 <td class="p-3">{{ p.itemSku }} — {{ p.itemName }}</td>
                 <td class="p-3 font-mono text-xs">{{ p.sourceLocationBarcode }}</td>
-                <td class="p-3 font-mono text-xs text-indigo-700 font-bold">{{ p.suggestedDestinationLocationBarcode }}</td>
+                <td class="p-3 font-mono text-xs text-slate-700 font-bold">{{ p.suggestedDestinationLocationBarcode }}</td>
                 <td class="p-3 text-right font-bold">{{ p.quantity }}</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800">{{ p.status }}</span></td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-slate-50 text-slate-800">{{ p.status }}</span></td>
                 <td class="p-3 text-center">
                   <button mat-stroked-button color="primary" (click)="loadIntoStation(p)">Load</button>
                 </td>

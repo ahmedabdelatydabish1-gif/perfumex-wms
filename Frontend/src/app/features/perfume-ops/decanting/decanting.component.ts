@@ -34,7 +34,7 @@ import { FormsModule } from '@angular/forms';
       <div class="p-4 bg-gray-50 rounded mb-4">
         <p class="text-sm">Estimated Yield: <strong>{{ (actualBottles * bottleSize) / (plannedVolume || 1) * 100 | number:'1.1-1' }}%</strong></p>
       </div>
-      <button class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">Submit for QC Inspection</button>
+      <button class="px-4 py-2 bg-slate-600 text-white rounded hover:bg-slate-700">Submit for QC Inspection</button>
     </div>
   `
 })

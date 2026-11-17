@@ -43,7 +43,7 @@ import { ReportsService } from './reports.service';
           <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
           <div class="flex justify-between items-start">
             <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Order Fulfillment (OTIF)</span>
-            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">Optimal</span>
+            <span class="text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-100">Optimal</span>
           </div>
           <div class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight">{{ kpis.orderFulfillmentRate }}%</div>
           <div class="flex items-center justify-between text-xs text-slate-500 mt-3 pt-3 border-t border-slate-100">

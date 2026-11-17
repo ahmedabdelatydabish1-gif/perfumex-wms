@@ -46,8 +46,8 @@ import { RouterLink } from '@angular/router';
             <div class="space-y-4">
               @for (ev of t.history; track ev.movementId) {
                 <div class="flex gap-4 items-start">
-                  <div class="w-2 h-2 rounded-full bg-blue-600 mt-2"></div>
-                  <div class="flex-1 border-l-2 border-blue-200 pl-4 py-1">
+                  <div class="w-2 h-2 rounded-full bg-slate-600 mt-2"></div>
+                  <div class="flex-1 border-l-2 border-slate-200 pl-4 py-1">
                     <div class="text-sm font-bold">{{ ev.type }} <span class="text-xs font-normal text-gray-500">({{ ev.timestamp | slice:0:19 }})</span></div>
                     <div class="text-xs text-gray-600">{{ ev.fromLocation || 'Start' }} → {{ ev.toLocation || 'Current' }}</div>
                     @if (ev.reason) { <div class="text-xs text-gray-500 mt-1">Reason: {{ ev.reason }}</div> }

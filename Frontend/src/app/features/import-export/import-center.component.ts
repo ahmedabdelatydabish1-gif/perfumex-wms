@@ -26,7 +26,7 @@ import { ImportExportService } from './import-export.service';
             <option value="Brands">Brands</option>
             <option value="Barcodes">Barcodes</option>
           </select>
-          <button (click)="downloadTemplate()" class="px-4 py-2 bg-indigo-600 text-white rounded font-medium hover:bg-indigo-700 text-sm">
+          <button (click)="downloadTemplate()" class="px-4 py-2 bg-slate-600 text-white rounded font-medium hover:bg-slate-700 text-sm">
             📥 Download Sample Template (CSV)
           </button>
         </div>

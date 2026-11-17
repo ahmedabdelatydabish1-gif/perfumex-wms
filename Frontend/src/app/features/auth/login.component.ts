@@ -121,7 +121,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         align-items: center;
         justify-content: center;
         padding: 24px;
-        background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e293b 100%);
+        background: #f8fafc;
         position: relative;
       }
 
@@ -132,15 +132,15 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       }
 
       .lang-toggle-btn {
-        color: #e2e8f0;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(8px);
+        color: #334155;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
         border-radius: 8px;
         display: flex;
         align-items: center;
         gap: 6px;
         &:hover {
-          background: rgba(255, 255, 255, 0.2);
+          background: #f1f5f9;
         }
       }
 
@@ -149,8 +149,8 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         padding: 36px 32px;
         border-radius: 16px;
         background: #ffffff;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+        border: 1px solid #e2e8f0;
       }
 
       .brand-header {

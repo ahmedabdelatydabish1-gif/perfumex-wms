@@ -53,7 +53,7 @@ import { RouterLink } from '@angular/router';
                   <td class="p-3 font-semibold">{{ b.number }}</td>
                   <td class="p-3">{{ b.itemSku }} — {{ b.itemName }}</td>
                   <td class="p-3 text-red-600 font-bold">{{ b.expiryDate | slice:0:10 }}</td>
-                  <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800">{{ b.status }}</span></td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-800">{{ b.status }}</span></td>
                   <td class="p-3 text-center">
                     <button mat-stroked-button color="warn" (click)="blockBatch(b.id)">Block Batch</button>
                   </td>

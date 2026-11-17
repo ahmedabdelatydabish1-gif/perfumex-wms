@@ -13,7 +13,7 @@ import { PlatformService } from './platform.service';
           <h1 class="text-2xl font-bold text-gray-800">Numbering Sequences</h1>
           <p class="text-sm text-gray-500">Thread-safe auto-generated prefixes, padding, and patterns for transactions and documents.</p>
         </div>
-        <button class="px-4 py-2 bg-indigo-600 text-white rounded font-medium hover:bg-indigo-700">Add Sequence</button>
+        <button class="px-4 py-2 bg-slate-600 text-white rounded font-medium hover:bg-slate-700">Add Sequence</button>
       </div>
 
       <div class="bg-white rounded-lg shadow border overflow-hidden">
@@ -31,7 +31,7 @@ import { PlatformService } from './platform.service';
               <td class="p-3 font-semibold text-gray-800">{{ s.entityName }}</td>
               <td class="p-3 font-mono">{{ s.prefix }}</td>
               <td class="p-3 font-mono">{{ s.currentValue }}</td>
-              <td class="p-3 font-mono text-indigo-600 font-bold">{{ s.sampleNextNumber }}</td>
+              <td class="p-3 font-mono text-slate-600 font-bold">{{ s.sampleNextNumber }}</td>
             </tr>
           </tbody>
         </table>

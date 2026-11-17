@@ -36,7 +36,7 @@ import { RouterLink } from '@angular/router';
             @for (x of orders(); track x.id) {
               <tr class="hover:bg-gray-50">
                 <td class="p-3 font-semibold">{{ x.crossDockNumber }}</td>
-                <td class="p-3 text-blue-600">{{ x.grnNumber || 'GRN-2026-001' }}</td>
+                <td class="p-3 text-slate-600">{{ x.grnNumber || 'GRN-2026-001' }}</td>
                 <td class="p-3">{{ x.itemSku }} — {{ x.itemName }}</td>
                 <td class="p-3 text-right font-bold">{{ x.quantity }} {{ x.uomCode || 'PCS' }}</td>
                 <td class="p-3">{{ x.stagingLocationBarcode || 'STAGE-OUT-01' }}</td>

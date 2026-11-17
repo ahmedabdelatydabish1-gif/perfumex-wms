@@ -101,13 +101,13 @@ import { RouterLink } from '@angular/router';
             @for (insp of inspections(); track insp.id) {
               <tr class="hover:bg-gray-50">
                 <td class="p-3 font-semibold">{{ insp.inspectionNumber }}</td>
-                <td class="p-3 text-blue-600">{{ insp.grnNumber || 'GRN-2026-001' }}</td>
+                <td class="p-3 text-slate-600">{{ insp.grnNumber || 'GRN-2026-001' }}</td>
                 <td class="p-3">{{ insp.itemSku }} — {{ insp.itemName }}</td>
                 <td class="p-3">{{ insp.batchNumber || '-' }}</td>
                 <td class="p-3 text-right">{{ insp.totalReceivedQuantity }}</td>
                 <td class="p-3 text-right font-semibold">{{ insp.sampleSize }}</td>
                 <td class="p-3">
-                  <span [class]="'px-2 py-0.5 rounded text-xs font-medium ' + (insp.outcome === 'Accepted' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800')">{{ insp.outcome }}</span>
+                  <span [class]="'px-2 py-0.5 rounded text-xs font-medium ' + (insp.outcome === 'Accepted' ? 'bg-green-100 text-green-800' : 'bg-amber-50 text-amber-800')">{{ insp.outcome }}</span>
                 </td>
                 <td class="p-3 text-center">
                   @if (insp.outcome === 'Pending') {

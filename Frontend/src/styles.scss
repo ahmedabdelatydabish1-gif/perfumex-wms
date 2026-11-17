@@ -339,3 +339,53 @@ a {
     border: 1px solid #cbd5e1;
   }
 }
+
+
+/* Shared enterprise controls and page rhythm: consistent on every route. */
+input:not(.mat-mdc-input-element):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:not(.mat-mdc-input-element):not([type="checkbox"]):not([type="radio"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.18);
+}
+
+button:not(.mat-mdc-button-base) {
+  font-family: var(--font-family);
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page-container {
+  box-sizing: border-box;
+  background: #f8fafc;
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 16px !important;
+  }
+  .master-data {
+    padding: 16px !important;
+  }
+  .master-data__header {
+    align-items: flex-start;
+  }
+  .master-data__actions {
+    flex-wrap: wrap;
+  }
+  .master-data__filters {
+    align-items: stretch;
+  }
+}

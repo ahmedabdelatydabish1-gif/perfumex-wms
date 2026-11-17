@@ -21,10 +21,10 @@ import { KittingTemplateDto, OutboundService } from "../services/outbound.servic
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
           <h2 class="font-semibold text-sm">Select Kitting Template</h2>
-          <div *ngFor="let t of templates()" class="p-3 border rounded-lg cursor-pointer hover:bg-indigo-50" [ngClass]="{'border-indigo-600 bg-indigo-50': selectedTemplate()?.id === t.id}" (click)="selectTemplate(t)">
+          <div *ngFor="let t of templates()" class="p-3 border rounded-lg cursor-pointer hover:bg-white" [ngClass]="{'border-slate-600 bg-white': selectedTemplate()?.id === t.id}" (click)="selectTemplate(t)">
             <p class="font-bold text-sm">{{ t.name }}</p>
             <p class="text-xs font-mono text-gray-500">{{ t.templateCode }}</p>
-            <p class="text-xs text-indigo-700 mt-1">Produces: {{ t.outputItemSku }}</p>
+            <p class="text-xs text-slate-700 mt-1">Produces: {{ t.outputItemSku }}</p>
           </div>
         </div>
 

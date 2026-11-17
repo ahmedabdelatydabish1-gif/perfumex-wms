@@ -39,7 +39,7 @@ import { RouterLink } from '@angular/router';
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800 font-bold">{{ ex.exceptionType }}</span></td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-gray-100 font-semibold">{{ ex.severity }}</span></td>
                 <td class="p-3">{{ ex.description }}</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800 font-bold">{{ ex.status }}</span></td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-800 font-bold">{{ ex.status }}</span></td>
                 <td class="p-3 text-center">
                   @if (ex.status !== 'Closed') {
                     <button mat-stroked-button (click)="resolvePrompt(ex.id)">Resolve</button>

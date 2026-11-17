@@ -42,7 +42,7 @@ import { OutboundService, PackingOrderDto } from "../services/outbound.service";
           <div *ngFor="let pkg of packingOrder()?.packages" class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
             <div class="flex justify-between items-center border-b pb-2">
               <div>
-                <span class="font-mono font-bold text-sm text-indigo-700">{{ pkg.packageBarcode }}</span>
+                <span class="font-mono font-bold text-sm text-slate-700">{{ pkg.packageBarcode }}</span>
                 <span class="text-xs text-gray-500 block">Status: {{ pkg.status }}</span>
               </div>
               <span class="text-xs bg-gray-100 px-2 py-1 rounded">Gross: {{ pkg.grossWeight }} kg</span>

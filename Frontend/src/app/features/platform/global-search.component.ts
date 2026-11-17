@@ -20,7 +20,7 @@ import { PlatformService } from './platform.service';
           [(ngModel)]="searchTerm"
           (input)="onSearch()"
           placeholder="Type SKU, batch, location barcode, order number..."
-          class="w-full text-lg border-2 border-indigo-200 rounded-lg p-4 pl-12 shadow-sm focus:border-indigo-600 focus:outline-none"
+          class="w-full text-lg border-2 border-slate-200 rounded-lg p-4 pl-12 shadow-sm focus:border-slate-600 focus:outline-none"
         />
         <span class="absolute left-4 top-4 text-gray-400 text-xl">🔍</span>
       </div>
@@ -34,7 +34,7 @@ import { PlatformService } from './platform.service';
             </div>
             <div class="text-sm text-gray-500 mt-1">{{ r.subtitle }}</div>
           </div>
-          <a [href]="r.url" class="px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded text-sm font-medium hover:bg-indigo-100">View Details →</a>
+          <a [href]="r.url" class="px-3 py-1.5 bg-white text-slate-600 rounded text-sm font-medium hover:bg-slate-50">View Details →</a>
         </div>
       </div>
     </div>

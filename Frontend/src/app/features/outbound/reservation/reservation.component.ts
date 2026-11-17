@@ -43,7 +43,7 @@ import { AllocationDto, AllocationPreviewItemDto, OutboundService } from "../ser
       <div *ngIf="previews().length > 0" class="bg-white rounded-lg shadow-sm border overflow-hidden">
         <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
           <h2 class="font-semibold text-sm">Allocation Preview (Eligible Batches & Shelf-Life)</h2>
-          <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Strategy: {{ strategy }}</span>
+          <span class="text-xs bg-slate-50 text-slate-800 px-2 py-1 rounded">Strategy: {{ strategy }}</span>
         </div>
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-100 text-xs uppercase text-gray-700">

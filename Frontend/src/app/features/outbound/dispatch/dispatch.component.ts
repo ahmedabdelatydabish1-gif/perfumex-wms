@@ -44,7 +44,7 @@ import { OutboundService, ShipmentDto } from "../services/outbound.service";
               <td class="p-3">{{ s.salesOrderNumber }}</td>
               <td class="p-3">{{ s.carrier || 'Standard' }}</td>
               <td class="p-3">
-                <span class="px-2 py-0.5 rounded text-xs" [ngClass]="s.status === 'Shipped' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'">
+                <span class="px-2 py-0.5 rounded text-xs" [ngClass]="s.status === 'Shipped' ? 'bg-slate-50 text-slate-800' : 'bg-gray-100 text-gray-800'">
                   {{ s.status }}
                 </span>
               </td>
@@ -58,8 +58,8 @@ import { OutboundService, ShipmentDto } from "../services/outbound.service";
         </table>
       </div>
 
-      <div *ngIf="selectedShipment" class="bg-blue-50 border border-blue-200 p-5 rounded-lg space-y-4">
-        <h3 class="font-bold text-sm text-blue-900">Dispatch Shipment: {{ selectedShipment.shipmentNumber }}</h3>
+      <div *ngIf="selectedShipment" class="bg-white border border-slate-200 p-5 rounded-lg space-y-4">
+        <h3 class="font-bold text-sm text-slate-900">Dispatch Shipment: {{ selectedShipment.shipmentNumber }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs text-gray-700 mb-1">Vehicle Plate Number</label>

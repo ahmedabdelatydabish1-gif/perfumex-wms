@@ -38,8 +38,8 @@ import { OutboundService, PickingLineDto, PickingTaskDto } from "../services/out
           </div>
         </div>
 
-        <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg space-y-3">
-          <h3 class="font-semibold text-sm text-blue-900">Scan Verification Station</h3>
+        <div class="bg-white border border-slate-200 p-4 rounded-lg space-y-3">
+          <h3 class="font-semibold text-sm text-slate-900">Scan Verification Station</h3>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs text-gray-600 mb-1">Scan Location Barcode</label>
@@ -85,7 +85,7 @@ import { OutboundService, PickingLineDto, PickingTaskDto } from "../services/out
               <td class="p-3">{{ l.requestedQuantity }}</td>
               <td class="p-3 font-bold">{{ l.pickedQuantity }}</td>
               <td class="p-3">
-                <span class="px-2 py-0.5 rounded text-xs" [ngClass]="l.status === 'Picked' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'">
+                <span class="px-2 py-0.5 rounded text-xs" [ngClass]="l.status === 'Picked' ? 'bg-green-100 text-green-800' : 'bg-amber-50 text-amber-800'">
                   {{ l.status }}
                 </span>
               </td>

@@ -92,11 +92,11 @@ import { RouterLink } from '@angular/router';
             @for (a of asns(); track a.id) {
               <tr class="hover:bg-gray-50">
                 <td class="p-3 font-semibold">{{ a.asnNumber }}</td>
-                <td class="p-3 text-blue-600">{{ a.poReference || '-' }}</td>
+                <td class="p-3 text-slate-600">{{ a.poReference || '-' }}</td>
                 <td class="p-3">{{ a.supplierName || 'Fragrance World FZE' }}</td>
                 <td class="p-3">{{ a.expectedArrivalDate | slice:0:10 }}</td>
                 <td class="p-3">{{ a.lines.length }} items</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-800 font-medium">{{ a.status }}</span></td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-slate-50 text-slate-800 font-medium">{{ a.status }}</span></td>
                 <td class="p-3 text-center">
                   <a routerLink="/inbound/receiving" mat-stroked-button>Receive</a>
                 </td>

@@ -16,7 +16,7 @@ import { ReportsService } from './reports.service';
         </div>
         <div class="flex gap-2">
           <button (click)="exportCurrent('Excel')" class="px-4 py-2 bg-green-700 text-white rounded hover:bg-green-800 font-medium">Export Excel</button>
-          <button (click)="exportCurrent('PDF')" class="px-4 py-2 bg-blue-700 text-white rounded hover:bg-blue-800 font-medium">Export PDF</button>
+          <button (click)="exportCurrent('PDF')" class="px-4 py-2 bg-slate-700 text-white rounded hover:bg-slate-800 font-medium">Export PDF</button>
         </div>
       </div>
 
@@ -44,7 +44,7 @@ import { ReportsService } from './reports.service';
           <input type="date" [(ngModel)]="endDate" class="w-full border rounded p-2 text-sm" />
         </div>
         <div class="flex items-end">
-          <button (click)="loadReport()" class="w-full px-4 py-2 bg-indigo-600 text-white rounded font-medium hover:bg-indigo-700">Apply Filters</button>
+          <button (click)="loadReport()" class="w-full px-4 py-2 bg-slate-600 text-white rounded font-medium hover:bg-slate-700">Apply Filters</button>
         </div>
       </div>
 
@@ -52,7 +52,7 @@ import { ReportsService } from './reports.service';
       <div class="bg-white rounded-lg shadow border overflow-hidden">
         <div class="p-4 border-b flex justify-between items-center bg-gray-50">
           <h2 class="font-semibold text-gray-700 uppercase text-sm tracking-wide">Report Results: {{ selectedCategory }}</h2>
-          <span class="text-xs bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-full font-semibold">Live Data</span>
+          <span class="text-xs bg-slate-50 text-slate-800 px-2.5 py-1 rounded-full font-semibold">Live Data</span>
         </div>
         <table class="w-full text-left border-collapse text-sm">
           <thead>
@@ -66,14 +66,14 @@ import { ReportsService } from './reports.service';
           </thead>
           <tbody>
             <tr class="border-b hover:bg-gray-50">
-              <td class="py-3 px-4 font-mono font-medium text-indigo-600">PERF-CHAN-001</td>
+              <td class="py-3 px-4 font-mono font-medium text-slate-600">PERF-CHAN-001</td>
               <td class="py-3 px-4">Bleu de Chanel EDP 100ml</td>
               <td class="py-3 px-4">Finished Goods (Chanel)</td>
               <td class="py-3 px-4"><span class="px-2 py-1 bg-green-100 text-green-800 rounded font-semibold text-xs">Available: 450</span></td>
               <td class="py-3 px-4">Main Finished Goods</td>
             </tr>
             <tr class="border-b hover:bg-gray-50">
-              <td class="py-3 px-4 font-mono font-medium text-indigo-600">OIL-OUDH-009</td>
+              <td class="py-3 px-4 font-mono font-medium text-slate-600">OIL-OUDH-009</td>
               <td class="py-3 px-4">Pure Cambodian Oudh Oil (Bulk)</td>
               <td class="py-3 px-4">Raw Materials</td>
               <td class="py-3 px-4"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded font-semibold text-xs">Available: 25.4 L</span></td>

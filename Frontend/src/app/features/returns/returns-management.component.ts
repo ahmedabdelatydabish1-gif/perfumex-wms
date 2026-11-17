@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms';
       </div>
       <div *ngIf="tab === 'rma'">
         <p class="text-sm text-gray-600 mb-2">Inspect returned fragrance items and assign sellability disposition.</p>
-        <button class="px-4 py-2 bg-indigo-600 text-white rounded">Process RMA Intake</button>
+        <button class="px-4 py-2 bg-slate-600 text-white rounded">Process RMA Intake</button>
       </div>
       <div *ngIf="tab === 'dmg'">
         <p class="text-sm text-gray-600 mb-2">Report bottle breakage or leakage with photo proof.</p>

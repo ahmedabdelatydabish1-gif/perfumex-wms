@@ -59,9 +59,9 @@ import { RouterLink } from '@angular/router';
 
       <!-- Quick Metrics -->
       <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-          <div class="text-xs font-semibold text-blue-800 uppercase">Total Items</div>
-          <div class="text-2xl font-bold text-blue-900">{{ totalCount() }}</div>
+        <div class="bg-white border border-slate-200 p-4 rounded-lg">
+          <div class="text-xs font-semibold text-slate-800 uppercase">Total Items</div>
+          <div class="text-2xl font-bold text-slate-900">{{ totalCount() }}</div>
         </div>
         <div class="bg-green-50 border border-green-200 p-4 rounded-lg">
           <div class="text-xs font-semibold text-green-800 uppercase">Available</div>
@@ -75,9 +75,9 @@ import { RouterLink } from '@angular/router';
           <div class="text-xs font-semibold text-red-800 uppercase">Quarantined</div>
           <div class="text-2xl font-bold text-red-900">{{ totalQuarantined() }}</div>
         </div>
-        <div class="bg-purple-50 border border-purple-200 p-4 rounded-lg">
-          <div class="text-xs font-semibold text-purple-800 uppercase">Damaged</div>
-          <div class="text-2xl font-bold text-purple-900">{{ totalDamaged() }}</div>
+        <div class="bg-white border border-slate-200 p-4 rounded-lg">
+          <div class="text-xs font-semibold text-slate-800 uppercase">Damaged</div>
+          <div class="text-2xl font-bold text-slate-900">{{ totalDamaged() }}</div>
         </div>
       </div>
 

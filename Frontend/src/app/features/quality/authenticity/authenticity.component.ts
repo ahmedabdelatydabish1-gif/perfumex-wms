@@ -20,7 +20,7 @@ import { RouterLink } from '@angular/router';
       </div>
 
       <!-- Warning Note (P9-16 Rule) -->
-      <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg text-xs text-blue-800">
+      <div class="bg-white border border-slate-200 p-4 rounded-lg text-xs text-slate-800">
         ℹ <strong>Golden Rule:</strong> Barcode match alone never marks an item as "Verified". A certified Certificate of Origin or Brand Authorization document is strictly enforced.
       </div>
 
@@ -45,7 +45,7 @@ import { RouterLink } from '@angular/router';
                 <td class="p-3">{{ r.batchNumber || '-' }}</td>
                 <td class="p-3">{{ r.documents.length }} attached</td>
                 <td class="p-3">
-                  <span [class]="'px-2 py-0.5 rounded text-xs font-semibold ' + (r.workflowStatus === 'VerifiedDocuments' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800')">
+                  <span [class]="'px-2 py-0.5 rounded text-xs font-semibold ' + (r.workflowStatus === 'VerifiedDocuments' ? 'bg-green-100 text-green-800' : 'bg-amber-50 text-amber-800')">
                     {{ r.workflowStatus }}
                   </span>
                 </td>

@@ -70,7 +70,7 @@ import { RouterLink } from '@angular/router';
                 </td>
                 <td class="p-3">
                   <span class="font-semibold block">{{ entry.transactionType }}</span>
-                  <span class="text-xs text-blue-600">{{ entry.documentRef || entry.transactionNumber }}</span>
+                  <span class="text-xs text-slate-600">{{ entry.documentRef || entry.transactionNumber }}</span>
                 </td>
                 <td class="p-3 font-medium">{{ entry.itemSku }} <span class="text-xs text-gray-500 block">{{ entry.itemName }}</span></td>
                 <td class="p-3">{{ entry.warehouseName }} <span class="text-xs text-gray-500 block">{{ entry.locationBarcode }}</span></td>
