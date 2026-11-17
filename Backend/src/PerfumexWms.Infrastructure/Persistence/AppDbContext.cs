@@ -1,3 +1,4 @@
+using PerfumexWms.Domain.Inventory;
 using PerfumexWms.Domain.MasterData;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
@@ -75,6 +76,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<UserRole> UserRoles => Set<UserRole>();
 
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+
+    public DbSet<StockStatus> StockStatuses => Set<StockStatus>();
+    public DbSet<Batch> Batches => Set<Batch>();
 
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<Aisle> Aisles => Set<Aisle>();

@@ -303,8 +303,8 @@
 
 ### 7.1 Foundations
 
-- [ ] **P7-01** [DB] `StockStatuses` (Available, Reserved, Under Inspection, Quarantined, Rejected, Damaged, In Transit, Blocked, Expired, Returned, Opened, Tester, Sample) with Available-flag.
-- [ ] **P7-02** [DB] `Batches` (Number, Item, Brand, Supplier, Manufacturer, Supplier/Internal Batch Code, Manufacturing/Expiry/Receiving Date, QC Status, Status).
+- [x] **P7-01** [DB] `StockStatuses` (Available, Reserved, Under Inspection, Quarantined, Rejected, Damaged, In Transit, Blocked, Expired, Returned, Opened, Tester, Sample) with Available-flag.
+- [x] **P7-02** [DB] `Batches` (Number, Item, Brand, Supplier, Manufacturer, Supplier/Internal Batch Code, Manufacturing/Expiry/Receiving Date, QC Status, Status).
 - [ ] **P7-03** [DB] `Serials` (Number, Item, Batch, Receipt Ref, Location, Status) with unique index.
 - [ ] **P7-04** [DB] `StockBalances` (Item/Variant, Warehouse, Location, Batch, Serial, Status, Condition, UOM, Quantity) with unique grain.
 - [ ] **P7-05** [DB] `StockLedger` (append-only), `StockTransactions`, `StockMovements` (all fields: type, document ref, item, brand, variant, batch, serial, packaging unit, qty, UOM, from/to warehouse/location/status, user, timestamp, reason, approval ref).

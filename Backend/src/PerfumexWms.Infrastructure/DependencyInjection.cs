@@ -103,6 +103,7 @@ public static class DependencyInjection
         services.AddSeeder<DefaultRoleSeeder>();
         services.AddSeeder<CategorySeeder>();
         services.AddSeeder<ProductConditionSeeder>();
+        services.AddSeeder<StockStatusSeeder>();
 
         return services;
     }
