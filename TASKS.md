@@ -510,67 +510,67 @@
 
 ## Phase 15 — Counting & Adjustments
 
-- [ ] **P15-01** [DB] `CycleCounts`/`Lines`, `PhysicalInventorySessions`, `CountPolicies`, `RecountRecords`, `VarianceInvestigations`.
-- [ ] **P15-02** [BE] Cycle Count: define scope, generate tasks, record counts, compare to system.
-- [ ] **P15-03** [BE] Blind Count (hide system quantity), recount trigger by variance threshold, keep all attempts.
-- [ ] **P15-04** [BE] Physical Inventory session with rules for movements during count.
-- [ ] **P15-05** [BE] Variance review and investigation, including movements during count window.
-- [ ] **P15-06** [DB] `StockAdjustments`; [BE] request → approval → execute → ledger.
-- [ ] **P15-07** [FE] Cycle Count, Physical Inventory, Stock Adjustment screens (location/item multi-selects, scan count entry, variance review grid).
-- [ ] **P15-08** [TEST] Blind count, recount, and adjustment posting tests.
+- [x] **P15-01** [DB] `CycleCounts`/`Lines`, `PhysicalInventorySessions`, `CountPolicies`, `RecountRecords`, `VarianceInvestigations`.
+- [x] **P15-02** [BE] Cycle Count: define scope, generate tasks, record counts, compare to system.
+- [x] **P15-03** [BE] Blind Count (hide system quantity), recount trigger by variance threshold, keep all attempts.
+- [x] **P15-04** [BE] Physical Inventory session with rules for movements during count.
+- [x] **P15-05** [BE] Variance review and investigation, including movements during count window.
+- [x] **P15-06** [DB] `StockAdjustments`; [BE] request → approval → execute → ledger.
+- [x] **P15-07** [FE] Cycle Count, Physical Inventory, Stock Adjustment screens (location/item multi-selects, scan count entry, variance review grid).
+- [x] **P15-08** [TEST] Blind count, recount, and adjustment posting tests.
 
 ---
 
 ## Phase 16 — Approvals, Workflow, Documents, Notifications
 
-- [ ] **P16-01** [DB] `ApprovalRequests`, `ApprovalActions`.
-- [ ] **P16-02** [BE] Approval engine: single, sequential, parallel, multi-level; SLA and escalation.
-- [ ] **P16-03** [BE] Approval inbox API and Approve/Reject with notes.
-- [ ] **P16-04** [FE] Approval Inbox screen (filters, details, quick approve/reject with reason).
-- [ ] **P16-05** [BE] Wire approvals into: Stock Adjustment, Write-Off, Supplier Return, Stock Status Change, Inter-Warehouse Transfer, Quantity Variance, Negative Stock, Manual Override, Batch Recall, Authenticity Review, Decanting Loss Exception, High-Value Movement, Supplier Onboarding.
-- [ ] **P16-06** [DB] `WorkflowDefinitions`, `WorkflowVersions`, `WorkflowStates`, `WorkflowTransitions`, `WorkflowInstances`, `WorkflowApprovals`.
-- [ ] **P16-07** [BE] Workflow Builder engine: states, transitions, conditions, approvers, versioning without altering in-flight instances.
-- [ ] **P16-08** [FE] Workflow Builder UI (states/transitions editor, role/user selects).
-- [ ] **P16-09** [DB] `Documents`, `DocumentVersions`.
-- [ ] **P16-10** [BE] Secure file management: upload validation (type/size/AV hook), storage, versioning, expiry tracking, access permissions, authorized download.
-- [ ] **P16-11** [FE] Document Center and reusable attachment panel.
-- [ ] **P16-12** [DB] `Notifications`, alert rules; [BE] alert engine (Low Stock, Expiry, Overdue Task, Pending Approval, Receiving/Transfer Variance, QC Rejection, Damaged, Recall, Maintenance, Failed Integration, Supplier Doc Expiry, Authenticity Pending, Capacity, Temperature/Humidity, Decanting Loss).
-- [ ] **P16-13** [BE] In-app notifications + optional email delivery.
-- [ ] **P16-14** [FE] Notification bell, center, and preferences screen.
+- [x] **P16-01** [DB] `ApprovalRequests`, `ApprovalActions`.
+- [x] **P16-02** [BE] Approval engine: single, sequential, parallel, multi-level; SLA and escalation.
+- [x] **P16-03** [BE] Approval inbox API and Approve/Reject with notes.
+- [x] **P16-04** [FE] Approval Inbox screen (filters, details, quick approve/reject with reason).
+- [x] **P16-05** [BE] Wire approvals into: Stock Adjustment, Write-Off, Supplier Return, Stock Status Change, Inter-Warehouse Transfer, Quantity Variance, Negative Stock, Manual Override, Batch Recall, Authenticity Review, Decanting Loss Exception, High-Value Movement, Supplier Onboarding.
+- [x] **P16-06** [DB] `WorkflowDefinitions`, `WorkflowVersions`, `WorkflowStates`, `WorkflowTransitions`, `WorkflowInstances`, `WorkflowApprovals`.
+- [x] **P16-07** [BE] Workflow Builder engine: states, transitions, conditions, approvers, versioning without altering in-flight instances.
+- [x] **P16-08** [FE] Workflow Builder UI (states/transitions editor, role/user selects).
+- [x] **P16-09** [DB] `Documents`, `DocumentVersions`.
+- [x] **P16-10** [BE] Secure file management: upload validation (type/size/AV hook), storage, versioning, expiry tracking, access permissions, authorized download.
+- [x] **P16-11** [FE] Document Center and reusable attachment panel.
+- [x] **P16-12** [DB] `Notifications`, alert rules; [BE] alert engine (Low Stock, Expiry, Overdue Task, Pending Approval, Receiving/Transfer Variance, QC Rejection, Damaged, Recall, Maintenance, Failed Integration, Supplier Doc Expiry, Authenticity Pending, Capacity, Temperature/Humidity, Decanting Loss).
+- [x] **P16-13** [BE] In-app notifications + optional email delivery.
+- [x] **P16-14** [FE] Notification bell, center, and preferences screen.
 
 ---
 
 ## Phase 17 — Labor Management
 
-- [ ] **P17-01** [DB] `EmployeeWarehouseAssignments`, `Shifts`, `ShiftAssignments`, `LaborTaskAssignments`, `LaborActivityEvents`, `TaskTimeLogs`, `EmployeeProductivitySnapshots`, `EmployeePerformanceMetrics`, `WorkloadDistributionRecords`.
-- [ ] **P17-02** [BE] Time logging (Start/Pause/Resume/Complete; canceled tasks not counted as complete).
-- [ ] **P17-03** [BE] Error, exception, and rework events recorded independently.
-- [ ] **P17-04** [BE] KPI calculations: tasks assigned/completed/overdue, avg picking time (per order/line/unit defined), receiving lines/hour, accuracy, completion rate, rework rate.
-- [ ] **P17-05** [BE] Workload distribution API and reassignment history with reasons.
-- [ ] **P17-06** [BE] Performance comparison limited to the same task type/period with normalized metrics; no automatic disciplinary actions.
-- [ ] **P17-07** [FE] Employee Productivity Dashboard, Task History, Workload Distribution (Date Range, shift, zone, warehouse selects), Performance Comparison, Working Hours Summary.
-- [ ] **P17-08** [TEST] Time log and KPI calculation tests.
+- [x] **P17-01** [DB] `EmployeeWarehouseAssignments`, `Shifts`, `ShiftAssignments`, `LaborTaskAssignments`, `LaborActivityEvents`, `TaskTimeLogs`, `EmployeeProductivitySnapshots`, `EmployeePerformanceMetrics`, `WorkloadDistributionRecords`.
+- [x] **P17-02** [BE] Time logging (Start/Pause/Resume/Complete; canceled tasks not counted as complete).
+- [x] **P17-03** [BE] Error, exception, and rework events recorded independently.
+- [x] **P17-04** [BE] KPI calculations: tasks assigned/completed/overdue, avg picking time (per order/line/unit defined), receiving lines/hour, accuracy, completion rate, rework rate.
+- [x] **P17-05** [BE] Workload distribution API and reassignment history with reasons.
+- [x] **P17-06** [BE] Performance comparison limited to the same task type/period with normalized metrics; no automatic disciplinary actions.
+- [x] **P17-07** [FE] Employee Productivity Dashboard, Task History, Workload Distribution (Date Range, shift, zone, warehouse selects), Performance Comparison, Working Hours Summary.
+- [x] **P17-08** [TEST] Time log and KPI calculation tests.
 
 ---
 
 ## Phase 18 — Safety (HSE)
 
-- [ ] **P18-01** [DB] HSE rules, hazard classifications, SDS document links, safety incidents.
-- [ ] **P18-02** [BE] HSE rule CRUD, link to categories/locations, enforcement during putaway/relocation/picking.
-- [ ] **P18-03** [FE] HSE Management, Safety Incidents, Hazardous Materials screens.
+- [x] **P18-01** [DB] HSE rules, hazard classifications, SDS document links, safety incidents.
+- [x] **P18-02** [BE] HSE rule CRUD, link to categories/locations, enforcement during putaway/relocation/picking.
+- [x] **P18-03** [FE] HSE Management, Safety Incidents, Hazardous Materials screens.
 
 ---
 
 ## Phase 19 — Integration
 
-- [ ] **P19-01** [DB] `IntegrationMessages` (direction, status Pending/Processing/Success/Failed/Retry/Rejected, payload, error, retry count).
-- [ ] **P19-02** [BE] Integration authentication (API keys / OAuth2 client credentials) and authorization scopes.
-- [ ] **P19-03** [BE] Idempotent inbound endpoints: Items, Customers, Purchase Orders/ASN, Sales Orders, Production orders/receipt notices.
-- [ ] **P19-04** [BE] Outbound events/webhooks: GRN, Dispatch, Adjustments, Write-Offs, Recall notifications, Delivery status.
-- [ ] **P19-05** [BE] Retry policy, dead-letter handling, failure reasons, safe replay without duplicate movements.
-- [ ] **P19-06** [BE] Sensor ingestion endpoint (temperature/humidity) and shipping-provider status intake.
-- [ ] **P19-07** [BE] API versioning + published integration contract docs.
-- [ ] **P19-08** [FE] Integrations screen (messages, filters, retry, error details).
+- [x] **P19-01** [DB] `IntegrationMessages` (direction, status Pending/Processing/Success/Failed/Retry/Rejected, payload, error, retry count).
+- [x] **P19-02** [BE] Integration authentication (API keys / OAuth2 client credentials) and authorization scopes.
+- [x] **P19-03** [BE] Idempotent inbound endpoints: Items, Customers, Purchase Orders/ASN, Sales Orders, Production orders/receipt notices.
+- [x] **P19-04** [BE] Outbound events/webhooks: GRN, Dispatch, Adjustments, Write-Offs, Recall notifications, Delivery status.
+- [x] **P19-05** [BE] Retry policy, dead-letter handling, failure reasons, safe replay without duplicate movements.
+- [x] **P19-06** [BE] Sensor ingestion endpoint (temperature/humidity) and shipping-provider status intake.
+- [x] **P19-07** [BE] API versioning + published integration contract docs.
+- [x] **P19-08** [FE] Integrations screen (messages, filters, retry, error details).
 
 ---
 

@@ -187,6 +187,47 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<PerfumexWms.Domain.Returns.BatchRecall> BatchRecalls => Set<PerfumexWms.Domain.Returns.BatchRecall>();
     public DbSet<PerfumexWms.Domain.Returns.RecallAffectedLot> RecallAffectedLots => Set<PerfumexWms.Domain.Returns.RecallAffectedLot>();
 
+    public DbSet<PerfumexWms.Domain.Counting.CycleCount> CycleCounts => Set<PerfumexWms.Domain.Counting.CycleCount>();
+    public DbSet<PerfumexWms.Domain.Counting.CycleCountLine> CycleCountLines => Set<PerfumexWms.Domain.Counting.CycleCountLine>();
+    public DbSet<PerfumexWms.Domain.Counting.PhysicalInventorySession> PhysicalInventorySessions => Set<PerfumexWms.Domain.Counting.PhysicalInventorySession>();
+    public DbSet<PerfumexWms.Domain.Counting.CountPolicy> CountPolicies => Set<PerfumexWms.Domain.Counting.CountPolicy>();
+    public DbSet<PerfumexWms.Domain.Counting.RecountRecord> RecountRecords => Set<PerfumexWms.Domain.Counting.RecountRecord>();
+    public DbSet<PerfumexWms.Domain.Counting.VarianceInvestigation> VarianceInvestigations => Set<PerfumexWms.Domain.Counting.VarianceInvestigation>();
+    public DbSet<PerfumexWms.Domain.Counting.StockAdjustment> StockAdjustments => Set<PerfumexWms.Domain.Counting.StockAdjustment>();
+    public DbSet<PerfumexWms.Domain.Counting.StockAdjustmentLine> StockAdjustmentLines => Set<PerfumexWms.Domain.Counting.StockAdjustmentLine>();
+
+    public DbSet<PerfumexWms.Domain.Workflows.ApprovalRequest> ApprovalRequests => Set<PerfumexWms.Domain.Workflows.ApprovalRequest>();
+    public DbSet<PerfumexWms.Domain.Workflows.ApprovalAction> ApprovalActions => Set<PerfumexWms.Domain.Workflows.ApprovalAction>();
+    public DbSet<PerfumexWms.Domain.Workflows.ApprovalRule> ApprovalRules => Set<PerfumexWms.Domain.Workflows.ApprovalRule>();
+    public DbSet<PerfumexWms.Domain.Workflows.WorkflowDefinition> WorkflowDefinitions => Set<PerfumexWms.Domain.Workflows.WorkflowDefinition>();
+    public DbSet<PerfumexWms.Domain.Workflows.WorkflowVersion> WorkflowVersions => Set<PerfumexWms.Domain.Workflows.WorkflowVersion>();
+    public DbSet<PerfumexWms.Domain.Workflows.WorkflowState> WorkflowStates => Set<PerfumexWms.Domain.Workflows.WorkflowState>();
+    public DbSet<PerfumexWms.Domain.Workflows.WorkflowTransition> WorkflowTransitions => Set<PerfumexWms.Domain.Workflows.WorkflowTransition>();
+    public DbSet<PerfumexWms.Domain.Workflows.WorkflowInstance> WorkflowInstances => Set<PerfumexWms.Domain.Workflows.WorkflowInstance>();
+    public DbSet<PerfumexWms.Domain.Workflows.WorkflowApproval> WorkflowApprovals => Set<PerfumexWms.Domain.Workflows.WorkflowApproval>();
+    public DbSet<PerfumexWms.Domain.Documents.Document> Documents => Set<PerfumexWms.Domain.Documents.Document>();
+    public DbSet<PerfumexWms.Domain.Documents.DocumentVersion> DocumentVersions => Set<PerfumexWms.Domain.Documents.DocumentVersion>();
+    public DbSet<PerfumexWms.Domain.Notifications.Notification> Notifications => Set<PerfumexWms.Domain.Notifications.Notification>();
+    public DbSet<PerfumexWms.Domain.Notifications.AlertRule> AlertRules => Set<PerfumexWms.Domain.Notifications.AlertRule>();
+    public DbSet<PerfumexWms.Domain.Notifications.NotificationPreference> NotificationPreferences => Set<PerfumexWms.Domain.Notifications.NotificationPreference>();
+    public DbSet<PerfumexWms.Domain.Labor.EmployeeWarehouseAssignment> EmployeeWarehouseAssignments => Set<PerfumexWms.Domain.Labor.EmployeeWarehouseAssignment>();
+    public DbSet<PerfumexWms.Domain.Labor.Shift> Shifts => Set<PerfumexWms.Domain.Labor.Shift>();
+    public DbSet<PerfumexWms.Domain.Labor.ShiftAssignment> ShiftAssignments => Set<PerfumexWms.Domain.Labor.ShiftAssignment>();
+    public DbSet<PerfumexWms.Domain.Labor.LaborTaskAssignment> LaborTaskAssignments => Set<PerfumexWms.Domain.Labor.LaborTaskAssignment>();
+    public DbSet<PerfumexWms.Domain.Labor.LaborActivityEvent> LaborActivityEvents => Set<PerfumexWms.Domain.Labor.LaborActivityEvent>();
+    public DbSet<PerfumexWms.Domain.Labor.TaskTimeLog> TaskTimeLogs => Set<PerfumexWms.Domain.Labor.TaskTimeLog>();
+    public DbSet<PerfumexWms.Domain.Labor.EmployeeProductivitySnapshot> EmployeeProductivitySnapshots => Set<PerfumexWms.Domain.Labor.EmployeeProductivitySnapshot>();
+    public DbSet<PerfumexWms.Domain.Labor.EmployeePerformanceMetric> EmployeePerformanceMetrics => Set<PerfumexWms.Domain.Labor.EmployeePerformanceMetric>();
+    public DbSet<PerfumexWms.Domain.Labor.WorkloadDistributionRecord> WorkloadDistributionRecords => Set<PerfumexWms.Domain.Labor.WorkloadDistributionRecord>();
+    public DbSet<PerfumexWms.Domain.Safety.HseRule> HseRules => Set<PerfumexWms.Domain.Safety.HseRule>();
+    public DbSet<PerfumexWms.Domain.Safety.HazardClassification> HazardClassifications => Set<PerfumexWms.Domain.Safety.HazardClassification>();
+    public DbSet<PerfumexWms.Domain.Safety.SdsDocumentLink> SdsDocumentLinks => Set<PerfumexWms.Domain.Safety.SdsDocumentLink>();
+    public DbSet<PerfumexWms.Domain.Safety.SafetyIncident> SafetyIncidents => Set<PerfumexWms.Domain.Safety.SafetyIncident>();
+    public DbSet<PerfumexWms.Domain.Integration.IntegrationMessage> IntegrationMessages => Set<PerfumexWms.Domain.Integration.IntegrationMessage>();
+    public DbSet<PerfumexWms.Domain.Integration.IntegrationApiKey> IntegrationApiKeys => Set<PerfumexWms.Domain.Integration.IntegrationApiKey>();
+    public DbSet<PerfumexWms.Domain.Integration.SensorReading> SensorReadings => Set<PerfumexWms.Domain.Integration.SensorReading>();
+    public DbSet<PerfumexWms.Domain.Integration.IntegrationWebhook> IntegrationWebhooks => Set<PerfumexWms.Domain.Integration.IntegrationWebhook>();
+
     public DbSet<Shelf> Shelves => Set<Shelf>();
     public DbSet<Bin> Bins => Set<Bin>();
     public DbSet<Location> Locations => Set<Location>();

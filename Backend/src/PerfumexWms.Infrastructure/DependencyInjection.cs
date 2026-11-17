@@ -137,6 +137,14 @@ public static class DependencyInjection
         services.AddScoped<PerfumexWms.Application.Production.IProductionWarehouseService, PerfumexWms.Infrastructure.Services.ProductionWarehouseService>();
         services.AddScoped<PerfumexWms.Application.Returns.IReturnsService, PerfumexWms.Infrastructure.Services.CustomerReturnsService>();
         services.AddScoped<PerfumexWms.Application.Returns.IRecallService, PerfumexWms.Infrastructure.Services.RecallService>();
+        services.AddScoped<PerfumexWms.Application.Counting.ICountingService, PerfumexWms.Infrastructure.Services.CountingService>();
+        services.AddScoped<PerfumexWms.Application.Workflows.IApprovalService, PerfumexWms.Infrastructure.Services.ApprovalService>();
+        services.AddScoped<PerfumexWms.Application.Workflows.IWorkflowEngineService, PerfumexWms.Infrastructure.Services.WorkflowEngineService>();
+        services.AddScoped<PerfumexWms.Application.Documents.IDocumentService, PerfumexWms.Infrastructure.Services.DocumentService>();
+        services.AddScoped<PerfumexWms.Application.Notifications.INotificationService, PerfumexWms.Infrastructure.Services.NotificationService>();
+        services.AddScoped<PerfumexWms.Application.Labor.ILaborManagementService, PerfumexWms.Infrastructure.Services.LaborManagementService>();
+        services.AddScoped<PerfumexWms.Application.Safety.ISafetyHseService, PerfumexWms.Infrastructure.Services.SafetyHseService>();
+        services.AddScoped<PerfumexWms.Application.Integration.IIntegrationService, PerfumexWms.Infrastructure.Services.IntegrationService>();
 
 
 
