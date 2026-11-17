@@ -119,14 +119,14 @@ app.UseMiddleware<RequestMetricsMiddleware>();
 app.UseRequestLocalization();
 app.UseSerilogRequestLogging();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-app.UseAuthentication();
-app.UseAuthorization();
-
 if (app.Configuration.GetValue("Swagger:Enabled", true))
 {
     app.UseSwagger();
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "PERFUMEX WMS API v1"));
 }
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Seeding runs in development by default. Production only when Seeding:Enabled is set explicitly and never through this path.
 if (!app.Environment.IsProduction() && app.Configuration.GetValue("Seeding:Enabled", app.Environment.IsDevelopment()))
@@ -138,14 +138,14 @@ if (!app.Environment.IsProduction() && app.Configuration.GetValue("Seeding:Enabl
 app.MapControllers();
 
 // Full check, including the database. Use /health/live for a plain "the process is up" probe.
-app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync });
+app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync }).AllowAnonymous();
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false,
     ResponseWriter = HealthResponseWriter.WriteAsync,
-});
+}).AllowAnonymous();
 
-app.MapGet("/metrics", (ApiMetrics metrics) => Results.Ok(metrics.Snapshot()));
+app.MapGet("/metrics", (ApiMetrics metrics) => Results.Ok(metrics.Snapshot())).AllowAnonymous();
 
 app.Run();
 
