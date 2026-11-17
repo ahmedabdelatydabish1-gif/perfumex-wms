@@ -8,6 +8,7 @@ namespace PerfumexWms.Api.Tests.Support;
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/test-idempotent")]
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 public sealed class IdempotencyTestController : ControllerBase
 {
     private static int _nextId;
