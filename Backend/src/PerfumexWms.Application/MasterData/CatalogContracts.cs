@@ -61,3 +61,5 @@ public sealed record CustomerDto(Guid Id, string Code, string NameEn, string? Na
 public sealed record CustomerRequest(string Code, string NameEn, string? NameAr, string? ContactName,
     string? ContactEmail, string? ContactPhone, string? Address, string? CountryCode, string? City,
     string Type, string? DeliveryPreferences, int MinimumRemainingShelfLifeDays, string Status);
+public sealed record QuickCreateCustomerRequest(string Code, string NameEn, string? NameAr, string? ContactPhone, string? CountryCode, string? City, string? Type, int? MinimumRemainingShelfLifeDays);
+

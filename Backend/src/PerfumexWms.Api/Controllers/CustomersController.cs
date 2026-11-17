@@ -47,5 +47,19 @@ public sealed class CustomersController(AppDbContext db) : ControllerBase
     [HttpDelete("{id:guid}"), HasPermission("Customer.Edit")]
     public async Task<IActionResult> Deactivate(Guid id, CancellationToken ct) { var c = await db.Customers.SingleOrDefaultAsync(x => x.Id == id, ct); if (c is null) return NotFound(); c.Deactivate(); await db.SaveChangesAsync(ct); return NoContent(); }
 
-    private static CustomerDto Dto(Customer x) => new(x.Id, x.Code, x.NameEn, x.NameAr, x.ContactName, x.ContactEmail, x.ContactPhone, x.Address, x.CountryCode, x.City, x.Type, x.DeliveryPreferences, x.MinimumRemainingShelfLifeDays, x.Status);
+    
+    [HttpPost("quick-create"), HasPermission("Customer.Create")]
+    public async Task<IActionResult> QuickCreate(QuickCreateCustomerRequest r, CancellationToken ct)
+    {
+        var code = r.Code.Trim().ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(r.NameEn)) return BadRequest(new { error = "Code and English name are required." });
+        if (await db.Customers.AnyAsync(x => x.Code == code, ct)) return Conflict(new { error = "Customer code already exists." });
+        if (r.MinimumRemainingShelfLifeDays < 0 || (r.CountryCode != null && !await db.Countries.AnyAsync(x => x.Code == r.CountryCode.ToUpper() && x.IsActive, ct))) return BadRequest(new { error = "Invalid country or shelf-life value." });
+        var c = new Customer(code, r.NameEn, r.NameAr, r.ContactPhone, null, r.ContactPhone, null, r.CountryCode, r.City, r.Type ?? "Retail", null, r.MinimumRemainingShelfLifeDays ?? 0, "Active");
+        db.Customers.Add(c);
+        await db.SaveChangesAsync(ct);
+        return CreatedAtAction(nameof(Get), new { id = c.Id, version = "1.0" }, Dto(c));
+    }
+
+private static CustomerDto Dto(Customer x) => new(x.Id, x.Code, x.NameEn, x.NameAr, x.ContactName, x.ContactEmail, x.ContactPhone, x.Address, x.CountryCode, x.City, x.Type, x.DeliveryPreferences, x.MinimumRemainingShelfLifeDays, x.Status);
 }

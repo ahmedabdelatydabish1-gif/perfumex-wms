@@ -210,30 +210,30 @@
 
 ### 3.6 Variants & Attributes
 
-- [ ] **P3-30** [DB] `ProductVariants` (Parent, Variant SKU, Size, Concentration, Gender, Packaging Type, Barcode, Weight, Dimensions, Status).
-- [ ] **P3-31** [BE] Variants CRUD, independent stock record per variant, Brand → Product → Variant dependent lookups.
-- [ ] **P3-32** [FE] Variants tab: add variant dialog (Size, Concentration, Packaging Type selects), SKU auto-suggestion, barcode scan input.
-- [ ] **P3-33** [DB] `FragranceAttributes` (Family, Top/Middle/Base Notes, Season, Occasion, Description).
-- [ ] **P3-34** [BE] Fragrance Attributes CRUD + reference lists (families, notes, seasons, occasions) as lookups.
-- [ ] **P3-35** [FE] Fragrance Attributes form (Multi-Select chips for notes, selects for family/season/occasion).
-- [ ] **P3-36** [DB] `CosmeticsAttributes` (Ingredients, Skin Type, Shade, PAO, Regulatory Documents).
-- [ ] **P3-37** [BE] + [FE] Cosmetics Attributes CRUD and form (shown only for Product Type = Cosmetics).
+- [x] **P3-30** [DB] `ProductVariants` (Parent, Variant SKU, Size, Concentration, Gender, Packaging Type, Barcode, Weight, Dimensions, Status).
+- [x] **P3-31** [BE] Variants CRUD, independent stock record per variant, Brand → Product → Variant dependent lookups.
+- [x] **P3-32** [FE] Variants tab: add variant dialog (Size, Concentration, Packaging Type selects), SKU auto-suggestion, barcode scan input.
+- [x] **P3-33** [DB] `FragranceAttributes` (Family, Top/Middle/Base Notes, Season, Occasion, Description).
+- [x] **P3-34** [BE] Fragrance Attributes CRUD + reference lists (families, notes, seasons, occasions) as lookups.
+- [x] **P3-35** [FE] Fragrance Attributes form (Multi-Select chips for notes, selects for family/season/occasion).
+- [x] **P3-36** [DB] `CosmeticsAttributes` (Ingredients, Skin Type, Shade, PAO, Regulatory Documents).
+- [x] **P3-37** [BE] + [FE] Cosmetics Attributes CRUD and form (shown only for Product Type = Cosmetics).
 
 ### 3.7 Product Conditions
 
-- [ ] **P3-38** [DB] `ProductConditions` (Code, Name, Sellable Flag, QC Required, Default Stock Status, Allowed Operations) + `ProductConditionHistory`.
-- [ ] **P3-39** [BE] CRUD + seed (New/Sealed, Opened, Tester, Sample, Decant, Damaged Packaging, Leaking, Broken, Defective Sprayer, Under Inspection, Quarantined) + lookup.
-- [ ] **P3-40** [BE] Enforce condition rules (non-sellable conditions blocked from allocation/dispatch) and log every condition change.
-- [ ] **P3-41** [FE] Product Conditions screen (Toggle for Sellable/QC Required, Multi-Select for Allowed Operations).
+- [x] **P3-38** [DB] `ProductConditions` (Code, Name, Sellable Flag, QC Required, Default Stock Status, Allowed Operations) + `ProductConditionHistory`.
+- [x] **P3-39** [BE] CRUD + seed (New/Sealed, Opened, Tester, Sample, Decant, Damaged Packaging, Leaking, Broken, Defective Sprayer, Under Inspection, Quarantined) + lookup.
+- [x] **P3-40** [BE] Enforce condition rules (non-sellable conditions blocked from allocation/dispatch) and log every condition change.
+- [x] **P3-41** [FE] Product Conditions screen (Toggle for Sellable/QC Required, Multi-Select for Allowed Operations).
 
 ### 3.8 Gift Sets, Customers
 
-- [ ] **P3-42** [DB] `GiftSetDefinitions`, `GiftSetComponents` (Bundle SKU, Type, Packaging Materials, Assembly Method, Barcode).
-- [ ] **P3-43** [BE] Gift Sets CRUD with component validation + lookup.
-- [ ] **P3-44** [FE] Gift Set screen (component rows with item searchable select + quantity, packaging multi-select, pre-assembled vs on-demand toggle).
-- [ ] **P3-45** [DB] `Customers` (Code, Name, Contact, Address, Type, Delivery Preferences, Minimum Remaining Shelf Life, Status).
-- [ ] **P3-46** [BE] Customers CRUD + lookup provider + quick-create.
-- [ ] **P3-47** [FE] Customers screen (Country → City dependent selects, delivery preferences, Min Shelf Life number input).
+- [x] **P3-42** [DB] `GiftSetDefinitions`, `GiftSetComponents` (Bundle SKU, Type, Packaging Materials, Assembly Method, Barcode).
+- [x] **P3-43** [BE] Gift Sets CRUD with component validation + lookup.
+- [x] **P3-44** [FE] Gift Set screen (component rows with item searchable select + quantity, packaging multi-select, pre-assembled vs on-demand toggle).
+- [x] **P3-45** [DB] `Customers` (Code, Name, Contact, Address, Type, Delivery Preferences, Minimum Remaining Shelf Life, Status).
+- [x] **P3-46** [BE] Customers CRUD + lookup provider + quick-create.
+- [x] **P3-47** [FE] Customers screen (Country → City dependent selects, delivery preferences, Min Shelf Life number input).
 
 ---
 

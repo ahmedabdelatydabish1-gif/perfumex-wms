@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal, computed } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,6 +14,7 @@ import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.compo
   selector: 'app-items',
   imports: [
     ReactiveFormsModule,
+    FormsModule,
     MatButtonModule,
     MatCheckboxModule,
     MatFormFieldModule,
@@ -215,6 +216,9 @@ import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.compo
               <button mat-button type="button" (click)="activeStep.set(3)" [style.font-weight]="activeStep() === 3 ? 'bold' : 'normal'">Storage Settings</button>
               <button mat-button type="button" (click)="activeStep.set(4)" [style.font-weight]="activeStep() === 4 ? 'bold' : 'normal'">Review & Preview</button>
               <button mat-button type="button" (click)="activeStep.set(5); loadHistory()" [style.font-weight]="activeStep() === 5 ? 'bold' : 'normal'">Status & History</button>
+              <button mat-button type="button" (click)="activeStep.set(6); loadVariants()">Variants</button>
+              <button mat-button type="button" (click)="activeStep.set(7); loadFragrance()">Fragrance</button>
+              <button mat-button type="button" (click)="activeStep.set(8); loadCosmetics()">Cosmetics</button>
             </nav>
           }
 
@@ -512,6 +516,45 @@ import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.compo
               </div>
             }
 
+            @if (activeStep() === 6 && editingId()) {
+              <section style="padding:12px 0">
+                <h3>Product variants</h3>
+                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                  <mat-form-field appearance="outline"><mat-label>Variant SKU</mat-label><input matInput [value]="variantSku()" (input)="variantSku.set($any($event.target).value)" placeholder="Auto-suggested"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Size</mat-label><mat-select [value]="variantSize()" (selectionChange)="variantSize.set($event.value)"><mat-option value="30ml">30ml</mat-option><mat-option value="50ml">50ml</mat-option><mat-option value="75ml">75ml</mat-option><mat-option value="100ml">100ml</mat-option><mat-option value="200ml">200ml</mat-option></mat-select></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Concentration</mat-label><mat-select [value]="variantConcentration()" (selectionChange)="variantConcentration.set($event.value)"><mat-option value="Parfum">Parfum</mat-option><mat-option value="Eau de Parfum">Eau de Parfum</mat-option><mat-option value="Eau de Toilette">Eau de Toilette</mat-option><mat-option value="Eau de Cologne">Eau de Cologne</mat-option></mat-select></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Packaging</mat-label><mat-select [value]="variantPackaging()" (selectionChange)="variantPackaging.set($event.value)"><mat-option value="Standard">Standard</mat-option><mat-option value="Tester">Tester</mat-option><mat-option value="Gift Box">Gift Box</mat-option><mat-option value="Travel Size">Travel Size</mat-option></mat-select></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Barcode / scan</mat-label><input matInput [value]="variantBarcode()" (input)="variantBarcode.set($any($event.target).value)" (keydown.enter)="$event.preventDefault()"></mat-form-field>
+                  <button mat-flat-button color="primary" type="button" (click)="addVariant()">Add variant</button>
+                </div>
+                <table class="master-data__table"><thead><tr><th>SKU</th><th>Size</th><th>Concentration</th><th>Packaging</th><th>Barcode</th><th>Status</th></tr></thead><tbody>
+                  @for(v of variants();track v.id){<tr><td>{{v.variantSku}}</td><td>{{v.size}}</td><td>{{v.concentration}}</td><td>{{v.packagingType}}</td><td>{{v.barcode}}</td><td>{{v.status}}</td></tr>}
+                </tbody></table>
+              </section>
+            }
+            @if (activeStep() === 7 && editingId()) {
+              <section style="padding:12px 0"><h3>Fragrance attributes</h3>
+                <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+                  <mat-form-field appearance="outline"><mat-label>Family</mat-label><mat-select [(value)]="fragranceFamily"><mat-option value="Floral">Floral</mat-option><mat-option value="Woody">Woody</mat-option><mat-option value="Oriental">Oriental / Amber</mat-option><mat-option value="Fresh">Fresh</mat-option><mat-option value="Citrus">Citrus</mat-option><mat-option value="Gourmand">Gourmand</mat-option></mat-select></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Season</mat-label><mat-select [(value)]="fragranceSeason"><mat-option value="Spring">Spring</mat-option><mat-option value="Summer">Summer</mat-option><mat-option value="Fall">Fall</mat-option><mat-option value="Winter">Winter</mat-option><mat-option value="All Season">All season</mat-option></mat-select></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Occasion</mat-label><mat-select [(value)]="fragranceOccasion"><mat-option value="Daily">Daily</mat-option><mat-option value="Evening">Evening</mat-option><mat-option value="Formal">Formal</mat-option><mat-option value="Casual">Casual</mat-option><mat-option value="Special">Special occasion</mat-option></mat-select></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Description</mat-label><input matInput [(ngModel)]="fragranceDescription" [ngModelOptions]="{standalone:true}"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Top notes (comma-separated)</mat-label><input matInput [(ngModel)]="fragranceTopNotes" [ngModelOptions]="{standalone:true}" placeholder="Bergamot, Rose"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Middle notes</mat-label><input matInput [(ngModel)]="fragranceMiddleNotes" [ngModelOptions]="{standalone:true}"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Base notes</mat-label><input matInput [(ngModel)]="fragranceBaseNotes" [ngModelOptions]="{standalone:true}"></mat-form-field>
+                </div><button mat-flat-button color="primary" type="button" (click)="saveFragrance()">Save fragrance attributes</button>
+              </section>
+            }
+            @if (activeStep() === 8 && editingId() && form.value.productType === 'Cosmetics') {
+              <section style="padding:12px 0"><h3>Cosmetics attributes</h3><div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+                <mat-form-field appearance="outline"><mat-label>Ingredients</mat-label><textarea matInput [(ngModel)]="cosmeticsIngredients" [ngModelOptions]="{standalone:true}"></textarea></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Skin type</mat-label><mat-select [(value)]="cosmeticsSkinType"><mat-option value="All">All</mat-option><mat-option value="Dry">Dry</mat-option><mat-option value="Oily">Oily</mat-option><mat-option value="Sensitive">Sensitive</mat-option><mat-option value="Combination">Combination</mat-option></mat-select></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Shade</mat-label><input matInput [(ngModel)]="cosmeticsShade" [ngModelOptions]="{standalone:true}"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>PAO (months)</mat-label><input matInput type="number" [(ngModel)]="cosmeticsPaoMonths" [ngModelOptions]="{standalone:true}"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Regulatory documents</mat-label><input matInput [(ngModel)]="cosmeticsDocuments" [ngModelOptions]="{standalone:true}"></mat-form-field>
+              </div><button mat-flat-button color="primary" type="button" (click)="saveCosmetics()">Save cosmetics attributes</button></section>
+            }
+
             <!-- Footer Pager & Save Actions -->
             <footer class="master-data__pager" style="margin-top:24px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; padding-top:16px;">
               <div>
@@ -557,6 +600,10 @@ export class ItemsComponent implements OnInit {
   newStatusSelected = 'Active';
   statusChangeReason = '';
   statusHistory = signal<ItemStatusHistoryDto[]>([]);
+  variants = signal<any[]>([]);
+  variantSku = signal(''); variantSize = signal('100ml'); variantConcentration = signal('Eau de Parfum'); variantPackaging = signal('Standard'); variantBarcode = signal('');
+  fragranceFamily = 'Woody'; fragranceSeason = 'All Season'; fragranceOccasion = 'Daily'; fragranceDescription = ''; fragranceTopNotes = ''; fragranceMiddleNotes = ''; fragranceBaseNotes = '';
+  cosmeticsIngredients = ''; cosmeticsSkinType = 'All'; cosmeticsShade = ''; cosmeticsPaoMonths: number | null = null; cosmeticsDocuments = '';
 
   readonly wizardSteps = [
     'Basic Information',
@@ -607,6 +654,18 @@ export class ItemsComponent implements OnInit {
     shade: [''],
     paoMonths: [null as number | null]
   });
+
+
+  loadVariants() { if (this.editingId()) this.api.getItemVariants(this.editingId()!).subscribe(v => this.variants.set(v)); }
+  addVariant() {
+    if (!this.editingId()) return;
+    const sku = (this.variantSku() || `${this.form.value.sku}-${this.variantSize()}-${this.variantConcentration().replaceAll(' ', '')}`).toUpperCase();
+    this.api.createItemVariant(this.editingId()!, {variantSku:sku,size:this.variantSize(),concentration:this.variantConcentration(),gender:null,packagingType:this.variantPackaging(),barcode:this.variantBarcode()||null}).subscribe(() => { this.variantSku.set(''); this.variantBarcode.set(''); this.loadVariants(); });
+  }
+  loadFragrance() { if(this.editingId()) this.api.getItemFragrance(this.editingId()!).subscribe(x=>{if(x){this.fragranceFamily=x.family||'Woody';this.fragranceDescription=x.description||'';this.fragranceSeason=x.season||'All Season';this.fragranceOccasion=x.occasion||'Daily';this.fragranceTopNotes=x.topNotes||'';this.fragranceMiddleNotes=x.middleNotes||'';this.fragranceBaseNotes=x.baseNotes||'';}}); }
+  saveFragrance() { if(this.editingId()) this.api.setItemFragrance(this.editingId()!,{family:this.fragranceFamily,description:this.fragranceDescription,season:this.fragranceSeason,occasion:this.fragranceOccasion,topNotes:this.fragranceTopNotes,middleNotes:this.fragranceMiddleNotes,baseNotes:this.fragranceBaseNotes}).subscribe(); }
+  loadCosmetics() { if(this.editingId()) this.api.getItemCosmetics(this.editingId()!).subscribe(x=>{if(x){this.cosmeticsIngredients=x.ingredients||'';this.cosmeticsSkinType=x.skinType||'All';this.cosmeticsShade=x.shade||'';this.cosmeticsPaoMonths=x.paoMonths??null;this.cosmeticsDocuments=x.regulatoryDocuments||'';}}); }
+  saveCosmetics() { if(this.editingId()) this.api.setItemCosmetics(this.editingId()!,{ingredients:this.cosmeticsIngredients,skinType:this.cosmeticsSkinType,shade:this.cosmeticsShade,paoMonths:this.cosmeticsPaoMonths,regulatoryDocuments:this.cosmeticsDocuments}).subscribe(); }
 
   ngOnInit() {
     this.load();

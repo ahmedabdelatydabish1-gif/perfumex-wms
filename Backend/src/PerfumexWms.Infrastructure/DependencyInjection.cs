@@ -77,6 +77,8 @@ public static class DependencyInjection
         services.AddLookupProvider<CategoryLookupProvider>();
         services.AddLookupProvider<BrandLookupProvider>();
         services.AddLookupProvider<ItemLookupProvider>();
+        services.AddLookupProvider<VariantLookupProvider>();
+
         services.AddLookupProvider<ProductConditionLookupProvider>();
         services.AddLookupProvider<GiftSetLookupProvider>();
         services.AddLookupProvider<CustomerLookupProvider>();

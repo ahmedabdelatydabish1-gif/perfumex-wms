@@ -587,4 +587,93 @@ export class MasterDataApi {
     if (reason) httpParams = httpParams.set('reason', reason);
     return this.http.post<{ updated: number }>(`${this.base}/items/bulk-status`, ids, { params: httpParams });
   }
+
+  // Variants (P3-31)
+  getItemVariants(itemId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/items/${itemId}/variants`);
+  }
+  createItemVariant(itemId: string, request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/items/${itemId}/variants`, request);
+  }
+  updateItemVariant(variantId: string, request: any): Observable<void> {
+    return this.http.put<void>(`${this.base}/items/variants/${variantId}`, request);
+  }
+
+  // Fragrance & Cosmetics Attributes (P3-34, P3-37)
+  getItemFragrance(itemId: string): Observable<any> {
+    return this.http.get<any>(`${this.base}/items/${itemId}/fragrance`);
+  }
+  setItemFragrance(itemId: string, request: any): Observable<any> {
+    return this.http.put<any>(`${this.base}/items/${itemId}/fragrance`, request);
+  }
+  getItemCosmetics(itemId: string): Observable<any> {
+    return this.http.get<any>(`${this.base}/items/${itemId}/cosmetics`);
+  }
+  setItemCosmetics(itemId: string, request: any): Observable<any> {
+    return this.http.put<any>(`${this.base}/items/${itemId}/cosmetics`, request);
+  }
+
+  // Product Conditions (P3-39, P3-40)
+  listProductConditions(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/product-conditions`);
+  }
+  getProductCondition(id: string): Observable<any> {
+    return this.http.get<any>(`${this.base}/product-conditions/${id}`);
+  }
+  createProductCondition(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/product-conditions`, request);
+  }
+  updateProductCondition(id: string, request: any): Observable<any> {
+    return this.http.put<any>(`${this.base}/product-conditions/${id}`, request);
+  }
+  validateConditionOperation(conditionCode: string, operation: string): Observable<{ allowed: boolean; reason?: string }> {
+    return this.http.post<{ allowed: boolean; reason?: string }>(`${this.base}/product-conditions/validate-operation`, null, {
+      params: { conditionCode, operation }
+    });
+  }
+  logConditionHistory(data: { itemId?: string; variantId?: string; batchNumber?: string; oldConditionCode: string; newConditionCode: string; reason?: string }): Observable<any> {
+    return this.http.post<any>(`${this.base}/product-conditions/history`, null, { params: data as any });
+  }
+
+  // Gift Sets (P3-43)
+  listGiftSets(params: { search?: string; page?: number; pageSize?: number } = {}): Observable<{ items: any[]; total: number; page: number; pageSize: number }> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") httpParams = httpParams.set(k, v); });
+    return this.http.get<{ items: any[]; total: number; page: number; pageSize: number }>(`${this.base}/gift-sets`, { params: httpParams });
+  }
+  getGiftSet(id: string): Observable<any> {
+    return this.http.get<any>(`${this.base}/gift-sets/${id}`);
+  }
+  createGiftSet(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/gift-sets`, request);
+  }
+  updateGiftSet(id: string, request: any): Observable<any> {
+    return this.http.put<any>(`${this.base}/gift-sets/${id}`, request);
+  }
+  deleteGiftSet(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/gift-sets/${id}`);
+  }
+
+  // Customers (P3-46)
+  listCustomers(params: { search?: string; status?: string; type?: string; page?: number; pageSize?: number } = {}): Observable<{ items: any[]; total: number; page: number; pageSize: number }> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") httpParams = httpParams.set(k, v); });
+    return this.http.get<{ items: any[]; total: number; page: number; pageSize: number }>(`${this.base}/customers`, { params: httpParams });
+  }
+  getCustomer(id: string): Observable<any> {
+    return this.http.get<any>(`${this.base}/customers/${id}`);
+  }
+  createCustomer(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/customers`, request);
+  }
+  updateCustomer(id: string, request: any): Observable<any> {
+    return this.http.put<any>(`${this.base}/customers/${id}`, request);
+  }
+  deactivateCustomer(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/customers/${id}`);
+  }
+  quickCreateCustomer(request: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/customers/quick-create`, request);
+  }
+
 }
