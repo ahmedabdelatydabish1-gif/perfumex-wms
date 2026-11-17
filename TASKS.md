@@ -107,15 +107,15 @@
 
 ### 1.2 Shared Angular Controls
 
-- [ ] **P1-16** [FE] Form field wrapper: label, required marker (*), hint, inline error, loading state, read-only style, RTL-aware layout.
-- [ ] **P1-17** [FE] **Dropdown Select** for small static sets (options from API, localized).
-- [ ] **P1-18** [FE] **Searchable Select** (server-side): debounce, min chars, infinite scroll/virtual scroll, "no results" message, loading indicator, shows code + name + secondary text, disabled/hidden inactive items.
-- [ ] **P1-19** [FE] Searchable Select: hydrate preselected values by `ids`, clear button, keyboard (arrows/Enter/Esc), ARIA labels, scanner-friendly (accepts barcode as search).
-- [ ] **P1-20** [FE] **Dependent Dropdown** mechanism: parent→child binding, auto-reload child on parent change, clear invalid selection, disable child until parent chosen, lazy loading only.
-- [ ] **P1-21** [FE] **Multi-Select** with Chips/Tags: remove individual chips, select-all (where relevant), max selections, server-side search.
-- [ ] **P1-22** [FE] **Autocomplete** (suggest while typing, configurable min length, supports code/name/barcode/reference, AR/EN).
-- [ ] **P1-23** [FE] **Date Picker**, **Date Range Picker**, **Time Picker** (localized, min/max validation, presets such as Today / Last 7 days / This month).
-- [ ] **P1-24** [FE] **Number Input** and **Decimal Input** (precision, min/max, step, thousand separators, UOM suffix, locale digits).
+- [x] **P1-16** [FE] Form field wrapper: label, required marker (*), hint, inline error, loading state, read-only style, RTL-aware layout.
+- [x] **P1-17** [FE] **Dropdown Select** for small static sets (options from API, localized).
+- [x] **P1-18** [FE] **Searchable Select** (server-side): debounce, min chars, infinite scroll/virtual scroll, "no results" message, loading indicator, shows code + name + secondary text, disabled/hidden inactive items.
+- [x] **P1-19** [FE] Searchable Select: hydrate preselected values by `ids`, clear button, keyboard (arrows/Enter/Esc), ARIA labels, scanner-friendly (accepts barcode as search).
+- [x] **P1-20** [FE] **Dependent Dropdown** mechanism: parent→child binding, auto-reload child on parent change, clear invalid selection, disable child until parent chosen, lazy loading only.
+- [x] **P1-21** [FE] **Multi-Select** with Chips/Tags: remove individual chips, select-all (where relevant), max selections, server-side search.
+- [x] **P1-22** [FE] **Autocomplete** (suggest while typing, configurable min length, supports code/name/barcode/reference, AR/EN).
+- [x] **P1-23** [FE] **Date Picker**, **Date Range Picker**, **Time Picker** (localized, min/max validation, presets such as Today / Last 7 days / This month).
+- [x] **P1-24** [FE] **Number Input** and **Decimal Input** (precision, min/max, step, thousand separators, UOM suffix, locale digits).
 - [x] **P1-25** [FE] **Toggle Switch**, **Checkbox/Checkbox Group**, **Radio Group** components.
 - [x] **P1-26** [FE] **File Upload** and **Image Upload** (drag & drop, type/size validation, preview, progress, replace/remove).
 - [x] **P1-27** [FE] **Text Area** with character counter and auto-resize.
