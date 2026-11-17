@@ -62,6 +62,11 @@ public static class DependencyInjection
         // Lookups (permission and scope are enforced by EntityLookupProvider), company resolution and per-user data.
         services.AddScoped<IActiveCompanyResolver, ActiveCompanyResolver>();
         services.AddLookupProvider<WarehouseLookupProvider>();
+        services.AddLookupProvider<CompanyLookupProvider>();
+        services.AddLookupProvider<BranchLookupProvider>();
+        services.AddLookupProvider<UserLookupProvider>();
+        services.AddLookupProvider<CountryLookupProvider>();
+        services.AddLookupProvider<CurrencyLookupProvider>();
         services.AddScoped<IQuickCreator<QuickCreateWarehouseRequest>, WarehouseQuickCreator>();
         services.AddScoped<IMyDefaultsService, MyDefaultsService>();
         services.AddScoped<IDraftService, DraftService>();

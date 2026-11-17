@@ -9,7 +9,12 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'inventory', labelKey: 'nav.inventory', icon: 'inventory_2', route: '/inventory', permission: 'inventory.read' },
+  { id: 'inventory', labelKey: 'nav.inventory', icon: 'inventory_2', route: '/inventory', permission: 'Inventory.View' },
+  { id: 'companies', labelKey: 'nav.companies', icon: 'apartment', route: '/organization/companies', permission: 'Company.View' },
+  { id: 'branches', labelKey: 'nav.branches', icon: 'store', route: '/organization/branches', permission: 'Branch.View' },
+  { id: 'users', labelKey: 'nav.users', icon: 'group', route: '/administration/users', permission: 'User.View' },
+  { id: 'roles', labelKey: 'nav.roles', icon: 'admin_panel_settings', route: '/administration/roles', permission: 'Role.View' },
+  { id: 'security', labelKey: 'nav.security', icon: 'shield', route: '/administration/security', permission: 'Audit.View' },
 ];
 
 /** Keeps the items the user may see, including children, and drops parents left with no visible children. */

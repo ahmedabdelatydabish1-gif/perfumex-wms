@@ -1,21 +1,33 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
 import { ShellComponent } from './core/shell/shell.component';
 
 export const routes: Routes = [
   {
+    path: 'login',
+    loadComponent: () => import('./features/auth/login.component').then((m) => m.LoginComponent),
+  },
+  {
     path: '',
     component: ShellComponent,
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inventory' },
       {
         path: 'inventory',
-        loadChildren: () =>
-          import('./features/inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
+        loadChildren: () => import('./features/inventory/inventory.routes').then((m) => m.INVENTORY_ROUTES),
+      },
+      {
+        path: 'organization',
+        loadChildren: () => import('./features/organization/organization.routes').then((m) => m.ORGANIZATION_ROUTES),
+      },
+      {
+        path: 'administration',
+        loadChildren: () => import('./features/administration/administration.routes').then((m) => m.ADMINISTRATION_ROUTES),
       },
       {
         path: 'style-guide',
-        loadComponent: () =>
-          import('./features/style-guide/style-guide.component').then((m) => m.StyleGuideComponent),
+        loadComponent: () => import('./features/style-guide/style-guide.component').then((m) => m.StyleGuideComponent),
       },
       { path: '**', redirectTo: 'inventory' },
     ],

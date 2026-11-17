@@ -51,6 +51,16 @@ public sealed class User : BaseEntity
         FailedLoginCount = 0;
         LockoutEndUtc = null;
     }
+    /// <summary>Changes the editable profile. The user name is fixed once created.</summary>
+    public void UpdateProfile(string email, string displayName, bool isActive)
+    {
+        if (string.IsNullOrWhiteSpace(email) || email.Length > 320) throw new ArgumentException("Email is required and must not exceed 320 characters.", nameof(email));
+        if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 200) throw new ArgumentException("Display name is required and must not exceed 200 characters.", nameof(displayName));
+        Email = email.Trim().ToLowerInvariant();
+        DisplayName = displayName.Trim();
+        IsActive = isActive;
+    }
+
     public ICollection<UserRole> Roles { get; private set; } = new List<UserRole>();
     public ICollection<UserCompany> Companies { get; private set; } = new List<UserCompany>();
     public ICollection<UserBranch> Branches { get; private set; } = new List<UserBranch>();

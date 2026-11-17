@@ -5,6 +5,8 @@
   <span class="brand">{{ 'app.title' | t }}</span>
   <span class="spacer"></span>
 
+  <app-context-switcher />
+
   <button mat-button [matMenuTriggerFor]="langMenu" [attr.aria-label]="'shell.language' | t">
     <mat-icon>language</mat-icon>
     <span class="label">{{ 'shell.language' | t }}</span>

@@ -145,22 +145,22 @@
 ### Execution order — reference data and protected APIs
 
 > These APIs are placed before their dependent screens. Existing task descriptions, IDs, and statuses remain unchanged.
-- [ ] **P3-01** [DB] `Countries`, `Currencies` (+ seed) and lookup providers.
-- [ ] **P2-02** [BE] CRUD Companies with validation + lookup provider.
-- [ ] **P2-03** [BE] CRUD Branches (linked to Company) + lookup provider (dependent on Company).
-- [ ] **P6-02** [BE] Warehouses CRUD + lookup provider (Company → Branch → Warehouse dependent) + user assignment.
-- [ ] **P2-15** [BE] Users CRUD (assign roles, companies, branches, warehouses, defaults) + lookup provider.
+- [x] **P3-01** [DB] `Countries`, `Currencies` (+ seed) and lookup providers.
+- [x] **P2-02** [BE] CRUD Companies with validation + lookup provider.
+- [x] **P2-03** [BE] CRUD Branches (linked to Company) + lookup provider (dependent on Company).
+- [x] **P6-02** [BE] Warehouses CRUD + lookup provider (Company → Branch → Warehouse dependent) + user assignment.
+- [x] **P2-15** [BE] Users CRUD (assign roles, companies, branches, warehouses, defaults) + lookup provider.
 
 ### Phase 2 screens and verification
 
-- [ ] **P2-04** [FE] Companies screen (grid + form, Country/Currency selects, Quick Add where relevant).
-- [ ] **P2-05** [FE] Branches screen (Company dependent select, Manager select).
-- [ ] **P2-20** [FE] Login screen, MFA step, refresh-token flow, route guards.
-- [ ] **P2-21** [FE] `*hasPermission` directive and permission-aware navigation/buttons.
-- [ ] **P2-22** [FE] Users screen (wizard: Basic info → Roles → Scope (Company/Branch/Warehouse multi-selects) → Defaults → Review).
-- [ ] **P2-23** [FE] Roles & Permissions matrix screen.
-- [ ] **P2-24** [FE] Company/Branch/Warehouse context switcher in header (uses defaults).
-- [ ] **P2-25** [FE] Active Sessions screen and Audit Trail screen (Date Range Picker, user/module selects).
+- [x] **P2-04** [FE] Companies screen (grid + form, Country/Currency selects, Quick Add where relevant).
+- [x] **P2-05** [FE] Branches screen (Company dependent select, Manager select).
+- [x] **P2-20** [FE] Login screen, MFA step, refresh-token flow, route guards.
+- [x] **P2-21** [FE] `*hasPermission` directive and permission-aware navigation/buttons.
+- [x] **P2-22** [FE] Users screen (wizard: Basic info → Roles → Scope (Company/Branch/Warehouse multi-selects) → Defaults → Review).
+- [x] **P2-23** [FE] Roles & Permissions matrix screen.
+- [x] **P2-24** [FE] Company/Branch/Warehouse context switcher in header (uses defaults).
+- [x] **P2-25** [FE] Active Sessions screen and Audit Trail screen (Date Range Picker, user/module selects).
 - [ ] **P2-26** [TEST] Auth, RBAC, data-isolation, lockout, token rotation tests.
 
 ## Phase 3 — Master Data

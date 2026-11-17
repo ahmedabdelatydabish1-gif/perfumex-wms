@@ -36,6 +36,8 @@ public sealed class Warehouse : BaseEntity, ICompanyScoped, IBranchScoped
     public bool IsActive { get; private set; } = true;
     public ICollection<UserWarehouse> UserAssignments { get; private set; } = new List<UserWarehouse>();
 
+    public void SetActive(bool isActive) => IsActive = isActive;
+
     public void UpdateDetails(string code, string name, string type, string? address, Guid? managerUserId, decimal? capacity, bool isActive)
     {
         if (string.IsNullOrWhiteSpace(code) || code.Length > 50) throw new ArgumentException("Code is required and must not exceed 50 characters.", nameof(code));

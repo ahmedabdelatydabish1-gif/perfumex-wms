@@ -6,6 +6,7 @@ using PerfumexWms.Domain.Common;
 using PerfumexWms.Domain.Companies;
 using PerfumexWms.Domain.Identity;
 using PerfumexWms.Domain.Drafts;
+using PerfumexWms.Domain.Reference;
 using PerfumexWms.Domain.Templates;
 using PerfumexWms.Domain.Warehouses;
 using PerfumexWms.Infrastructure.Persistence.Idempotency;
@@ -19,6 +20,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<Company> Companies => Set<Company>();
 
     public DbSet<Branch> Branches => Set<Branch>();
+
+    public DbSet<Country> Countries => Set<Country>();
+
+    public DbSet<Currency> Currencies => Set<Currency>();
+
+    /// <summary>
+    /// Set only while CompaniesController saves a new company. A new company's id is not in the caller's
+    /// scope yet, so the general scope check would refuse it. Creation still needs Company.Create.
+    /// </summary>
+    public bool AllowCompanyCreation { get; set; }
 
     public DbSet<User> Users => Set<User>();
 
@@ -290,6 +301,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
         if (entry.Entity is Company)
         {
+            if (isNew && AllowCompanyCreation) return;
             ValidateScopeProperty(entry, databaseValues, nameof(Company.Id), currentUser.CompanyIds, isNew, compareOriginal: !isNew);
             return;
         }
