@@ -178,7 +178,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                 b.HasOne("PerfumexWms.Domain.Companies.Branch", "Branch").WithMany("Warehouses").HasForeignKey("CompanyId", "BranchId").HasPrincipalKey("CompanyId", "Id").OnDelete(DeleteBehavior.Restrict).IsRequired();
                 b.HasOne("PerfumexWms.Domain.Identity.User", "Manager").WithMany().HasForeignKey("ManagerUserId").OnDelete(DeleteBehavior.Restrict);
                 b.Navigation("Company"); b.Navigation("Branch"); b.Navigation("Manager");
-                    b.Navigation("UserAssignments");
             });
             modelBuilder.Entity("PerfumexWms.Domain.Identity.PasswordResetToken", b =>
             {
@@ -363,6 +362,10 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("Warehouses");
                     b.Navigation("UserMemberships");
+                });
+            modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Warehouse", b =>
+                {
+                    b.Navigation("UserAssignments");
                 });
 
 
