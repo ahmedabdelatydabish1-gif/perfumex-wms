@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InboundService, AsnDto } from '../services/inbound.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-asn-wizard',
@@ -111,6 +112,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class AsnWizardComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly inbound = inject(InboundService);
   readonly asns = signal<AsnDto[]>([]);
   readonly showWizard = signal(false);
@@ -146,7 +148,7 @@ export class AsnWizardComponent implements OnInit {
   }
 
   submitAsn(): void {
-    alert('ASN successfully submitted and scheduled for receiving!');
+    this.toast.show('ASN successfully submitted and scheduled for receiving!');
     this.showWizard.set(false);
     this.loadAsns();
   }

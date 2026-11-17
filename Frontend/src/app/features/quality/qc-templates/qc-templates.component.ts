@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { QualityService, QcInspectionTemplateDto } from '../services/quality.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-qc-templates',
@@ -58,6 +59,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class QcTemplatesComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly quality = inject(QualityService);
   readonly templates = signal<QcInspectionTemplateDto[]>([]);
 
@@ -74,7 +76,7 @@ export class QcTemplatesComponent implements OnInit {
   seedDefaults(): void {
     this.quality.seedDefaultTemplates().subscribe({
       next: () => {
-        alert('Perfume and Cosmetics default checklists seeded successfully.');
+        this.toast.show('Perfume and Cosmetics default checklists seeded successfully.');
         this.loadTemplates();
       }
     });

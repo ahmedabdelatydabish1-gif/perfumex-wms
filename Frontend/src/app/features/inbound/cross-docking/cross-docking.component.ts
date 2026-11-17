@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InboundService, CrossDockOrderDto } from '../services/inbound.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-cross-docking',
@@ -63,6 +64,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class CrossDockingComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly inbound = inject(InboundService);
   readonly orders = signal<CrossDockOrderDto[]>([]);
 
@@ -75,7 +77,7 @@ export class CrossDockingComponent implements OnInit {
   passQc(id: string): void {
     this.inbound.passCrossDockQc(id).subscribe({
       next: () => {
-        alert('Cross-dock order QC confirmed. Goods staged for outbound transfer.');
+        this.toast.show('Cross-dock order QC confirmed. Goods staged for outbound transfer.');
         this.ngOnInit();
       }
     });

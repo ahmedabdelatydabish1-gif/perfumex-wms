@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { TaskService, InterWarehouseTransferDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-transfers',
@@ -66,6 +67,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class TransfersComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly taskService = inject(TaskService);
   readonly transfers = signal<InterWarehouseTransferDto[]>([]);
 
@@ -76,23 +78,23 @@ export class TransfersComponent implements OnInit {
   }
 
   openCreateTransfer(): void {
-    alert('Create Inter-Warehouse Transfer: Select source/destination warehouse and items.');
+    this.toast.show('Create Inter-Warehouse Transfer: Select source/destination warehouse and items.');
   }
 
   dispatch(id: string): void {
     this.taskService.dispatchTransfer(id, 'DHL Express', 'TRK-990145').subscribe({
       next: () => {
-        alert('Transfer dispatched. Stock issued from source warehouse and placed In Transit.');
+        this.toast.show('Transfer dispatched. Stock issued from source warehouse and placed In Transit.');
         this.ngOnInit();
       }
     });
   }
 
   receiveScanPrompt(t: InterWarehouseTransferDto): void {
-    alert(`Receive Scan Station: Scan items at destination warehouse for transfer ${t.transferNumber}.`);
+    this.toast.show(`Receive Scan Station: Scan items at destination warehouse for transfer ${t.transferNumber}.`);
   }
 
   reconcilePrompt(t: InterWarehouseTransferDto): void {
-    alert(`In-Transit Reconciliation: Review shortages/delays for ${t.transferNumber} before closing.`);
+    this.toast.show(`In-Transit Reconciliation: Review shortages/delays for ${t.transferNumber} before closing.`);
   }
 }

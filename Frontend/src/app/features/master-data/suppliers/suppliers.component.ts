@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi } from '../master-data.api';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-suppliers',
@@ -335,6 +336,7 @@ import { MasterDataApi } from '../master-data.api';
   `
 })
 export class SuppliersComponent {
+  private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
 
@@ -414,7 +416,7 @@ export class SuppliersComponent {
   loadExpiring() {
     this.api.getExpiringSupplierDocuments(30).subscribe(docs => {
       this.expiringCount.set(docs.length);
-      alert(`There are ${docs.length} supplier documents expiring within 30 days.`);
+      this.toast.show(`There are ${docs.length} supplier documents expiring within 30 days.`);
     });
   }
 

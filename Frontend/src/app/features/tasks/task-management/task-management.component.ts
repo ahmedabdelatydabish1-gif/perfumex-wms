@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TaskService, WarehouseTaskDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-task-management',
@@ -106,6 +107,7 @@ import { ActiveContextService } from '../../../core/context/active-context.servi
   `
 })
 export class TaskManagementComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly taskService = inject(TaskService);
   private readonly activeContext = inject(ActiveContextService);
   readonly queue = signal<WarehouseTaskDto[]>([]);
@@ -127,6 +129,6 @@ export class TaskManagementComponent implements OnInit {
   }
 
   assignPrompt(t: WarehouseTaskDto): void {
-    alert(`Assign Task ${t.taskNumber} to operator with zone affinity.`);
+    this.toast.show(`Assign Task ${t.taskNumber} to operator with zone affinity.`);
   }
 }

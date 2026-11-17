@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MasterDataApi } from '../master-data.api';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-equipment',
@@ -86,6 +87,7 @@ import { MasterDataApi } from '../master-data.api';
   `
 })
 export class EquipmentComponent {
+  private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
 
@@ -119,7 +121,7 @@ export class EquipmentComponent {
     const desc = prompt(`Log fault for equipment ${e.code}:`);
     if (desc) {
       this.api.logEquipmentFault(e.id, desc).subscribe(() => {
-        alert('Fault logged and maintenance ticket created.');
+        this.toast.show('Fault logged and maintenance ticket created.');
         this.load();
       });
     }

@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TaskService, PutawayTaskDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-putaway',
@@ -94,6 +95,7 @@ import { ActiveContextService } from '../../../core/context/active-context.servi
   `
 })
 export class PutawayComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly taskService = inject(TaskService);
   private readonly activeContext = inject(ActiveContextService);
   readonly putawayTasks = signal<PutawayTaskDto[]>([]);
@@ -125,6 +127,6 @@ export class PutawayComponent implements OnInit {
   }
 
   confirmPutaway(): void {
-    alert(`Putaway confirmed: Stock moved to ${this.scannedDest}. Ledger entry posted.`);
+    this.toast.show(`Putaway confirmed: Stock moved to ${this.scannedDest}. Ledger entry posted.`);
   }
 }

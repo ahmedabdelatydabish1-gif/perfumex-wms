@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TaskService, InternalTransferDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-relocation',
@@ -81,6 +82,7 @@ import { ActiveContextService } from '../../../core/context/active-context.servi
   `
 })
 export class RelocationComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly taskService = inject(TaskService);
   private readonly activeContext = inject(ActiveContextService);
   readonly relocations = signal<InternalTransferDto[]>([]);
@@ -99,6 +101,6 @@ export class RelocationComponent implements OnInit {
   }
 
   executeRelocation(): void {
-    alert(`Stock relocated from ${this.sourceLoc} to ${this.destLoc}. Ledger entry created.`);
+    this.toast.show(`Stock relocated from ${this.sourceLoc} to ${this.destLoc}. Ledger entry created.`);
   }
 }

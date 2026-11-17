@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi } from '../master-data.api';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-locations',
@@ -157,6 +158,7 @@ import { MasterDataApi } from '../master-data.api';
   `
 })
 export class LocationsComponent {
+  private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
 
@@ -216,7 +218,7 @@ export class LocationsComponent {
 
   submitBulk() {
     this.api.generateBulkLocations(this.bulkForm.getRawValue()).subscribe(res => {
-      alert(`Bulk creation completed: ${res.createdLocations} locations added.`);
+      this.toast.show(`Bulk creation completed: ${res.createdLocations} locations added.`);
       this.showBulkModal.set(false);
       this.loadLocations();
     });
@@ -224,7 +226,7 @@ export class LocationsComponent {
 
   printBarcode(l: any) {
     this.api.printLocationBarcode(l.id).subscribe(res => {
-      alert(`Location Barcode for ${res.code} dispatched to label printer (ZPL Generated).`);
+      this.toast.show(`Location Barcode for ${res.code} dispatched to label printer (ZPL Generated).`);
     });
   }
 }

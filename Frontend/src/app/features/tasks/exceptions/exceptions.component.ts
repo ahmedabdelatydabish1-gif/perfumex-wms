@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TaskService, WarehouseExceptionDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-exceptions',
@@ -57,6 +58,7 @@ import { ActiveContextService } from '../../../core/context/active-context.servi
   `
 })
 export class ExceptionsComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly taskService = inject(TaskService);
   private readonly activeContext = inject(ActiveContextService);
   readonly exceptions = signal<WarehouseExceptionDto[]>([]);
@@ -79,7 +81,7 @@ export class ExceptionsComponent implements OnInit {
       resolutionNotes: 'Operator reassigned and issue cleared.'
     }).subscribe({
       next: () => {
-        alert('Exception resolved.');
+        this.toast.show('Exception resolved.');
         this.ngOnInit();
       }
     });

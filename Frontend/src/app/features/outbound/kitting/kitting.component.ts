@@ -3,6 +3,7 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
 import { KittingTemplateDto, OutboundService } from "../services/outbound.service";
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: "app-kitting",
@@ -82,6 +83,7 @@ import { KittingTemplateDto, OutboundService } from "../services/outbound.servic
   `,
 })
 export class KittingComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly outboundService = inject(OutboundService);
 
   templates = signal<KittingTemplateDto[]>([]);
@@ -113,7 +115,7 @@ export class KittingComponent implements OnInit {
       targetLocationId: this.targetLocId,
       quantityToProduce: Number(this.produceQty)
     }).subscribe(() => {
-      alert("Kitting assembly executed successfully! Kit barcode generated.");
+      this.toast.show("Kitting assembly executed successfully! Kit barcode generated.");
     });
   }
 }

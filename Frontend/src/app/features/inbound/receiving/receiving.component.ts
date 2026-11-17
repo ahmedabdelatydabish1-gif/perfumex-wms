@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InboundService, GrnLineDto, ReceivingVarianceDto } from '../services/inbound.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-receiving',
@@ -107,6 +108,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class ReceivingComponent {
+  private readonly toast = inject(ToastService);
   readonly scannedLines = signal<Array<{ sku: string; qty: number; batch?: string; expiry?: string; serial?: string }>>([]);
   readonly variances = signal<ReceivingVarianceDto[]>([]);
 
@@ -141,7 +143,7 @@ export class ReceivingComponent {
   }
 
   postGrn(): void {
-    alert('Goods Receipt Note (GRN) posted. Stock routed to Under Inspection status and QC tasks generated.');
+    this.toast.show('Goods Receipt Note (GRN) posted. Stock routed to Under Inspection status and QC tasks generated.');
     this.scannedLines.set([]);
   }
 }

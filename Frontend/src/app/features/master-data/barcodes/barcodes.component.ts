@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi } from '../master-data.api';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-barcodes',
@@ -201,6 +202,7 @@ import { MasterDataApi } from '../master-data.api';
   `
 })
 export class BarcodesComponent {
+  private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
 
@@ -245,7 +247,7 @@ export class BarcodesComponent {
     if (!val) return;
     this.api.resolveBarcode(val).subscribe({
       next: r => this.scanResult.set(r),
-      error: () => alert(`Barcode '${val}' not found or invalid format.`)
+      error: () => this.toast.show(`Barcode '${val}' not found or invalid format.`)
     });
   }
 
@@ -262,7 +264,7 @@ export class BarcodesComponent {
         this.showRegisterModal.set(false);
         this.load();
       },
-      error: err => alert(err.error?.error || 'Registration failed')
+      error: err => this.toast.show(err.error?.error || 'Registration failed')
     });
   }
 
@@ -273,7 +275,7 @@ export class BarcodesComponent {
       entityId: b.linkedEntityId,
       copies: 1,
       barcodeValue: b.value
-    }).subscribe(() => alert(`Print job dispatched for barcode ${b.value}`));
+    }).subscribe(() => this.toast.show(`Print job dispatched for barcode ${b.value}`));
   }
 
   refreshPreview() {
@@ -285,7 +287,7 @@ export class BarcodesComponent {
       batch: 'B-2026-X01',
       barcodeValue: '3348901428514',
       format: this.labelFormat()
-    }).subscribe(() => alert('Label preview refreshed.'));
+    }).subscribe(() => this.toast.show('Label preview refreshed.'));
   }
 
   printLabel() {
@@ -295,12 +297,12 @@ export class BarcodesComponent {
       entityId: '00000000-0000-0000-0000-000000000000',
       copies: 1,
       barcodeValue: '3348901428514'
-    }).subscribe(() => alert('Label sent to thermal printer.'));
+    }).subscribe(() => this.toast.show('Label sent to thermal printer.'));
   }
 
   openPrintHistory() {
     this.api.getBarcodePrintHistory().subscribe(history => {
-      alert(`Print History contains ${history.length} recent print/reprint jobs.`);
+      this.toast.show(`Print History contains ${history.length} recent print/reprint jobs.`);
     });
   }
 }

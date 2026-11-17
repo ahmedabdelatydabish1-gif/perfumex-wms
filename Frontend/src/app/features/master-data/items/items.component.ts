@@ -9,6 +9,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi, ItemDto, ItemStatusHistoryDto } from '../master-data.api';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.component';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-items',
@@ -580,6 +581,7 @@ import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.compo
   `
 })
 export class ItemsComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
 
@@ -820,6 +822,6 @@ export class ItemsComponent implements OnInit {
   }
 
   triggerImport() {
-    alert('Import functionality: Select CSV or Excel catalog file according to PERFUMEX standard schema.');
+    this.toast.show('Import functionality: Select CSV or Excel catalog file according to PERFUMEX standard schema.');
   }
 }

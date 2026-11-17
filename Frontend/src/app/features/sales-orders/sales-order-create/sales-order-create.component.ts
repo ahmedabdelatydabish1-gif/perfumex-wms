@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { CreateSalesOrderLineRequest, CreateSalesOrderRequest, SalesOrderService } from '../services/sales-order.service';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 interface ItemLineRow {
   itemId: string;
@@ -185,6 +186,7 @@ interface ItemLineRow {
   `
 })
 export class SalesOrderCreateComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly soService = inject(SalesOrderService);
   private readonly router = inject(Router);
 
@@ -243,7 +245,7 @@ export class SalesOrderCreateComponent implements OnInit {
 
   saveQuickCustomer(): void {
     if (!this.quickCustCode || !this.quickCustName) {
-      alert('Please enter customer code and name.');
+      this.toast.show('Please enter customer code and name.');
       return;
     }
     const newId = '00000000-0000-0000-0000-' + Math.floor(Math.random() * 1000000000000).toString().padStart(12, '0');
@@ -287,11 +289,11 @@ export class SalesOrderCreateComponent implements OnInit {
 
   submitOrder(): void {
     if (!this.customerId) {
-      alert('Please select a customer.');
+      this.toast.show('Please select a customer.');
       return;
     }
     if (this.lines().length === 0) {
-      alert('Please add at least one line item.');
+      this.toast.show('Please add at least one line item.');
       return;
     }
 
@@ -316,11 +318,11 @@ export class SalesOrderCreateComponent implements OnInit {
 
     this.soService.createOrder(payload).subscribe({
       next: (res) => {
-        alert(`Sales Order ${res.orderNumber} created successfully!`);
+        this.toast.show(`Sales Order ${res.orderNumber} created successfully!`);
         this.router.navigate(['/sales-orders']);
       },
       error: (err) => {
-        alert('Error creating sales order: ' + (err.error?.detail || err.message));
+        this.toast.show('Error creating sales order: ' + (err.error?.detail || err.message));
       },
     });
   }

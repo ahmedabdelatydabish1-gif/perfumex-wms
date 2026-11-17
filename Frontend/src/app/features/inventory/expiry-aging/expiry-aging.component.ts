@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, ExpiryDashboard } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-expiry-aging',
@@ -69,6 +70,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class ExpiryAgingComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly inventory = inject(InventoryService);
   readonly dashboard = signal<ExpiryDashboard | null>(null);
 
@@ -85,13 +87,13 @@ export class ExpiryAgingComponent implements OnInit {
   triggerDailyCheck(): void {
     this.inventory.runDailyExpiryCheck().subscribe({
       next: (res) => {
-        alert(`Daily expiry check complete. ${res.expiredBatchesProcessed} batches marked as Expired.`);
+        this.toast.show(`Daily expiry check complete. ${res.expiredBatchesProcessed} batches marked as Expired.`);
         this.loadDashboard();
       }
     });
   }
 
   blockBatch(batchId: string): void {
-    alert(`Batch ${batchId} blocked from sales orders.`);
+    this.toast.show(`Batch ${batchId} blocked from sales orders.`);
   }
 }

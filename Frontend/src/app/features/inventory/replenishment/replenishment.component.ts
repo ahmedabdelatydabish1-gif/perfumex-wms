@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, ReplenishmentRuleItem, ReplenishmentTaskItem } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-replenishment',
@@ -90,6 +91,7 @@ import { ActiveContextService } from '../../../core/context/active-context.servi
   `
 })
 export class ReplenishmentComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly inventory = inject(InventoryService);
   private readonly activeContext = inject(ActiveContextService);
   readonly tasks = signal<ReplenishmentTaskItem[]>([]);
@@ -112,12 +114,12 @@ export class ReplenishmentComponent implements OnInit {
   runEvaluation(): void {
     const warehouseId = this.activeContext.context().warehouseId;
     if (!warehouseId) {
-      alert('Choose a warehouse in the header first.');
+      this.toast.show('Choose a warehouse in the header first.');
       return;
     }
     this.inventory.evaluateReplenishment(warehouseId).subscribe({
       next: (newTasks) => {
-        alert(`Evaluation generated ${newTasks.length} replenishment tasks.`);
+        this.toast.show(`Evaluation generated ${newTasks.length} replenishment tasks.`);
         this.loadTasks();
       }
     });
@@ -139,7 +141,7 @@ export class ReplenishmentComponent implements OnInit {
       actualQuantity: t.requestedQuantity
     }).subscribe({
       next: () => {
-        alert('Task completed and stock movement posted.');
+        this.toast.show('Task completed and stock movement posted.');
         this.activeTask.set(null);
         this.loadTasks();
       }

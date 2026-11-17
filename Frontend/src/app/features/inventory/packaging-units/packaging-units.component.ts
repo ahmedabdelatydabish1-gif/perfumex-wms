@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, PackagingUnitItem } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-packaging-units',
@@ -76,6 +77,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class PackagingUnitsComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly inventory = inject(InventoryService);
   readonly units = signal<PackagingUnitItem[]>([]);
 
@@ -95,11 +97,11 @@ export class PackagingUnitsComponent implements OnInit {
   }
 
   addCarton(): void {
-    alert(`Carton ${this.cartonBarcode} added to pallet ${this.palletBarcode}.`);
+    this.toast.show(`Carton ${this.cartonBarcode} added to pallet ${this.palletBarcode}.`);
   }
 
   movePallet(): void {
-    alert(`Pallet ${this.movePalletBarcode} relocated to ${this.targetLocationBarcode}.`);
+    this.toast.show(`Pallet ${this.movePalletBarcode} relocated to ${this.targetLocationBarcode}.`);
   }
 
   openCarton(barcode: string): void {

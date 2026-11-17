@@ -389,3 +389,28 @@ button:not(.mat-mdc-button-base) {
     align-items: stretch;
   }
 }
+
+/* ==========================================================================
+   Shared table rhythm: plain <table> markup on any page reads the same way.
+   Utility classes on a page still win where they set their own look.
+   ========================================================================== */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+  background: #f8fafc;
+  letter-spacing: 0.01em;
+}
+
+tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+tbody tr:hover {
+  background-color: #f8fafc;
+}

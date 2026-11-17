@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { QualityService, AuthenticityReviewDto } from '../services/quality.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-authenticity',
@@ -72,6 +73,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class AuthenticityComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly quality = inject(QualityService);
   readonly reviews = signal<AuthenticityReviewDto[]>([]);
 
@@ -88,7 +90,7 @@ export class AuthenticityComponent implements OnInit {
       decisionReason: 'Atomizer engraving does not match brand specification. Stock automatically quarantined.'
     }).subscribe({
       next: () => {
-        alert('Item marked Suspicious and automatically quarantined. Stock issuance blocked.');
+        this.toast.show('Item marked Suspicious and automatically quarantined. Stock issuance blocked.');
         this.ngOnInit();
       }
     });

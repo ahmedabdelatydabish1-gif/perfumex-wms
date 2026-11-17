@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InboundService, SupplierReturnDto } from '../services/inbound.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-supplier-returns',
@@ -57,6 +58,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class SupplierReturnsComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly inbound = inject(InboundService);
   readonly returns = signal<SupplierReturnDto[]>([]);
 
@@ -67,7 +69,7 @@ export class SupplierReturnsComponent implements OnInit {
   }
 
   createReturnPrompt(): void {
-    alert('Select original GRN and items to request return to vendor.');
+    this.toast.show('Select original GRN and items to request return to vendor.');
   }
 
   approve(id: string): void {
@@ -78,7 +80,7 @@ export class SupplierReturnsComponent implements OnInit {
 
   confirmDispatch(id: string): void {
     this.inbound.confirmDispatchSupplierReturn(id).subscribe({
-      next: () => alert('Stock deducted and return dispatched.')
+      next: () => this.toast.show('Stock deducted and return dispatched.')
     });
   }
 }

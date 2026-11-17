@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { QualityService, NonConformanceReportDto } from '../services/quality.service';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-ncrs',
@@ -58,6 +59,7 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class NcrsComponent implements OnInit {
+  private readonly toast = inject(ToastService);
   private readonly quality = inject(QualityService);
   readonly ncrs = signal<NonConformanceReportDto[]>([]);
 
@@ -68,13 +70,13 @@ export class NcrsComponent implements OnInit {
   }
 
   openCreateModal(): void {
-    alert('Create NCR: Enter title, severity, and root cause analysis.');
+    this.toast.show('Create NCR: Enter title, severity, and root cause analysis.');
   }
 
   closeNcr(id: string): void {
     this.quality.closeNcr({ ncrId: id, closureEvidence: 'Replacement stock delivered and approved by QC.' }).subscribe({
       next: () => {
-        alert('NCR closed with verification evidence.');
+        this.toast.show('NCR closed with verification evidence.');
         this.ngOnInit();
       }
     });

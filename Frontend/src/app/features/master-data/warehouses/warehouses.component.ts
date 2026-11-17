@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-warehouses',
@@ -115,6 +116,7 @@ import { environment } from '../../../../environments/environment';
   `
 })
 export class WarehousesComponent {
+  private readonly toast = inject(ToastService);
   private http = inject(HttpClient);
   private fb = inject(FormBuilder);
   private base = `${environment.apiBaseUrl}/warehouses`;
@@ -150,7 +152,7 @@ export class WarehousesComponent {
         this.showModal.set(false);
         this.load();
       },
-      error: err => alert(err.error?.error || 'Failed to create warehouse')
+      error: err => this.toast.show(err.error?.error || 'Failed to create warehouse')
     });
   }
 }
