@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
 @use './styles/tokens';
+@use './styles/forms';
 
 html {
   @include mat.theme((
