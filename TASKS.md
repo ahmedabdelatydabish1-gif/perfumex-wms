@@ -107,28 +107,28 @@
 
 ### 1.2 Shared Angular Controls
 
-- [x] **P1-16** [FE] Form field wrapper: label, required marker (*), hint, inline error, loading state, read-only style, RTL-aware layout.
-- [x] **P1-17** [FE] **Dropdown Select** for small static sets (options from API, localized).
-- [x] **P1-18** [FE] **Searchable Select** (server-side): debounce, min chars, infinite scroll/virtual scroll, "no results" message, loading indicator, shows code + name + secondary text, disabled/hidden inactive items.
-- [x] **P1-19** [FE] Searchable Select: hydrate preselected values by `ids`, clear button, keyboard (arrows/Enter/Esc), ARIA labels, scanner-friendly (accepts barcode as search).
-- [x] **P1-20** [FE] **Dependent Dropdown** mechanism: parent→child binding, auto-reload child on parent change, clear invalid selection, disable child until parent chosen, lazy loading only.
-- [x] **P1-21** [FE] **Multi-Select** with Chips/Tags: remove individual chips, select-all (where relevant), max selections, server-side search.
-- [x] **P1-22** [FE] **Autocomplete** (suggest while typing, configurable min length, supports code/name/barcode/reference, AR/EN).
-- [x] **P1-23** [FE] **Date Picker**, **Date Range Picker**, **Time Picker** (localized, min/max validation, presets such as Today / Last 7 days / This month).
-- [x] **P1-24** [FE] **Number Input** and **Decimal Input** (precision, min/max, step, thousand separators, UOM suffix, locale digits).
-- [ ] **P1-25** [FE] **Toggle Switch**, **Checkbox/Checkbox Group**, **Radio Group** components.
-- [ ] **P1-26** [FE] **File Upload** and **Image Upload** (drag & drop, type/size validation, preview, progress, replace/remove).
-- [ ] **P1-27** [FE] **Text Area** with character counter and auto-resize.
-- [ ] **P1-28** [FE] **Read-Only Field** (system-computed values shown distinctly, never editable).
-- [ ] **P1-29** [FE] **Barcode Scanner Input** (keyboard-wedge detection: rapid keystrokes + Enter/Tab suffix, configurable prefix/suffix, auto-focus, success/error beep + visual feedback).
-- [ ] **P1-30** [FE] Camera-based scanning fallback (BarcodeDetector API / ZXing) for tablets/phones.
-- [ ] **P1-31** [FE] **Quick Add** dialog framework: "Add new …" inside any select, permission-aware, duplicate pre-check, saves, returns record and auto-selects it, returns to the original form without losing state.
-- [ ] **P1-32** [FE] **Default Values** service: applies `/me/defaults` and document-based defaults; fields stay editable only if permission and business rules allow.
-- [ ] **P1-33** [FE] **Conditional Fields** engine (declarative rules, e.g., `trackingMethod == 'Batch' → show batchNumber`), hides and clears irrelevant fields and removes their validators.
-- [ ] **P1-34** [FE] **Wizard/Stepper** component: per-step validation, step progress, Review & Save step with missing-field/error summary, jump back to a step from an error.
-- [ ] **P1-35** [FE] **Draft** support: autosave to Drafts API, "Resume draft" list, discard draft, conflict handling.
-- [ ] **P1-36** [FE] Validation service: field-level + form-level error summary, server error mapping to fields, localized messages with fix hints.
-- [ ] **P1-37** [FE] **Keyboard navigation**: logical Tab order, Enter does NOT submit while choosing from a list, Esc closes dropdowns/dialogs, arrow-key navigation, shortcuts (Ctrl+S save, Ctrl+N new, Ctrl+K search) + shortcuts help overlay.
+- [ ] **P1-16** [FE] Form field wrapper: label, required marker (*), hint, inline error, loading state, read-only style, RTL-aware layout.
+- [ ] **P1-17** [FE] **Dropdown Select** for small static sets (options from API, localized).
+- [ ] **P1-18** [FE] **Searchable Select** (server-side): debounce, min chars, infinite scroll/virtual scroll, "no results" message, loading indicator, shows code + name + secondary text, disabled/hidden inactive items.
+- [ ] **P1-19** [FE] Searchable Select: hydrate preselected values by `ids`, clear button, keyboard (arrows/Enter/Esc), ARIA labels, scanner-friendly (accepts barcode as search).
+- [ ] **P1-20** [FE] **Dependent Dropdown** mechanism: parent→child binding, auto-reload child on parent change, clear invalid selection, disable child until parent chosen, lazy loading only.
+- [ ] **P1-21** [FE] **Multi-Select** with Chips/Tags: remove individual chips, select-all (where relevant), max selections, server-side search.
+- [ ] **P1-22** [FE] **Autocomplete** (suggest while typing, configurable min length, supports code/name/barcode/reference, AR/EN).
+- [ ] **P1-23** [FE] **Date Picker**, **Date Range Picker**, **Time Picker** (localized, min/max validation, presets such as Today / Last 7 days / This month).
+- [ ] **P1-24** [FE] **Number Input** and **Decimal Input** (precision, min/max, step, thousand separators, UOM suffix, locale digits).
+- [x] **P1-25** [FE] **Toggle Switch**, **Checkbox/Checkbox Group**, **Radio Group** components.
+- [x] **P1-26** [FE] **File Upload** and **Image Upload** (drag & drop, type/size validation, preview, progress, replace/remove).
+- [x] **P1-27** [FE] **Text Area** with character counter and auto-resize.
+- [x] **P1-28** [FE] **Read-Only Field** (system-computed values shown distinctly, never editable).
+- [x] **P1-29** [FE] **Barcode Scanner Input** (keyboard-wedge detection: rapid keystrokes + Enter/Tab suffix, configurable prefix/suffix, auto-focus, success/error beep + visual feedback).
+- [x] **P1-30** [FE] Camera-based scanning fallback (BarcodeDetector API / ZXing) for tablets/phones.
+- [x] **P1-31** [FE] **Quick Add** dialog framework: "Add new …" inside any select, permission-aware, duplicate pre-check, saves, returns record and auto-selects it, returns to the original form without losing state.
+- [x] **P1-32** [FE] **Default Values** service: applies `/me/defaults` and document-based defaults; fields stay editable only if permission and business rules allow.
+- [x] **P1-33** [FE] **Conditional Fields** engine (declarative rules, e.g., `trackingMethod == 'Batch' → show batchNumber`), hides and clears irrelevant fields and removes their validators.
+- [x] **P1-34** [FE] **Wizard/Stepper** component: per-step validation, step progress, Review & Save step with missing-field/error summary, jump back to a step from an error.
+- [x] **P1-35** [FE] **Draft** support: autosave to Drafts API, "Resume draft" list, discard draft, conflict handling.
+- [x] **P1-36** [FE] Validation service: field-level + form-level error summary, server error mapping to fields, localized messages with fix hints.
+- [x] **P1-37** [FE] **Keyboard navigation**: logical Tab order, Enter does NOT submit while choosing from a list, Esc closes dropdowns/dialogs, arrow-key navigation, shortcuts (Ctrl+S save, Ctrl+N new, Ctrl+K search) + shortcuts help overlay.
 - [ ] **P1-38** [FE] Confirmation dialog for sensitive actions (cancel, reverse, delete, approve, write-off) with reason input when required.
 - [ ] **P1-39** [FE] Success/error toasts, loading skeletons, empty states, and unsaved-changes guard.
 - [ ] **P1-40** [FE] Responsive layout for forms: tablet-friendly touch targets, collapsible sections, sticky action bar.
