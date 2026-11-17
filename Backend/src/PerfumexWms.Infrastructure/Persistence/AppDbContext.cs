@@ -4,6 +4,7 @@ using PerfumexWms.Application.Abstractions;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Domain.Common;
 using PerfumexWms.Domain.Companies;
+using PerfumexWms.Domain.Identity;
 using PerfumexWms.Infrastructure.Persistence.Idempotency;
 
 namespace PerfumexWms.Infrastructure.Persistence;
@@ -15,6 +16,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<Company> Companies => Set<Company>();
 
     public DbSet<Branch> Branches => Set<Branch>();
+
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<Role> Roles => Set<Role>();
+
+    public DbSet<Permission> Permissions => Set<Permission>();
+
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
