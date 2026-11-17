@@ -116,27 +116,27 @@
 - [x] **P1-22** [FE] **Autocomplete** (suggest while typing, configurable min length, supports code/name/barcode/reference, AR/EN).
 - [x] **P1-23** [FE] **Date Picker**, **Date Range Picker**, **Time Picker** (localized, min/max validation, presets such as Today / Last 7 days / This month).
 - [x] **P1-24** [FE] **Number Input** and **Decimal Input** (precision, min/max, step, thousand separators, UOM suffix, locale digits).
-- [ ] **P1-25** [FE] **Toggle Switch**, **Checkbox/Checkbox Group**, **Radio Group** components.
-- [ ] **P1-26** [FE] **File Upload** and **Image Upload** (drag & drop, type/size validation, preview, progress, replace/remove).
-- [ ] **P1-27** [FE] **Text Area** with character counter and auto-resize.
-- [ ] **P1-28** [FE] **Read-Only Field** (system-computed values shown distinctly, never editable).
-- [ ] **P1-29** [FE] **Barcode Scanner Input** (keyboard-wedge detection: rapid keystrokes + Enter/Tab suffix, configurable prefix/suffix, auto-focus, success/error beep + visual feedback).
-- [ ] **P1-30** [FE] Camera-based scanning fallback (BarcodeDetector API / ZXing) for tablets/phones.
-- [ ] **P1-31** [FE] **Quick Add** dialog framework: "Add new …" inside any select, permission-aware, duplicate pre-check, saves, returns record and auto-selects it, returns to the original form without losing state.
-- [ ] **P1-32** [FE] **Default Values** service: applies `/me/defaults` and document-based defaults; fields stay editable only if permission and business rules allow.
-- [ ] **P1-33** [FE] **Conditional Fields** engine (declarative rules, e.g., `trackingMethod == 'Batch' → show batchNumber`), hides and clears irrelevant fields and removes their validators.
-- [ ] **P1-34** [FE] **Wizard/Stepper** component: per-step validation, step progress, Review & Save step with missing-field/error summary, jump back to a step from an error.
-- [ ] **P1-35** [FE] **Draft** support: autosave to Drafts API, "Resume draft" list, discard draft, conflict handling.
-- [ ] **P1-36** [FE] Validation service: field-level + form-level error summary, server error mapping to fields, localized messages with fix hints.
-- [ ] **P1-37** [FE] **Keyboard navigation**: logical Tab order, Enter does NOT submit while choosing from a list, Esc closes dropdowns/dialogs, arrow-key navigation, shortcuts (Ctrl+S save, Ctrl+N new, Ctrl+K search) + shortcuts help overlay.
-- [ ] **P1-38** [FE] Confirmation dialog for sensitive actions (cancel, reverse, delete, approve, write-off) with reason input when required.
-- [ ] **P1-39** [FE] Success/error toasts, loading skeletons, empty states, and unsaved-changes guard.
-- [ ] **P1-40** [FE] Responsive layout for forms: tablet-friendly touch targets, collapsible sections, sticky action bar.
-- [ ] **P1-41** [FE] **Template Picker** component (apply Input Template to a form, then edit per record; save current form as template).
-- [ ] **P1-42** [FE] Reusable **Data Grid** (server-side paging/sort/filter, column chooser, row actions, export, saved filters hook).
-- [ ] **P1-43** [FE] Living style guide / demo page showing every control in AR and EN.
-- [ ] **P1-44** [TEST] Component tests for every control; E2E test: searchable select over 10,000 records stays responsive and only requests pages on demand.
-- [ ] **P1-45** [TEST] Architecture/lint check in CI that fails on hardcoded reference option arrays in FE feature code and on raw text inputs for lookup-backed fields.
+- [x] **P1-25** [FE] **Toggle Switch**, **Checkbox/Checkbox Group**, **Radio Group** components.
+- [x] **P1-26** [FE] **File Upload** and **Image Upload** (drag & drop, type/size validation, preview, progress, replace/remove).
+- [x] **P1-27** [FE] **Text Area** with character counter and auto-resize.
+- [x] **P1-28** [FE] **Read-Only Field** (system-computed values shown distinctly, never editable).
+- [x] **P1-29** [FE] **Barcode Scanner Input** (keyboard-wedge detection: rapid keystrokes + Enter/Tab suffix, configurable prefix/suffix, auto-focus, success/error beep + visual feedback).
+- [x] **P1-30** [FE] Camera-based scanning fallback (BarcodeDetector API / ZXing) for tablets/phones.
+- [x] **P1-31** [FE] **Quick Add** dialog framework: "Add new …" inside any select, permission-aware, duplicate pre-check, saves, returns record and auto-selects it, returns to the original form without losing state.
+- [x] **P1-32** [FE] **Default Values** service: applies `/me/defaults` and document-based defaults; fields stay editable only if permission and business rules allow.
+- [x] **P1-33** [FE] **Conditional Fields** engine (declarative rules, e.g., `trackingMethod == 'Batch' → show batchNumber`), hides and clears irrelevant fields and removes their validators.
+- [x] **P1-34** [FE] **Wizard/Stepper** component: per-step validation, step progress, Review & Save step with missing-field/error summary, jump back to a step from an error.
+- [x] **P1-35** [FE] **Draft** support: autosave to Drafts API, "Resume draft" list, discard draft, conflict handling.
+- [x] **P1-36** [FE] Validation service: field-level + form-level error summary, server error mapping to fields, localized messages with fix hints.
+- [x] **P1-37** [FE] **Keyboard navigation**: logical Tab order, Enter does NOT submit while choosing from a list, Esc closes dropdowns/dialogs, arrow-key navigation, shortcuts (Ctrl+S save, Ctrl+N new, Ctrl+K search) + shortcuts help overlay.
+- [x] **P1-38** [FE] Confirmation dialog for sensitive actions (cancel, reverse, delete, approve, write-off) with reason input when required.
+- [x] **P1-39** [FE] Success/error toasts, loading skeletons, empty states, and unsaved-changes guard.
+- [x] **P1-40** [FE] Responsive layout for forms: tablet-friendly touch targets, collapsible sections, sticky action bar.
+- [x] **P1-41** [FE] **Template Picker** component (apply Input Template to a form, then edit per record; save current form as template).
+- [x] **P1-42** [FE] Reusable **Data Grid** (server-side paging/sort/filter, column chooser, row actions, export, saved filters hook).
+- [x] **P1-43** [FE] Living style guide / demo page showing every control in AR and EN.
+- [x] **P1-44** [TEST] Component tests for every control; E2E test: searchable select over 10,000 records stays responsive and only requests pages on demand.
+- [x] **P1-45** [TEST] Architecture/lint check in CI that fails on hardcoded reference option arrays in FE feature code and on raw text inputs for lookup-backed fields.
 
 ---
 
