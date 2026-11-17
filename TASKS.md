@@ -67,7 +67,7 @@
 - [x] **P2-06** [DB] `Users`, `Roles`, `Permissions`, `RolePermissions`, `UserRoles`.
 - [x] **P6-01** [DB] `Warehouses` (Code, Name, Address, Type, Manager, Branch, Company, Capacity, Status).
 - [x] **P2-07** [DB] `UserCompanies`, `UserBranches`, `UserWarehouses`, `UserDefaults` (default company/branch/warehouse/language).
-- [x] **P2-08** [BE] Password hashing (Argon2/PBKDF2), password policy, lockout, change/reset password.
+- [ ] **P2-08** [BE] Password hashing (Argon2/PBKDF2), password policy, lockout, change/reset password.
 - [ ] **P2-09** [BE] JWT access tokens + refresh tokens with rotation and revocation.
 - [ ] **P2-10** [BE] MFA (TOTP) enrollment, verification, recovery codes.
 - [ ] **P2-11** [BE] Permission catalog on operation level: View, Create, Edit, Submit, Approve, Reject, Execute, Cancel, Reverse, Export — per module/document.
