@@ -15,6 +15,7 @@ public sealed class CountryConfiguration : IEntityTypeConfiguration<Country>
         builder.Property(country => country.NameAr).HasMaxLength(200);
         builder.Property(country => country.IsActive).HasDefaultValue(true);
         builder.HasIndex(country => country.Code).IsUnique();
+        builder.HasAlternateKey(country => country.Code);
     }
 }
 

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PerfumexWms.Domain.MasterData;
+using PerfumexWms.Domain.Reference;
 
 namespace PerfumexWms.Infrastructure.Persistence.Configurations;
 
@@ -53,6 +54,12 @@ public sealed class BrandConfiguration : IEntityTypeConfiguration<Brand>
         builder.Property(b => b.IsActive).HasDefaultValue(true);
 
         builder.HasIndex(b => b.Code).IsUnique();
+
+        builder.HasOne(b => b.Country)
+            .WithMany()
+            .HasForeignKey(b => b.CountryCode)
+            .HasPrincipalKey(country => country.Code)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasOne(b => b.Manufacturer)
             .WithMany()
@@ -429,6 +436,7 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.HasOne(c => c.Country)
             .WithMany()
             .HasForeignKey(c => c.CountryCode)
+            .HasPrincipalKey(country => country.Code)
             .OnDelete(DeleteBehavior.SetNull);
     }
 }
@@ -458,6 +466,7 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
         builder.HasOne(s => s.Country)
             .WithMany()
             .HasForeignKey(s => s.CountryCode)
+            .HasPrincipalKey(country => country.Code)
             .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasMany(s => s.Contacts)
