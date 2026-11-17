@@ -1,3 +1,4 @@
+using PerfumexWms.Domain.MasterData;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.Abstractions;
@@ -28,6 +29,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<Uom> Uoms => Set<Uom>();
     public DbSet<ProductType> ProductTypes => Set<ProductType>();
     public DbSet<TrackingMethod> TrackingMethods => Set<TrackingMethod>();
+    public DbSet<ItemCategory> ItemCategories => Set<ItemCategory>();
+    public DbSet<Brand> Brands => Set<Brand>();
+    public DbSet<BrandSupplier> BrandSuppliers => Set<BrandSupplier>();
+    public DbSet<BrandDocument> BrandDocuments => Set<BrandDocument>();
+    public DbSet<ItemUomConversion> ItemUomConversions => Set<ItemUomConversion>();
+    public DbSet<PackagingDefinition> PackagingDefinitions => Set<PackagingDefinition>();
+
 
     /// <summary>
     /// Set only while CompaniesController saves a new company. A new company's id is not in the caller's

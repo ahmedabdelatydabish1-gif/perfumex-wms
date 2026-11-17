@@ -34,6 +34,30 @@ export interface QuickAddConfig {
 }
 
 /** Quick add for a warehouse: code and name typed, branch from the defaults, type General. */
+export const CATEGORY_QUICK_ADD: QuickAddConfig = {
+  lookup: "categories",
+  resource: "categories",
+  permission: "Category.Create",
+  entityKey: "entity.category",
+  fields: [
+    { key: "code", labelKey: "form.code", required: true },
+    { key: "name", labelKey: "form.name", required: true },
+    { key: "nameAr", labelKey: "form.nameAr", required: false },
+  ],
+};
+
+export const BRAND_QUICK_ADD: QuickAddConfig = {
+  lookup: "brands",
+  resource: "brands",
+  permission: "Brand.Create",
+  entityKey: "entity.brand",
+  fields: [
+    { key: "code", labelKey: "form.code", required: true },
+    { key: "name", labelKey: "form.name", required: true },
+    { key: "nameAr", labelKey: "form.nameAr", required: false },
+  ],
+};
+
 export const MANUFACTURER_QUICK_ADD: QuickAddConfig = {
   lookup: 'manufacturers',
   resource: 'manufacturers',

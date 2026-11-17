@@ -4,7 +4,22 @@ export const MASTER_DATA_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'manufacturers',
+    redirectTo: 'categories',
+  },
+  {
+    path: 'categories',
+    loadComponent: () => import('./categories/categories.component').then((m) => m.CategoriesComponent),
+    title: 'Categories | Perfumex WMS',
+  },
+  {
+    path: 'brands',
+    loadComponent: () => import('./brands/brands.component').then((m) => m.BrandsComponent),
+    title: 'Brands | Perfumex WMS',
+  },
+  {
+    path: 'brands/:id',
+    loadComponent: () => import('./brands/brand-detail.component').then((m) => m.BrandDetailComponent),
+    title: 'Brand Details | Perfumex WMS',
   },
   {
     path: 'manufacturers',
@@ -15,5 +30,10 @@ export const MASTER_DATA_ROUTES: Routes = [
     path: 'uoms',
     loadComponent: () => import('./uoms/uoms.component').then((m) => m.UomsComponent),
     title: 'Units of Measure | Perfumex WMS',
+  },
+  {
+    path: 'packaging',
+    loadComponent: () => import('./packaging/item-packaging-tab.component').then((m) => m.ItemPackagingTabComponent),
+    title: 'UOM & Packaging | Perfumex WMS',
   },
 ];

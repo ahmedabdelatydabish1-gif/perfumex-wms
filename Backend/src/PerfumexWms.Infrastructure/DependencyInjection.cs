@@ -1,3 +1,5 @@
+using PerfumexWms.Application.MasterData;
+using PerfumexWms.Infrastructure.Services;
 using PerfumexWms.Application.Reference;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
@@ -72,6 +74,13 @@ public static class DependencyInjection
         services.AddLookupProvider<UomLookupProvider>();
         services.AddLookupProvider<ProductTypeLookupProvider>();
         services.AddLookupProvider<TrackingMethodLookupProvider>();
+        services.AddLookupProvider<CategoryLookupProvider>();
+        services.AddLookupProvider<BrandLookupProvider>();
+        services.AddScoped<IQuickCreator<QuickCreateCategoryRequest>, CategoryQuickCreator>();
+        services.AddScoped<IQuickCreator<QuickCreateBrandRequest>, BrandQuickCreator>();
+        services.AddScoped<IUomConversionService, UomConversionService>();
+        services.AddScoped<IStockMovementCheckService, StockMovementCheckService>();
+
         services.AddScoped<IQuickCreator<QuickCreateWarehouseRequest>, WarehouseQuickCreator>();
         services.AddScoped<IQuickCreator<QuickCreateManufacturerRequest>, ManufacturerQuickCreator>();
         services.AddScoped<IMyDefaultsService, MyDefaultsService>();
@@ -81,6 +90,8 @@ public static class DependencyInjection
         services.AddDatabaseSeeding();
         services.AddSeeder<PermissionCatalogSeeder>();
         services.AddSeeder<DefaultRoleSeeder>();
+        services.AddSeeder<CategorySeeder>();
+
         return services;
     }
 }

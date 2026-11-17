@@ -95,11 +95,268 @@ export interface TrackingMethodDto {
   isActive: boolean;
 }
 
+// Categories
+export interface ItemCategoryDto {
+  id: string;
+  code: string;
+  name: string;
+  nameAr?: string | null;
+  parentId?: string | null;
+  parentName?: string | null;
+  defaultStorageType?: string | null;
+  defaultTrackingMethodId?: string | null;
+  defaultTrackingMethodName?: string | null;
+  defaultUomId?: string | null;
+  defaultUomCode?: string | null;
+  description?: string | null;
+  isActive: boolean;
+  childrenCount: number;
+}
+
+export interface ItemCategoryTreeNode {
+  id: string;
+  code: string;
+  name: string;
+  nameAr?: string | null;
+  parentId?: string | null;
+  defaultStorageType?: string | null;
+  defaultTrackingMethodId?: string | null;
+  defaultUomId?: string | null;
+  isActive: boolean;
+  children: ItemCategoryTreeNode[];
+}
+
+export interface CreateItemCategoryRequest {
+  code: string;
+  name: string;
+  nameAr?: string | null;
+  parentId?: string | null;
+  defaultStorageType?: string | null;
+  defaultTrackingMethodId?: string | null;
+  defaultUomId?: string | null;
+  description?: string | null;
+}
+
+export interface UpdateItemCategoryRequest {
+  name: string;
+  nameAr?: string | null;
+  parentId?: string | null;
+  defaultStorageType?: string | null;
+  defaultTrackingMethodId?: string | null;
+  defaultUomId?: string | null;
+  description?: string | null;
+  isActive: boolean;
+}
+
+// Brands
+export interface BrandDto {
+  id: string;
+  code: string;
+  name: string;
+  nameAr?: string | null;
+  logoUrl?: string | null;
+  countryCode?: string | null;
+  manufacturerId?: string | null;
+  manufacturerName?: string | null;
+  website?: string | null;
+  classification?: string | null;
+  description?: string | null;
+  isActive: boolean;
+  suppliersCount: number;
+  documentsCount: number;
+}
+
+export interface CreateBrandRequest {
+  code: string;
+  name: string;
+  nameAr?: string | null;
+  countryCode?: string | null;
+  manufacturerId?: string | null;
+  website?: string | null;
+  classification?: string | null;
+  description?: string | null;
+}
+
+export interface UpdateBrandRequest {
+  name: string;
+  nameAr?: string | null;
+  logoUrl?: string | null;
+  countryCode?: string | null;
+  manufacturerId?: string | null;
+  website?: string | null;
+  classification?: string | null;
+  description?: string | null;
+  isActive: boolean;
+}
+
+export interface BrandSupplierDto {
+  id: string;
+  brandId: string;
+  supplierId: string;
+  supplierName: string;
+  relationshipType: string;
+  isAuthorized: boolean;
+  contractNumber?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  notes?: string | null;
+  isActive: boolean;
+}
+
+export interface AddBrandSupplierRequest {
+  supplierId: string;
+  supplierName: string;
+  relationshipType: string;
+  isAuthorized: boolean;
+  contractNumber?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  notes?: string | null;
+}
+
+export interface BrandDocumentDto {
+  id: string;
+  brandId: string;
+  documentType: string;
+  title: string;
+  documentNumber?: string | null;
+  fileUrl: string;
+  fileName: string;
+  fileSize: number;
+  issueDate?: string | null;
+  expiryDate?: string | null;
+  verificationStatus: string;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  verificationNotes?: string | null;
+  notes?: string | null;
+}
+
+export interface AddBrandDocumentRequest {
+  documentType: string;
+  title: string;
+  documentNumber?: string | null;
+  fileUrl: string;
+  fileName: string;
+  fileSize: number;
+  issueDate?: string | null;
+  expiryDate?: string | null;
+  verificationStatus?: string;
+  notes?: string | null;
+}
+
+export interface VerifyBrandDocumentRequest {
+  verificationStatus: string;
+  notes?: string | null;
+}
+
+export interface BrandHistoryDto {
+  timestamp: string;
+  user?: string | null;
+  action: string;
+  summary: string;
+}
+
+// UOM Conversions & Packaging
+export interface ItemUomConversionDto {
+  id: string;
+  itemId: string;
+  fromUomId: string;
+  fromUomCode: string;
+  fromUomName: string;
+  toUomId: string;
+  toUomCode: string;
+  toUomName: string;
+  conversionFactor: number;
+  notes?: string | null;
+  isActive: boolean;
+}
+
+export interface CreateItemUomConversionRequest {
+  fromUomId: string;
+  toUomId: string;
+  conversionFactor: number;
+  notes?: string | null;
+}
+
+export interface UpdateItemUomConversionRequest {
+  conversionFactor: number;
+  notes?: string | null;
+  isActive?: boolean;
+  approvedProcedureToken?: string | null;
+}
+
+export interface PackagingDefinitionDto {
+  id: string;
+  itemId: string;
+  uomId: string;
+  uomCode: string;
+  uomName: string;
+  level: number;
+  levelName: string;
+  barcode?: string | null;
+  barcodeType?: string | null;
+  quantityInBaseUom: number;
+  lengthCm?: number | null;
+  widthCm?: number | null;
+  heightCm?: number | null;
+  grossWeightKg?: number | null;
+  netWeightKg?: number | null;
+  maxStacking?: number | null;
+  isActive: boolean;
+}
+
+export interface CreatePackagingDefinitionRequest {
+  uomId: string;
+  level: number;
+  levelName: string;
+  quantityInBaseUom: number;
+  barcode?: string | null;
+  barcodeType?: string | null;
+  lengthCm?: number | null;
+  widthCm?: number | null;
+  heightCm?: number | null;
+  grossWeightKg?: number | null;
+  netWeightKg?: number | null;
+  maxStacking?: number | null;
+}
+
+export interface UpdatePackagingDefinitionRequest {
+  uomId: string;
+  level: number;
+  levelName: string;
+  quantityInBaseUom: number;
+  barcode?: string | null;
+  barcodeType?: string | null;
+  lengthCm?: number | null;
+  widthCm?: number | null;
+  heightCm?: number | null;
+  grossWeightKg?: number | null;
+  netWeightKg?: number | null;
+  maxStacking?: number | null;
+  isActive?: boolean;
+  approvedProcedureToken?: string | null;
+}
+
+export interface ConvertUomRequest {
+  itemId: string;
+  fromUomId: string;
+  toUomId: string;
+  quantity: number;
+}
+
+export interface ConvertUomResponse {
+  convertedQuantity: number;
+  factor: number;
+  calculationSummary: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MasterDataApi {
   private readonly http = inject(HttpClient);
   private readonly base = environment.apiBaseUrl;
 
+  // Manufacturers
   listManufacturers(params: { search?: string; page?: number; pageSize?: number } = {}): Observable<PagedResult<ManufacturerDto>> {
     let httpParams = new HttpParams();
     if (params.search) httpParams = httpParams.set('search', params.search);
@@ -124,6 +381,7 @@ export class MasterDataApi {
     return this.http.delete<void>(`${this.base}/manufacturers/${id}`);
   }
 
+  // UOMs
   listUoms(params: { category?: string; search?: string; page?: number; pageSize?: number } = {}): Observable<PagedResult<UomDto>> {
     let httpParams = new HttpParams();
     if (params.category) httpParams = httpParams.set('category', params.category);
@@ -149,6 +407,7 @@ export class MasterDataApi {
     return this.http.delete<void>(`${this.base}/uoms/${id}`);
   }
 
+  // Product Types & Tracking Methods
   listProductTypes(params: { search?: string; page?: number; pageSize?: number } = {}): Observable<PagedResult<ProductTypeDto>> {
     let httpParams = new HttpParams();
     if (params.search) httpParams = httpParams.set('search', params.search);
@@ -163,5 +422,133 @@ export class MasterDataApi {
     if (params.page) httpParams = httpParams.set('page', params.page);
     if (params.pageSize) httpParams = httpParams.set('pageSize', params.pageSize);
     return this.http.get<PagedResult<TrackingMethodDto>>(`${this.base}/tracking-methods`, { params: httpParams });
+  }
+
+  // Categories
+  listCategories(params: { search?: string; parentId?: string; page?: number; pageSize?: number } = {}): Observable<PagedResult<ItemCategoryDto>> {
+    let httpParams = new HttpParams();
+    if (params.search) httpParams = httpParams.set('search', params.search);
+    if (params.parentId) httpParams = httpParams.set('parentId', params.parentId);
+    if (params.page) httpParams = httpParams.set('page', params.page);
+    if (params.pageSize) httpParams = httpParams.set('pageSize', params.pageSize);
+    return this.http.get<PagedResult<ItemCategoryDto>>(`${this.base}/categories`, { params: httpParams });
+  }
+
+  getCategoryTree(): Observable<ItemCategoryTreeNode[]> {
+    return this.http.get<ItemCategoryTreeNode[]>(`${this.base}/categories/tree`);
+  }
+
+  getCategory(id: string): Observable<ItemCategoryDto> {
+    return this.http.get<ItemCategoryDto>(`${this.base}/categories/${id}`);
+  }
+
+  createCategory(request: CreateItemCategoryRequest): Observable<ItemCategoryDto> {
+    return this.http.post<ItemCategoryDto>(`${this.base}/categories`, request);
+  }
+
+  updateCategory(id: string, request: UpdateItemCategoryRequest): Observable<ItemCategoryDto> {
+    return this.http.put<ItemCategoryDto>(`${this.base}/categories/${id}`, request);
+  }
+
+  deleteCategory(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/categories/${id}`);
+  }
+
+  // Brands
+  listBrands(params: { search?: string; countryCode?: string; manufacturerId?: string; page?: number; pageSize?: number } = {}): Observable<PagedResult<BrandDto>> {
+    let httpParams = new HttpParams();
+    if (params.search) httpParams = httpParams.set('search', params.search);
+    if (params.countryCode) httpParams = httpParams.set('countryCode', params.countryCode);
+    if (params.manufacturerId) httpParams = httpParams.set('manufacturerId', params.manufacturerId);
+    if (params.page) httpParams = httpParams.set('page', params.page);
+    if (params.pageSize) httpParams = httpParams.set('pageSize', params.pageSize);
+    return this.http.get<PagedResult<BrandDto>>(`${this.base}/brands`, { params: httpParams });
+  }
+
+  getBrand(id: string): Observable<BrandDto> {
+    return this.http.get<BrandDto>(`${this.base}/brands/${id}`);
+  }
+
+  createBrand(request: CreateBrandRequest): Observable<BrandDto> {
+    return this.http.post<BrandDto>(`${this.base}/brands`, request);
+  }
+
+  updateBrand(id: string, request: UpdateBrandRequest): Observable<BrandDto> {
+    return this.http.put<BrandDto>(`${this.base}/brands/${id}`, request);
+  }
+
+  deactivateBrand(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/brands/${id}`);
+  }
+
+  uploadBrandLogo(id: string, file: File): Observable<{ logoUrl: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<{ logoUrl: string }>(`${this.base}/brands/${id}/logo`, formData);
+  }
+
+  listBrandSuppliers(brandId: string): Observable<BrandSupplierDto[]> {
+    return this.http.get<BrandSupplierDto[]>(`${this.base}/brands/${brandId}/suppliers`);
+  }
+
+  addBrandSupplier(brandId: string, request: AddBrandSupplierRequest): Observable<BrandSupplierDto> {
+    return this.http.post<BrandSupplierDto>(`${this.base}/brands/${brandId}/suppliers`, request);
+  }
+
+  removeBrandSupplier(brandId: string, supplierLinkId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/brands/${brandId}/suppliers/${supplierLinkId}`);
+  }
+
+  listBrandDocuments(brandId: string): Observable<BrandDocumentDto[]> {
+    return this.http.get<BrandDocumentDto[]>(`${this.base}/brands/${brandId}/documents`);
+  }
+
+  addBrandDocument(brandId: string, request: AddBrandDocumentRequest): Observable<BrandDocumentDto> {
+    return this.http.post<BrandDocumentDto>(`${this.base}/brands/${brandId}/documents`, request);
+  }
+
+  verifyBrandDocument(brandId: string, docId: string, request: VerifyBrandDocumentRequest): Observable<BrandDocumentDto> {
+    return this.http.post<BrandDocumentDto>(`${this.base}/brands/${brandId}/documents/${docId}/verify`, request);
+  }
+
+  getBrandHistory(brandId: string): Observable<BrandHistoryDto[]> {
+    return this.http.get<BrandHistoryDto[]>(`${this.base}/brands/${brandId}/history`);
+  }
+
+  // Item UOM Conversions & Packaging
+  getItemConversions(itemId: string): Observable<ItemUomConversionDto[]> {
+    return this.http.get<ItemUomConversionDto[]>(`${this.base}/items/${itemId}/uom-conversions`);
+  }
+
+  createItemConversion(itemId: string, request: CreateItemUomConversionRequest): Observable<ItemUomConversionDto> {
+    return this.http.post<ItemUomConversionDto>(`${this.base}/items/${itemId}/uom-conversions`, request);
+  }
+
+  updateItemConversion(itemId: string, id: string, request: UpdateItemUomConversionRequest): Observable<ItemUomConversionDto> {
+    return this.http.put<ItemUomConversionDto>(`${this.base}/items/${itemId}/uom-conversions/${id}`, request);
+  }
+
+  deleteItemConversion(itemId: string, id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/items/${itemId}/uom-conversions/${id}`);
+  }
+
+  getItemPackaging(itemId: string): Observable<PackagingDefinitionDto[]> {
+    return this.http.get<PackagingDefinitionDto[]>(`${this.base}/items/${itemId}/packaging`);
+  }
+
+  createItemPackaging(itemId: string, request: CreatePackagingDefinitionRequest): Observable<PackagingDefinitionDto> {
+    return this.http.post<PackagingDefinitionDto>(`${this.base}/items/${itemId}/packaging`, request);
+  }
+
+  updateItemPackaging(itemId: string, id: string, request: UpdatePackagingDefinitionRequest): Observable<PackagingDefinitionDto> {
+    return this.http.put<PackagingDefinitionDto>(`${this.base}/items/${itemId}/packaging/${id}`, request);
+  }
+
+  deleteItemPackaging(itemId: string, id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/items/${itemId}/packaging/${id}`);
+  }
+
+  convertUom(itemId: string, request: ConvertUomRequest): Observable<ConvertUomResponse> {
+    return this.http.post<ConvertUomResponse>(`${this.base}/items/${itemId}/convert-uom`, request);
   }
 }

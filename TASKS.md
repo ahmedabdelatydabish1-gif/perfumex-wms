@@ -173,26 +173,26 @@
 
 ### 3.2 Categories
 
-- [ ] **P3-05** [DB] `ItemCategories` (Code, Name AR/EN, Parent, Default Storage Type, Default Tracking, Default UOM, Status).
-- [ ] **P3-06** [BE] Categories CRUD (tree), cycle prevention, lookup provider with `parentId` (Category → Subcategory → Product Type).
-- [ ] **P3-07** [BE] Seed default tree (Finished Products, Raw Materials, Packaging, Cosmetics, Consumables + children).
-- [ ] **P3-08** [FE] Categories screen (tree view + form, Parent searchable select, Quick Add).
+- [x] **P3-05** [DB] `ItemCategories` (Code, Name AR/EN, Parent, Default Storage Type, Default Tracking, Default UOM, Status).
+- [x] **P3-06** [BE] Categories CRUD (tree), cycle prevention, lookup provider with `parentId` (Category → Subcategory → Product Type).
+- [x] **P3-07** [BE] Seed default tree (Finished Products, Raw Materials, Packaging, Cosmetics, Consumables + children).
+- [x] **P3-08** [FE] Categories screen (tree view + form, Parent searchable select, Quick Add).
 
 ### 3.3 Brands
 
-- [ ] **P3-09** [DB] `Brands` (Code, Name AR/EN, Logo, Country, Manufacturer, Website, Classification, Description, Status).
-- [ ] **P3-10** [BE] Brands CRUD, unique Brand Code validation, edit history, lookup provider.
-- [ ] **P3-11** [BE] Brand logo upload endpoint (image validation).
-- [ ] **P3-12** [BE] Link Brand ↔ Suppliers, authorized distributors, and authorization/distribution documents.
-- [ ] **P3-13** [FE] Brands list + form (Country, Manufacturer selects with Quick Add; Image Upload for logo).
-- [ ] **P3-14** [FE] Brand details tabs: Products, Suppliers, Documents, Batch Rules, Receipts/Returns history, Stock by brand.
+- [x] **P3-09** [DB] `Brands` (Code, Name AR/EN, Logo, Country, Manufacturer, Website, Classification, Description, Status).
+- [x] **P3-10** [BE] Brands CRUD, unique Brand Code validation, edit history, lookup provider.
+- [x] **P3-11** [BE] Brand logo upload endpoint (image validation).
+- [x] **P3-12** [BE] Link Brand ↔ Suppliers, authorized distributors, and authorization/distribution documents.
+- [x] **P3-13** [FE] Brands list + form (Country, Manufacturer selects with Quick Add; Image Upload for logo).
+- [x] **P3-14** [FE] Brand details tabs: Products, Suppliers, Documents, Batch Rules, Receipts/Returns history, Stock by brand.
 
 ### 3.4 UOM & Packaging
 
-- [ ] **P3-15** [DB] `ItemUOMConversions`, `PackagingDefinitions` (Level, Barcode, Dimensions, Weight).
-- [ ] **P3-16** [BE] UOM conversion service (any UOM → Base UOM), per-SKU conversion factors (no assumed defaults).
-- [ ] **P3-17** [BE] Block changing conversion factors once stock movements exist (requires approved procedure).
-- [ ] **P3-18** [FE] UOM & Packaging tab inside Item (Add Carton/Pallet rows, live preview "5 cartons = 60 units").
+- [x] **P3-15** [DB] `ItemUOMConversions`, `PackagingDefinitions` (Level, Barcode, Dimensions, Weight).
+- [x] **P3-16** [BE] UOM conversion service (any UOM → Base UOM), per-SKU conversion factors (no assumed defaults).
+- [x] **P3-17** [BE] Block changing conversion factors once stock movements exist (requires approved procedure).
+- [x] **P3-18** [FE] UOM & Packaging tab inside Item (Add Carton/Pallet rows, live preview "5 cartons = 60 units").
 
 ### 3.5 Items
 
