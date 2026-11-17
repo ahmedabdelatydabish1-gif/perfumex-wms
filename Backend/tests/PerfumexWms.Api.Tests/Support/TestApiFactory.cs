@@ -14,6 +14,8 @@ public sealed class TestApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         // The database itself is replaced below; this only satisfies the startup configuration check.
         builder.UseSetting("ConnectionStrings:Default", "Server=localhost;Database=PerfumexWms_Test;Trusted_Connection=True;TrustServerCertificate=True");
+        builder.UseSetting("Authentication:Jwt:SigningKey", "PerfumexWms_Secret_Jwt_Signing_Key_2026_Minimum_32_Chars!");
+        builder.UseSetting("Authentication:Mfa:EncryptionKey", "PerfumexWms_Secret_Mfa_Encryption_Key_2026_Minimum_32_Chars!");
         builder.ConfigureServices(services =>
         {
             var dbDescriptors = services.Where(d =>
