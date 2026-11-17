@@ -34,6 +34,7 @@ public sealed class Warehouse : BaseEntity, ICompanyScoped
     public User? Manager { get; private set; }
     public decimal? Capacity { get; private set; }
     public bool IsActive { get; private set; } = true;
+    public ICollection<UserWarehouse> UserAssignments { get; private set; } = new List<UserWarehouse>();
 
     public void UpdateDetails(string code, string name, string type, string? address, Guid? managerUserId, decimal? capacity, bool isActive)
     {

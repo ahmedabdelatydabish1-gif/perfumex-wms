@@ -50,4 +50,5 @@ public sealed class Company : BaseEntity
 
     public ICollection<Branch> Branches { get; private set; } = new List<Branch>();
     public ICollection<PerfumexWms.Domain.Warehouses.Warehouse> Warehouses { get; private set; } = new List<PerfumexWms.Domain.Warehouses.Warehouse>();
+    public ICollection<PerfumexWms.Domain.Identity.UserCompany> UserMemberships { get; private set; } = new List<PerfumexWms.Domain.Identity.UserCompany>();
 }

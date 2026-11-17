@@ -20,4 +20,8 @@ public sealed class User : BaseEntity
     public string DisplayName { get; private set; } = string.Empty;
     public bool IsActive { get; private set; } = true;
     public ICollection<UserRole> Roles { get; private set; } = new List<UserRole>();
+    public ICollection<UserCompany> Companies { get; private set; } = new List<UserCompany>();
+    public ICollection<UserBranch> Branches { get; private set; } = new List<UserBranch>();
+    public ICollection<UserWarehouse> Warehouses { get; private set; } = new List<UserWarehouse>();
+    public UserDefaults? Defaults { get; private set; }
 }

@@ -30,6 +30,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
 
+    public DbSet<UserCompany> UserCompanies => Set<UserCompany>();
+    public DbSet<UserBranch> UserBranches => Set<UserBranch>();
+    public DbSet<UserWarehouse> UserWarehouses => Set<UserWarehouse>();
+    public DbSet<UserDefaults> UserDefaults => Set<UserDefaults>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
