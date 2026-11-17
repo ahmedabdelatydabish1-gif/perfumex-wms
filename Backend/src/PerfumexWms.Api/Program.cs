@@ -57,7 +57,9 @@ builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
+        .RequireAssertion(context => !string.Equals(context.User.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal))
         .Build();
+    options.AddPolicy("MfaChallenge", policy => policy.RequireAuthenticatedUser().RequireClaim("mfa_pending", "true"));
 });
 
 builder.Services.Configure<RequestLocalizationOptions>(options =>

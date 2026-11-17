@@ -33,6 +33,27 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
         var record=new RefreshToken(user.Id,familyId??Guid.NewGuid(),hash,refreshExpiry);
         return (new TokenPair(access,raw,accessExpiry,refreshExpiry),record);
     }
+    public string CreateMfaChallenge(Guid userId)
+    {
+        ValidateOptions();
+        var now=DateTime.UtcNow;var claims=new[]{new Claim(JwtRegisteredClaimNames.Sub,userId.ToString()),new Claim("mfa_pending","true"),new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())};
+        var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
+        return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(_options.Issuer,_options.Audience,claims,now,now.AddMinutes(5),new SigningCredentials(key,SecurityAlgorithms.HmacSha256)));
+    }
+    public string CreateMfaChallenge(Guid userId)
+    {
+        ValidateOptions();
+        var now=DateTime.UtcNow;var claims=new[]{new Claim(JwtRegisteredClaimNames.Sub,userId.ToString()),new Claim("mfa_pending","true"),new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())};
+        var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
+        return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(_options.Issuer,_options.Audience,claims,now,now.AddMinutes(5),new SigningCredentials(key,SecurityAlgorithms.HmacSha256)));
+    }
+    public string CreateMfaChallenge(Guid userId)
+    {
+        ValidateOptions();
+        var now=DateTime.UtcNow;var claims=new[]{new Claim(JwtRegisteredClaimNames.Sub,userId.ToString()),new Claim("mfa_pending","true"),new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString())};
+        var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
+        return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(_options.Issuer,_options.Audience,claims,now,now.AddMinutes(5),new SigningCredentials(key,SecurityAlgorithms.HmacSha256)));
+    }
     public static string HashRefreshToken(string token)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     private void ValidateOptions()
     {

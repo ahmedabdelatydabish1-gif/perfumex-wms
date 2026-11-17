@@ -36,6 +36,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<UserDefaults> UserDefaults => Set<UserDefaults>();
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<UserMfa> UserMfas => Set<UserMfa>();
+    public DbSet<UserMfa> UserMfas => Set<UserMfa>();
+    public DbSet<UserMfa> UserMfas => Set<UserMfa>();
+    public DbSet<UserMfa> UserMfas => Set<UserMfa>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -34,6 +34,15 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.Configure<MfaOptions>(configuration.GetSection(MfaOptions.SectionName));
+        services.AddSingleton<MfaCryptography>();
+        services.AddScoped<MfaService>();
+        services.Configure<MfaOptions>(configuration.GetSection(MfaOptions.SectionName));
+        services.AddSingleton<MfaCryptography>();
+        services.AddScoped<MfaService>();
+        services.Configure<MfaOptions>(configuration.GetSection(MfaOptions.SectionName));
+        services.AddSingleton<MfaCryptography>();
+        services.AddScoped<MfaService>();
         services.AddScoped<TokenService>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));

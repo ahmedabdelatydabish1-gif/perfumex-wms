@@ -278,3 +278,8 @@ Full accounting system; full financial management; full purchasing/sales systems
 - Claims: `sub` = user GUID; `company_id`, `branch_id`, and repeatable `warehouse_id` = assigned scope GUIDs; repeatable `role` = role code; repeatable `permission` = active permission code.
 - Signing key is NOT committed here. Supply `Authentication__Jwt__SigningKey` as a secret/environment value (at least 32 UTF-8 bytes). Rotate it before production.
 - Replace the temporary issuer/audience and review the claim contract before production; issuer/audience are also configurable under `Authentication:Jwt`.
+
+
+## MFA configuration note
+
+- Set `Authentication__Mfa__EncryptionKey` through a deployment secret/environment variable with at least 32 UTF-8 bytes; do not commit it. MFA secrets are encrypted at rest, TOTP replay is rejected, and recovery codes are one-time.

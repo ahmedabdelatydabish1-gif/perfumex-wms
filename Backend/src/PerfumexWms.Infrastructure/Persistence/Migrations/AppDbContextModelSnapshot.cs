@@ -147,6 +147,14 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                 b.HasIndex("ManagerUserId");
                 b.ToTable("Warehouses", (string)null);
             });
+            modelBuilder.Entity("PerfumexWms.Domain.Identity.UserMfa", b =>
+            {
+                b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier");b.Property<Guid>("UserId").HasColumnType("uniqueidentifier");b.Property<string>("EncryptedTotpSecret").HasMaxLength(512).HasColumnType("nvarchar(512)");b.Property<bool>("IsEnabled").HasColumnType("bit");b.Property<DateTime?>("EnabledAtUtc").HasColumnType("datetime2");b.Property<long?>("LastAcceptedTotpStep").HasColumnType("bigint");b.Property<string>("RecoveryCodeHashesJson").IsRequired().HasMaxLength(2000).HasColumnType("nvarchar(2000)");b.Property<DateTime>("CreatedAt").HasColumnType("datetime2");b.Property<string>("CreatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)");b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2");b.Property<string>("UpdatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)");b.Property<bool>("IsDeleted").HasColumnType("bit");b.Property<byte[]>("RowVersion").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("rowversion");b.HasKey("Id");b.HasIndex("UserId").IsUnique().HasFilter("[IsDeleted] = 0");b.ToTable("UserMfas",(string)null);
+            });
+            modelBuilder.Entity("PerfumexWms.Domain.Identity.UserMfa", b =>
+            {
+                b.HasOne("PerfumexWms.Domain.Identity.User", "User").WithOne().HasForeignKey("PerfumexWms.Domain.Identity.UserMfa", "UserId").OnDelete(DeleteBehavior.Restrict).IsRequired();b.Navigation("User");
+            });
             modelBuilder.Entity("PerfumexWms.Domain.Identity.User", b =>
             {
                 b.Property<string>("PasswordHash").HasMaxLength(512).HasColumnType("nvarchar(512)");
