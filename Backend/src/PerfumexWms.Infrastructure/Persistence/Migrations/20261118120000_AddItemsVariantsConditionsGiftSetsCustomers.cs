@@ -13,6 +13,19 @@ public partial class AddItemsVariantsConditionsGiftSetsCustomers : Migration
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.Sql(@"
+-- Ensure Countries.Code is a candidate key for the customer foreign key.
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.key_constraints
+    WHERE [type] = 'UQ'
+      AND parent_object_id = OBJECT_ID(N'dbo.Countries')
+      AND [name] = N'AK_Countries_Code'
+)
+BEGIN
+    ALTER TABLE dbo.Countries
+        ADD CONSTRAINT AK_Countries_Code UNIQUE (Code);
+END;
+
 CREATE TABLE dbo.Items (
  Id uniqueidentifier NOT NULL PRIMARY KEY, Sku nvarchar(100) NOT NULL, NameEn nvarchar(200) NOT NULL, NameAr nvarchar(200) NULL, Description nvarchar(1000) NULL,
  CategoryId uniqueidentifier NOT NULL, BrandId uniqueidentifier NULL, ManufacturerId uniqueidentifier NULL, ProductTypeId uniqueidentifier NOT NULL, BaseUomId uniqueidentifier NOT NULL, TrackingMethodId uniqueidentifier NOT NULL,
