@@ -79,6 +79,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
     public DbSet<StockStatus> StockStatuses => Set<StockStatus>();
     public DbSet<Batch> Batches => Set<Batch>();
+    public DbSet<Serial> Serials => Set<Serial>();
+    public DbSet<StockBalance> StockBalances => Set<StockBalance>();
+    public DbSet<StockTransaction> StockTransactions => Set<StockTransaction>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<StockLedger> StockLedgers => Set<StockLedger>();
 
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<Aisle> Aisles => Set<Aisle>();

@@ -305,9 +305,9 @@
 
 - [x] **P7-01** [DB] `StockStatuses` (Available, Reserved, Under Inspection, Quarantined, Rejected, Damaged, In Transit, Blocked, Expired, Returned, Opened, Tester, Sample) with Available-flag.
 - [x] **P7-02** [DB] `Batches` (Number, Item, Brand, Supplier, Manufacturer, Supplier/Internal Batch Code, Manufacturing/Expiry/Receiving Date, QC Status, Status).
-- [ ] **P7-03** [DB] `Serials` (Number, Item, Batch, Receipt Ref, Location, Status) with unique index.
-- [ ] **P7-04** [DB] `StockBalances` (Item/Variant, Warehouse, Location, Batch, Serial, Status, Condition, UOM, Quantity) with unique grain.
-- [ ] **P7-05** [DB] `StockLedger` (append-only), `StockTransactions`, `StockMovements` (all fields: type, document ref, item, brand, variant, batch, serial, packaging unit, qty, UOM, from/to warehouse/location/status, user, timestamp, reason, approval ref).
+- [x] **P7-03** [DB] `Serials` (Number, Item, Batch, Receipt Ref, Location, Status) with unique index.
+- [x] **P7-04** [DB] `StockBalances` (Item/Variant, Warehouse, Location, Batch, Serial, Status, Condition, UOM, Quantity) with unique grain.
+- [x] **P7-05** [DB] `StockLedger` (append-only), `StockTransactions`, `StockMovements` (all fields: type, document ref, item, brand, variant, batch, serial, packaging unit, qty, UOM, from/to warehouse/location/status, user, timestamp, reason, approval ref).
 - [ ] **P7-06** [BE] **Stock Posting Service** — the only way to change stock: validates, writes ledger, updates balances in one transaction.
 - [ ] **P7-07** [BE] Idempotency in posting (same request twice never posts twice).
 - [ ] **P7-08** [BE] Concurrency control on issue (re-check available at posting, locking/RowVersion, clear message when balance changed).
