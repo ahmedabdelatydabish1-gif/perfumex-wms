@@ -10,6 +10,7 @@ namespace PerfumexWms.Api.Tests.Support;
 [ApiController]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/test-errors")]
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 public sealed class ErrorTestController : ControllerBase
 {
     [HttpGet("not-found")]
