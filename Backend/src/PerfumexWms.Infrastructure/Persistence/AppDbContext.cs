@@ -60,10 +60,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     private IReadOnlyCollection<Guid> CurrentCompanyIds => currentUser.CompanyIds;
     private IReadOnlyCollection<Guid> CurrentBranchIds => currentUser.BranchIds;
     private IReadOnlyCollection<Guid> CurrentWarehouseIds => currentUser.WarehouseIds;
-    private IReadOnlyCollection<string> CurrentCompanyBranchKeys => currentUser.CompanyBranchScopes
-        .Select(scope => $"{scope.CompanyId:D}:{scope.BranchId:D}").ToArray();
-    private IReadOnlyCollection<string> CurrentCompanyWarehouseKeys => currentUser.CompanyWarehouseScopes
-        .Select(scope => $"{scope.CompanyId:D}:{scope.WarehouseId:D}").ToArray();
     private bool IsSystemContext => currentUser.IsSystemContext;
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
@@ -132,20 +128,43 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         if (entityType == typeof(Company))
             body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(Company.Id)));
         else if (entityType == typeof(Branch))
-            body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(Branch.CompanyId), nameof(Branch.Id), nameof(CurrentCompanyBranchKeys)));
+        {
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(Branch.CompanyId)));
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentBranchIds), nameof(Branch.Id)));
+        }
         else if (entityType == typeof(Warehouse))
         {
-            body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(Warehouse.CompanyId), nameof(Warehouse.BranchId), nameof(CurrentCompanyBranchKeys)));
-            body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(Warehouse.CompanyId), nameof(Warehouse.Id), nameof(CurrentCompanyWarehouseKeys)));
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(Warehouse.CompanyId)));
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentBranchIds), nameof(Warehouse.BranchId)));
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentWarehouseIds), nameof(Warehouse.Id)));
         }
         else if (typeof(IBranchScoped).IsAssignableFrom(entityType))
-            body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(IBranchScoped.CompanyId), nameof(IBranchScoped.BranchId), nameof(CurrentCompanyBranchKeys)));
+        {
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(IBranchScoped.CompanyId)));
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentBranchIds), nameof(IBranchScoped.BranchId)));
+            if (entityType == typeof(UserBranch))
+            {
+                body = Expression.AndAlso(body, BuildScopePredicate(Expression.Property(parameter, nameof(UserBranch.Branch)), nameof(CurrentCompanyIds), nameof(Branch.CompanyId)));
+                body = Expression.AndAlso(body, BuildScopePredicate(Expression.Property(parameter, nameof(UserBranch.Branch)), nameof(CurrentBranchIds), nameof(Branch.Id)));
+            }
+        }
         else if (typeof(IWarehouseScoped).IsAssignableFrom(entityType))
-            body = Expression.AndAlso(body, BuildPairScopePredicate(parameter, nameof(IWarehouseScoped.CompanyId), nameof(IWarehouseScoped.WarehouseId), nameof(CurrentCompanyWarehouseKeys)));
+        {
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(IWarehouseScoped.CompanyId)));
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentWarehouseIds), nameof(IWarehouseScoped.WarehouseId)));
+            if (entityType == typeof(UserWarehouse))
+            {
+                body = Expression.AndAlso(body, BuildScopePredicate(Expression.Property(parameter, nameof(UserWarehouse.Warehouse)), nameof(CurrentCompanyIds), nameof(Warehouse.CompanyId)));
+                body = Expression.AndAlso(body, BuildScopePredicate(Expression.Property(parameter, nameof(UserWarehouse.Warehouse)), nameof(CurrentBranchIds), nameof(Warehouse.BranchId)));
+                body = Expression.AndAlso(body, BuildScopePredicate(Expression.Property(parameter, nameof(UserWarehouse.Warehouse)), nameof(CurrentWarehouseIds), nameof(Warehouse.Id)));
+            }
+        }
         else if (typeof(ICompanyScoped).IsAssignableFrom(entityType))
             body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(ICompanyScoped.CompanyId)));
         if (entityType == typeof(User))
             body = Expression.AndAlso(body, BuildUserCompanyPredicate(parameter));
+        if (entityType == typeof(UserCompany))
+            body = Expression.AndAlso(body, BuildScopePredicate(parameter, nameof(CurrentCompanyIds), nameof(UserCompany.CompanyId)));
         return Expression.Lambda(body, parameter);
     }
 
@@ -158,32 +177,35 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         return Expression.OrElse(Expression.Property(context, nameof(IsSystemContext)), contains);
     }
 
-    private Expression BuildPairScopePredicate(ParameterExpression entity, string companyProperty, string resourceProperty, string scopeKeysProperty)
-    {
-        var companyId = Expression.Property(entity, companyProperty);
-        var resourceId = Expression.Property(entity, resourceProperty);
-        var toString = typeof(Guid).GetMethod(nameof(Guid.ToString), Type.EmptyTypes)!;
-        var companyText = Expression.Call(companyId, toString);
-        var resourceText = Expression.Call(resourceId, toString);
-        var key = Expression.Call(typeof(string).GetMethod(nameof(string.Concat), [typeof(string), typeof(string), typeof(string)])!, companyText, Expression.Constant(":"), resourceText);
-        var scopeKeys = Expression.Property(Expression.Constant(this), scopeKeysProperty);
-        var contains = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(string)], scopeKeys, key);
-        return Expression.OrElse(Expression.Property(Expression.Constant(this), nameof(IsSystemContext)), contains);
-    }
-
     private Expression BuildUserCompanyPredicate(ParameterExpression user)
     {
-        var membership = Expression.Parameter(typeof(UserCompany), "membership");
-        var userId = Expression.Property(membership, nameof(UserCompany.UserId));
-        var outerId = Expression.Property(user, nameof(User.Id));
-        var sameUser = Expression.Equal(userId, outerId);
-        var companyId = Expression.Property(membership, nameof(UserCompany.CompanyId));
-        var ids = Expression.Property(Expression.Constant(this), nameof(CurrentCompanyIds));
-        var inScope = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], ids, companyId);
-        var predicate = Expression.Lambda(Expression.AndAlso(sameUser, inScope), membership);
-        var memberships = Expression.Property(user, nameof(User.Companies));
-        var any = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(UserCompany)], memberships, predicate);
-        return Expression.OrElse(Expression.Property(Expression.Constant(this), nameof(IsSystemContext)), any);
+        var companyMembership = Expression.Parameter(typeof(UserCompany), "companyMembership");
+        var directCompanyId = Expression.Property(companyMembership, nameof(UserCompany.CompanyId));
+        var directCompanyIds = Expression.Property(Expression.Constant(this), nameof(CurrentCompanyIds));
+        var directInScope = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], directCompanyIds, directCompanyId);
+        var companyAny = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(UserCompany)],
+            Expression.Property(user, nameof(User.Companies)), Expression.Lambda(directInScope, companyMembership));
+
+        var branchMembership = Expression.Parameter(typeof(UserBranch), "branchMembership");
+        var branchCompanyId = Expression.Property(branchMembership, nameof(UserBranch.CompanyId));
+        var branchId = Expression.Property(branchMembership, nameof(UserBranch.BranchId));
+        var branchPair = Expression.AndAlso(
+            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(Expression.Constant(this), nameof(CurrentCompanyIds)), branchCompanyId),
+            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(Expression.Constant(this), nameof(CurrentBranchIds)), branchId));
+        var branchAny = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(UserBranch)],
+            Expression.Property(user, nameof(User.Branches)), Expression.Lambda(branchPair, branchMembership));
+
+        var warehouseMembership = Expression.Parameter(typeof(UserWarehouse), "warehouseMembership");
+        var warehouseCompanyId = Expression.Property(warehouseMembership, nameof(UserWarehouse.CompanyId));
+        var warehouseId = Expression.Property(warehouseMembership, nameof(UserWarehouse.WarehouseId));
+        var warehousePair = Expression.AndAlso(
+            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(Expression.Constant(this), nameof(CurrentCompanyIds)), warehouseCompanyId),
+            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(Expression.Constant(this), nameof(CurrentWarehouseIds)), warehouseId));
+        var warehouseAny = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(UserWarehouse)],
+            Expression.Property(user, nameof(User.Warehouses)), Expression.Lambda(warehousePair, warehouseMembership));
+
+        var anyAuthorizedAssignment = Expression.OrElse(companyAny, Expression.OrElse(branchAny, warehouseAny));
+        return Expression.OrElse(Expression.Property(Expression.Constant(this), nameof(IsSystemContext)), anyAuthorizedAssignment);
     }
 
     private void EnforceScopeBoundaries()
@@ -199,9 +221,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     private async Task EnforceScopeBoundariesAsync(CancellationToken cancellationToken)
     {
         if (currentUser.IsSystemContext) return;
+        cancellationToken.ThrowIfCancellationRequested();
         foreach (var entry in ChangeTracker.Entries<BaseEntity>().Where(x => x.State is EntityState.Added or EntityState.Modified or EntityState.Deleted))
         {
             var databaseValues = entry.State == EntityState.Added ? null : await entry.GetDatabaseValuesAsync(cancellationToken);
+            if (entry.Entity is UserBranch branchAssignment
+                && !ChangeTracker.Entries<User>().Any(x => x.Entity.Id == branchAssignment.UserId && x.State != EntityState.Deleted)
+                && !await UserCompanies.IgnoreQueryFilters().AnyAsync(link => link.UserId == branchAssignment.UserId && link.CompanyId == branchAssignment.CompanyId && !link.IsDeleted, cancellationToken))
+                throw new ScopeForbiddenException();
+            if (entry.Entity is UserWarehouse warehouseAssignment
+                && !ChangeTracker.Entries<User>().Any(x => x.Entity.Id == warehouseAssignment.UserId && x.State != EntityState.Deleted)
+                && !await UserCompanies.IgnoreQueryFilters().AnyAsync(link => link.UserId == warehouseAssignment.UserId && link.CompanyId == warehouseAssignment.CompanyId && !link.IsDeleted, cancellationToken))
+                throw new ScopeForbiddenException();
             if (entry.Entity is User user)
             {
                 if (entry.State == EntityState.Added)
@@ -271,6 +302,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
             ValidateScopeProperty(entry, databaseValues, nameof(ICompanyScoped.CompanyId), currentUser.CompanyIds, isNew);
         if (entry.Entity is UserCompany userCompany && !currentUser.CompanyIds.Contains(userCompany.CompanyId))
             throw new ScopeForbiddenException();
+        if (entry.Entity is UserBranch branchAssignment
+            && !IsTrackedOrPersistedUserInCompany(branchAssignment.UserId, branchAssignment.CompanyId))
+            throw new ScopeForbiddenException();
+        if (entry.Entity is UserWarehouse warehouseAssignment
+            && !IsTrackedOrPersistedUserInCompany(warehouseAssignment.UserId, warehouseAssignment.CompanyId))
+            throw new ScopeForbiddenException();
         if (entry.Entity is IBranchScoped branchScoped)
         {
             if (!currentUser.CompanyBranchScopes.Contains((branchScoped.CompanyId, branchScoped.BranchId))) throw new ScopeForbiddenException();
@@ -292,12 +329,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
         if (entry.Entity is Warehouse warehouse)
         {
-            if (!isNew && (!currentUser.CompanyBranchScopes.Contains((warehouse.CompanyId, warehouse.BranchId))
+            if (isNew && !currentUser.CompanyBranchScopes.Contains((warehouse.CompanyId, warehouse.BranchId)))
+                throw new ScopeForbiddenException();
+            if (!isNew && (!currentUser.WarehouseIds.Contains(warehouse.Id)
                 || !currentUser.CompanyWarehouseScopes.Contains((warehouse.CompanyId, warehouse.Id)))) throw new ScopeForbiddenException();
             if (!isNew && (!Equals(databaseValues![nameof(Warehouse.CompanyId)], warehouse.CompanyId)
                 || !Equals(databaseValues[nameof(Warehouse.BranchId)], warehouse.BranchId)
                 || !Equals(databaseValues[nameof(Warehouse.Id)], warehouse.Id))) throw new ScopeForbiddenException();
         }
+    }
+
+    private bool IsTrackedOrPersistedUserInCompany(Guid userId, Guid companyId)
+    {
+        return ChangeTracker.Entries<UserCompany>().Any(entry => entry.Entity.UserId == userId
+                && entry.Entity.CompanyId == companyId && entry.State != EntityState.Deleted && !entry.Entity.IsDeleted)
+            || UserCompanies.IgnoreQueryFilters().Any(link => link.UserId == userId && link.CompanyId == companyId && !link.IsDeleted);
     }
 
     private static void ValidateStoredProperty(

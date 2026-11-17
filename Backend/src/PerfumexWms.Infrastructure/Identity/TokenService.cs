@@ -15,18 +15,27 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
     {
         ValidateOptions();
         var user=await db.Users.IgnoreQueryFilters().Include(x=>x.Roles.Where(link=>!link.IsDeleted)).ThenInclude(x=>x.Role).ThenInclude(x=>x.Permissions.Where(link=>!link.IsDeleted)).ThenInclude(x=>x.Permission)
-            .Include(x=>x.Companies.Where(link=>!link.IsDeleted)).ThenInclude(link=>link.Company)
-            .Include(x=>x.Branches.Where(link=>!link.IsDeleted)).ThenInclude(link=>link.Branch).ThenInclude(branch=>branch.Company)
-            .Include(x=>x.Warehouses.Where(link=>!link.IsDeleted)).ThenInclude(link=>link.Warehouse).ThenInclude(warehouse=>warehouse.Branch).ThenInclude(branch=>branch.Company)
             .SingleOrDefaultAsync(x=>x.Id==userId && x.IsActive,cancellationToken)
             ?? throw new InvalidOperationException("Active user was not found.");
         var now=DateTime.UtcNow;var accessExpiry=now.AddMinutes(_options.AccessTokenMinutes);var refreshExpiry=now.AddDays(_options.RefreshTokenDays);
         var claims=new List<Claim>{new(JwtRegisteredClaimNames.Sub,user.Id.ToString()),new(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString()),new(ClaimTypes.Name,user.UserName)};
         claims.AddRange(user.Roles.Where(x=>x.Role.IsActive).Select(x=>new Claim(JwtClaimNames.Role,x.Role.Code)));
         claims.AddRange(user.Roles.Where(x=>x.Role.IsActive).SelectMany(x=>x.Role.Permissions).Where(x=>x.Permission.IsActive).Select(x=>x.Permission.Code).Distinct(StringComparer.Ordinal).Select(x=>new Claim(JwtClaimNames.Permission,x)));
-        var companyAssignments = user.Companies.Where(x => !x.Company.IsDeleted).ToArray();
-        var branchAssignments = user.Branches.Where(x => !x.Branch.IsDeleted && !x.Branch.Company.IsDeleted).ToArray();
-        var warehouseAssignments = user.Warehouses.Where(x => !x.Warehouse.IsDeleted && !x.Warehouse.Branch.IsDeleted && !x.Warehouse.Company.IsDeleted).ToArray();
+        var companyAssignments = await db.UserCompanies.IgnoreQueryFilters()
+            .Where(x => x.UserId == user.Id && !x.IsDeleted)
+            .Include(x => x.Company)
+            .ToArrayAsync(cancellationToken);
+        var branchAssignments = await db.UserBranches.IgnoreQueryFilters()
+            .Where(x => x.UserId == user.Id && !x.IsDeleted)
+            .Include(x => x.Branch).ThenInclude(x => x.Company)
+            .ToArrayAsync(cancellationToken);
+        var warehouseAssignments = await db.UserWarehouses.IgnoreQueryFilters()
+            .Where(x => x.UserId == user.Id && !x.IsDeleted)
+            .Include(x => x.Warehouse).ThenInclude(x => x.Branch).ThenInclude(x => x.Company)
+            .ToArrayAsync(cancellationToken);
+        companyAssignments = companyAssignments.Where(x => !x.Company.IsDeleted).ToArray();
+        branchAssignments = branchAssignments.Where(x => !x.Branch.IsDeleted && !x.Branch.Company.IsDeleted).ToArray();
+        warehouseAssignments = warehouseAssignments.Where(x => !x.Warehouse.IsDeleted && !x.Warehouse.Branch.IsDeleted && !x.Warehouse.Company.IsDeleted).ToArray();
         var assignedCompanyIds = companyAssignments.Select(x => x.CompanyId)
             .Concat(branchAssignments.Select(x => x.CompanyId))
             .Concat(warehouseAssignments.Select(x => x.CompanyId)).Distinct();
@@ -35,7 +44,6 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
         claims.AddRange(warehouseAssignments.Select(x=>new Claim(JwtClaimNames.WarehouseId,x.WarehouseId.ToString())));
         claims.AddRange(branchAssignments.Select(x=>new Claim(JwtClaimNames.CompanyBranch,$"{x.CompanyId:D}:{x.BranchId:D}")));
         claims.AddRange(warehouseAssignments.Select(x=>new Claim(JwtClaimNames.BranchId,x.Warehouse.BranchId.ToString())));
-        claims.AddRange(warehouseAssignments.Select(x=>new Claim(JwtClaimNames.CompanyBranch,$"{x.CompanyId:D}:{x.Warehouse.BranchId:D}")));
         claims.AddRange(warehouseAssignments.Select(x=>new Claim(JwtClaimNames.CompanyWarehouse,$"{x.CompanyId:D}:{x.WarehouseId:D}")));
         var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
         var token=new JwtSecurityToken(_options.Issuer,_options.Audience,claims,now,accessExpiry,new SigningCredentials(key,SecurityAlgorithms.HmacSha256));

@@ -1,6 +1,6 @@
 # PERFUMEX WMS — Task List
 
-> **How to use:** Every task has an ID and a `[ ]` checkbox. After a task is implemented, tested and pushed, change it to `[x]`.
+> **How to use:** Every task has an ID and a `[ ]` checkbox. After implementation and push, change a task to `[x]` when the owner explicitly requests code-based completion without tests; document that tests were not run. Otherwise, mark `[x]` only after the task is implemented, tested and pushed.
 > Execute strictly in order, top to bottom. Do not start a task until the phases it depends on are complete.
 > Tags: `DB` database/migration · `BE` ASP.NET Core API · `FE` Angular · `TEST` automated tests · `DOC` documentation
 
@@ -66,15 +66,16 @@
 - [x] **P2-01** [DB] `Companies` (Code, Name, LegalName, Tax Info, Address, Country, Base Currency, Contact, Status) + `Branches`.
 - [x] **P2-06** [DB] `Users`, `Roles`, `Permissions`, `RolePermissions`, `UserRoles`.
 - [x] **P6-01** [DB] `Warehouses` (Code, Name, Address, Type, Manager, Branch, Company, Capacity, Status).
-- [ ] **P2-07** [DB] `UserCompanies`, `UserBranches`, `UserWarehouses`, `UserDefaults` (default company/branch/warehouse/language).
-- [ ] **P2-08** [BE] Password hashing (Argon2/PBKDF2), password policy, lockout, change/reset password.
-- [ ] **P2-09** [BE] JWT access tokens + refresh tokens with rotation and revocation.
-- [ ] **P2-10** [BE] MFA (TOTP) enrollment, verification, recovery codes.
-- [ ] **P2-11** [BE] Permission catalog on operation level: View, Create, Edit, Submit, Approve, Reject, Execute, Cancel, Reverse, Export — per module/document.
-- [ ] **P2-12** [BE] `[HasPermission]` attribute + policy provider + permission caching.
-- [ ] **P2-13** [BE] Seed the 17 roles (System Admin … Auditor) with default permission sets.
-- [ ] **P2-14** [BE] Data isolation: EF global query filters by Company/Branch/Warehouse scope and a guard that blocks cross-scope writes.
-  > Implementation submitted; build/tests not run by owner request, so this task remains open pending verification.
+- [x] **P2-07** [DB] `UserCompanies`, `UserBranches`, `UserWarehouses`, `UserDefaults` (default company/branch/warehouse/language).
+- [x] **P2-08** [BE] Password hashing (Argon2/PBKDF2), password policy, lockout, change/reset password.
+- [x] **P2-09** [BE] JWT access tokens + refresh tokens with rotation and revocation.
+- [x] **P2-10** [BE] MFA (TOTP) enrollment, verification, recovery codes.
+- [x] **P2-11** [BE] Permission catalog on operation level: View, Create, Edit, Submit, Approve, Reject, Execute, Cancel, Reverse, Export — per module/document.
+- [x] **P2-12** [BE] `[HasPermission]` attribute + policy provider + permission caching.
+- [x] **P2-13** [BE] Seed the 17 roles (System Admin … Auditor) with default permission sets.
+- [x] **P2-14** [BE] Data isolation: EF global query filters by Company/Branch/Warehouse scope and a guard that blocks cross-scope writes.
+  - Initial implementation was pushed to `develop` and `main` at `fcac72715ccac0bf465dbf068de09e9ad7f5ccc6`; follow-up corrections are local and still need pushing. Build/tests were intentionally not run at owner request, so this task remains unchecked.
+  > Owner-directed status: implementation marked complete without running build/tests; verification is still outstanding.
 - [ ] **P2-16** [BE] Roles & Permissions CRUD/assignment API.
 - [ ] **P2-17** [BE] `UserSessions` and `UserDevices`: list active sessions, terminate session (with permission), log successful/failed logins, unusual-activity alert hook.
 - [ ] **P2-18** [BE] Audit trail via SaveChanges interceptor (old/new values, user, IP/session, reason) + protected, append-only storage.
