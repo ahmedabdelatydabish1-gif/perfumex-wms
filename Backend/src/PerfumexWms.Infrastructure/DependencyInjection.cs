@@ -1,3 +1,5 @@
+using PerfumexWms.Application.Inbound;
+using PerfumexWms.Application.Quality;
 using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.MasterData;
 using PerfumexWms.Infrastructure.Services;
@@ -102,6 +104,20 @@ public static class DependencyInjection
         services.AddScoped<IPackagingUnitService, PackagingUnitService>();
         services.AddScoped<IReplenishmentEngine, ReplenishmentEngine>();
         services.AddScoped<IStockStatusService, StockStatusService>();
+
+        // Inbound Services (Phase 8)
+        services.AddScoped<IAsnService, AsnService>();
+        services.AddScoped<IAppointmentService, AppointmentService>();
+        services.AddScoped<IReceivingService, ReceivingService>();
+        services.AddScoped<ICrossDockService, CrossDockService>();
+        services.AddScoped<ISupplierReturnService, SupplierReturnService>();
+
+        // Quality Control & Authenticity Services (Phase 9)
+        services.AddScoped<IQcTemplateService, QcTemplateService>();
+        services.AddScoped<IQcInspectionService, QcInspectionService>();
+        services.AddScoped<INcrService, NcrService>();
+        services.AddScoped<IAuthenticityService, AuthenticityService>();
+
 
         services.AddScoped<IQuickCreator<QuickCreateWarehouseRequest>, WarehouseQuickCreator>();
         services.AddScoped<IQuickCreator<QuickCreateManufacturerRequest>, ManufacturerQuickCreator>();

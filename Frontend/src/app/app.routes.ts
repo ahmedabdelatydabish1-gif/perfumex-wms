@@ -33,6 +33,14 @@ export const routes: Routes = [
         path: 'style-guide',
         loadComponent: () => import('./features/style-guide/style-guide.component').then((m) => m.StyleGuideComponent),
       },
+            {
+        path: 'inbound',
+        loadChildren: () => import('./features/inbound/inbound.routes').then((m) => m.INBOUND_ROUTES),
+      },
+      {
+        path: 'quality',
+        loadChildren: () => import('./features/quality/quality.routes').then((m) => m.QUALITY_ROUTES),
+      },
       { path: '**', redirectTo: 'inventory' },
     ],
   },

@@ -1,3 +1,5 @@
+using PerfumexWms.Domain.Inbound;
+using PerfumexWms.Domain.Quality;
 using PerfumexWms.Domain.Inventory;
 using PerfumexWms.Domain.MasterData;
 using System.Linq.Expressions;
@@ -91,6 +93,35 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<ReplenishmentTask> ReplenishmentTasks => Set<ReplenishmentTask>();
     public DbSet<StockStatusChangeRequest> StockStatusChangeRequests => Set<StockStatusChangeRequest>();
     public DbSet<StockPolicySetting> StockPolicySettings => Set<StockPolicySetting>();
+
+    
+    // Inbound (Phase 8)
+    public DbSet<Asn> Asns => Set<Asn>();
+    public DbSet<AsnLine> AsnLines => Set<AsnLine>();
+    public DbSet<InboundAppointment> InboundAppointments => Set<InboundAppointment>();
+    public DbSet<ReceivingSession> ReceivingSessions => Set<ReceivingSession>();
+    public DbSet<Grn> Grns => Set<Grn>();
+    public DbSet<GrnLine> GrnLines => Set<GrnLine>();
+    public DbSet<ReceivingVariance> ReceivingVariances => Set<ReceivingVariance>();
+    public DbSet<CrossDockOrder> CrossDockOrders => Set<CrossDockOrder>();
+    public DbSet<SupplierReturn> SupplierReturns => Set<SupplierReturn>();
+    public DbSet<SupplierReturnLine> SupplierReturnLines => Set<SupplierReturnLine>();
+    public DbSet<InboundPolicySetting> InboundPolicySettings => Set<InboundPolicySetting>();
+
+    // Quality Control & Authenticity (Phase 9)
+    public DbSet<QcInspectionTemplate> QcInspectionTemplates => Set<QcInspectionTemplate>();
+    public DbSet<QcChecklist> QcChecklists => Set<QcChecklist>();
+    public DbSet<QcChecklistItem> QcChecklistItems => Set<QcChecklistItem>();
+    public DbSet<QcSamplingRule> QcSamplingRules => Set<QcSamplingRule>();
+    public DbSet<QcInspection> QcInspections => Set<QcInspection>();
+    public DbSet<QcInspectionLine> QcInspectionLines => Set<QcInspectionLine>();
+    public DbSet<Quarantine> Quarantines => Set<Quarantine>();
+    public DbSet<NonConformanceReport> NonConformanceReports => Set<NonConformanceReport>();
+    public DbSet<CorrectiveAction> CorrectiveActions => Set<CorrectiveAction>();
+    public DbSet<AuthenticityReview> AuthenticityReviews => Set<AuthenticityReview>();
+    public DbSet<AuthenticityDocument> AuthenticityDocuments => Set<AuthenticityDocument>();
+    public DbSet<AuthenticityEvidence> AuthenticityEvidences => Set<AuthenticityEvidence>();
+    public DbSet<AuthenticityInvestigationAction> AuthenticityInvestigationActions => Set<AuthenticityInvestigationAction>();
 
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<Aisle> Aisles => Set<Aisle>();

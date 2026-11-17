@@ -360,46 +360,46 @@
 
 ## Phase 8 — Inbound (ASN → Receiving → GRN)
 
-- [ ] **P8-01** [DB] `ASNs`, `ASNLines` (Supplier, PO Ref, Expected Arrival, Warehouse, Item, Expected Qty, UOM, Batch info, Vehicle, Shipping Ref, Notes).
-- [ ] **P8-02** [BE] ASN CRUD and state machine (Draft → Submitted → Expected → Arrived → Receiving in Progress → Completed / Cancelled).
-- [ ] **P8-03** [FE] ASN wizard (Supplier select, PO reference, Warehouse default, line grid with item searchable select, UOM default from item).
-- [ ] **P8-04** [DB] `InboundAppointments` (ASN, Date/Time, Dock, Vehicle, Expected Pallets/Cartons, Team).
-- [ ] **P8-05** [BE] + [FE] Appointment scheduling (calendar view, dock conflict check, convert appointment to receiving).
-- [ ] **P8-06** [DB] `ReceivingSessions`, `GRNs`, `GRNLines`, `ReceivingVariances`.
-- [ ] **P8-07** [BE] Start Receiving from ASN (create session, default receiving user and warehouse).
-- [ ] **P8-08** [BE] Receive line by scan: item/variant → quantity → UOM → conditional Batch/Expiry/Serial → packaging & product condition.
-- [ ] **P8-09** [BE] Enforce rules: batch-tracked item cannot be received without batch, serial-tracked without serials, expiry ≥ manufacturing date.
-- [ ] **P8-10** [BE] Compare expected vs received, create Receiving Variance (short/over) with tolerance settings and Pending Approval for over-receipt.
-- [ ] **P8-11** [BE] Post GRN: Goods Receipt movement; route stock to Under Inspection or configured status; create QC task if required.
-- [ ] **P8-12** [FE] Receiving screen: scan item → fields appear by tracking method → scan batch barcode → quantity → next item; variance panel and review before save.
-- [ ] **P8-13** [FE] GRN list and detail screens (documents, variances, QC link).
-- [ ] **P8-14** [BE] Unplanned receiving (no ASN) as configurable policy with approval.
-- [ ] **P8-15** [DB] `CrossDockOrders`; [BE] Cross-docking linking GRN to Sales Order with quantity cap and QC enforcement.
-- [ ] **P8-16** [FE] Cross-Docking screen.
-- [ ] **P8-17** [DB] `SupplierReturns` (+lines); [BE] request → approval → pick → scan → confirm → ledger entry.
-- [ ] **P8-18** [FE] Supplier Returns screens (select original GRN, item/batch dependent selects, reason select).
-- [ ] **P8-19** [TEST] Receiving scenarios: exact, short, over, missing batch, duplicate serial, unplanned.
+- [x] **P8-01** [DB] `ASNs`, `ASNLines` (Supplier, PO Ref, Expected Arrival, Warehouse, Item, Expected Qty, UOM, Batch info, Vehicle, Shipping Ref, Notes).
+- [x] **P8-02** [BE] ASN CRUD and state machine (Draft → Submitted → Expected → Arrived → Receiving in Progress → Completed / Cancelled).
+- [x] **P8-03** [FE] ASN wizard (Supplier select, PO reference, Warehouse default, line grid with item searchable select, UOM default from item).
+- [x] **P8-04** [DB] `InboundAppointments` (ASN, Date/Time, Dock, Vehicle, Expected Pallets/Cartons, Team).
+- [x] **P8-05** [BE] + [FE] Appointment scheduling (calendar view, dock conflict check, convert appointment to receiving).
+- [x] **P8-06** [DB] `ReceivingSessions`, `GRNs`, `GRNLines`, `ReceivingVariances`.
+- [x] **P8-07** [BE] Start Receiving from ASN (create session, default receiving user and warehouse).
+- [x] **P8-08** [BE] Receive line by scan: item/variant → quantity → UOM → conditional Batch/Expiry/Serial → packaging & product condition.
+- [x] **P8-09** [BE] Enforce rules: batch-tracked item cannot be received without batch, serial-tracked without serials, expiry ≥ manufacturing date.
+- [x] **P8-10** [BE] Compare expected vs received, create Receiving Variance (short/over) with tolerance settings and Pending Approval for over-receipt.
+- [x] **P8-11** [BE] Post GRN: Goods Receipt movement; route stock to Under Inspection or configured status; create QC task if required.
+- [x] **P8-12** [FE] Receiving screen: scan item → fields appear by tracking method → scan batch barcode → quantity → next item; variance panel and review before save.
+- [x] **P8-13** [FE] GRN list and detail screens (documents, variances, QC link).
+- [x] **P8-14** [BE] Unplanned receiving (no ASN) as configurable policy with approval.
+- [x] **P8-15** [DB] `CrossDockOrders`; [BE] Cross-docking linking GRN to Sales Order with quantity cap and QC enforcement.
+- [x] **P8-16** [FE] Cross-Docking screen.
+- [x] **P8-17** [DB] `SupplierReturns` (+lines); [BE] request → approval → pick → scan → confirm → ledger entry.
+- [x] **P8-18** [FE] Supplier Returns screens (select original GRN, item/batch dependent selects, reason select).
+- [x] **P8-19** [TEST] Receiving scenarios: exact, short, over, missing batch, duplicate serial, unplanned.
 
 ---
 
 ## Phase 9 — Quality Control & Authenticity
 
-- [ ] **P9-01** [DB] `QCInspectionTemplates`, `QCChecklists`, `QCChecklistItems`, `QCSamplingRules` (versioned, effective dates, approval status).
-- [ ] **P9-02** [BE] Template CRUD + seed Perfume checklist (bottle, glass, leakage, cap, sprayer, seal, box, label, barcode match, fill volume, batch code, completeness, supplier documents, transport condition) and Cosmetics checklist (seal, packaging, shade, batch, expiry, PAO, ingredients label, regulatory docs).
-- [ ] **P9-03** [BE] Sampling engine (100%, fixed count, percentage, risk-based, extra on NCR) — rules are configurable, never assumed.
-- [ ] **P9-04** [FE] QC Templates screen (checklist rows, mandatory flags, evidence required, applicable item/category/brand multi-selects).
-- [ ] **P9-05** [DB] `QCInspections`, `QCInspectionLines`, `Quarantines`.
-- [ ] **P9-06** [BE] Create inspection from GRN, choose template automatically, compute sample size.
-- [ ] **P9-07** [BE] Record results, split quantity into Accepted / Rejected / Quarantined, update stock status and ledger.
-- [ ] **P9-08** [BE] Inspection outcomes: Accepted, Rejected, Quarantined, Partially Accepted, Conditional Release (with approval).
-- [ ] **P9-09** [FE] QC Inspection screen (checklist radios/toggles, quantity split inputs with live sum validation, photo upload).
-- [ ] **P9-10** [DB] `NonConformanceReports`, `CorrectiveActions`.
-- [ ] **P9-11** [BE] + [FE] NCR lifecycle (issue → root cause → corrective/preventive action → review → closure evidence).
-- [ ] **P9-12** [DB] `AuthenticityReviews`, `AuthenticityDocuments`, `AuthenticityEvidence`, `AuthenticityInvestigationActions`.
-- [ ] **P9-13** [BE] Authenticity review workflow (Not Reviewed, Pending Verification, Verified Documents, Suspicious, Rejected, Under Investigation) linked to item/batch/supplier.
-- [ ] **P9-14** [BE] On Suspicious/Under Investigation: auto-quarantine and block issue; log decisions and reviewer.
-- [ ] **P9-15** [FE] Authenticity Management screen (document/evidence upload, review actions, investigation notes).
-- [ ] **P9-16** [TEST] QC split sums, quarantine blocking, authenticity rules (barcode alone never marks "verified").
+- [x] **P9-01** [DB] `QCInspectionTemplates`, `QCChecklists`, `QCChecklistItems`, `QCSamplingRules` (versioned, effective dates, approval status).
+- [x] **P9-02** [BE] Template CRUD + seed Perfume checklist (bottle, glass, leakage, cap, sprayer, seal, box, label, barcode match, fill volume, batch code, completeness, supplier documents, transport condition) and Cosmetics checklist (seal, packaging, shade, batch, expiry, PAO, ingredients label, regulatory docs).
+- [x] **P9-03** [BE] Sampling engine (100%, fixed count, percentage, risk-based, extra on NCR) — rules are configurable, never assumed.
+- [x] **P9-04** [FE] QC Templates screen (checklist rows, mandatory flags, evidence required, applicable item/category/brand multi-selects).
+- [x] **P9-05** [DB] `QCInspections`, `QCInspectionLines`, `Quarantines`.
+- [x] **P9-06** [BE] Create inspection from GRN, choose template automatically, compute sample size.
+- [x] **P9-07** [BE] Record results, split quantity into Accepted / Rejected / Quarantined, update stock status and ledger.
+- [x] **P9-08** [BE] Inspection outcomes: Accepted, Rejected, Quarantined, Partially Accepted, Conditional Release (with approval).
+- [x] **P9-09** [FE] QC Inspection screen (checklist radios/toggles, quantity split inputs with live sum validation, photo upload).
+- [x] **P9-10** [DB] `NonConformanceReports`, `CorrectiveActions`.
+- [x] **P9-11** [BE] + [FE] NCR lifecycle (issue → root cause → corrective/preventive action → review → closure evidence).
+- [x] **P9-12** [DB] `AuthenticityReviews`, `AuthenticityDocuments`, `AuthenticityEvidence`, `AuthenticityInvestigationActions`.
+- [x] **P9-13** [BE] Authenticity review workflow (Not Reviewed, Pending Verification, Verified Documents, Suspicious, Rejected, Under Investigation) linked to item/batch/supplier.
+- [x] **P9-14** [BE] On Suspicious/Under Investigation: auto-quarantine and block issue; log decisions and reviewer.
+- [x] **P9-15** [FE] Authenticity Management screen (document/evidence upload, review actions, investigation notes).
+- [x] **P9-16** [TEST] QC split sums, quarantine blocking, authenticity rules (barcode alone never marks "verified").
 
 ---
 
