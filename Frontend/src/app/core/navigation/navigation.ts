@@ -10,6 +10,8 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'inventory', labelKey: 'nav.inventory', icon: 'inventory_2', route: '/inventory', permission: 'Inventory.View' },
+  { id: 'manufacturers', labelKey: 'nav.manufacturers', icon: 'factory', route: '/master-data/manufacturers', permission: 'Item.View' },
+  { id: 'uoms', labelKey: 'nav.uoms', icon: 'straighten', route: '/master-data/uoms', permission: 'Item.View' },
   { id: 'companies', labelKey: 'nav.companies', icon: 'apartment', route: '/organization/companies', permission: 'Company.View' },
   { id: 'branches', labelKey: 'nav.branches', icon: 'store', route: '/organization/branches', permission: 'Branch.View' },
   { id: 'users', labelKey: 'nav.users', icon: 'group', route: '/administration/users', permission: 'User.View' },

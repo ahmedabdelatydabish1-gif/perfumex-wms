@@ -34,6 +34,18 @@ export interface QuickAddConfig {
 }
 
 /** Quick add for a warehouse: code and name typed, branch from the defaults, type General. */
+export const MANUFACTURER_QUICK_ADD: QuickAddConfig = {
+  lookup: 'manufacturers',
+  resource: 'manufacturers',
+  permission: 'Item.Create',
+  entityKey: 'entity.manufacturer',
+  fields: [
+    { key: 'code', labelKey: 'form.code', required: true },
+    { key: 'name', labelKey: 'form.name', required: true },
+    { key: 'nameAr', labelKey: 'form.nameAr', required: false },
+  ],
+};
+
 export const WAREHOUSE_QUICK_ADD: QuickAddConfig = {
   lookup: 'warehouses',
   resource: 'warehouses',

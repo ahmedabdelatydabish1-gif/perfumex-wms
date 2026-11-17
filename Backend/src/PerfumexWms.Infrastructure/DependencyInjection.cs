@@ -1,3 +1,4 @@
+using PerfumexWms.Application.Reference;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
@@ -67,7 +68,12 @@ public static class DependencyInjection
         services.AddLookupProvider<UserLookupProvider>();
         services.AddLookupProvider<CountryLookupProvider>();
         services.AddLookupProvider<CurrencyLookupProvider>();
+        services.AddLookupProvider<ManufacturerLookupProvider>();
+        services.AddLookupProvider<UomLookupProvider>();
+        services.AddLookupProvider<ProductTypeLookupProvider>();
+        services.AddLookupProvider<TrackingMethodLookupProvider>();
         services.AddScoped<IQuickCreator<QuickCreateWarehouseRequest>, WarehouseQuickCreator>();
+        services.AddScoped<IQuickCreator<QuickCreateManufacturerRequest>, ManufacturerQuickCreator>();
         services.AddScoped<IMyDefaultsService, MyDefaultsService>();
         services.AddScoped<IDraftService, DraftService>();
         services.AddScoped<IInputTemplateService, InputTemplateService>();

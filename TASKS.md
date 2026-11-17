@@ -167,9 +167,9 @@
 
 ### 3.1 Reference Data
 
-- [ ] **P3-02** [DB] `Manufacturers` + BE CRUD + lookup + FE screen with Quick Add.
-- [ ] **P3-03** [DB] `UOMs` (Piece, Carton, Pallet, L, ml, Kg, g …) + BE CRUD + lookup + FE screen.
-- [ ] **P3-04** [DB] `ProductTypes` and `TrackingMethods` as managed reference data (Normal, Batch, Batch+Expiry, Serial, Batch+Serial) + lookups.
+- [x] **P3-02** [DB] `Manufacturers` + BE CRUD + lookup + FE screen with Quick Add.
+- [x] **P3-03** [DB] `UOMs` (Piece, Carton, Pallet, L, ml, Kg, g …) + BE CRUD + lookup + FE screen.
+- [x] **P3-04** [DB] `ProductTypes` and `TrackingMethods` as managed reference data (Normal, Batch, Batch+Expiry, Serial, Batch+Serial) + lookups.
 
 ### 3.2 Categories
 

@@ -24,6 +24,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<Country> Countries => Set<Country>();
 
     public DbSet<Currency> Currencies => Set<Currency>();
+    public DbSet<Manufacturer> Manufacturers => Set<Manufacturer>();
+    public DbSet<Uom> Uoms => Set<Uom>();
+    public DbSet<ProductType> ProductTypes => Set<ProductType>();
+    public DbSet<TrackingMethod> TrackingMethods => Set<TrackingMethod>();
 
     /// <summary>
     /// Set only while CompaniesController saves a new company. A new company's id is not in the caller's
