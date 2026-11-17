@@ -303,10 +303,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         }
     }
 
-    private IReadOnlyCollection<Guid> CurrentCompanyIds => currentUser.CompanyIds;
-    private IReadOnlyCollection<Guid> CurrentBranchIds => currentUser.BranchIds;
-    private IReadOnlyCollection<Guid> CurrentWarehouseIds => currentUser.WarehouseIds;
-    private bool IsSystemContext => currentUser.IsSystemContext;
+    public IReadOnlyCollection<Guid> CurrentCompanyIds => currentUser.CompanyIds;
+    public IReadOnlyCollection<Guid> CurrentBranchIds => currentUser.BranchIds;
+    public IReadOnlyCollection<Guid> CurrentWarehouseIds => currentUser.WarehouseIds;
+    public bool IsSystemContext => currentUser.IsSystemContext;
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -416,7 +416,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
     private Expression BuildScopePredicate(Expression entity, string idsProperty, string entityIdProperty)
     {
-        var context = Expression.Constant(this);
+        var context = Expression.Constant(this, typeof(AppDbContext));
         var ids = Expression.Property(context, idsProperty);
         var id = Expression.Property(entity, entityIdProperty);
         var contains = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], ids, id);
@@ -425,9 +425,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
     private Expression BuildUserCompanyPredicate(ParameterExpression user)
     {
+        var context = Expression.Constant(this, typeof(AppDbContext));
         var companyMembership = Expression.Parameter(typeof(UserCompany), "companyMembership");
         var directCompanyId = Expression.Property(companyMembership, nameof(UserCompany.CompanyId));
-        var directCompanyIds = Expression.Property(Expression.Constant(this), nameof(CurrentCompanyIds));
+        var directCompanyIds = Expression.Property(context, nameof(CurrentCompanyIds));
         var directInScope = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], directCompanyIds, directCompanyId);
         var companyAny = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(UserCompany)],
             Expression.Property(user, nameof(User.Companies)), Expression.Lambda(directInScope, companyMembership));
@@ -436,8 +437,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         var branchCompanyId = Expression.Property(branchMembership, nameof(UserBranch.CompanyId));
         var branchId = Expression.Property(branchMembership, nameof(UserBranch.BranchId));
         var branchPair = Expression.AndAlso(
-            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(Expression.Constant(this), nameof(CurrentCompanyIds)), branchCompanyId),
-            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(Expression.Constant(this), nameof(CurrentBranchIds)), branchId));
+            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(context, nameof(CurrentCompanyIds)), branchCompanyId),
+            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(context, nameof(CurrentBranchIds)), branchId));
         var branchAny = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(UserBranch)],
             Expression.Property(user, nameof(User.Branches)), Expression.Lambda(branchPair, branchMembership));
 
@@ -445,13 +446,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         var warehouseCompanyId = Expression.Property(warehouseMembership, nameof(UserWarehouse.CompanyId));
         var warehouseId = Expression.Property(warehouseMembership, nameof(UserWarehouse.WarehouseId));
         var warehousePair = Expression.AndAlso(
-            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(Expression.Constant(this), nameof(CurrentCompanyIds)), warehouseCompanyId),
-            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(Expression.Constant(this), nameof(CurrentWarehouseIds)), warehouseId));
+            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(context, nameof(CurrentCompanyIds)), warehouseCompanyId),
+            Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [typeof(Guid)], Expression.Property(context, nameof(CurrentWarehouseIds)), warehouseId));
         var warehouseAny = Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [typeof(UserWarehouse)],
             Expression.Property(user, nameof(User.Warehouses)), Expression.Lambda(warehousePair, warehouseMembership));
 
         var anyAuthorizedAssignment = Expression.OrElse(companyAny, Expression.OrElse(branchAny, warehouseAny));
-        return Expression.OrElse(Expression.Property(Expression.Constant(this), nameof(IsSystemContext)), anyAuthorizedAssignment);
+        return Expression.OrElse(Expression.Property(context, nameof(IsSystemContext)), anyAuthorizedAssignment);
     }
 
     private void EnforceScopeBoundaries()
