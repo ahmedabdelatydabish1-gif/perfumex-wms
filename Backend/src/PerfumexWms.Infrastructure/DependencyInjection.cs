@@ -3,12 +3,21 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PerfumexWms.Application.Abstractions;
+using PerfumexWms.Application.Defaults;
+using PerfumexWms.Application.Drafts;
 using PerfumexWms.Application.Idempotency;
+using PerfumexWms.Application.Lookups;
+using PerfumexWms.Application.QuickCreate;
+using PerfumexWms.Application.Templates;
+using PerfumexWms.Infrastructure.Defaults;
+using PerfumexWms.Infrastructure.Drafts;
 using PerfumexWms.Infrastructure.Identity;
+using PerfumexWms.Infrastructure.Lookups;
 using PerfumexWms.Infrastructure.Persistence;
 using PerfumexWms.Infrastructure.Persistence.Idempotency;
 using PerfumexWms.Infrastructure.Persistence.Repositories;
 using PerfumexWms.Infrastructure.Seeding;
+using PerfumexWms.Infrastructure.Templates;
 
 namespace PerfumexWms.Infrastructure;
 
@@ -36,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<MfaOptions>(configuration.GetSection(MfaOptions.SectionName));
+        services.Configure<MyDefaultsOptions>(configuration.GetSection(MyDefaultsOptions.SectionName));
         services.AddSingleton<MfaCryptography>();
         services.AddScoped<MfaService>();
         services.AddMemoryCache();
@@ -45,6 +55,15 @@ public static class DependencyInjection
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
+
+        // Lookups (permission and scope are enforced by EntityLookupProvider), company resolution and per-user data.
+        services.AddScoped<IActiveCompanyResolver, ActiveCompanyResolver>();
+        services.AddLookupProvider<WarehouseLookupProvider>();
+        services.AddScoped<IQuickCreator<QuickCreateWarehouseRequest>, WarehouseQuickCreator>();
+        services.AddScoped<IMyDefaultsService, MyDefaultsService>();
+        services.AddScoped<IDraftService, DraftService>();
+        services.AddScoped<IInputTemplateService, InputTemplateService>();
+
         services.AddDatabaseSeeding();
         services.AddSeeder<PermissionCatalogSeeder>();
         services.AddSeeder<DefaultRoleSeeder>();

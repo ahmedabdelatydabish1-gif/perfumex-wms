@@ -94,15 +94,15 @@
 - [x] **P1-03** [BE] Search across name (AR/EN), code, barcode, and reference number; Arabic normalization (hamza/alef/taa marbuta/diacritics) and case-insensitive matching.
 - [x] **P1-04** [BE] Ranking: exact code match → prefix match → contains match; stable secondary sort; enforce max page size.
 - [x] **P1-05** [BE] Eligibility filter via `context` parameter (e.g., only active items, only locations valid for putaway, only sellable stock) — inactive/ineligible records are never returned for selection.
-- [ ] **P1-06** [BE] Apply permission checks and Company/Branch/Warehouse data isolation inside every lookup.
-- [ ] **P1-07** [BE] `ids` hydration endpoint to resolve already-selected values (for edit forms and drafts) even if inactive (flagged).
-- [ ] **P1-08** [BE] Dependent lookup support (`parentId` + parent lookup name) with validation that child belongs to parent (e.g., Zone→Warehouse).
-- [ ] **P1-09** [BE] Enum/static-reference lookups served from API (Tracking Method, Stock Status, QC Result, Product Type…) so labels are localized server-side.
-- [ ] **P1-10** [BE] Quick-create contract: minimal DTO per entity + `POST /{entity}/quick` + duplicate pre-check `GET /{entity}/exists?code=&name=` with permission check.
-- [ ] **P1-11** [BE] `GET /api/v1/me/defaults` returning default Company, Branch, Warehouse, Currency, language, time zone, shift.
-- [ ] **P1-12** [BE] Draft storage: `EntityDrafts` (UserId, FormType, PayloadJson, UpdatedAt) + CRUD API + cleanup job.
-- [ ] **P1-13** [BE] Input Templates storage: `InputTemplates` (FormType, Name, PayloadJson, Visibility Private/Shared, Owner) + CRUD API.
-- [ ] **P1-14** [BE] Validation message catalog with actionable AR/EN texts (e.g., "SKU already exists, use another code", "Select a Warehouse before choosing a Location", "Expiry date cannot be before manufacturing date", "Entered quantity exceeds available quantity", "Barcode is already linked to another item", "This location cannot hold the selected product type").
+- [x] **P1-06** [BE] Apply permission checks and Company/Branch/Warehouse data isolation inside every lookup.
+- [x] **P1-07** [BE] `ids` hydration endpoint to resolve already-selected values (for edit forms and drafts) even if inactive (flagged).
+- [x] **P1-08** [BE] Dependent lookup support (`parentId` + parent lookup name) with validation that child belongs to parent (e.g., Zone→Warehouse).
+- [x] **P1-09** [BE] Enum/static-reference lookups served from API (Tracking Method, Stock Status, QC Result, Product Type…) so labels are localized server-side.
+- [x] **P1-10** [BE] Quick-create contract: minimal DTO per entity + `POST /{entity}/quick` + duplicate pre-check `GET /{entity}/exists?code=&name=` with permission check.
+- [x] **P1-11** [BE] `GET /api/v1/me/defaults` returning default Company, Branch, Warehouse, Currency, language, time zone, shift.
+- [x] **P1-12** [BE] Draft storage: `EntityDrafts` (UserId, FormType, PayloadJson, UpdatedAt) + CRUD API + cleanup job.
+- [x] **P1-13** [BE] Input Templates storage: `InputTemplates` (FormType, Name, PayloadJson, Visibility Private/Shared, Owner) + CRUD API.
+- [x] **P1-14** [BE] Validation message catalog with actionable AR/EN texts (e.g., "SKU already exists, use another code", "Select a Warehouse before choosing a Location", "Expiry date cannot be before manufacturing date", "Entered quantity exceeds available quantity", "Barcode is already linked to another item", "This location cannot hold the selected product type").
 - [ ] **P1-15** [TEST] Lookup performance test: 50,000 records, search response under target (e.g., < 300 ms) with proper indexes.
 
 ### 1.2 Shared Angular Controls

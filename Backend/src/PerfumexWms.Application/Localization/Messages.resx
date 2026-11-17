@@ -143,4 +143,106 @@
   <data name="hint.error.scope_forbidden" xml:space="preserve">
     <value>Use an assigned scope or ask an administrator to grant access.</value>
   </data>
+  <data name="error.permission_denied" xml:space="preserve">
+    <value>You do not have permission to use this list.</value>
+  </data>
+  <data name="hint.error.permission_denied" xml:space="preserve">
+    <value>Ask an administrator to grant the permission this list needs.</value>
+  </data>
+  <data name="lookup.no_parent" xml:space="preserve">
+    <value>This list does not support a parent filter.</value>
+  </data>
+  <data name="hint.lookup.no_parent" xml:space="preserve">
+    <value>Remove the parentId parameter from the request.</value>
+  </data>
+  <data name="validation.code_exists" xml:space="preserve">
+    <value>Code already exists, use another code.</value>
+  </data>
+  <data name="hint.validation.code_exists" xml:space="preserve">
+    <value>Enter a code that is not used yet.</value>
+  </data>
+  <data name="validation.name_exists" xml:space="preserve">
+    <value>Name already exists, use another name.</value>
+  </data>
+  <data name="hint.validation.name_exists" xml:space="preserve">
+    <value>Enter a name that is not used yet.</value>
+  </data>
+  <data name="validation.sku_exists" xml:space="preserve">
+    <value>SKU already exists, use another code.</value>
+  </data>
+  <data name="hint.validation.sku_exists" xml:space="preserve">
+    <value>Search for the existing item or enter a different SKU.</value>
+  </data>
+  <data name="validation.location_needs_warehouse" xml:space="preserve">
+    <value>Select a Warehouse before choosing a Location.</value>
+  </data>
+  <data name="hint.validation.location_needs_warehouse" xml:space="preserve">
+    <value>Pick the warehouse first, then the location inside it.</value>
+  </data>
+  <data name="validation.expiry_before_manufacturing" xml:space="preserve">
+    <value>Expiry date cannot be before manufacturing date.</value>
+  </data>
+  <data name="hint.validation.expiry_before_manufacturing" xml:space="preserve">
+    <value>Check both dates and enter an expiry date after the manufacturing date.</value>
+  </data>
+  <data name="validation.quantity_exceeds_available" xml:space="preserve">
+    <value>Entered quantity exceeds available quantity.</value>
+  </data>
+  <data name="hint.validation.quantity_exceeds_available" xml:space="preserve">
+    <value>Enter a quantity up to the available amount shown.</value>
+  </data>
+  <data name="validation.barcode_linked_elsewhere" xml:space="preserve">
+    <value>Barcode is already linked to another item.</value>
+  </data>
+  <data name="hint.validation.barcode_linked_elsewhere" xml:space="preserve">
+    <value>Scan or enter a barcode that is not linked to any other item.</value>
+  </data>
+  <data name="validation.location_product_type_not_allowed" xml:space="preserve">
+    <value>This location cannot hold the selected product type.</value>
+  </data>
+  <data name="hint.validation.location_product_type_not_allowed" xml:space="preserve">
+    <value>Choose a location that accepts this product type.</value>
+  </data>
+  <data name="validation.parent_mismatch" xml:space="preserve">
+    <value>The selected item does not belong to the selected parent.</value>
+  </data>
+  <data name="hint.validation.parent_mismatch" xml:space="preserve">
+    <value>Choose an item under the selected parent, or clear the parent first.</value>
+  </data>
+  <data name="validation.company_required" xml:space="preserve">
+    <value>Select a company before continuing.</value>
+  </data>
+  <data name="hint.validation.company_required" xml:space="preserve">
+    <value>Choose a default company in your profile or ask an administrator to assign one.</value>
+  </data>
+  <data name="validation.branch_not_in_scope" xml:space="preserve">
+    <value>The selected branch is not assigned to you.</value>
+  </data>
+  <data name="hint.validation.branch_not_in_scope" xml:space="preserve">
+    <value>Pick a branch from the branches assigned to you.</value>
+  </data>
+  <data name="draft.too_large" xml:space="preserve">
+    <value>This draft is too large to save.</value>
+  </data>
+  <data name="hint.draft.too_large" xml:space="preserve">
+    <value>Remove some data from the form and save again.</value>
+  </data>
+  <data name="draft.not_found" xml:space="preserve">
+    <value>No draft was found for this form.</value>
+  </data>
+  <data name="hint.draft.not_found" xml:space="preserve">
+    <value>Start the form again; drafts are saved as you type.</value>
+  </data>
+  <data name="template.not_found" xml:space="preserve">
+    <value>The input template was not found.</value>
+  </data>
+  <data name="hint.template.not_found" xml:space="preserve">
+    <value>Check that the template still exists and that you can see it.</value>
+  </data>
+  <data name="template.owner_only" xml:space="preserve">
+    <value>Only the owner can change this template.</value>
+  </data>
+  <data name="hint.template.owner_only" xml:space="preserve">
+    <value>Ask the owner to make the change, or save a copy as your own template.</value>
+  </data>
 </root>

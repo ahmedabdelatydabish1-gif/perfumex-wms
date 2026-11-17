@@ -5,6 +5,8 @@ using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Domain.Common;
 using PerfumexWms.Domain.Companies;
 using PerfumexWms.Domain.Identity;
+using PerfumexWms.Domain.Drafts;
+using PerfumexWms.Domain.Templates;
 using PerfumexWms.Domain.Warehouses;
 using PerfumexWms.Infrastructure.Persistence.Idempotency;
 
@@ -37,6 +39,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<UserMfa> UserMfas => Set<UserMfa>();
+    public DbSet<EntityDraft> EntityDrafts => Set<EntityDraft>();
+    public DbSet<InputTemplate> InputTemplates => Set<InputTemplate>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

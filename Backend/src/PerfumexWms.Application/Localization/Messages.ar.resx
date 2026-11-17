@@ -143,4 +143,106 @@
   <data name="hint.error.scope_forbidden" xml:space="preserve">
     <value>استخدم نطاقًا مسندًا إليك أو اطلب من المسؤول منحك الصلاحية.</value>
   </data>
+  <data name="error.permission_denied" xml:space="preserve">
+    <value>ليس لديك صلاحية استخدام هذه القائمة.</value>
+  </data>
+  <data name="hint.error.permission_denied" xml:space="preserve">
+    <value>اطلب من المسؤول منح الصلاحية التي تحتاجها هذه القائمة.</value>
+  </data>
+  <data name="lookup.no_parent" xml:space="preserve">
+    <value>هذه القائمة لا تدعم فلتر الأصل.</value>
+  </data>
+  <data name="hint.lookup.no_parent" xml:space="preserve">
+    <value>احذف معامل parentId من الطلب.</value>
+  </data>
+  <data name="validation.code_exists" xml:space="preserve">
+    <value>الكود مستخدم بالفعل، استخدم كودًا آخر.</value>
+  </data>
+  <data name="hint.validation.code_exists" xml:space="preserve">
+    <value>أدخل كودًا لم يُستخدم من قبل.</value>
+  </data>
+  <data name="validation.name_exists" xml:space="preserve">
+    <value>الاسم مستخدم بالفعل، استخدم اسمًا آخر.</value>
+  </data>
+  <data name="hint.validation.name_exists" xml:space="preserve">
+    <value>أدخل اسمًا لم يُستخدم من قبل.</value>
+  </data>
+  <data name="validation.sku_exists" xml:space="preserve">
+    <value>رمز الصنف (SKU) موجود بالفعل، استخدم رمزًا آخر.</value>
+  </data>
+  <data name="hint.validation.sku_exists" xml:space="preserve">
+    <value>ابحث عن الصنف الموجود أو أدخل رمز SKU مختلفًا.</value>
+  </data>
+  <data name="validation.location_needs_warehouse" xml:space="preserve">
+    <value>اختر المخزن أولًا ثم الموقع داخله.</value>
+  </data>
+  <data name="hint.validation.location_needs_warehouse" xml:space="preserve">
+    <value>اختر المخزن أولاً، ثم الموقع داخله.</value>
+  </data>
+  <data name="validation.expiry_before_manufacturing" xml:space="preserve">
+    <value>تاريخ الانتهاء لا يمكن أن يسبق تاريخ التصنيع.</value>
+  </data>
+  <data name="hint.validation.expiry_before_manufacturing" xml:space="preserve">
+    <value>راجع التاريخين وأدخل تاريخ انتهاء بعد تاريخ التصنيع.</value>
+  </data>
+  <data name="validation.quantity_exceeds_available" xml:space="preserve">
+    <value>الكمية المدخلة أكبر من الكمية المتاحة.</value>
+  </data>
+  <data name="hint.validation.quantity_exceeds_available" xml:space="preserve">
+    <value>أدخل كمية لا تتجاوز الكمية المتاحة الظاهرة.</value>
+  </data>
+  <data name="validation.barcode_linked_elsewhere" xml:space="preserve">
+    <value>الباركود مرتبط بصنف آخر بالفعل.</value>
+  </data>
+  <data name="hint.validation.barcode_linked_elsewhere" xml:space="preserve">
+    <value>امسح باركودًا أو أدخل باركودًا غير مرتبط بأي صنف آخر.</value>
+  </data>
+  <data name="validation.location_product_type_not_allowed" xml:space="preserve">
+    <value>هذا الموقع لا يستقبل نوع المنتج المحدد.</value>
+  </data>
+  <data name="hint.validation.location_product_type_not_allowed" xml:space="preserve">
+    <value>اختر موقعًا يقبل نوع المنتج هذا.</value>
+  </data>
+  <data name="validation.parent_mismatch" xml:space="preserve">
+    <value>العنصر المحدد لا ينتمي إلى الأصل المختار.</value>
+  </data>
+  <data name="hint.validation.parent_mismatch" xml:space="preserve">
+    <value>اختر عنصرًا تابعًا للأصل المحدد، أو امسح الأصل أولاً.</value>
+  </data>
+  <data name="validation.company_required" xml:space="preserve">
+    <value>اختر شركة قبل المتابعة.</value>
+  </data>
+  <data name="hint.validation.company_required" xml:space="preserve">
+    <value>اختر شركة افتراضية من ملفك الشخصي أو اطلب من المسؤول تعيين واحدة.</value>
+  </data>
+  <data name="validation.branch_not_in_scope" xml:space="preserve">
+    <value>الفرع المحدد غير مسند إليك.</value>
+  </data>
+  <data name="hint.validation.branch_not_in_scope" xml:space="preserve">
+    <value>اختر فرعًا من الفروع المسندة إليك.</value>
+  </data>
+  <data name="draft.too_large" xml:space="preserve">
+    <value>المسودة كبيرة جدًا ولا يمكن حفظها.</value>
+  </data>
+  <data name="hint.draft.too_large" xml:space="preserve">
+    <value>احذف بعض البيانات من النموذج ثم احفظ مرة أخرى.</value>
+  </data>
+  <data name="draft.not_found" xml:space="preserve">
+    <value>لم يتم العثور على مسودة لهذا النموذج.</value>
+  </data>
+  <data name="hint.draft.not_found" xml:space="preserve">
+    <value>ابدأ النموذج من جديد، فالمسودات تُحفظ أثناء الكتابة.</value>
+  </data>
+  <data name="template.not_found" xml:space="preserve">
+    <value>لم يتم العثور على القالب.</value>
+  </data>
+  <data name="hint.template.not_found" xml:space="preserve">
+    <value>تأكد أن القالب ما زال موجودًا وأنك تستطيع رؤيته.</value>
+  </data>
+  <data name="template.owner_only" xml:space="preserve">
+    <value>صاحب القالب فقط يستطيع تعديله.</value>
+  </data>
+  <data name="hint.template.owner_only" xml:space="preserve">
+    <value>اطلب من صاحب القالب إجراء التعديل، أو احفظ نسخة كقالب خاص بك.</value>
+  </data>
 </root>

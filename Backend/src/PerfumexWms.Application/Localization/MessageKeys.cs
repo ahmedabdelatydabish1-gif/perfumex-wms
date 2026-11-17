@@ -6,6 +6,7 @@ public static class MessageKeys
     public const string ValidationFailed = "error.validation_failed";
     public const string NotFound = "error.not_found";
     public const string ScopeForbidden = "error.scope_forbidden";
+    public const string PermissionDenied = "error.permission_denied";
     public const string ConcurrencyConflict = "error.concurrency_conflict";
     public const string Unexpected = "error.unexpected";
 
@@ -22,5 +23,23 @@ public static class MessageKeys
     public const string IdempotencyKeyReused = "idempotency.key_reused";
     public const string IdempotencyInProgress = "idempotency.in_progress";
     public const string LookupNotFound = "lookup.not_found";
+    public const string LookupNoParent = "lookup.no_parent";
     public const string IdsLimit = "validation.ids_limit";
+
+    public const string CodeExists = "validation.code_exists";
+    public const string NameExists = "validation.name_exists";
+    public const string SkuExists = "validation.sku_exists";
+    public const string LocationNeedsWarehouse = "validation.location_needs_warehouse";
+    public const string ExpiryBeforeManufacturing = "validation.expiry_before_manufacturing";
+    public const string QuantityExceedsAvailable = "validation.quantity_exceeds_available";
+    public const string BarcodeLinkedElsewhere = "validation.barcode_linked_elsewhere";
+    public const string LocationProductTypeNotAllowed = "validation.location_product_type_not_allowed";
+    public const string ParentMismatch = "validation.parent_mismatch";
+    public const string CompanyRequired = "validation.company_required";
+    public const string BranchNotInScope = "validation.branch_not_in_scope";
+
+    public const string DraftTooLarge = "draft.too_large";
+    public const string DraftNotFound = "draft.not_found";
+    public const string TemplateNotFound = "template.not_found";
+    public const string TemplateOwnerOnly = "template.owner_only";
 }

@@ -28,6 +28,10 @@ public sealed class ValidationAppException(IEnumerable<FieldError> errors)
 public sealed class ScopeForbiddenException()
     : AppException("scope_forbidden", Localization.MessageKeys.ScopeForbidden, 403);
 
+/// <summary>Thrown when the caller lacks the permission a lookup or action requires.</summary>
+public sealed class PermissionDeniedException()
+    : AppException("permission_denied", Localization.MessageKeys.PermissionDenied, 403);
+
 public sealed class NotFoundException(string entityName, object? key)
     : AppException("not_found", Localization.MessageKeys.NotFound, 404)
 {
