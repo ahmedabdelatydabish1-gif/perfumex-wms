@@ -1,3 +1,4 @@
+using PerfumexWms.Domain.Tasks;
 using PerfumexWms.Domain.Inbound;
 using PerfumexWms.Domain.Quality;
 using PerfumexWms.Domain.Inventory;
@@ -123,6 +124,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<AuthenticityEvidence> AuthenticityEvidences => Set<AuthenticityEvidence>();
     public DbSet<AuthenticityInvestigationAction> AuthenticityInvestigationActions => Set<AuthenticityInvestigationAction>();
 
+    
+    // Phase 10 — Tasks, Putaway, Relocation & Transfers
+    public DbSet<WarehouseTask> WarehouseTasks => Set<WarehouseTask>();
+    public DbSet<TaskAssignment> TaskAssignments => Set<TaskAssignment>();
+    public DbSet<TaskQueue> TaskQueues => Set<TaskQueue>();
+    public DbSet<TaskDependency> TaskDependencies => Set<TaskDependency>();
+    public DbSet<PutawayTask> PutawayTasks => Set<PutawayTask>();
+    public DbSet<InternalTransfer> InternalTransfers => Set<InternalTransfer>();
+    public DbSet<InterWarehouseTransfer> InterWarehouseTransfers => Set<InterWarehouseTransfer>();
+    public DbSet<TransferLine> TransferLines => Set<TransferLine>();
+    public DbSet<TransferVariance> TransferVariances => Set<TransferVariance>();
+    public DbSet<WarehouseException> WarehouseExceptions => Set<WarehouseException>();
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<Aisle> Aisles => Set<Aisle>();
     public DbSet<Rack> Racks => Set<Rack>();

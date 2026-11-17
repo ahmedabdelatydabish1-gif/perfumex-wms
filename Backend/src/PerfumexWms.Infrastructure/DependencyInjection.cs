@@ -1,3 +1,4 @@
+using PerfumexWms.Application.Tasks;
 using PerfumexWms.Application.Inbound;
 using PerfumexWms.Application.Quality;
 using PerfumexWms.Application.Inventory;
@@ -117,6 +118,13 @@ public static class DependencyInjection
         services.AddScoped<IQcInspectionService, QcInspectionService>();
         services.AddScoped<INcrService, NcrService>();
         services.AddScoped<IAuthenticityService, AuthenticityService>();
+
+        // Tasks, Putaway, Relocation & Transfers (Phase 10)
+        services.AddScoped<ITaskEngine, TaskEngine>();
+        services.AddScoped<IPutawayService, PutawayService>();
+        services.AddScoped<ITransferService, TransferService>();
+        services.AddScoped<IExceptionService, WarehouseExceptionService>();
+
 
 
         services.AddScoped<IQuickCreator<QuickCreateWarehouseRequest>, WarehouseQuickCreator>();

@@ -405,26 +405,26 @@
 
 ## Phase 10 — Tasks, Putaway, Relocation & Transfers
 
-- [ ] **P10-01** [DB] `WarehouseTasks`, `TaskAssignments`, `TaskQueues`, `TaskDependencies`.
-- [ ] **P10-02** [BE] Task engine: types (Receiving, QC, Putaway, Replenishment, Picking, Packing, Transfer, Cycle Count, Cross-Dock, Decanting, Kitting), statuses (Pending, Assigned, Accepted, In Progress, Completed, Failed, Cancelled, Exception, Blocked), priorities (Critical/High/Normal/Low).
-- [ ] **P10-03** [BE] Dependencies and blocking (e.g., no Putaway before mandatory QC; no Packing before Picking complete).
-- [ ] **P10-04** [BE] My Tasks API: accept, start, pause, resume, complete, fail with reason; time logs hook for Labor.
-- [ ] **P10-05** [FE] My Tasks screen (tablet/scanner friendly, large touch targets).
-- [ ] **P10-06** [FE] Task Management for supervisors (Unassigned queue, assign/reassign with reason, filters by type/zone/priority).
-- [ ] **P10-07** [DB] `PutawayTasks`; [BE] generate tasks from approved QC/GRN.
-- [ ] **P10-08** [BE] Suggested destination (compatibility + capacity + restrictions + HSE rules).
-- [ ] **P10-09** [BE] Putaway by scan (source → item/pallet → quantity → destination), validate everything, ledger the move.
-- [ ] **P10-10** [BE] Putaway exceptions (location full, incompatible, quantity mismatch, not eligible, restricted without permission).
-- [ ] **P10-11** [FE] Putaway screen (scan sequence prompts, clear error messages, dependent Warehouse → … → Bin override select with reason).
-- [ ] **P10-12** [BE] + [FE] Stock Relocation within a warehouse (total stock unchanged, ledger entry).
-- [ ] **P10-13** [DB] `InternalTransfers`; [BE] + [FE] Internal Transfer document with approval and scan execution.
-- [ ] **P10-14** [DB] `InterWarehouseTransfers`, `TransferLines`.
-- [ ] **P10-15** [BE] Inter-Warehouse Transfer lifecycle: Draft → Pending Approval → Approved → Picking → Dispatched → In Transit → Partially Received → Received → Closed.
-- [ ] **P10-16** [BE] Receive at destination by scan, compare shipped vs received, open Transfer Variance, never post missing quantity to destination.
-- [ ] **P10-17** [BE] In-Transit reconciliation (lost/under investigation, delays, block closing until variances resolved or exception approved).
-- [ ] **P10-18** [FE] Inter-Warehouse Transfer screens (source/destination warehouse selects, item multi-select with batches, dispatch/receive scan screens).
-- [ ] **P10-19** [DB] `Exceptions`; [BE] + [FE] Exception management (auto-create from failed operations, assign, resolve, close).
-- [ ] **P10-20** [TEST] Task dependency, putaway rejection, transfer variance tests.
+- [x] **P10-01** [DB] `WarehouseTasks`, `TaskAssignments`, `TaskQueues`, `TaskDependencies`.
+- [x] **P10-02** [BE] Task engine: types (Receiving, QC, Putaway, Replenishment, Picking, Packing, Transfer, Cycle Count, Cross-Dock, Decanting, Kitting), statuses (Pending, Assigned, Accepted, In Progress, Completed, Failed, Cancelled, Exception, Blocked), priorities (Critical/High/Normal/Low).
+- [x] **P10-03** [BE] Dependencies and blocking (e.g., no Putaway before mandatory QC; no Packing before Picking complete).
+- [x] **P10-04** [BE] My Tasks API: accept, start, pause, resume, complete, fail with reason; time logs hook for Labor.
+- [x] **P10-05** [FE] My Tasks screen (tablet/scanner friendly, large touch targets).
+- [x] **P10-06** [FE] Task Management for supervisors (Unassigned queue, assign/reassign with reason, filters by type/zone/priority).
+- [x] **P10-07** [DB] `PutawayTasks`; [BE] generate tasks from approved QC/GRN.
+- [x] **P10-08** [BE] Suggested destination (compatibility + capacity + restrictions + HSE rules).
+- [x] **P10-09** [BE] Putaway by scan (source → item/pallet → quantity → destination), validate everything, ledger the move.
+- [x] **P10-10** [BE] Putaway exceptions (location full, incompatible, quantity mismatch, not eligible, restricted without permission).
+- [x] **P10-11** [FE] Putaway screen (scan sequence prompts, clear error messages, dependent Warehouse → … → Bin override select with reason).
+- [x] **P10-12** [BE] + [FE] Stock Relocation within a warehouse (total stock unchanged, ledger entry).
+- [x] **P10-13** [DB] `InternalTransfers`; [BE] + [FE] Internal Transfer document with approval and scan execution.
+- [x] **P10-14** [DB] `InterWarehouseTransfers`, `TransferLines`.
+- [x] **P10-15** [BE] Inter-Warehouse Transfer lifecycle: Draft → Pending Approval → Approved → Picking → Dispatched → In Transit → Partially Received → Received → Closed.
+- [x] **P10-16** [BE] Receive at destination by scan, compare shipped vs received, open Transfer Variance, never post missing quantity to destination.
+- [x] **P10-17** [BE] In-Transit reconciliation (lost/under investigation, delays, block closing until variances resolved or exception approved).
+- [x] **P10-18** [FE] Inter-Warehouse Transfer screens (source/destination warehouse selects, item multi-select with batches, dispatch/receive scan screens).
+- [x] **P10-19** [DB] `Exceptions`; [BE] + [FE] Exception management (auto-create from failed operations, assign, resolve, close).
+- [x] **P10-20** [TEST] Task dependency, putaway rejection, transfer variance tests.
 
 ---
 

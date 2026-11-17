@@ -41,6 +41,10 @@ export const routes: Routes = [
         path: 'quality',
         loadChildren: () => import('./features/quality/quality.routes').then((m) => m.QUALITY_ROUTES),
       },
+            {
+        path: 'tasks',
+        loadChildren: () => import('./features/tasks/tasks.routes').then((m) => m.TASKS_ROUTES),
+      },
       { path: '**', redirectTo: 'inventory' },
     ],
   },
