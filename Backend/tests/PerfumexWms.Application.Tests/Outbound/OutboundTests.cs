@@ -79,7 +79,7 @@ public class OutboundTests
         decimal shippedQty = 60m;
         decimal remainingQty = orderedQty - shippedQty;
 
-        var record = new PartialShipmentRecord(Guid.NewGuid(), Guid.NewGuid(), orderedQty, shippedQty, "BO-REF-9871");
+        var record = new PartialShipmentRecord(Guid.NewGuid(), Guid.NewGuid(), shippedQty, remainingQty, "BO-REF-9871");
 
         Assert.Equal(40m, record.RemainingQuantity);
         Assert.Equal("BO-REF-9871", record.BackorderReference);
