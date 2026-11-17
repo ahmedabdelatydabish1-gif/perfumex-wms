@@ -26,6 +26,11 @@ public static class DependencyInjection
         }
 
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+        services.Configure<PasswordSecurityOptions>(configuration.GetSection(PasswordSecurityOptions.SectionName));
+        services.AddSingleton<PasswordSecurityService>();
+        services.AddScoped<PasswordResetService>();
+        services.AddScoped<PasswordLoginService>();
+        services.AddScoped<PasswordChangeService>();
         services.AddScoped<ICurrentUser, SystemCurrentUser>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();

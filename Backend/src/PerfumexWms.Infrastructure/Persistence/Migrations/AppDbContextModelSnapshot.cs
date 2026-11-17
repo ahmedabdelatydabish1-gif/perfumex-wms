@@ -149,6 +149,10 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             });
             modelBuilder.Entity("PerfumexWms.Domain.Identity.User", b =>
             {
+                b.Property<string>("PasswordHash").HasMaxLength(512).HasColumnType("nvarchar(512)");
+                b.Property<int>("FailedLoginCount").ValueGeneratedOnAdd().HasDefaultValue(0).HasColumnType("int");
+                b.Property<DateTime?>("LockoutEndUtc").HasColumnType("datetime2");
+                b.Property<DateTime?>("PasswordChangedAtUtc").HasColumnType("datetime2");
                 b.Property<DateTime>("CreatedAt").HasColumnType("datetime2");
                 b.Property<string>("CreatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)");
                 b.Property<string>("DisplayName").IsRequired().HasMaxLength(200).HasColumnType("nvarchar(200)");
@@ -172,6 +176,16 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                 b.HasOne("PerfumexWms.Domain.Identity.User", "Manager").WithMany().HasForeignKey("ManagerUserId").OnDelete(DeleteBehavior.Restrict);
                 b.Navigation("Company"); b.Navigation("Branch"); b.Navigation("Manager");
                     b.Navigation("UserAssignments");
+            });
+            modelBuilder.Entity("PerfumexWms.Domain.Identity.PasswordResetToken", b =>
+            {
+                b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier"); b.Property<Guid>("UserId").HasColumnType("uniqueidentifier"); b.Property<string>("TokenHash").IsRequired().HasMaxLength(128).HasColumnType("nvarchar(128)"); b.Property<DateTime>("ExpiresAtUtc").HasColumnType("datetime2"); b.Property<DateTime?>("UsedAtUtc").HasColumnType("datetime2");
+                b.Property<DateTime>("CreatedAt").HasColumnType("datetime2"); b.Property<string>("CreatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)"); b.Property<DateTime?>("UpdatedAt").HasColumnType("datetime2"); b.Property<string>("UpdatedBy").HasMaxLength(100).HasColumnType("nvarchar(100)"); b.Property<bool>("IsDeleted").HasColumnType("bit"); b.Property<byte[]>("RowVersion").IsConcurrencyToken().ValueGeneratedOnAddOrUpdate().HasColumnType("rowversion");
+                b.HasKey("Id"); b.HasIndex("TokenHash").IsUnique(); b.HasIndex("UserId","ExpiresAtUtc"); b.ToTable("PasswordResetTokens", (string)null);
+            });
+            modelBuilder.Entity("PerfumexWms.Domain.Identity.PasswordResetToken", b =>
+            {
+                b.HasOne("PerfumexWms.Domain.Identity.User", "User").WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Restrict).IsRequired(); b.Navigation("User");
             });
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserCompany", b =>
             {

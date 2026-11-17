@@ -19,6 +19,38 @@ public sealed class User : BaseEntity
     public string Email { get; private set; } = string.Empty;
     public string DisplayName { get; private set; } = string.Empty;
     public bool IsActive { get; private set; } = true;
+    public string? PasswordHash { get; private set; }
+    public int FailedLoginCount { get; private set; }
+    public DateTime? LockoutEndUtc { get; private set; }
+    public DateTime? PasswordChangedAtUtc { get; private set; }
+
+    public bool IsLockedOut(DateTime utcNow) => LockoutEndUtc is { } lockoutEnd && lockoutEnd > utcNow;
+
+    public void SetPasswordHash(string passwordHash, DateTime utcNow)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash)) throw new ArgumentException("Password hash is required.", nameof(passwordHash));
+        if (utcNow.Kind != DateTimeKind.Utc) throw new ArgumentException("Timestamp must be UTC.", nameof(utcNow));
+        PasswordHash = passwordHash;
+        PasswordChangedAtUtc = utcNow;
+        FailedLoginCount = 0;
+        LockoutEndUtc = null;
+    }
+
+    public void RecordFailedLogin(DateTime utcNow, int maxAttempts, TimeSpan lockoutDuration)
+    {
+        if (utcNow.Kind != DateTimeKind.Utc) throw new ArgumentException("Timestamp must be UTC.", nameof(utcNow));
+        if (maxAttempts < 1) throw new ArgumentOutOfRangeException(nameof(maxAttempts));
+        if (lockoutDuration <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(lockoutDuration));
+        if (IsLockedOut(utcNow)) return;
+        FailedLoginCount = checked(FailedLoginCount + 1);
+        if (FailedLoginCount >= maxAttempts) LockoutEndUtc = utcNow.Add(lockoutDuration);
+    }
+
+    public void RecordSuccessfulLogin()
+    {
+        FailedLoginCount = 0;
+        LockoutEndUtc = null;
+    }
     public ICollection<UserRole> Roles { get; private set; } = new List<UserRole>();
     public ICollection<UserCompany> Companies { get; private set; } = new List<UserCompany>();
     public ICollection<UserBranch> Branches { get; private set; } = new List<UserBranch>();
