@@ -13,6 +13,52 @@ public partial class AddOutboundOperations : Migration
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.Sql(@"
+-- These core tables are prerequisites for the outbound foreign keys below.
+-- Earlier migrations did not create them, so create them before outbound tables.
+CREATE TABLE dbo.SalesOrders (
+ Id uniqueidentifier NOT NULL PRIMARY KEY,
+ CreatedAt datetime2 NOT NULL, CreatedBy nvarchar(100) NULL, UpdatedAt datetime2 NULL, UpdatedBy nvarchar(100) NULL,
+ IsDeleted bit NOT NULL DEFAULT 0, RowVersion rowversion NOT NULL,
+ OrderNumber nvarchar(64) NOT NULL, ExternalReference nvarchar(128) NULL, CustomerId uniqueidentifier NOT NULL,
+ WarehouseId uniqueidentifier NOT NULL, OrderDate datetimeoffset NOT NULL, RequestedDeliveryDate datetimeoffset NULL,
+ PromisedDeliveryDate datetimeoffset NULL, Status nvarchar(32) NOT NULL, Priority nvarchar(32) NOT NULL,
+ BatchRequirement nvarchar(64) NOT NULL, RequiredBatchNumber nvarchar(128) NULL, MinRemainingShelfLifeDays int NOT NULL,
+ ShippingInstructions nvarchar(1000) NULL, DeliveryAddress nvarchar(1000) NULL, Carrier nvarchar(128) NULL,
+ TotalQuantity decimal(18,4) NOT NULL, AllocatedQuantity decimal(18,4) NOT NULL, PickedQuantity decimal(18,4) NOT NULL,
+ ShippedQuantity decimal(18,4) NOT NULL, Notes nvarchar(2000) NULL, CancellationReason nvarchar(1000) NULL);
+CREATE UNIQUE INDEX IX_SalesOrders_OrderNumber ON dbo.SalesOrders(OrderNumber);
+CREATE INDEX IX_SalesOrders_ExternalReference ON dbo.SalesOrders(ExternalReference);
+CREATE INDEX IX_SalesOrders_CustomerId ON dbo.SalesOrders(CustomerId);
+CREATE INDEX IX_SalesOrders_WarehouseId ON dbo.SalesOrders(WarehouseId);
+CREATE INDEX IX_SalesOrders_Status ON dbo.SalesOrders(Status);
+CREATE INDEX IX_SalesOrders_OrderDate ON dbo.SalesOrders(OrderDate);
+
+CREATE TABLE dbo.SalesOrderLines (
+ Id uniqueidentifier NOT NULL PRIMARY KEY,
+ CreatedAt datetime2 NOT NULL, CreatedBy nvarchar(100) NULL, UpdatedAt datetime2 NULL, UpdatedBy nvarchar(100) NULL,
+ IsDeleted bit NOT NULL DEFAULT 0, RowVersion rowversion NOT NULL,
+ SalesOrderId uniqueidentifier NOT NULL, LineNumber int NOT NULL, ItemId uniqueidentifier NOT NULL,
+ ProductVariantId uniqueidentifier NULL, OrderedQuantity decimal(18,4) NOT NULL,
+ AllocatedQuantity decimal(18,4) NOT NULL, PickedQuantity decimal(18,4) NOT NULL, ShippedQuantity decimal(18,4) NOT NULL,
+ UomId uniqueidentifier NOT NULL, SpecificBatchNumber nvarchar(128) NULL, MinRemainingShelfLifeDays int NOT NULL,
+ Notes nvarchar(1000) NULL, Status nvarchar(32) NOT NULL,
+ CONSTRAINT FK_SalesOrderLines_SalesOrders FOREIGN KEY(SalesOrderId) REFERENCES dbo.SalesOrders(Id) ON DELETE CASCADE);
+CREATE UNIQUE INDEX IX_SalesOrderLines_SalesOrderId_LineNumber ON dbo.SalesOrderLines(SalesOrderId, LineNumber);
+CREATE INDEX IX_SalesOrderLines_ItemId ON dbo.SalesOrderLines(ItemId);
+CREATE INDEX IX_SalesOrderLines_ProductVariantId ON dbo.SalesOrderLines(ProductVariantId);
+
+CREATE TABLE dbo.StockBalances (
+ Id uniqueidentifier NOT NULL PRIMARY KEY,
+ CreatedAt datetime2 NOT NULL, CreatedBy nvarchar(100) NULL, UpdatedAt datetime2 NULL, UpdatedBy nvarchar(100) NULL,
+ IsDeleted bit NOT NULL DEFAULT 0, RowVersion rowversion NOT NULL,
+ WarehouseId uniqueidentifier NOT NULL, LocationId uniqueidentifier NOT NULL, ItemId uniqueidentifier NOT NULL,
+ ProductVariantId uniqueidentifier NULL, BatchId uniqueidentifier NULL, SerialId uniqueidentifier NULL,
+ StockStatusId uniqueidentifier NOT NULL, ProductConditionId uniqueidentifier NULL, UomId uniqueidentifier NOT NULL,
+ Quantity decimal(18,4) NOT NULL, AllocatedQuantity decimal(18,4) NOT NULL DEFAULT 0);
+CREATE INDEX IX_StockBalances_WarehouseId_ItemId ON dbo.StockBalances(WarehouseId, ItemId);
+CREATE INDEX IX_StockBalances_LocationId ON dbo.StockBalances(LocationId);
+CREATE UNIQUE INDEX IX_StockBalances_Grain ON dbo.StockBalances(WarehouseId, LocationId, ItemId, ProductVariantId, BatchId, SerialId, StockStatusId, ProductConditionId, UomId);
+
 CREATE TABLE dbo.ReservationPolicies (
  Id uniqueidentifier NOT NULL PRIMARY KEY, Name nvarchar(100) NOT NULL, Priority int NOT NULL,
  ExpiryMinutes int NOT NULL, RequiresApprovalForCancellation bit NOT NULL DEFAULT 0,
