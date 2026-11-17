@@ -258,6 +258,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<LoginAuditEvent> LoginAuditEvents => Set<LoginAuditEvent>();
     public DbSet<AuditTrailEntry> AuditTrailEntries => Set<AuditTrailEntry>();
 
+    // Phase 21 & 22 DbSets
+    public DbSet<PerfumexWms.Domain.Platform.ConfigSetting> ConfigSettings => Set<PerfumexWms.Domain.Platform.ConfigSetting>();
+    public DbSet<PerfumexWms.Domain.Platform.NumberingSequence> NumberingSequences => Set<PerfumexWms.Domain.Platform.NumberingSequence>();
+    public DbSet<PerfumexWms.Domain.Platform.SavedFilter> SavedFilters => Set<PerfumexWms.Domain.Platform.SavedFilter>();
+    public DbSet<PerfumexWms.Domain.Platform.OperationalCalendar> OperationalCalendars => Set<PerfumexWms.Domain.Platform.OperationalCalendar>();
+    public DbSet<PerfumexWms.Domain.Platform.CalendarHoliday> CalendarHolidays => Set<PerfumexWms.Domain.Platform.CalendarHoliday>();
+    public DbSet<PerfumexWms.Domain.Platform.CalendarShift> CalendarShifts => Set<PerfumexWms.Domain.Platform.CalendarShift>();
+    public DbSet<PerfumexWms.Domain.Platform.LocalizationProfile> LocalizationProfiles => Set<PerfumexWms.Domain.Platform.LocalizationProfile>();
+    public DbSet<PerfumexWms.Domain.Platform.CurrencyExchangeRate> CurrencyExchangeRates => Set<PerfumexWms.Domain.Platform.CurrencyExchangeRate>();
+    public DbSet<PerfumexWms.Domain.Platform.DataMigrationBatch> DataMigrationBatches => Set<PerfumexWms.Domain.Platform.DataMigrationBatch>();
+    public DbSet<PerfumexWms.Domain.Platform.SystemHealthRecord> SystemHealthRecords => Set<PerfumexWms.Domain.Platform.SystemHealthRecord>();
+    public DbSet<PerfumexWms.Domain.Platform.BackupPolicy> BackupPolicies => Set<PerfumexWms.Domain.Platform.BackupPolicy>();
+    public DbSet<PerfumexWms.Domain.Platform.BackupExecutionLog> BackupExecutionLogs => Set<PerfumexWms.Domain.Platform.BackupExecutionLog>();
+    public DbSet<PerfumexWms.Domain.Platform.DisasterRecoveryRecord> DisasterRecoveryRecords => Set<PerfumexWms.Domain.Platform.DisasterRecoveryRecord>();
+    public DbSet<PerfumexWms.Domain.Platform.ReleaseRecord> ReleaseRecords => Set<PerfumexWms.Domain.Platform.ReleaseRecord>();
+
+    public DbSet<PerfumexWms.Domain.ImportExport.ImportBatch> ImportBatches => Set<PerfumexWms.Domain.ImportExport.ImportBatch>();
+    public DbSet<PerfumexWms.Domain.ImportExport.ImportRowError> ImportRowErrors => Set<PerfumexWms.Domain.ImportExport.ImportRowError>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

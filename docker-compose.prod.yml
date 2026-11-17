@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  perfumex-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: perfumex-db-prod
+    restart: always
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=${SA_PASSWORD}
+    volumes:
+      - sql_prod_data:/var/opt/mssql
+
+  perfumex-api:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: perfumex-api-prod
+    restart: always
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__Default=Server=perfumex-db;Database=PerfumexWms;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+    depends_on:
+      - perfumex-db
+    ports:
+      - "5000:8080"
+
+volumes:
+  sql_prod_data:

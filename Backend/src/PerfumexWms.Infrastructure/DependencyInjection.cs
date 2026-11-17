@@ -146,6 +146,18 @@ public static class DependencyInjection
         services.AddScoped<PerfumexWms.Application.Safety.ISafetyHseService, PerfumexWms.Infrastructure.Services.SafetyHseService>();
         services.AddScoped<PerfumexWms.Application.Integration.IIntegrationService, PerfumexWms.Infrastructure.Services.IntegrationService>();
 
+        // Phases 20-22 Services
+        services.AddScoped<PerfumexWms.Application.Reports.IReportingService, PerfumexWms.Infrastructure.Services.ReportingService>();
+        services.AddScoped<PerfumexWms.Application.Reports.IKpiEngineService, PerfumexWms.Infrastructure.Services.KpiEngineService>();
+        services.AddScoped<PerfumexWms.Application.Reports.IReportExportService, PerfumexWms.Infrastructure.Services.ReportExportService>();
+        services.AddScoped<PerfumexWms.Application.Platform.IConfigurationManagementService, PerfumexWms.Infrastructure.Services.ConfigurationManagementService>();
+        services.AddScoped<PerfumexWms.Application.Platform.INumberingSequenceService, PerfumexWms.Infrastructure.Services.NumberingSequenceService>();
+        services.AddScoped<PerfumexWms.Application.Platform.IGlobalSearchService, PerfumexWms.Infrastructure.Services.GlobalSearchService>();
+        services.AddScoped<PerfumexWms.Application.Platform.ISystemHealthService, PerfumexWms.Infrastructure.Services.SystemHealthService>();
+        services.AddScoped<PerfumexWms.Application.ImportExport.ITemplateGeneratorService, PerfumexWms.Infrastructure.Services.TemplateGeneratorService>();
+        services.AddScoped<PerfumexWms.Application.ImportExport.IImportService, PerfumexWms.Infrastructure.Services.ImportService>();
+        services.AddScoped<PerfumexWms.Application.ImportExport.IExportService, PerfumexWms.Infrastructure.Services.ExportService>();
+
 
 
         services.AddScoped<IQuickCreator<QuickCreateWarehouseRequest>, WarehouseQuickCreator>();
