@@ -306,6 +306,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
             entity.Property(nameof(BaseEntity.UpdatedBy)).HasMaxLength(100);
             entity.HasQueryFilter(BuildEntityFilter(entityType.ClrType));
         }
+
+        // SQL Server rejects schemas with multiple cascade paths. The app soft-deletes rows (IsDeleted),
+        // so foreign keys restrict hard deletes instead of cascading them.
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+        {
+            if (foreignKey.DeleteBehavior == DeleteBehavior.Cascade)
+            {
+                foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+            }
+        }
     }
 
     public IReadOnlyCollection<Guid> CurrentCompanyIds => currentUser.CompanyIds;
