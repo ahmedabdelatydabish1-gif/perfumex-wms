@@ -91,7 +91,8 @@ export const MIN_REASON_LENGTH = 3;
         display: grid;
         place-items: center;
         padding: var(--space-4);
-        background: rgba(31, 29, 26, 0.45);
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(4px);
       }
       .cd__dialog {
         width: min(440px, 100%);
@@ -101,6 +102,8 @@ export const MIN_REASON_LENGTH = 3;
         padding: var(--space-6);
         border-radius: var(--radius-lg);
         background: var(--color-surface);
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--color-border);
       }
       .cd__title {
         margin: 0;
@@ -132,6 +135,8 @@ export const MIN_REASON_LENGTH = 3;
         border: 1px solid var(--color-border);
         border-radius: var(--radius-sm);
         background: var(--color-surface);
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--color-border);
         font: inherit;
         cursor: pointer;
       }

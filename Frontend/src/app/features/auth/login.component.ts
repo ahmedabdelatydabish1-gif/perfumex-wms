@@ -38,7 +38,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       <section class="login-card" aria-labelledby="login-title">
         <div class="brand-header">
           <div class="brand-logo-circle">
-            <mat-icon class="brand-icon">science</mat-icon>
+            <mat-icon class="brand-icon">spa</mat-icon>
           </div>
           <h1 id="login-title" class="brand-name">PERFUMEX</h1>
           <p class="brand-caption">Warehouse Management System • Luxury Fragrance Ops</p>
@@ -121,7 +121,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         align-items: center;
         justify-content: center;
         padding: 24px;
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e293b 100%);
         position: relative;
       }
 
@@ -163,11 +163,11 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         height: 56px;
         margin: 0 auto 12px;
         border-radius: 14px;
-        background: linear-gradient(135deg, #b08d57 0%, #755833 100%);
+        background: linear-gradient(135deg, #d4af37 0%, #c5a059 50%, #957134 100%);
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 12px rgba(176, 141, 87, 0.35);
+        box-shadow: 0 4px 12px rgba(197, 160, 89, 0.45);
       }
 
       .brand-icon {
@@ -245,21 +245,21 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       .admin-quick-btn {
         height: 42px;
         border-radius: 8px;
-        border-color: #b08d57 !important;
-        color: #755833 !important;
-        background: #fdfbf7;
+        border-color: #c5a059 !important;
+        color: #957134 !important;
+        background: #fbf8f2;
         font-weight: 600;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
         &:hover {
-          background: #f5eedf !important;
+          background: #f6f0e2 !important;
         }
       }
 
       .admin-badge-icon {
-        color: #b08d57;
+        color: #c5a059;
       }
 
       .error-banner {

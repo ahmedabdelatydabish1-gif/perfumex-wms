@@ -158,7 +158,11 @@ function csvCell(value: string): string {
       .dg {
         display: flex;
         flex-direction: column;
-        gap: var(--space-3);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
       }
       .dg__bar,
       .dg__footer,
@@ -170,38 +174,61 @@ function csvCell(value: string): string {
       }
       .dg__bar {
         justify-content: space-between;
+        padding: 14px 18px;
+        background: #ffffff;
+        border-bottom: 1px solid var(--color-border);
       }
       .dg__btn,
       .dg__select,
       .dg__input {
-        min-height: 44px;
-        padding: 0 var(--space-2);
+        min-height: 38px;
+        padding: 0 var(--space-3);
         border: 1px solid var(--color-border);
         border-radius: var(--radius-sm);
         background: var(--color-surface);
+        color: var(--color-text);
         font: inherit;
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+        box-shadow: var(--shadow-xs);
+        transition: all 0.15s ease;
       }
       .dg__btn {
-        padding: 0 var(--space-3);
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .dg__btn:hover:not(:disabled) {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+        color: #0f172a;
+      }
+      .dg__btn:focus-visible,
+      .dg__select:focus-visible,
+      .dg__input:focus-visible {
+        outline: none;
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.18);
       }
       .dg__btn:disabled {
         opacity: 0.5;
-        cursor: default;
+        cursor: not-allowed;
       }
       .dg__columns {
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-3);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-sm);
-        padding: var(--space-3);
+        background: #f8fafc;
+        border-bottom: 1px solid var(--color-border);
+        padding: 12px 18px;
       }
       .dg__check {
         display: inline-flex;
         align-items: center;
         gap: var(--space-2);
-        min-height: 44px;
+        font-size: var(--font-size-sm);
+        cursor: pointer;
       }
       .dg__scroll {
         overflow-x: auto;
@@ -210,30 +237,63 @@ function csvCell(value: string): string {
         width: 100%;
         border-collapse: collapse;
       }
-      .dg__table th,
-      .dg__table td {
-        padding: var(--space-2) var(--space-3);
-        border-block-end: 1px solid var(--color-border);
+      .dg__table th {
+        background: #f8fafc;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--color-border);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #475569;
         text-align: start;
         vertical-align: middle;
+      }
+      .dg__table td {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--color-border-subtle, #f1f5f9);
+        font-size: 13.5px;
+        color: var(--color-text);
+        text-align: start;
+        vertical-align: middle;
+        transition: background-color 0.1s ease;
+      }
+      .dg__table tbody tr:hover td {
+        background-color: #f8fafc;
       }
       .dg__end {
         text-align: end !important;
       }
       .dg__sort {
-        min-height: 44px;
         padding: 0;
         border: 0;
         background: none;
         font: inherit;
-        font-weight: var(--font-weight-strong);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #475569;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .dg__sort:hover {
+        color: var(--color-text);
+      }
+      .dg__footer {
+        padding: 12px 18px;
+        background: #f8fafc;
+        border-top: 1px solid var(--color-border);
+        font-size: var(--font-size-sm);
       }
       .dg__error {
         color: var(--color-danger);
       }
       .dg__total {
         color: var(--color-muted);
+        font-weight: var(--font-weight-medium);
       }
     `,
   ],

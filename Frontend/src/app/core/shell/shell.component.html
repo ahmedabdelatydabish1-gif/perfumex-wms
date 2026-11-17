@@ -3,13 +3,16 @@
     <button mat-icon-button (click)="toggleSidenav()" [attr.aria-label]="'shell.menu' | t" class="menu-btn">
       <mat-icon>menu</mat-icon>
     </button>
-    <div class="brand-badge">
+    <div class="brand-badge" routerLink="/">
       <div class="brand-icon-wrapper">
-        <mat-icon class="brand-icon">science</mat-icon>
+        <mat-icon class="brand-icon">spa</mat-icon>
       </div>
       <div class="brand-text">
-        <span class="brand-title">PERFUMEX</span>
-        <span class="brand-subtitle">WMS Enterprise</span>
+        <div class="brand-title-row">
+          <span class="brand-title">PERFUMEX</span>
+          <span class="brand-edition-tag">B2B</span>
+        </div>
+        <span class="brand-subtitle">Warehouse Management System</span>
       </div>
     </div>
   </div>
@@ -24,7 +27,7 @@
       <span class="action-label">{{ language.lang() === 'ar' ? 'العربية' : 'English' }}</span>
       <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
     </button>
-    <mat-menu #langMenu="matMenu">
+    <mat-menu #langMenu="matMenu" class="luxury-menu">
       <button mat-menu-item (click)="setLanguage('en')">
         <mat-icon>language</mat-icon>
         <span>English (LTR)</span>
@@ -42,7 +45,7 @@
       <span class="user-name-label">{{ auth.userName() ?? ('shell.guest' | t) }}</span>
       <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
     </button>
-    <mat-menu #userMenu="matMenu">
+    <mat-menu #userMenu="matMenu" class="luxury-menu">
       <div class="user-menu-info">
         <div class="user-role-badge">SYSTEM_ADMIN</div>
         <div class="user-email-text">admin&#64;perfumex.com</div>
@@ -71,10 +74,11 @@
         <mat-icon class="search-icon">search</mat-icon>
         <input 
           type="text" 
-          [placeholder]="language.lang() === 'ar' ? 'بحث في الوحدات...' : 'Search modules...'" 
+          [placeholder]="language.lang() === 'ar' ? 'بحث سريع في الوحدات...' : 'Search modules...'" 
           [ngModel]="filterQuery()" 
           (ngModelChange)="filterQuery.set($event)"
           class="search-input" />
+        <span class="search-shortcut">⌘K</span>
       </div>
     </div>
 
@@ -95,7 +99,10 @@
     </div>
 
     <div class="sidenav-footer">
-      <div class="version-tag">Perfumex WMS • v2.4 Enterprise</div>
+      <div class="version-badge">
+        <span class="version-dot"></span>
+        <span class="version-tag">Perfumex WMS • v2.4 Enterprise</span>
+      </div>
     </div>
   </mat-sidenav>
 
