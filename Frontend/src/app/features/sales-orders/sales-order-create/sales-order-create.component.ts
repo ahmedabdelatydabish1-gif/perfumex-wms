@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { CreateSalesOrderLineRequest, CreateSalesOrderRequest, SalesOrderService } from '../services/sales-order.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { environment } from '../../../../environments/environment';
+import { MasterDataApi } from '../../master-data/master-data.api';
 
 interface ItemLineRow {
   itemId: string;
@@ -55,8 +58,10 @@ interface ItemLineRow {
           <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">Warehouse *</label>
             <select [(ngModel)]="warehouseId" class="w-full border rounded px-3 py-2 text-sm bg-white">
-              <option value="00000000-0000-0000-0000-000000000001">Central Distribution Warehouse (Main)</option>
-              <option value="00000000-0000-0000-0000-000000000002">Regional Hub Dubai</option>
+              <option value="">Select Warehouse...</option>
+              @for (w of warehouses(); track w.id) {
+                <option [value]="w.id">{{ w.name }} ({{ w.code }})</option>
+              }
             </select>
           </div>
 
@@ -153,7 +158,12 @@ interface ItemLineRow {
               <tr>
                 <td class="p-2 text-center font-bold text-gray-500">{{ $index + 1 }}</td>
                 <td class="p-2">
-                  <input type="text" [(ngModel)]="line.itemSku" placeholder="Search SKU..." class="w-full border rounded px-2 py-1 text-xs font-mono" />
+                  <select [ngModel]="line.itemId" (ngModelChange)="onItemSelected($index, $event)" class="w-full border rounded px-2 py-1 text-xs bg-white">
+                    <option value="">Select item...</option>
+                    @for (it of items(); track it.id) {
+                      <option [value]="it.id">{{ it.sku }} - {{ it.nameEn }}</option>
+                    }
+                  </select>
                 </td>
                 <td class="p-2 text-right">
                   <input type="number" [(ngModel)]="line.quantity" class="w-full border rounded px-2 py-1 text-xs text-right font-bold" />
@@ -190,8 +200,11 @@ export class SalesOrderCreateComponent implements OnInit {
   private readonly soService = inject(SalesOrderService);
   private readonly router = inject(Router);
 
-  customerId = '00000000-0000-0000-0000-000000000010';
-  warehouseId = '00000000-0000-0000-0000-000000000001';
+  private readonly masterData = inject(MasterDataApi);
+  private readonly http = inject(HttpClient);
+
+  customerId = '';
+  warehouseId = '';
   priority = 'Normal';
   externalReference = '';
   requestedDeliveryDate = '';
@@ -206,34 +219,38 @@ export class SalesOrderCreateComponent implements OnInit {
   quickCustContact = '';
   quickCustMinShelf = 180;
 
-  readonly customers = signal([
-    { id: '00000000-0000-0000-0000-000000000010', code: 'CUST-RETAIL-01', nameEn: 'Sephora Middle East', minShelf: 180 },
-    { id: '00000000-0000-0000-0000-000000000020', code: 'CUST-WHOLESALE-02', nameEn: 'Gulf Distributors Trading', minShelf: 240 },
-    { id: '00000000-0000-0000-0000-000000000030', code: 'CUST-DUTYFREE-03', nameEn: 'Dubai Duty Free', minShelf: 365 },
-  ]);
+  readonly customers = signal<any[]>([]);
+  readonly warehouses = signal<any[]>([]);
+  readonly items = signal<any[]>([]);
+  readonly lines = signal<ItemLineRow[]>([]);
 
-  readonly lines = signal<ItemLineRow[]>([
-    {
-      itemId: '00000000-0000-0000-0000-000000000101',
-      itemSku: 'PERF-CHANEL-NO5',
-      itemName: 'Chanel No 5 Eau de Parfum 100ml',
-      quantity: 50,
-      uomId: '00000000-0000-0000-0000-000000000001',
-      uomCode: 'PCS',
-      minRemainingShelfLifeDays: 180,
-    },
-    {
-      itemId: '00000000-0000-0000-0000-000000000102',
-      itemSku: 'PERF-DIOR-SAUVAGE',
-      itemName: 'Dior Sauvage Parfum 100ml',
-      quantity: 30,
-      uomId: '00000000-0000-0000-0000-000000000001',
-      uomCode: 'PCS',
-      minRemainingShelfLifeDays: 180,
-    },
-  ]);
+  ngOnInit(): void {
+    this.masterData.listCustomers({ pageSize: 100 }).subscribe({
+      next: (res) => this.customers.set((res.items ?? []).map((c) => this.toCustomerOption(c))),
+      error: () => this.toast.error('Could not load customers.'),
+    });
+    this.http.get<any>(`${environment.apiBaseUrl}/warehouses`, { params: { pageSize: 100 } }).subscribe({
+      next: (res) => {
+        const list = res.items ?? [];
+        this.warehouses.set(list);
+        if (!this.warehouseId && list.length === 1) this.warehouseId = list[0].id;
+      },
+      error: () => this.toast.error('Could not load warehouses.'),
+    });
+    this.masterData.listItems({ pageSize: 100, status: 'Active' }).subscribe({
+      next: (res) => this.items.set(res.items ?? []),
+      error: () => this.toast.error('Could not load items.'),
+    });
+  }
 
-  ngOnInit(): void {}
+  private toCustomerOption(c: any): any {
+    return {
+      id: c.id,
+      code: c.code,
+      nameEn: c.nameEn,
+      minShelf: Number(c.minimumRemainingShelfLifeDays ?? 0),
+    };
+  }
 
   totalQuantity(): number {
     return this.lines().reduce((acc, curr) => acc + (Number(curr.quantity) || 0), 0);
@@ -248,17 +265,26 @@ export class SalesOrderCreateComponent implements OnInit {
       this.toast.show('Please enter customer code and name.');
       return;
     }
-    const newId = '00000000-0000-0000-0000-' + Math.floor(Math.random() * 1000000000000).toString().padStart(12, '0');
-    const newCust = {
-      id: newId,
-      code: this.quickCustCode,
-      nameEn: this.quickCustName,
-      minShelf: Number(this.quickCustMinShelf) || 0,
-    };
-    this.customers.update((prev) => [...prev, newCust]);
-    this.customerId = newId;
-    this.minRemainingShelfLifeDays = newCust.minShelf;
-    this.showQuickAddCustomer.set(false);
+    this.masterData
+      .quickCreateCustomer({
+        code: this.quickCustCode,
+        nameEn: this.quickCustName,
+        contactPhone: this.quickCustContact || undefined,
+        minimumRemainingShelfLifeDays: Number(this.quickCustMinShelf) || 0,
+      })
+      .subscribe({
+        next: (res) => {
+          const created = this.toCustomerOption(res);
+          this.customers.update((prev) => [...prev, created]);
+          this.customerId = created.id;
+          this.minRemainingShelfLifeDays = created.minShelf;
+          this.showQuickAddCustomer.set(false);
+          this.quickCustCode = '';
+          this.quickCustName = '';
+          this.quickCustContact = '';
+        },
+        error: (err) => this.toast.show('Error creating customer: ' + (err.error?.error || err.message)),
+      });
   }
 
   onCustomerSelected(): void {
@@ -272,15 +298,28 @@ export class SalesOrderCreateComponent implements OnInit {
     this.lines.update((prev) => [
       ...prev,
       {
-        itemId: '00000000-0000-0000-0000-000000000103',
-        itemSku: 'PERF-CREED-AVENTUS',
-        itemName: 'Creed Aventus 100ml',
-        quantity: 12,
-        uomId: '00000000-0000-0000-0000-000000000001',
-        uomCode: 'PCS',
+        itemId: '',
+        itemSku: '',
+        itemName: '',
+        quantity: 1,
+        uomId: '',
+        uomCode: '',
         minRemainingShelfLifeDays: this.minRemainingShelfLifeDays,
       },
     ]);
+  }
+
+  onItemSelected(index: number, itemId: string): void {
+    const item = this.items().find((i) => i.id === itemId);
+    this.lines.update((prev) =>
+      prev.map((line, i) =>
+        i !== index
+          ? line
+          : item
+            ? { ...line, itemId: item.id, itemSku: item.sku, itemName: item.nameEn, uomId: item.baseUomId, uomCode: item.baseUomCode ?? '' }
+            : { ...line, itemId: '', itemSku: '', itemName: '', uomId: '', uomCode: '' },
+      ),
+    );
   }
 
   removeLineRow(index: number): void {
@@ -292,8 +331,16 @@ export class SalesOrderCreateComponent implements OnInit {
       this.toast.show('Please select a customer.');
       return;
     }
+    if (!this.warehouseId) {
+      this.toast.show('Please select a warehouse.');
+      return;
+    }
     if (this.lines().length === 0) {
       this.toast.show('Please add at least one line item.');
+      return;
+    }
+    if (this.lines().some((l) => !l.itemId || !l.uomId || !(Number(l.quantity) > 0))) {
+      this.toast.show('Each line needs an item and a quantity greater than zero.');
       return;
     }
 

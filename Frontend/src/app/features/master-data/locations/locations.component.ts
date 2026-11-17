@@ -92,7 +92,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                 <td>
                   <div class="ui-s-2a9780cb">
                     <div class="ui-s-b1fe13ad">
-                      <div [style.width.%]="l.occupancyPercent" [style.background]="l.occupancyPercent>85?'#ef4444':'var(--color-brand)'" style="height:100%"></div>
+                      <div class="h-full" [style.width.%]="l.occupancyPercent" [style.background]="l.occupancyPercent>85?'#ef4444':'var(--color-brand)'"></div>
                     </div>
                     <span class="ui-s-6b9c179a">{{l.occupancyPercent}}%</span>
                   </div>

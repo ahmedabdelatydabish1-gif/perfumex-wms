@@ -325,111 +325,13 @@ export class ItemPackagingTabComponent implements OnInit {
   private loadData(): void {
     const id = this.itemId();
     this.api.getItemConversions(id).subscribe({
-      next: (list) => {
-        if (list.length === 0) {
-          // Provide mock default demonstration data
-          this.conversions.set([
-            {
-              id: 'c1',
-              itemId: id,
-              fromUomId: 'u1',
-              fromUomCode: 'CTN',
-              fromUomName: 'Carton',
-              toUomId: 'u2',
-              toUomCode: 'PCS',
-              toUomName: 'Piece',
-              conversionFactor: 12,
-              notes: '1 Outer Carton = 12 Units',
-              isActive: true,
-            },
-            {
-              id: 'c2',
-              itemId: id,
-              fromUomId: 'u3',
-              fromUomCode: 'PLT',
-              fromUomName: 'Pallet',
-              toUomId: 'u1',
-              toUomCode: 'CTN',
-              toUomName: 'Carton',
-              conversionFactor: 50,
-              notes: '1 Pallet = 50 Cartons (600 Units)',
-              isActive: true,
-            },
-          ]);
-        } else {
-          this.conversions.set(list);
-        }
-      },
-      error: () => undefined,
+      next: (list) => this.conversions.set(list),
+      error: () => this.conversions.set([]),
     });
 
     this.api.getItemPackaging(id).subscribe({
-      next: (list) => {
-        if (list.length === 0) {
-          this.packagingList.set([
-            {
-              id: 'p1',
-              itemId: id,
-              uomId: 'u2',
-              uomCode: 'PCS',
-              uomName: 'Piece',
-              level: 1,
-              levelName: 'Unit (Piece)',
-              barcode: '629100123001',
-              barcodeType: 'EAN13',
-              quantityInBaseUom: 1,
-              lengthCm: 8,
-              widthCm: 8,
-              heightCm: 15,
-              grossWeightKg: 0.45,
-              netWeightKg: 0.1,
-              maxStacking: 10,
-              isActive: true,
-            },
-            {
-              id: 'p2',
-              itemId: id,
-              uomId: 'u1',
-              uomCode: 'CTN',
-              uomName: 'Carton',
-              level: 2,
-              levelName: 'Outer Carton',
-              barcode: '16291001230018',
-              barcodeType: 'ITF14',
-              quantityInBaseUom: 12,
-              lengthCm: 35,
-              widthCm: 25,
-              heightCm: 18,
-              grossWeightKg: 5.8,
-              netWeightKg: 5.4,
-              maxStacking: 6,
-              isActive: true,
-            },
-            {
-              id: 'p3',
-              itemId: id,
-              uomId: 'u3',
-              uomCode: 'PLT',
-              uomName: 'Pallet',
-              level: 3,
-              levelName: 'Euro Pallet',
-              barcode: '006291001230000001',
-              barcodeType: 'GS1_128',
-              quantityInBaseUom: 600,
-              lengthCm: 120,
-              widthCm: 80,
-              heightCm: 140,
-              grossWeightKg: 310,
-              netWeightKg: 290,
-              maxStacking: 2,
-              isActive: true,
-            },
-          ]);
-        } else {
-          this.packagingList.set(list);
-        }
-      },
-      error: () => undefined,
+      next: (list) => this.packagingList.set(list),
+      error: () => this.packagingList.set([]),
     });
   }
 

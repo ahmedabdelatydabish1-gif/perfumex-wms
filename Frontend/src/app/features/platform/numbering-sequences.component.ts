@@ -1,6 +1,16 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PlatformService } from './platform.service';
+
+interface NumberingSequence {
+  id: string;
+  entityName: string;
+  prefix: string;
+  suffix: string;
+  currentValue: number;
+  paddingLength: number;
+  sampleNextNumber: string;
+}
 
 @Component({
   selector: 'app-numbering-sequences',
@@ -8,49 +18,67 @@ import { PlatformService } from './platform.service';
   imports: [CommonModule],
   template: `
     <div class="p-6 space-y-6">
-      <div class="flex justify-between items-center">
-        <div>
-          <h1 class="text-2xl font-bold text-gray-800">Numbering Sequences</h1>
-          <p class="text-sm text-gray-500">Thread-safe auto-generated prefixes, padding, and patterns for transactions and documents.</p>
-        </div>
-        <button class="px-4 py-2 bg-slate-600 text-white rounded font-medium hover:bg-slate-700">Add Sequence</button>
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Numbering Sequences</h1>
+        <p class="text-sm text-gray-500">
+          Auto-generated prefixes and counters for transactions and documents. Counters advance when a document is created.
+        </p>
       </div>
 
-      <div class="bg-white rounded-lg shadow border overflow-hidden">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-gray-100 border-b text-gray-600">
-              <th class="p-3">Entity Name</th>
-              <th class="p-3">Prefix</th>
-              <th class="p-3">Current Counter</th>
-              <th class="p-3">Sample Next Number</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let s of sequences" class="border-b hover:bg-gray-50">
-              <td class="p-3 font-semibold text-gray-800">{{ s.entityName }}</td>
-              <td class="p-3 font-mono">{{ s.prefix }}</td>
-              <td class="p-3 font-mono">{{ s.currentValue }}</td>
-              <td class="p-3 font-mono text-slate-600 font-bold">{{ s.sampleNextNumber }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      @if (loading()) {
+        <p class="text-sm text-gray-500">Loading sequences…</p>
+      } @else if (loadError()) {
+        <p class="text-sm text-red-600">Could not load numbering sequences. Please try again later.</p>
+      } @else if (sequences().length === 0) {
+        <p class="text-sm text-gray-500">No numbering sequences are configured yet.</p>
+      } @else {
+        <div class="bg-white rounded-lg shadow border overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-gray-100 border-b text-gray-600">
+                <th class="p-3">Entity</th>
+                <th class="p-3">Prefix</th>
+                <th class="p-3">Suffix</th>
+                <th class="p-3 text-right">Padding</th>
+                <th class="p-3 text-right">Current counter</th>
+                <th class="p-3">Next number (sample)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of sequences(); track s.id) {
+                <tr class="border-b hover:bg-gray-50">
+                  <td class="p-3 font-semibold text-gray-800">{{ s.entityName }}</td>
+                  <td class="p-3 font-mono">{{ s.prefix }}</td>
+                  <td class="p-3 font-mono">{{ s.suffix }}</td>
+                  <td class="p-3 text-right">{{ s.paddingLength }}</td>
+                  <td class="p-3 text-right font-mono">{{ s.currentValue }}</td>
+                  <td class="p-3 font-mono font-bold text-slate-600">{{ s.sampleNextNumber }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
-  `
+  `,
 })
 export class NumberingSequencesComponent implements OnInit {
-  private platformService = inject(PlatformService);
-  sequences: any[] = [
-    { entityName: 'GoodsReceiptNote', prefix: 'GRN-', currentValue: 1042, sampleNextNumber: 'GRN-2026-001043' },
-    { entityName: 'SalesOrder', prefix: 'SO-', currentValue: 890, sampleNextNumber: 'SO-2026-000891' },
-    { entityName: 'DecantingOrder', prefix: 'DEC-', currentValue: 312, sampleNextNumber: 'DEC-2026-000313' },
-    { entityName: 'CycleCount', prefix: 'CC-', currentValue: 87, sampleNextNumber: 'CC-2026-000088' }
-  ];
+  private readonly platformService = inject(PlatformService);
 
-  ngOnInit() {
+  readonly sequences = signal<NumberingSequence[]>([]);
+  readonly loading = signal(true);
+  readonly loadError = signal(false);
+
+  ngOnInit(): void {
     this.platformService.getSequences().subscribe({
-      next: data => { if (data && data.length) this.sequences = data; }
+      next: (data) => {
+        this.sequences.set(data ?? []);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loadError.set(true);
+        this.loading.set(false);
+      },
     });
   }
 }

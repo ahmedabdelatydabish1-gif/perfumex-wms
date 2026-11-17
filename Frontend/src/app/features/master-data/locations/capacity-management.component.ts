@@ -35,7 +35,7 @@ import { MasterDataApi } from '../master-data.api';
                 <strong>{{loc.occupancyPercent}}% ({{loc.usedCapacity}} / {{loc.capacity}} m³)</strong>
               </div>
               <div class="ui-s-06b723f1">
-                <div [style.width.%]="loc.occupancyPercent" [style.background]="loc.occupancyPercent>85?'#ef4444':loc.occupancyPercent>60?'#f59e0b':'#10b981'" style="height:100%"></div>
+                <div class="h-full" [style.width.%]="loc.occupancyPercent" [style.background]="loc.occupancyPercent>85?'#ef4444':loc.occupancyPercent>60?'#f59e0b':'#10b981'"></div>
               </div>
             </div>
 
