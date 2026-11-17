@@ -50,7 +50,15 @@ public sealed class MfaService(AppDbContext db,MfaCryptography cryptography,IOpt
     }
     public async Task<bool> DisableAsync(Guid userId,string code,CancellationToken ct=default)
     {
-        var record=await db.UserMfas.SingleOrDefaultAsync(x=>x.UserId==userId&&x.IsEnabled,ct);if(record is null||!await VerifyLoginAsync(userId,code,ct))return false;
+        var record=await db.UserMfas.SingleOrDefaultAsync(x=>x.UserId==userId&&x.IsEnabled,ct);if(record is null)return false;
+        var secret=cryptography.Decrypt(record.EncryptedTotpSecret!);var current=DateTimeOffset.UtcNow.ToUnixTimeSeconds()/options.Value.TotpStepSeconds;
+        var accepted=FindStep(secret,code,current);
+        if(accepted is not null)
+        {
+            if(record.LastAcceptedTotpStep is { } last&&accepted.Value<=last)return false;
+            record.RecordTotpStep(accepted.Value);
+        }
+        else if(!record.ConsumeRecoveryCodeHash(HashRecoveryCode(code)))return false;
         record.Disable();await db.SaveChangesAsync(ct);return true;
     }
     private long? FindStep(byte[] secret,string code,long current)

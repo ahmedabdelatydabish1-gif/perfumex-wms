@@ -61,5 +61,5 @@ public sealed class AuthController(PasswordLoginService login,RefreshTokenServic
 public sealed record LoginRequest(string UserNameOrEmail,string Password);
 public sealed record RefreshRequest(string RefreshToken);
 public sealed record MfaCodeRequest(string Code);
-public sealed record MfaCodeRequest(string Code);
-public sealed record MfaCodeRequest(string Code);
+
+

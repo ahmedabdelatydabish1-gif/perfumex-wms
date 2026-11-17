@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
         services.AddDatabaseSeeding();
+        services.AddSeeder<PermissionCatalogSeeder>();
         return services;
     }
 }
