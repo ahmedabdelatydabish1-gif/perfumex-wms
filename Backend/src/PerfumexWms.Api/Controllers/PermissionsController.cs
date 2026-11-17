@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Infrastructure.Persistence;
+using PerfumexWms.Infrastructure.Identity;
 namespace PerfumexWms.Api.Controllers;
 [ApiController,ApiVersion("1.0"),Route("api/v{version:apiVersion}/permissions"),Authorize(Policy="FullSession")]
 public sealed class PermissionsController(AppDbContext db):ControllerBase
 {
     [HttpGet]
+    [HasPermission("Permission.View")]
     public async Task<IActionResult> List([FromQuery]string? module,CancellationToken cancellationToken)
     {
         var query=db.Permissions.AsNoTracking().Where(x=>x.IsActive);

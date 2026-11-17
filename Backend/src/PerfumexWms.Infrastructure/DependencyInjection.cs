@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PerfumexWms.Application.Abstractions;
@@ -37,6 +38,8 @@ public static class DependencyInjection
         services.Configure<MfaOptions>(configuration.GetSection(MfaOptions.SectionName));
         services.AddSingleton<MfaCryptography>();
         services.AddScoped<MfaService>();
+        services.AddMemoryCache();
+        services.AddScoped<IPermissionAuthorizer, CachedPermissionAuthorizer>();
         services.AddScoped<TokenService>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
