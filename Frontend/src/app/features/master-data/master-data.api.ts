@@ -763,4 +763,134 @@ export class MasterDataApi {
     if (barcodeValue) httpParams = httpParams.set('barcodeValue', barcodeValue);
     return this.http.get<any[]>(`${this.base}/barcodes/print-history`, { params: httpParams });
   }
+
+  // --- Phase 6: Warehouse Structure & Hierarchy ---
+  listZones(warehouseId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/warehouse-hierarchy/zones?warehouseId=${warehouseId}`);
+  }
+  createZone(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/warehouse-hierarchy/zones`, req);
+  }
+  listAisles(zoneId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/warehouse-hierarchy/aisles?zoneId=${zoneId}`);
+  }
+  createAisle(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/warehouse-hierarchy/aisles`, req);
+  }
+  listRacks(aisleId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/warehouse-hierarchy/racks?aisleId=${aisleId}`);
+  }
+  createRack(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/warehouse-hierarchy/racks`, req);
+  }
+  listShelves(rackId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/warehouse-hierarchy/shelves?rackId=${rackId}`);
+  }
+  createShelf(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/warehouse-hierarchy/shelves`, req);
+  }
+  listBins(shelfId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/warehouse-hierarchy/bins?shelfId=${shelfId}`);
+  }
+  createBin(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/warehouse-hierarchy/bins`, req);
+  }
+
+  // --- Locations ---
+  listLocations(params: any): Observable<any> {
+    let httpParams = new HttpParams();
+    Object.keys(params || {}).forEach(k => {
+      if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+        httpParams = httpParams.set(k, params[k]);
+      }
+    });
+    return this.http.get<any>(`${this.base}/locations`, { params: httpParams });
+  }
+  createLocation(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/locations`, req);
+  }
+  previewBulkLocations(req: any): Observable<any[]> {
+    return this.http.post<any[]>(`${this.base}/locations/bulk-preview`, req);
+  }
+  generateBulkLocations(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/locations/bulk-generate`, req);
+  }
+  printLocationBarcode(locationId: string): Observable<any> {
+    return this.http.post<any>(`${this.base}/locations/${locationId}/print-barcode`, {});
+  }
+
+  // --- Capacity ---
+  getLocationCapacityStatus(warehouseId?: string, zoneId?: string): Observable<any[]> {
+    let httpParams = new HttpParams();
+    if (warehouseId) httpParams = httpParams.set('warehouseId', warehouseId);
+    if (zoneId) httpParams = httpParams.set('zoneId', zoneId);
+    return this.http.get<any[]>(`${this.base}/location-capacity/status`, { params: httpParams });
+  }
+
+  // --- Storage Compatibility ---
+  listStorageCompatibilityRules(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/storage-compatibility/rules`);
+  }
+  createStorageCompatibilityRule(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/storage-compatibility/rules`, req);
+  }
+  validateStorageCompatibility(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/storage-compatibility/validate`, req);
+  }
+  listStorageExceptions(locationId?: string): Observable<any[]> {
+    let httpParams = new HttpParams();
+    if (locationId) httpParams = httpParams.set('locationId', locationId);
+    return this.http.get<any[]>(`${this.base}/storage-compatibility/exceptions`, { params: httpParams });
+  }
+
+  // --- Restricted Locations ---
+  listRestrictedLocations(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/restricted-locations`);
+  }
+  createRestrictedLocation(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/restricted-locations`, req);
+  }
+  checkLocationAccess(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/restricted-locations/check-access`, req);
+  }
+  listLocationAccessLogs(locationId?: string): Observable<any[]> {
+    let httpParams = new HttpParams();
+    if (locationId) httpParams = httpParams.set('locationId', locationId);
+    return this.http.get<any[]>(`${this.base}/restricted-locations/logs`, { params: httpParams });
+  }
+
+  // --- Environmental Monitoring ---
+  listEnvironmentalReadings(params: any): Observable<any[]> {
+    let httpParams = new HttpParams();
+    Object.keys(params || {}).forEach(k => {
+      if (params[k] !== undefined && params[k] !== null && params[k] !== '') {
+        httpParams = httpParams.set(k, params[k]);
+      }
+    });
+    return this.http.get<any[]>(`${this.base}/environmental-monitoring/readings`, { params: httpParams });
+  }
+  recordEnvironmentalReading(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/environmental-monitoring/readings`, req);
+  }
+  submitCorrectiveAction(readingId: string, correctiveAction: string): Observable<any> {
+    return this.http.post<any>(`${this.base}/environmental-monitoring/readings/${readingId}/corrective-action`, { readingId, correctiveAction });
+  }
+
+  // --- Warehouse Map ---
+  getWarehouseMapHeatmap(warehouseId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.base}/warehouse-map/${warehouseId}/heatmap`);
+  }
+
+  // --- Equipment & Maintenance ---
+  listEquipment(warehouseId?: string): Observable<any[]> {
+    let httpParams = new HttpParams();
+    if (warehouseId) httpParams = httpParams.set('warehouseId', warehouseId);
+    return this.http.get<any[]>(`${this.base}/equipment`, { params: httpParams });
+  }
+  createEquipment(req: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/equipment`, req);
+  }
+  logEquipmentFault(equipmentId: string, description: string): Observable<any> {
+    return this.http.post<any>(`${this.base}/equipment/${equipmentId}/fault`, { equipmentId, description });
+  }
 }

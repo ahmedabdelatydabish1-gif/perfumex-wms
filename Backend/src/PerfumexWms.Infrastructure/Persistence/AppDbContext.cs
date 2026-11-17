@@ -76,6 +76,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
 
+    public DbSet<Zone> Zones => Set<Zone>();
+    public DbSet<Aisle> Aisles => Set<Aisle>();
+    public DbSet<Rack> Racks => Set<Rack>();
+    public DbSet<Shelf> Shelves => Set<Shelf>();
+    public DbSet<Bin> Bins => Set<Bin>();
+    public DbSet<Location> Locations => Set<Location>();
+    public DbSet<LocationBarcode> LocationBarcodes => Set<LocationBarcode>();
+    public DbSet<LocationCapacityRule> LocationCapacityRules => Set<LocationCapacityRule>();
+    public DbSet<StorageRule> StorageRules => Set<StorageRule>();
+    public DbSet<StorageCompatibilityRule> StorageCompatibilityRules => Set<StorageCompatibilityRule>();
+    public DbSet<StorageCompatibilityException> StorageCompatibilityExceptions => Set<StorageCompatibilityException>();
+    public DbSet<RestrictedLocation> RestrictedLocations => Set<RestrictedLocation>();
+    public DbSet<LocationAccessLog> LocationAccessLogs => Set<LocationAccessLog>();
+    public DbSet<EnvironmentalReading> EnvironmentalReadings => Set<EnvironmentalReading>();
+    public DbSet<WarehouseMapLayout> WarehouseMapLayouts => Set<WarehouseMapLayout>();
+    public DbSet<LocationOccupancySnapshot> LocationOccupancySnapshots => Set<LocationOccupancySnapshot>();
+    public DbSet<WarehouseEquipment> WarehouseEquipment => Set<WarehouseEquipment>();
+    public DbSet<EquipmentMaintenanceRecord> EquipmentMaintenanceRecords => Set<EquipmentMaintenanceRecord>();
+
     public DbSet<UserCompany> UserCompanies => Set<UserCompany>();
     public DbSet<UserBranch> UserBranches => Set<UserBranch>();
     public DbSet<UserWarehouse> UserWarehouses => Set<UserWarehouse>();

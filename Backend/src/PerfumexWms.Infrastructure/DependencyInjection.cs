@@ -84,6 +84,9 @@ public static class DependencyInjection
         services.AddLookupProvider<CustomerLookupProvider>();
         services.AddLookupProvider<SupplierLookupProvider>();
         services.AddScoped<PerfumexWms.Application.Barcodes.IBarcodeService, PerfumexWms.Infrastructure.Barcodes.BarcodeService>();
+        services.AddScoped<PerfumexWms.Infrastructure.Warehouses.ICapacityService, PerfumexWms.Infrastructure.Warehouses.CapacityService>();
+        services.AddScoped<PerfumexWms.Infrastructure.Warehouses.IStorageCompatibilityEngine, PerfumexWms.Infrastructure.Warehouses.StorageCompatibilityEngine>();
+        services.AddScoped<PerfumexWms.Infrastructure.Warehouses.IRestrictedLocationService, PerfumexWms.Infrastructure.Warehouses.RestrictedLocationService>();
         services.AddScoped<IQuickCreator<QuickCreateCategoryRequest>, CategoryQuickCreator>();
         services.AddScoped<IQuickCreator<QuickCreateBrandRequest>, BrandQuickCreator>();
         services.AddScoped<IUomConversionService, UomConversionService>();

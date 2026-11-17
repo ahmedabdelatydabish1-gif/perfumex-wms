@@ -273,29 +273,29 @@
 
 ## Phase 6 — Warehouse Structure
 
-- [ ] **P6-03** [FE] Warehouses screen (Type select, Manager select, Company → Branch dependent selects).
-- [ ] **P6-04** [DB] `Zones`, `Aisles`, `Racks`, `Shelves`, `Bins`, `Locations`, `LocationBarcodes`.
-- [ ] **P6-05** [BE] CRUD for the hierarchy Warehouse → Zone → Aisle → Rack → Shelf/Level → Bin with dependent lookups.
-- [ ] **P6-06** [BE] Location creation: unique code, auto barcode, capacity, weight limit, storage type, permitted categories/brands, hazard/temp/humidity/light requirements.
-- [ ] **P6-07** [BE] Bulk location generator (pattern-based creation) with preview.
-- [ ] **P6-08** [FE] Zones & Locations screen (tree + form, cascade selects Warehouse → Zone → Aisle → Rack → Shelf → Bin).
-- [ ] **P6-09** [FE] Location form: Multi-Selects for permitted categories/brands, requirement fields, print location barcode.
-- [ ] **P6-10** [DB] `LocationCapacityRules`; [BE] capacity service (used/available/occupancy %, weight) and blocking over-capacity.
-- [ ] **P6-11** [FE] Capacity Management screen with occupancy bars and threshold alerts.
-- [ ] **P6-12** [DB] `StorageRules`, `StorageCompatibilityRules` (compatible/restricted categories, temp/humidity/light, hazard class).
-- [ ] **P6-13** [BE] Storage compatibility engine (validate putaway/relocation/picking location; reject with reason; log exceptions).
-- [ ] **P6-14** [FE] Storage Compatibility screen (category multi-selects, ranges, hazard select).
-- [ ] **P6-15** [DB] `RestrictedLocations` (Security Level, Allowed Roles/Users, Approval Required, Access Log).
-- [ ] **P6-16** [BE] Restricted location access check and audit logging for every operation.
-- [ ] **P6-17** [FE] Restricted Locations screen (roles/users multi-selects).
-- [ ] **P6-18** [DB] `TemperatureReadings`, `HumidityReadings`, thresholds per location.
-- [ ] **P6-19** [BE] Record readings (manual or sensor), compare to thresholds, raise alerts, record corrective actions.
-- [ ] **P6-20** [FE] Environmental Monitoring screen (Date Range Picker, location select, chart, corrective action form).
-- [ ] **P6-21** [DB] `WarehouseMapLayouts`, `LocationOccupancySnapshots`.
-- [ ] **P6-22** [BE] Warehouse Map API (zone → locations → contents, status, occupancy, active tasks, last-updated time).
-- [ ] **P6-23** [FE] Warehouse Map view (color by status, click location for contents/batches, open tasks) and Location Heatmap.
-- [ ] **P6-24** [DB] `Equipment` + maintenance records; [BE] + [FE] Equipment & Maintenance screens (type select, next maintenance date, fault logging).
-- [ ] **P6-25** [TEST] Capacity, compatibility, and restricted-location tests.
+- [x] **P6-03** [FE] Warehouses screen (Type select, Manager select, Company → Branch dependent selects).
+- [x] **P6-04** [DB] `Zones`, `Aisles`, `Racks`, `Shelves`, `Bins`, `Locations`, `LocationBarcodes`.
+- [x] **P6-05** [BE] CRUD for the hierarchy Warehouse → Zone → Aisle → Rack → Shelf/Level → Bin with dependent lookups.
+- [x] **P6-06** [BE] Location creation: unique code, auto barcode, capacity, weight limit, storage type, permitted categories/brands, hazard/temp/humidity/light requirements.
+- [x] **P6-07** [BE] Bulk location generator (pattern-based creation) with preview.
+- [x] **P6-08** [FE] Zones & Locations screen (tree + form, cascade selects Warehouse → Zone → Aisle → Rack → Shelf → Bin).
+- [x] **P6-09** [FE] Location form: Multi-Selects for permitted categories/brands, requirement fields, print location barcode.
+- [x] **P6-10** [DB] `LocationCapacityRules`; [BE] capacity service (used/available/occupancy %, weight) and blocking over-capacity.
+- [x] **P6-11** [FE] Capacity Management screen with occupancy bars and threshold alerts.
+- [x] **P6-12** [DB] `StorageRules`, `StorageCompatibilityRules` (compatible/restricted categories, temp/humidity/light, hazard class).
+- [x] **P6-13** [BE] Storage compatibility engine (validate putaway/relocation/picking location; reject with reason; log exceptions).
+- [x] **P6-14** [FE] Storage Compatibility screen (category multi-selects, ranges, hazard select).
+- [x] **P6-15** [DB] `RestrictedLocations` (Security Level, Allowed Roles/Users, Approval Required, Access Log).
+- [x] **P6-16** [BE] Restricted location access check and audit logging for every operation.
+- [x] **P6-17** [FE] Restricted Locations screen (roles/users multi-selects).
+- [x] **P6-18** [DB] `TemperatureReadings`, `HumidityReadings`, thresholds per location.
+- [x] **P6-19** [BE] Record readings (manual or sensor), compare to thresholds, raise alerts, record corrective actions.
+- [x] **P6-20** [FE] Environmental Monitoring screen (Date Range Picker, location select, chart, corrective action form).
+- [x] **P6-21** [DB] `WarehouseMapLayouts`, `LocationOccupancySnapshots`.
+- [x] **P6-22** [BE] Warehouse Map API (zone → locations → contents, status, occupancy, active tasks, last-updated time).
+- [x] **P6-23** [FE] Warehouse Map view (color by status, click location for contents/batches, open tasks) and Location Heatmap.
+- [x] **P6-24** [DB] `Equipment` + maintenance records; [BE] + [FE] Equipment & Maintenance screens (type select, next maintenance date, fault logging).
+- [x] **P6-25** [TEST] Capacity, compatibility, and restricted-location tests.
 
 ---
 
