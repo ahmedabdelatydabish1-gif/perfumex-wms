@@ -1,5 +1,6 @@
 using PerfumexWms.Domain.Tasks;
 using PerfumexWms.Domain.Inbound;
+using PerfumexWms.Domain.Outbound;
 using PerfumexWms.Domain.Quality;
 using PerfumexWms.Domain.Inventory;
 using PerfumexWms.Domain.MasterData;
@@ -136,6 +137,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<TransferLine> TransferLines => Set<TransferLine>();
     public DbSet<TransferVariance> TransferVariances => Set<TransferVariance>();
     public DbSet<WarehouseException> WarehouseExceptions => Set<WarehouseException>();
+
+    // Phase 11 — Outbound & Sales Orders
+    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+    public DbSet<SalesOrderLine> SalesOrderLines => Set<SalesOrderLine>();
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<Aisle> Aisles => Set<Aisle>();
     public DbSet<Rack> Racks => Set<Rack>();

@@ -45,6 +45,10 @@ export const routes: Routes = [
         path: 'tasks',
         loadChildren: () => import('./features/tasks/tasks.routes').then((m) => m.TASKS_ROUTES),
       },
+            {
+        path: 'sales-orders',
+        loadChildren: () => import('./features/sales-orders/sales-orders.routes').then((m) => m.SALES_ORDERS_ROUTES),
+      },
       { path: '**', redirectTo: 'inventory' },
     ],
   },

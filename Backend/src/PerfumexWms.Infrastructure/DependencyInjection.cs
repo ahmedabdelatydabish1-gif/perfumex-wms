@@ -1,4 +1,5 @@
 using PerfumexWms.Application.Tasks;
+using PerfumexWms.Application.Outbound;
 using PerfumexWms.Application.Inbound;
 using PerfumexWms.Application.Quality;
 using PerfumexWms.Application.Inventory;
@@ -124,6 +125,9 @@ public static class DependencyInjection
         services.AddScoped<IPutawayService, PutawayService>();
         services.AddScoped<ITransferService, TransferService>();
         services.AddScoped<IExceptionService, WarehouseExceptionService>();
+
+        // Outbound & Sales Orders (Phase 11)
+        services.AddScoped<ISalesOrderService, SalesOrderService>();
 
 
 

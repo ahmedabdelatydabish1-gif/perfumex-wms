@@ -1,0 +1,262 @@
+using PerfumexWms.Domain.Common;
+using PerfumexWms.Domain.MasterData;
+using PerfumexWms.Domain.Reference;
+
+namespace PerfumexWms.Domain.Outbound;
+
+public enum SalesOrderStatus
+{
+    Draft = 1,
+    Confirmed = 2,
+    Allocated = 3,
+    PartiallyPicked = 4,
+    Picked = 5,
+    Packed = 6,
+    Shipped = 7,
+    Delivered = 8,
+    Cancelled = 9
+}
+
+public enum SalesOrderPriority
+{
+    Low = 1,
+    Normal = 2,
+    High = 3,
+    Critical = 4
+}
+
+public sealed class SalesOrder : BaseEntity
+{
+    private readonly List<SalesOrderLine> _lines = [];
+
+    private SalesOrder() { }
+
+    public SalesOrder(
+        string orderNumber,
+        Guid customerId,
+        Guid warehouseId,
+        DateTimeOffset orderDate,
+        DateTimeOffset? requestedDeliveryDate = null,
+        SalesOrderPriority priority = SalesOrderPriority.Normal,
+        string? externalReference = null,
+        string? batchRequirement = "Any",
+        string? requiredBatchNumber = null,
+        int minRemainingShelfLifeDays = 0,
+        string? shippingInstructions = null,
+        string? deliveryAddress = null,
+        string? carrier = null,
+        string? notes = null)
+    {
+        if (string.IsNullOrWhiteSpace(orderNumber)) throw new ArgumentException("Order number is required.", nameof(orderNumber));
+        if (customerId == Guid.Empty) throw new ArgumentException("Customer ID is required.", nameof(customerId));
+        if (warehouseId == Guid.Empty) throw new ArgumentException("Warehouse ID is required.", nameof(warehouseId));
+
+        OrderNumber = orderNumber.Trim().ToUpperInvariant();
+        CustomerId = customerId;
+        WarehouseId = warehouseId;
+        OrderDate = orderDate;
+        RequestedDeliveryDate = requestedDeliveryDate;
+        Priority = priority;
+        Status = SalesOrderStatus.Draft;
+        ExternalReference = string.IsNullOrWhiteSpace(externalReference) ? null : externalReference.Trim();
+        BatchRequirement = string.IsNullOrWhiteSpace(batchRequirement) ? "Any" : batchRequirement.Trim();
+        RequiredBatchNumber = string.IsNullOrWhiteSpace(requiredBatchNumber) ? null : requiredBatchNumber.Trim();
+        MinRemainingShelfLifeDays = Math.Max(0, minRemainingShelfLifeDays);
+        ShippingInstructions = string.IsNullOrWhiteSpace(shippingInstructions) ? null : shippingInstructions.Trim();
+        DeliveryAddress = string.IsNullOrWhiteSpace(deliveryAddress) ? null : deliveryAddress.Trim();
+        Carrier = string.IsNullOrWhiteSpace(carrier) ? null : carrier.Trim();
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+    }
+
+    public string OrderNumber { get; private set; } = string.Empty;
+    public string? ExternalReference { get; private set; }
+    public Guid CustomerId { get; private set; }
+    public Customer? Customer { get; private set; }
+    public Guid WarehouseId { get; private set; }
+    public DateTimeOffset OrderDate { get; private set; }
+    public DateTimeOffset? RequestedDeliveryDate { get; private set; }
+    public DateTimeOffset? PromisedDeliveryDate { get; private set; }
+    public SalesOrderStatus Status { get; private set; } = SalesOrderStatus.Draft;
+    public SalesOrderPriority Priority { get; private set; } = SalesOrderPriority.Normal;
+    public string BatchRequirement { get; private set; } = "Any";
+    public string? RequiredBatchNumber { get; private set; }
+    public int MinRemainingShelfLifeDays { get; private set; }
+    public string? ShippingInstructions { get; private set; }
+    public string? DeliveryAddress { get; private set; }
+    public string? Carrier { get; private set; }
+    public decimal TotalQuantity { get; private set; }
+    public decimal AllocatedQuantity { get; private set; }
+    public decimal PickedQuantity { get; private set; }
+    public decimal ShippedQuantity { get; private set; }
+    public string? Notes { get; private set; }
+    public string? CancellationReason { get; private set; }
+
+    public IReadOnlyCollection<SalesOrderLine> Lines => _lines.AsReadOnly();
+
+    public SalesOrderLine AddLine(
+        Guid itemId,
+        decimal quantity,
+        Guid uomId,
+        Guid? productVariantId = null,
+        string? specificBatchNumber = null,
+        int minRemainingShelfLifeDays = 0,
+        string? notes = null)
+    {
+        if (Status != SalesOrderStatus.Draft)
+            throw new InvalidOperationException("Cannot modify lines on an order that is not in Draft status.");
+        if (itemId == Guid.Empty) throw new ArgumentException("Item ID is required.", nameof(itemId));
+        if (quantity <= 0) throw new ArgumentException("Quantity must be greater than zero.", nameof(quantity));
+        if (uomId == Guid.Empty) throw new ArgumentException("UOM ID is required.", nameof(uomId));
+
+        int nextLine = _lines.Count + 1;
+        int effectiveShelfLife = Math.Max(minRemainingShelfLifeDays, MinRemainingShelfLifeDays);
+
+        var line = new SalesOrderLine(
+            Id,
+            nextLine,
+            itemId,
+            quantity,
+            uomId,
+            productVariantId,
+            specificBatchNumber ?? RequiredBatchNumber,
+            effectiveShelfLife,
+            notes);
+
+        _lines.Add(line);
+        RecalculateTotals();
+        return line;
+    }
+
+    public void RecalculateTotals()
+    {
+        TotalQuantity = _lines.Sum(l => l.OrderedQuantity);
+        AllocatedQuantity = _lines.Sum(l => l.AllocatedQuantity);
+        PickedQuantity = _lines.Sum(l => l.PickedQuantity);
+        ShippedQuantity = _lines.Sum(l => l.ShippedQuantity);
+    }
+
+    public void Confirm()
+    {
+        if (Status != SalesOrderStatus.Draft)
+            throw new InvalidOperationException($"Cannot confirm order in status {Status}.");
+        if (_lines.Count == 0)
+            throw new InvalidOperationException("Cannot confirm order without lines.");
+
+        Status = SalesOrderStatus.Confirmed;
+    }
+
+    public void MarkAllocated()
+    {
+        if (Status != SalesOrderStatus.Confirmed && Status != SalesOrderStatus.Allocated)
+            throw new InvalidOperationException($"Invalid status transition from {Status} to Allocated.");
+
+        Status = SalesOrderStatus.Allocated;
+    }
+
+    public void MarkPicking()
+    {
+        Status = SalesOrderStatus.PartiallyPicked;
+    }
+
+    public void MarkPicked()
+    {
+        Status = SalesOrderStatus.Picked;
+    }
+
+    public void MarkPacked()
+    {
+        Status = SalesOrderStatus.Packed;
+    }
+
+    public void MarkShipped()
+    {
+        Status = SalesOrderStatus.Shipped;
+    }
+
+    public void MarkDelivered()
+    {
+        Status = SalesOrderStatus.Delivered;
+    }
+
+    public void Cancel(string reason)
+    {
+        if (Status == SalesOrderStatus.Shipped || Status == SalesOrderStatus.Delivered)
+            throw new InvalidOperationException("Cannot cancel an order that has already shipped or delivered.");
+
+        Status = SalesOrderStatus.Cancelled;
+        CancellationReason = reason;
+        foreach (var line in _lines)
+        {
+            line.Cancel();
+        }
+    }
+}
+
+public sealed class SalesOrderLine : BaseEntity
+{
+    private SalesOrderLine() { }
+
+    internal SalesOrderLine(
+        Guid salesOrderId,
+        int lineNumber,
+        Guid itemId,
+        decimal orderedQuantity,
+        Guid uomId,
+        Guid? productVariantId = null,
+        string? specificBatchNumber = null,
+        int minRemainingShelfLifeDays = 0,
+        string? notes = null)
+    {
+        SalesOrderId = salesOrderId;
+        LineNumber = lineNumber;
+        ItemId = itemId;
+        OrderedQuantity = orderedQuantity;
+        UomId = uomId;
+        ProductVariantId = productVariantId;
+        SpecificBatchNumber = string.IsNullOrWhiteSpace(specificBatchNumber) ? null : specificBatchNumber.Trim();
+        MinRemainingShelfLifeDays = Math.Max(0, minRemainingShelfLifeDays);
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        Status = "Open";
+    }
+
+    public Guid SalesOrderId { get; private set; }
+    public SalesOrder? SalesOrder { get; private set; }
+    public int LineNumber { get; private set; }
+    public Guid ItemId { get; private set; }
+    public Item? Item { get; private set; }
+    public Guid? ProductVariantId { get; private set; }
+    public ProductVariant? ProductVariant { get; private set; }
+    public decimal OrderedQuantity { get; private set; }
+    public decimal AllocatedQuantity { get; private set; }
+    public decimal PickedQuantity { get; private set; }
+    public decimal ShippedQuantity { get; private set; }
+    public Guid UomId { get; private set; }
+    public Uom? Uom { get; private set; }
+    public string? SpecificBatchNumber { get; private set; }
+    public int MinRemainingShelfLifeDays { get; private set; }
+    public string? Notes { get; private set; }
+    public string Status { get; private set; } = "Open";
+
+    public void RecordAllocation(decimal qty)
+    {
+        AllocatedQuantity = Math.Min(OrderedQuantity, AllocatedQuantity + qty);
+        Status = AllocatedQuantity >= OrderedQuantity ? "Allocated" : "PartiallyAllocated";
+    }
+
+    public void RecordPick(decimal qty)
+    {
+        PickedQuantity = Math.Min(OrderedQuantity, PickedQuantity + qty);
+        Status = PickedQuantity >= OrderedQuantity ? "Picked" : "PartiallyPicked";
+    }
+
+    public void RecordShip(decimal qty)
+    {
+        ShippedQuantity = Math.Min(OrderedQuantity, ShippedQuantity + qty);
+        Status = ShippedQuantity >= OrderedQuantity ? "Shipped" : "PartiallyShipped";
+    }
+
+    public void Cancel()
+    {
+        Status = "Cancelled";
+    }
+}

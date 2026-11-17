@@ -430,9 +430,9 @@
 
 ## Phase 11 — Outbound (Order → Delivery)
 
-- [ ] **P11-01** [DB] `SalesOrders`, `SalesOrderLines` (customer, dates, warehouse, item, qty, UOM, priority, batch requirement, min remaining shelf life, shipping instructions).
-- [ ] **P11-02** [BE] Sales Order create/import with validation (items, quantities, customer, shelf-life rules); idempotent external reference.
-- [ ] **P11-03** [FE] Sales Orders screens (customer select with Quick Add, item lines grid, defaults for warehouse/priority).
+- [x] **P11-01** [DB] `SalesOrders`, `SalesOrderLines` (customer, dates, warehouse, item, qty, UOM, priority, batch requirement, min remaining shelf life, shipping instructions).
+- [x] **P11-02** [BE] Sales Order create/import with validation (items, quantities, customer, shelf-life rules); idempotent external reference.
+- [x] **P11-03** [FE] Sales Orders screens (customer select with Quick Add, item lines grid, defaults for warehouse/priority).
 - [ ] **P11-04** [DB] `Allocations`, `Reservations`, `ReservationPolicies`, `AllocationRules`.
 - [ ] **P11-05** [BE] Allocation engine strategies: FIFO, FEFO, Fixed Location/Zone, Batch-Specific, Serial-Specific, Partial, Full.
 - [ ] **P11-06** [BE] Exclude Quarantined/Rejected/Damaged/Expired/Blocked/recalled stock; enforce customer minimum remaining shelf life and product condition sellability.
