@@ -98,7 +98,9 @@ export class BrandBatchRulesComponent implements OnInit {
 
   testParser(): void {
     if (!this.testCode) return;
-    this.inventory.parseBatchCode('00000000-0000-0000-0000-000000000000', this.testCode).subscribe({
+    const brandId = this.rules()[0]?.brandId;
+    if (!brandId) return;
+    this.inventory.parseBatchCode(brandId, this.testCode).subscribe({
       next: (res) => this.parseResult.set(res)
     });
   }

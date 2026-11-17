@@ -1,3 +1,4 @@
+import { AuthService } from '../../../core/auth/auth.service';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -68,6 +69,7 @@ import { RouterLink } from '@angular/router';
 })
 export class MyTasksComponent implements OnInit {
   private readonly taskService = inject(TaskService);
+  private readonly auth = inject(AuthService);
   readonly tasks = signal<WarehouseTaskDto[]>([]);
 
   ngOnInit(): void {
@@ -75,7 +77,9 @@ export class MyTasksComponent implements OnInit {
   }
 
   loadTasks(): void {
-    this.taskService.getMyTasks('00000000-0000-0000-0000-000000000000').subscribe({
+    const userId = this.auth.userId();
+    if (!userId) return;
+    this.taskService.getMyTasks(userId).subscribe({
       next: (res) => this.tasks.set(res)
     });
   }

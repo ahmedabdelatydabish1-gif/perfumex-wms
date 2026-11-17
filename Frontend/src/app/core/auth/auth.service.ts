@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { finalize, map, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { skipAuth } from '../http/http-context';
-import { decodeClaims, permissionsFromClaims, userNameFromClaims } from './token';
+import { decodeClaims, permissionsFromClaims, userIdFromClaims, userNameFromClaims } from './token';
 
 export interface TokenPair {
   accessToken: string;
@@ -28,6 +28,11 @@ export class AuthService {
   readonly mfaPending = computed(() => this.challenge() !== null);
   readonly userName = signal<string | null>(null);
   readonly permissions = signal<string[]>([]);
+  /** The signed-in user's id, taken from the current access token. */
+  readonly userId = computed(() => {
+    const token = this.tokens()?.accessToken;
+    return token ? userIdFromClaims(decodeClaims(token)) : null;
+  });
 
   get accessToken(): string | null {
     return this.tokens()?.accessToken ?? null;

@@ -30,3 +30,9 @@ export function userNameFromClaims(claims: TokenClaims): string | null {
   }
   return null;
 }
+
+/** The user's id, read from the standard `sub` claim. */
+export function userIdFromClaims(claims: TokenClaims): string | null {
+  const value = claims['sub'];
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}

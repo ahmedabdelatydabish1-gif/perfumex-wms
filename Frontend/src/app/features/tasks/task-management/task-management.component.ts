@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { TaskService, WarehouseTaskDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
+import { ActiveContextService } from '../../../core/context/active-context.service';
 
 @Component({
   selector: 'app-task-management',
@@ -106,6 +107,7 @@ import { RouterLink } from '@angular/router';
 })
 export class TaskManagementComponent implements OnInit {
   private readonly taskService = inject(TaskService);
+  private readonly activeContext = inject(ActiveContextService);
   readonly queue = signal<WarehouseTaskDto[]>([]);
 
   filterType = '';
@@ -117,7 +119,9 @@ export class TaskManagementComponent implements OnInit {
   }
 
   loadQueue(): void {
-    this.taskService.getSupervisorQueue('00000000-0000-0000-0000-000000000000', this.filterType, this.filterPriority, this.filterStatus).subscribe({
+    const warehouseId = this.activeContext.context().warehouseId;
+    if (!warehouseId) return;
+    this.taskService.getSupervisorQueue(warehouseId, this.filterType, this.filterPriority, this.filterStatus).subscribe({
       next: (res) => this.queue.set(res)
     });
   }

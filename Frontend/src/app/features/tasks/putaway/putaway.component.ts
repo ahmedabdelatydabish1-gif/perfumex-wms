@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { TaskService, PutawayTaskDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
+import { ActiveContextService } from '../../../core/context/active-context.service';
 
 @Component({
   selector: 'app-putaway',
@@ -94,6 +95,7 @@ import { RouterLink } from '@angular/router';
 })
 export class PutawayComponent implements OnInit {
   private readonly taskService = inject(TaskService);
+  private readonly activeContext = inject(ActiveContextService);
   readonly putawayTasks = signal<PutawayTaskDto[]>([]);
 
   scannedSource = 'RECV-STAGE-01';
@@ -108,7 +110,9 @@ export class PutawayComponent implements OnInit {
   }
 
   loadPutaway(): void {
-    this.taskService.getPutawayTasks('00000000-0000-0000-0000-000000000000').subscribe({
+    const warehouseId = this.activeContext.context().warehouseId;
+    if (!warehouseId) return;
+    this.taskService.getPutawayTasks(warehouseId).subscribe({
       next: (res) => this.putawayTasks.set(res)
     });
   }

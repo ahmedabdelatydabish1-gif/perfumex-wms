@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { TaskService, InternalTransferDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
+import { ActiveContextService } from '../../../core/context/active-context.service';
 
 @Component({
   selector: 'app-relocation',
@@ -81,6 +82,7 @@ import { RouterLink } from '@angular/router';
 })
 export class RelocationComponent implements OnInit {
   private readonly taskService = inject(TaskService);
+  private readonly activeContext = inject(ActiveContextService);
   readonly relocations = signal<InternalTransferDto[]>([]);
 
   sourceLoc = 'BIN-A01-01';
@@ -89,7 +91,9 @@ export class RelocationComponent implements OnInit {
   destLoc = 'BIN-B02-04';
 
   ngOnInit(): void {
-    this.taskService.getInternalTransfers('00000000-0000-0000-0000-000000000000').subscribe({
+    const warehouseId = this.activeContext.context().warehouseId;
+    if (!warehouseId) return;
+    this.taskService.getInternalTransfers(warehouseId).subscribe({
       next: (res) => this.relocations.set(res)
     });
   }

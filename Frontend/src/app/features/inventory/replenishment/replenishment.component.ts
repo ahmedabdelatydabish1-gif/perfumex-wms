@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, ReplenishmentRuleItem, ReplenishmentTaskItem } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
+import { ActiveContextService } from '../../../core/context/active-context.service';
 
 @Component({
   selector: 'app-replenishment',
@@ -90,6 +91,7 @@ import { RouterLink } from '@angular/router';
 })
 export class ReplenishmentComponent implements OnInit {
   private readonly inventory = inject(InventoryService);
+  private readonly activeContext = inject(ActiveContextService);
   readonly tasks = signal<ReplenishmentTaskItem[]>([]);
   readonly activeTask = signal<ReplenishmentTaskItem | null>(null);
 
@@ -108,7 +110,12 @@ export class ReplenishmentComponent implements OnInit {
   }
 
   runEvaluation(): void {
-    this.inventory.evaluateReplenishment('00000000-0000-0000-0000-000000000000').subscribe({
+    const warehouseId = this.activeContext.context().warehouseId;
+    if (!warehouseId) {
+      alert('Choose a warehouse in the header first.');
+      return;
+    }
+    this.inventory.evaluateReplenishment(warehouseId).subscribe({
       next: (newTasks) => {
         alert(`Evaluation generated ${newTasks.length} replenishment tasks.`);
         this.loadTasks();

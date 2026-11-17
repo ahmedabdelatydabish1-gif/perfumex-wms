@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { TaskService, WarehouseExceptionDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
+import { ActiveContextService } from '../../../core/context/active-context.service';
 
 @Component({
   selector: 'app-exceptions',
@@ -57,10 +58,16 @@ import { RouterLink } from '@angular/router';
 })
 export class ExceptionsComponent implements OnInit {
   private readonly taskService = inject(TaskService);
+  private readonly activeContext = inject(ActiveContextService);
   readonly exceptions = signal<WarehouseExceptionDto[]>([]);
 
   ngOnInit(): void {
-    this.taskService.getExceptions('00000000-0000-0000-0000-000000000000').subscribe({
+    const warehouseId = this.activeContext.context().warehouseId;
+    if (!warehouseId) {
+      this.exceptions.set([]);
+      return;
+    }
+    this.taskService.getExceptions(warehouseId).subscribe({
       next: (res) => this.exceptions.set(res)
     });
   }
