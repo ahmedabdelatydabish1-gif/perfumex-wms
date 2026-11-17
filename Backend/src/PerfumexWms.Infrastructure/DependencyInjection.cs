@@ -169,6 +169,7 @@ public static class DependencyInjection
         services.AddDatabaseSeeding();
         services.AddSeeder<PermissionCatalogSeeder>();
         services.AddSeeder<DefaultRoleSeeder>();
+        services.AddSeeder<AdminUserSeeder>();
         services.AddSeeder<CategorySeeder>();
         services.AddSeeder<ProductConditionSeeder>();
         services.AddSeeder<StockStatusSeeder>();

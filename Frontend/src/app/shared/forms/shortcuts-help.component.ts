@@ -108,7 +108,7 @@ export class ShortcutsHelpComponent {
   @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
     const modifier = event.ctrlKey || event.metaKey;
-    const key = event.key.toLowerCase();
+    const key = event.key?.toLowerCase();
     if (modifier && key === 's') {
       event.preventDefault();
       this.shortcuts.save$.next();
