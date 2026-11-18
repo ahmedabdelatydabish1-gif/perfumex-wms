@@ -7,6 +7,7 @@ using PerfumexWms.Application.MasterData;
 using PerfumexWms.Infrastructure.Services;
 using PerfumexWms.Application.Reference;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,7 +45,9 @@ public static class DependencyInjection
         }
 
         services.AddScoped<AuditTrailInterceptor>();
-        services.AddDbContext<AppDbContext>((serviceProvider, options) => options.UseSqlServer(connectionString).AddInterceptors(serviceProvider.GetRequiredService<AuditTrailInterceptor>()));
+        services.AddDbContext<AppDbContext>((serviceProvider, options) => options.UseSqlServer(connectionString, sql => sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
+            .ConfigureWarnings(warnings => warnings.Ignore(SqlServerEventId.SavepointsDisabledBecauseOfMARS))
+            .AddInterceptors(serviceProvider.GetRequiredService<AuditTrailInterceptor>()));
         services.Configure<PasswordSecurityOptions>(configuration.GetSection(PasswordSecurityOptions.SectionName));
         services.AddSingleton<PasswordSecurityService>();
         services.AddScoped<PasswordResetService>();
