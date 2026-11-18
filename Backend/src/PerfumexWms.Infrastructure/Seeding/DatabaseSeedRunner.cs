@@ -50,11 +50,26 @@ public sealed class DatabaseSeedRunner(
 {
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
-        await context.Database.MigrateAsync(cancellationToken);
+        await context.Database.OpenConnectionAsync(cancellationToken);
 
+        var lockAcquired = false;
         context.AllowSystemScopeBypass = true;
         try
         {
+            // Multiple API instances can start at once. Serialize database seeding across processes
+            // so idempotency checks and RowVersion updates cannot race one another.
+            await context.Database.ExecuteSqlInterpolatedAsync($"""
+                DECLARE @result int;
+                EXEC @result = sys.sp_getapplock
+                    @Resource = {"PerfumexWms:DatabaseSeedRunner"},
+                    @LockMode = {"Exclusive"},
+                    @LockOwner = {"Session"},
+                    @LockTimeout = {60000};
+                IF @result < 0 THROW 51000, 'Could not acquire the database seeding lock.', 1;
+                """, cancellationToken);
+            lockAcquired = true;
+            await context.Database.MigrateAsync(cancellationToken);
+
             foreach (var seeder in seeders.OrderBy(seeder => seeder.Order))
             {
                 logger.LogInformation("Running seeder {Seeder}", seeder.GetType().Name);
@@ -64,6 +79,25 @@ public sealed class DatabaseSeedRunner(
         finally
         {
             context.AllowSystemScopeBypass = false;
+            try
+            {
+                if (lockAcquired)
+                {
+                    await context.Database.ExecuteSqlInterpolatedAsync($"""
+                        EXEC sys.sp_releaseapplock
+                            @Resource = {"PerfumexWms:DatabaseSeedRunner"},
+                            @LockOwner = {"Session"};
+                        """);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to release the database seeding lock; the connection close will release it.");
+            }
+            finally
+            {
+                await context.Database.CloseConnectionAsync();
+            }
         }
     }
 }
