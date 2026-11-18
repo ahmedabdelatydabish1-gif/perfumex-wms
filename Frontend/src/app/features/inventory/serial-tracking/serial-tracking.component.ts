@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
   imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Serial Number Tracking</h1>

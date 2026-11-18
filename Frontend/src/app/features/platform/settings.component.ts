@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">System Configuration Hierarchy</h1>

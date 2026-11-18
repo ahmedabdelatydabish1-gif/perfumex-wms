@@ -10,7 +10,7 @@ import { OutboundService, PickingLineDto, PickingTaskDto } from "../services/out
   imports: [CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Order Picking Execution</h1>
@@ -20,7 +20,7 @@ import { OutboundService, PickingLineDto, PickingTaskDto } from "../services/out
 
       <div class="bg-white p-4 rounded-lg shadow-sm border flex items-end space-x-4">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Active Picking Task ID</label>
+          <label class="field-label">Active Picking Task ID</label>
           <input type="text" [(ngModel)]="taskId" placeholder="Task GUID..." class="border rounded px-3 py-2 text-sm w-80" />
         </div>
         <button mat-flat-button color="primary" (click)="loadTask()">Load Task</button>
@@ -42,16 +42,16 @@ import { OutboundService, PickingLineDto, PickingTaskDto } from "../services/out
           <h3 class="font-semibold text-sm text-slate-900">Scan Verification Station</h3>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs text-gray-600 mb-1">Scan Location Barcode</label>
-              <input type="text" [(ngModel)]="scanLocationBarcode" placeholder="LOC-..." class="w-full border rounded px-3 py-2 text-sm" />
+              <label class="field-label">Scan Location Barcode</label>
+              <input type="text" [(ngModel)]="scanLocationBarcode" placeholder="LOC-..." class="ctl" />
             </div>
             <div>
-              <label class="block text-xs text-gray-600 mb-1">Scan Item / SKU Barcode</label>
-              <input type="text" [(ngModel)]="scanItemBarcode" placeholder="Item SKU or Barcode..." class="w-full border rounded px-3 py-2 text-sm" />
+              <label class="field-label">Scan Item / SKU Barcode</label>
+              <input type="text" [(ngModel)]="scanItemBarcode" placeholder="Item SKU or Barcode..." class="ctl" />
             </div>
             <div>
-              <label class="block text-xs text-gray-600 mb-1">Quantity</label>
-              <input type="number" [(ngModel)]="scanQty" class="w-full border rounded px-3 py-2 text-sm" />
+              <label class="field-label">Quantity</label>
+              <input type="number" [(ngModel)]="scanQty" class="ctl" />
             </div>
             <div class="flex items-end">
               <button mat-flat-button color="primary" class="w-full" (click)="submitScan()">Confirm Pick</button>
@@ -101,12 +101,12 @@ import { OutboundService, PickingLineDto, PickingTaskDto } from "../services/out
         <h3 class="font-semibold text-sm text-red-900">Short Pick Exception - {{ shortPickLine.itemSku }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-700 mb-1">Actually Picked Quantity</label>
-            <input type="number" [(ngModel)]="shortPickQty" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Actually Picked Quantity</label>
+            <input type="number" [(ngModel)]="shortPickQty" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs text-gray-700 mb-1">Reason</label>
-            <select [(ngModel)]="shortPickReason" class="w-full border rounded px-3 py-2 text-sm">
+            <label class="field-label">Reason</label>
+            <select [(ngModel)]="shortPickReason" class="ctl">
               <option value="DamagedStock">Damaged Stock in Bin</option>
               <option value="InventoryDiscrepancy">Inventory Discrepancy (Missing)</option>
               <option value="ExpiredBatch">Expired Batch Found</option>

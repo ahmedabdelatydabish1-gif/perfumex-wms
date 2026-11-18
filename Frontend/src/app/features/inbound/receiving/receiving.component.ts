@@ -11,7 +11,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Inbound Receiving & GRN Scan</h1>
@@ -28,12 +28,12 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         <h2 class="text-base font-bold text-slate-900 uppercase">Barcode Scanner Station</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">1. Scan SKU / EAN-13 *</label>
-            <input type="text" [(ngModel)]="scannedSku" (keyup.enter)="onSkuScanned()" placeholder="Scan bottle or carton..." class="w-full border rounded px-3 py-2 text-sm bg-white" />
+            <label class="field-label">1. Scan SKU / EAN-13 *</label>
+            <input type="text" [(ngModel)]="scannedSku" (keyup.enter)="onSkuScanned()" placeholder="Scan bottle or carton..." class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">2. Received Quantity *</label>
-            <input type="number" [(ngModel)]="scannedQty" class="w-full border rounded px-3 py-2 text-sm bg-white" />
+            <label class="field-label">2. Received Quantity *</label>
+            <input type="number" [(ngModel)]="scannedQty" class="ctl" />
           </div>
 
           <!-- Conditional Batch & Expiry -->
@@ -51,8 +51,8 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           <!-- Conditional Serial -->
           @if (requiresSerial()) {
             <div class="col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Scan Serial Number * (Unique)</label>
-              <input type="text" [(ngModel)]="scannedSerial" placeholder="Scan unit serial number..." class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white" />
+              <label class="field-label">Scan Serial Number * (Unique)</label>
+              <input type="text" [(ngModel)]="scannedSerial" placeholder="Scan unit serial number..." class="ctl" />
             </div>
           }
         </div>

@@ -8,7 +8,7 @@ import { PlatformService } from './platform.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="p-6 space-y-6 max-w-4xl mx-auto">
+    <div class="space-y-6 max-w-4xl mx-auto">
       <div>
         <h1 class="page-title">Global System Search</h1>
         <p class="page-subtitle">Search instantly across SKUs, items, batches, locations, serials, and transactions in Arabic and English.</p>
@@ -22,7 +22,7 @@ import { PlatformService } from './platform.service';
           placeholder="Type SKU, batch, location barcode, order number..."
           class="w-full text-lg border-2 border-slate-200 rounded-lg p-4 pl-12 shadow-sm focus:border-slate-600 focus:outline-none"
         />
-        <span class="absolute left-4 top-4 text-gray-400 text-xl">🔍</span>
+        <span class="absolute left-4 top-4 text-slate-500 text-xl">🔍</span>
       </div>
 
       <div *ngIf="results.length > 0" class="bg-white rounded-lg shadow border divide-y">

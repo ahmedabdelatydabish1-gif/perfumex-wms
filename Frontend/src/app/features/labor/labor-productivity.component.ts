@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <h1 class="page-title">Labor Management & Productivity Dashboard</h1>
       <div class="grid grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded shadow border text-center">

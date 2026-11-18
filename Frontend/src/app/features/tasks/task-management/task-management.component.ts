@@ -12,7 +12,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Supervisor Task Queue Management</h1>
@@ -27,8 +27,8 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       <!-- Supervisor Filters -->
       <div class="bg-white p-4 rounded-lg shadow-sm border grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Task Type</label>
-          <select [(ngModel)]="filterType" (change)="loadQueue()" class="w-full border rounded px-3 py-2 text-sm">
+          <label class="field-label">Task Type</label>
+          <select [(ngModel)]="filterType" (change)="loadQueue()" class="ctl">
             <option value="">All Types</option>
             <option value="Putaway">Putaway</option>
             <option value="Replenishment">Replenishment</option>
@@ -37,8 +37,8 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Priority</label>
-          <select [(ngModel)]="filterPriority" (change)="loadQueue()" class="w-full border rounded px-3 py-2 text-sm">
+          <label class="field-label">Priority</label>
+          <select [(ngModel)]="filterPriority" (change)="loadQueue()" class="ctl">
             <option value="">All Priorities</option>
             <option value="Critical">Critical</option>
             <option value="High">High</option>
@@ -46,8 +46,8 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Status</label>
-          <select [(ngModel)]="filterStatus" (change)="loadQueue()" class="w-full border rounded px-3 py-2 text-sm">
+          <label class="field-label">Status</label>
+          <select [(ngModel)]="filterStatus" (change)="loadQueue()" class="ctl">
             <option value="">All Statuses</option>
             <option value="Pending">Pending</option>
             <option value="Assigned">Assigned</option>

@@ -12,7 +12,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Putaway Execution Station</h1>
@@ -26,20 +26,20 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         <h2 class="text-base font-bold text-slate-900 uppercase">Putaway Guided Scan Station</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">1. Scan Source Staging *</label>
-            <input type="text" [(ngModel)]="scannedSource" placeholder="Scan STAGING-DOCK..." class="w-full border rounded px-3 py-2 text-sm bg-white" />
+            <label class="field-label">1. Scan Source Staging *</label>
+            <input type="text" [(ngModel)]="scannedSource" placeholder="Scan STAGING-DOCK..." class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">2. Scan Item / Pallet *</label>
-            <input type="text" [(ngModel)]="scannedItem" placeholder="Scan SKU / Barcode..." class="w-full border rounded px-3 py-2 text-sm bg-white" />
+            <label class="field-label">2. Scan Item / Pallet *</label>
+            <input type="text" [(ngModel)]="scannedItem" placeholder="Scan SKU / Barcode..." class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">3. Putaway Quantity *</label>
-            <input type="number" [(ngModel)]="scannedQty" class="w-full border rounded px-3 py-2 text-sm bg-white" />
+            <label class="field-label">3. Putaway Quantity *</label>
+            <input type="number" [(ngModel)]="scannedQty" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-900 mb-1">4. Destination Bin *</label>
-            <input type="text" [(ngModel)]="scannedDest" placeholder="Scan suggested bin..." class="w-full border border-slate-300 rounded px-3 py-2 text-sm bg-white" />
+            <label class="field-label">4. Destination Bin *</label>
+            <input type="text" [(ngModel)]="scannedDest" placeholder="Scan suggested bin..." class="ctl" />
           </div>
         </div>
 

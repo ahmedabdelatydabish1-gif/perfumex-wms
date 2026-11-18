@@ -7,7 +7,7 @@ import { PlatformService } from './platform.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">System Health & Diagnostic Telemetry</h1>
@@ -24,7 +24,7 @@ import { PlatformService } from './platform.service';
           </div>
           <div class="text-right">
             <span class="px-2.5 py-1 bg-green-100 text-green-800 rounded font-semibold text-xs">{{ c.status }}</span>
-            <div class="text-xs text-gray-400 mt-1">{{ c.latencyMs }} ms</div>
+            <div class="text-xs text-slate-500 mt-1">{{ c.latencyMs }} ms</div>
           </div>
         </div>
       </div>

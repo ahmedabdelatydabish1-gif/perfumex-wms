@@ -11,7 +11,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Packaging Units (Pallets & Cartons)</h1>
@@ -25,8 +25,8 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
           <h2 class="text-sm font-bold uppercase text-gray-700">Scan & Add Carton to Pallet</h2>
           <div class="space-y-2">
-            <input type="text" [(ngModel)]="palletBarcode" placeholder="Scan Pallet Barcode..." class="w-full border rounded px-3 py-2 text-sm" />
-            <input type="text" [(ngModel)]="cartonBarcode" placeholder="Scan Carton Barcode..." class="w-full border rounded px-3 py-2 text-sm" />
+            <input type="text" [(ngModel)]="palletBarcode" placeholder="Scan Pallet Barcode..." class="ctl" />
+            <input type="text" [(ngModel)]="cartonBarcode" placeholder="Scan Carton Barcode..." class="ctl" />
             <button mat-flat-button color="primary" class="w-full" (click)="addCarton()">Add Carton to Pallet</button>
           </div>
         </div>
@@ -35,8 +35,8 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
           <h2 class="text-sm font-bold uppercase text-gray-700">Relocate Pallet (Source → Destination Scan)</h2>
           <div class="space-y-2">
-            <input type="text" [(ngModel)]="movePalletBarcode" placeholder="Scan Pallet Barcode..." class="w-full border rounded px-3 py-2 text-sm" />
-            <input type="text" [(ngModel)]="targetLocationBarcode" placeholder="Scan Target Location Barcode..." class="w-full border rounded px-3 py-2 text-sm" />
+            <input type="text" [(ngModel)]="movePalletBarcode" placeholder="Scan Pallet Barcode..." class="ctl" />
+            <input type="text" [(ngModel)]="targetLocationBarcode" placeholder="Scan Target Location Barcode..." class="ctl" />
             <button mat-flat-button color="primary" class="w-full" (click)="movePallet()">Relocate Pallet</button>
           </div>
         </div>

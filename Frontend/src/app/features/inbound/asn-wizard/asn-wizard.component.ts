@@ -12,7 +12,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Advance Shipping Notices (ASN)</h1>
@@ -30,20 +30,20 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           <h2 class="text-lg font-bold">New ASN Entry</h2>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Supplier *</label>
-              <input type="text" [(ngModel)]="supplierName" placeholder="Search supplier..." class="w-full border rounded px-3 py-2 text-sm" />
+              <label class="field-label">Supplier *</label>
+              <input type="text" [(ngModel)]="supplierName" placeholder="Search supplier..." class="ctl" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">PO Reference #</label>
-              <input type="text" [(ngModel)]="poRef" placeholder="PO-2026-001" class="w-full border rounded px-3 py-2 text-sm" />
+              <label class="field-label">PO Reference #</label>
+              <input type="text" [(ngModel)]="poRef" placeholder="PO-2026-001" class="ctl" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Expected Arrival Date *</label>
-              <input type="date" [(ngModel)]="expectedArrival" class="w-full border rounded px-3 py-2 text-sm" />
+              <label class="field-label">Expected Arrival Date *</label>
+              <input type="date" [(ngModel)]="expectedArrival" class="ctl" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Vehicle / Carrier</label>
-              <input type="text" [(ngModel)]="carrier" placeholder="FedEx / Truck #12" class="w-full border rounded px-3 py-2 text-sm" />
+              <label class="field-label">Vehicle / Carrier</label>
+              <input type="text" [(ngModel)]="carrier" placeholder="FedEx / Truck #12" class="ctl" />
             </div>
           </div>
 

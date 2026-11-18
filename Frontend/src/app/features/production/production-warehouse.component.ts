@@ -15,12 +15,12 @@ import { FormsModule } from '@angular/forms';
         <button (click)="activeTab = 'receipt'" [class.font-bold]="activeTab === 'receipt'" class="px-4 py-1">FG Receipt</button>
       </div>
       <div *ngIf="activeTab === 'issue'" class="space-y-3">
-        <label class="block text-sm font-medium">Production Order Reference</label>
+        <label class="field-label">Production Order Reference</label>
         <input [(ngModel)]="orderRef" class="w-full border p-2 rounded" placeholder="PO-2026-XXXX" />
         <button class="px-4 py-2 bg-slate-600 text-white rounded">Issue Stock</button>
       </div>
       <div *ngIf="activeTab === 'return'" class="space-y-3">
-        <label class="block text-sm font-medium">Item Condition (Must be inspected before Available)</label>
+        <label class="field-label">Item Condition (Must be inspected before Available)</label>
         <select class="w-full border p-2 rounded">
           <option>Opened Unused</option>
           <option>Partial Drum</option>
@@ -29,7 +29,7 @@ import { FormsModule } from '@angular/forms';
         <button class="px-4 py-2 bg-amber-600 text-white rounded">Receive to Quarantine Staging</button>
       </div>
       <div *ngIf="activeTab === 'receipt'" class="space-y-3">
-        <label class="block text-sm font-medium">Finished Goods Batch & Expiry</label>
+        <label class="field-label">Finished Goods Batch & Expiry</label>
         <input class="w-full border p-2 rounded mb-2" placeholder="Batch No" />
         <button class="px-4 py-2 bg-green-600 text-white rounded">Route to QC</button>
       </div>

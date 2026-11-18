@@ -8,7 +8,7 @@ import { ImportExportService } from './import-export.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="p-6 space-y-6 max-w-5xl mx-auto">
+    <div class="space-y-6 max-w-5xl mx-auto">
       <div>
         <h1 class="page-title">Bulk Data Import & Template Center</h1>
         <p class="page-subtitle">Fast, validated import wizard with duplicate checks, preview, and Excel/CSV template generator.</p>
@@ -36,9 +36,9 @@ import { ImportExportService } from './import-export.service';
       <div class="bg-white p-6 rounded-lg shadow border space-y-4">
         <h2 class="text-lg font-bold text-gray-800">2. Upload & Validate File</h2>
         <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:bg-gray-50 cursor-pointer">
-          <div class="text-3xl text-gray-400">📄</div>
+          <div class="text-3xl text-slate-500">📄</div>
           <div class="mt-2 font-medium text-gray-700">Click to select CSV/Excel file or drag and drop</div>
-          <p class="text-xs text-gray-400 mt-1">Supports UTF-8 CSV, XLSX up to 50,000 rows</p>
+          <p class="text-xs text-slate-500 mt-1">Supports UTF-8 CSV, XLSX up to 50,000 rows</p>
         </div>
       </div>
     </div>

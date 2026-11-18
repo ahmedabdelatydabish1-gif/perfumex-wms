@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6 max-w-5xl mx-auto">
+    <div class="space-y-6 max-w-5xl mx-auto">
       <div class="page-header">
         <div>
           <h1 class="page-title">My Mobile Task Queue</h1>

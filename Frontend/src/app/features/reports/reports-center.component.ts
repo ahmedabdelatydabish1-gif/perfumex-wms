@@ -8,7 +8,7 @@ import { ReportsService } from './reports.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Warehouse Reports Center</h1>
@@ -23,8 +23,8 @@ import { ReportsService } from './reports.service';
       <!-- Filters Row -->
       <div class="bg-white p-4 rounded-lg shadow border grid grid-cols-4 gap-4">
         <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Report Category</label>
-          <select [(ngModel)]="selectedCategory" class="w-full border rounded p-2 text-sm">
+          <label class="field-label">Report Category</label>
+          <select [(ngModel)]="selectedCategory" class="ctl">
             <option value="inventory">Inventory On-Hand & Aging</option>
             <option value="brand">Brand Authenticity & Review</option>
             <option value="inbound">Inbound & Receiving Variance</option>
@@ -36,12 +36,12 @@ import { ReportsService } from './reports.service';
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Start Date</label>
-          <input type="date" [(ngModel)]="startDate" class="w-full border rounded p-2 text-sm" />
+          <label class="field-label">Start Date</label>
+          <input type="date" [(ngModel)]="startDate" class="ctl" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">End Date</label>
-          <input type="date" [(ngModel)]="endDate" class="w-full border rounded p-2 text-sm" />
+          <label class="field-label">End Date</label>
+          <input type="date" [(ngModel)]="endDate" class="ctl" />
         </div>
         <div class="flex items-end">
           <button (click)="loadReport()" class="w-full px-4 py-2 bg-slate-600 text-white rounded font-medium hover:bg-slate-700">Apply Filters</button>

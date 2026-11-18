@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
   imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Batch & Lot Management</h1>
@@ -79,7 +79,7 @@ import { RouterLink } from '@angular/router';
                 <div class="border-l-2 border-slate-500 pl-3 py-1 text-xs">
                   <div class="font-bold text-gray-800">{{ node.stage }} — {{ node.timestamp | slice:0:19 }}</div>
                   <div class="text-gray-600">{{ node.location }} | Qty: {{ node.quantity }} | Ref: {{ node.documentRef || 'N/A' }}</div>
-                  <div class="text-gray-400">By: {{ node.userId || 'System' }}</div>
+                  <div class="text-slate-500">By: {{ node.userId || 'System' }}</div>
                 </div>
               }
             </div>

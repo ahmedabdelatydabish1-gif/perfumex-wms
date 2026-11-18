@@ -12,7 +12,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Replenishment Engine & Execution</h1>
@@ -33,16 +33,16 @@ import { ToastService } from '../../../shared/feedback/toast.service';
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">1. Scan Source (Expected: {{ task.sourceLocationBarcode }})</label>
-              <input type="text" [(ngModel)]="scanSource" class="w-full border rounded px-3 py-2 text-sm bg-white" />
+              <label class="field-label">1. Scan Source (Expected: {{ task.sourceLocationBarcode }})</label>
+              <input type="text" [(ngModel)]="scanSource" class="ctl" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">2. Scan Item (Expected: {{ task.itemSku }})</label>
-              <input type="text" [(ngModel)]="scanItem" class="w-full border rounded px-3 py-2 text-sm bg-white" />
+              <label class="field-label">2. Scan Item (Expected: {{ task.itemSku }})</label>
+              <input type="text" [(ngModel)]="scanItem" class="ctl" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">3. Scan Dest (Expected: {{ task.destinationLocationBarcode }})</label>
-              <input type="text" [(ngModel)]="scanDest" class="w-full border rounded px-3 py-2 text-sm bg-white" />
+              <label class="field-label">3. Scan Dest (Expected: {{ task.destinationLocationBarcode }})</label>
+              <input type="text" [(ngModel)]="scanDest" class="ctl" />
             </div>
           </div>
           <button mat-flat-button color="primary" (click)="completeExecution(task)">Complete Transfer & Post</button>

@@ -11,7 +11,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Kitting & Gift Set Assembly</h1>
@@ -53,20 +53,20 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 border-t pt-4">
               <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Warehouse ID</label>
-                <input type="text" [(ngModel)]="warehouseId" placeholder="Warehouse GUID..." class="w-full border rounded px-3 py-2 text-sm" />
+                <label class="field-label">Warehouse ID</label>
+                <input type="text" [(ngModel)]="warehouseId" placeholder="Warehouse GUID..." class="ctl" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Source Location ID</label>
-                <input type="text" [(ngModel)]="sourceLocId" placeholder="Source Location GUID..." class="w-full border rounded px-3 py-2 text-sm" />
+                <label class="field-label">Source Location ID</label>
+                <input type="text" [(ngModel)]="sourceLocId" placeholder="Source Location GUID..." class="ctl" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Target Location ID</label>
-                <input type="text" [(ngModel)]="targetLocId" placeholder="Target Location GUID..." class="w-full border rounded px-3 py-2 text-sm" />
+                <label class="field-label">Target Location ID</label>
+                <input type="text" [(ngModel)]="targetLocId" placeholder="Target Location GUID..." class="ctl" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-gray-700 mb-1">Quantity to Produce</label>
-                <input type="number" [(ngModel)]="produceQty" class="w-full border rounded px-3 py-2 text-sm" />
+                <label class="field-label">Quantity to Produce</label>
+                <input type="number" [(ngModel)]="produceQty" class="ctl" />
               </div>
             </div>
 
@@ -74,7 +74,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
               <button mat-flat-button color="primary" (click)="executeAssembly()">Execute Kitting Assembly</button>
             </div>
           </div>
-          <div *ngIf="!selectedTemplate()" class="text-center py-12 text-gray-400 text-sm">
+          <div *ngIf="!selectedTemplate()" class="text-center py-12 text-slate-500 text-sm">
             Select a kitting template on the left to review components and execute assembly.
           </div>
         </div>

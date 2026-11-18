@@ -10,7 +10,7 @@ import { OutboundService, ShipmentDto } from "../services/outbound.service";
   imports: [CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Dispatch, Shipping & Loading</h1>
@@ -20,7 +20,7 @@ import { OutboundService, ShipmentDto } from "../services/outbound.service";
 
       <div class="bg-white p-4 rounded-lg shadow-sm border flex items-end space-x-4">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Warehouse ID</label>
+          <label class="field-label">Warehouse ID</label>
           <input type="text" [(ngModel)]="warehouseId" placeholder="Warehouse GUID..." class="border rounded px-3 py-2 text-sm w-80" />
         </div>
         <button mat-flat-button color="primary" (click)="loadShipments()">Load Shipments</button>
@@ -62,16 +62,16 @@ import { OutboundService, ShipmentDto } from "../services/outbound.service";
         <h3 class="font-bold text-sm text-slate-900">Dispatch Shipment: {{ selectedShipment.shipmentNumber }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs text-gray-700 mb-1">Vehicle Plate Number</label>
-            <input type="text" [(ngModel)]="vehicleNumber" placeholder="e.g. TRK-9876" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Vehicle Plate Number</label>
+            <input type="text" [(ngModel)]="vehicleNumber" placeholder="e.g. TRK-9876" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs text-gray-700 mb-1">Driver Name</label>
-            <input type="text" [(ngModel)]="driverName" placeholder="Driver Full Name" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Driver Name</label>
+            <input type="text" [(ngModel)]="driverName" placeholder="Driver Full Name" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs text-gray-700 mb-1">Seal Number</label>
-            <input type="text" [(ngModel)]="sealNumber" placeholder="SEAL-..." class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Seal Number</label>
+            <input type="text" [(ngModel)]="sealNumber" placeholder="SEAL-..." class="ctl" />
           </div>
         </div>
         <div class="flex space-x-2">
@@ -84,12 +84,12 @@ import { OutboundService, ShipmentDto } from "../services/outbound.service";
         <h3 class="font-bold text-sm text-green-900">Proof of Delivery (POD) - {{ podShipment.shipmentNumber }}</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-gray-700 mb-1">Received By (Name / Signature)</label>
-            <input type="text" [(ngModel)]="receivedBy" placeholder="Customer Receiver Name" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Received By (Name / Signature)</label>
+            <input type="text" [(ngModel)]="receivedBy" placeholder="Customer Receiver Name" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs text-gray-700 mb-1">Notes / Proof Reference</label>
-            <input type="text" [(ngModel)]="podNotes" placeholder="POD notes..." class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Notes / Proof Reference</label>
+            <input type="text" [(ngModel)]="podNotes" placeholder="POD notes..." class="ctl" />
           </div>
         </div>
         <div class="flex space-x-2">

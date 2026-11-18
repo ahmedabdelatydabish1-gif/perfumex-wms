@@ -28,7 +28,7 @@ import { ReportsService } from './reports.service';
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 to-amber-600"></div>
           <div class="flex justify-between items-start">
-            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Inventory Accuracy</span>
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Inventory Accuracy</span>
             <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">+0.4%</span>
           </div>
           <div class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight">{{ kpis.inventoryAccuracyRate }}%</div>
@@ -42,7 +42,7 @@ import { ReportsService } from './reports.service';
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
           <div class="flex justify-between items-start">
-            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Order Fulfillment (OTIF)</span>
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Order Fulfillment (OTIF)</span>
             <span class="text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-100">Optimal</span>
           </div>
           <div class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight">{{ kpis.orderFulfillmentRate }}%</div>
@@ -56,7 +56,7 @@ import { ReportsService } from './reports.service';
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-600"></div>
           <div class="flex justify-between items-start">
-            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Picking Accuracy</span>
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Picking Accuracy</span>
             <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">99.7%</span>
           </div>
           <div class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight">{{ kpis.pickingAccuracyRate }}%</div>
@@ -70,7 +70,7 @@ import { ReportsService } from './reports.service';
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-slate-700 to-slate-900"></div>
           <div class="flex justify-between items-start">
-            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Space Utilization</span>
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Space Utilization</span>
             <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">Balanced</span>
           </div>
           <div class="text-3xl font-extrabold text-slate-900 mt-3 tracking-tight">{{ kpis.spaceUtilizationRate }}%</div>
@@ -85,10 +85,10 @@ import { ReportsService } from './reports.service';
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Avg Putaway Time</span>
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Avg Putaway Time</span>
             <span class="text-xs font-semibold text-slate-500">Per Inbound Pallet</span>
           </div>
-          <div class="text-2xl font-extrabold text-slate-900 mt-3">{{ kpis.averagePutawayMinutes }} <span class="text-sm font-semibold text-slate-400">minutes</span></div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-3">{{ kpis.averagePutawayMinutes }} <span class="text-sm font-semibold text-slate-500">minutes</span></div>
           <div class="text-xs text-emerald-600 mt-2 flex items-center gap-1">
             <span>✓</span> 12% faster than 25-min target
           </div>
@@ -96,7 +96,7 @@ import { ReportsService } from './reports.service';
 
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Decanting Yield Rate</span>
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Decanting Yield Rate</span>
             <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">Fragrance Oils</span>
           </div>
           <div class="text-2xl font-extrabold text-slate-900 mt-3">{{ kpis.decantingYieldRate }}%</div>
@@ -107,7 +107,7 @@ import { ReportsService } from './reports.service';
 
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Damaged & Leaking Ratio</span>
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-500">Damaged & Leaking Ratio</span>
             <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Compliant</span>
           </div>
           <div class="text-2xl font-extrabold text-rose-600 mt-3">{{ kpis.damageRate }}%</div>

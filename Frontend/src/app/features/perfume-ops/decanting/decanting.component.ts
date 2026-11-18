@@ -11,24 +11,24 @@ import { FormsModule } from '@angular/forms';
       <h2 class="text-xl font-bold mb-4">Decanting Operations Wizard (معالج التعبئة والتجزئة)</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700">Source SKU (عطر المصدر)</label>
-          <input type="text" [(ngModel)]="sourceSku" class="mt-1 block w-full rounded border-gray-300 p-2 border" placeholder="Select Perfume SKU" />
+          <label class="field-label">Source SKU (عطر المصدر)</label>
+          <input type="text" [(ngModel)]="sourceSku" class="ctl" placeholder="Select Perfume SKU" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">Target Decant Size (حجم العبوة المستهدفة)</label>
-          <select [(ngModel)]="bottleSize" class="mt-1 block w-full rounded border-gray-300 p-2 border">
+          <label class="field-label">Target Decant Size (حجم العبوة المستهدفة)</label>
+          <select [(ngModel)]="bottleSize" class="ctl">
             <option [value]="5">5 ml Sample</option>
             <option [value]="10">10 ml Pocket Atomizer</option>
             <option [value]="30">30 ml Travel Spray</option>
           </select>
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">Planned Volume (ml)</label>
-          <input type="number" [(ngModel)]="plannedVolume" class="mt-1 block w-full rounded border-gray-300 p-2 border" />
+          <label class="field-label">Planned Volume (ml)</label>
+          <input type="number" [(ngModel)]="plannedVolume" class="ctl" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">Actual Output Bottles</label>
-          <input type="number" [(ngModel)]="actualBottles" class="mt-1 block w-full rounded border-gray-300 p-2 border" />
+          <label class="field-label">Actual Output Bottles</label>
+          <input type="number" [(ngModel)]="actualBottles" class="ctl" />
         </div>
       </div>
       <div class="p-4 bg-gray-50 rounded mb-4">

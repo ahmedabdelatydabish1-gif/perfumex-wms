@@ -10,7 +10,7 @@ import { OutboundService, WaveDto } from "../services/outbound.service";
   imports: [CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Wave Planning & Order Batching</h1>
@@ -22,12 +22,12 @@ import { OutboundService, WaveDto } from "../services/outbound.service";
         <h2 class="font-semibold text-sm">Create New Wave</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Warehouse ID</label>
-            <input type="text" [(ngModel)]="warehouseId" placeholder="Warehouse GUID..." class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Warehouse ID</label>
+            <input type="text" [(ngModel)]="warehouseId" placeholder="Warehouse GUID..." class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Picking Method</label>
-            <select [(ngModel)]="pickingMethod" class="w-full border rounded px-3 py-2 text-sm">
+            <label class="field-label">Picking Method</label>
+            <select [(ngModel)]="pickingMethod" class="ctl">
               <option [value]="1">Single Order</option>
               <option [value]="2">Batch Picking</option>
               <option [value]="3">Zone Picking</option>
@@ -35,12 +35,12 @@ import { OutboundService, WaveDto } from "../services/outbound.service";
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Assigned Team</label>
-            <input type="text" [(ngModel)]="assignedTeam" placeholder="e.g. Zone-A Pickers" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Assigned Team</label>
+            <input type="text" [(ngModel)]="assignedTeam" placeholder="e.g. Zone-A Pickers" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Order IDs (comma-separated)</label>
-            <input type="text" [(ngModel)]="rawOrderIds" placeholder="Guid1, Guid2..." class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Order IDs (comma-separated)</label>
+            <input type="text" [(ngModel)]="rawOrderIds" placeholder="Guid1, Guid2..." class="ctl" />
           </div>
         </div>
         <button mat-flat-button color="primary" (click)="createWave()">Create Wave</button>

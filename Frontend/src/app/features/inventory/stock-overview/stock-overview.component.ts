@@ -14,7 +14,7 @@ import { RouterLink } from '@angular/router';
   imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Stock Overview</h1>
@@ -29,12 +29,12 @@ import { RouterLink } from '@angular/router';
       <!-- Dependent Filters: Brand -> Product -> Variant & Location -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-white p-4 rounded-lg shadow-sm border">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Search SKU / Barcode</label>
-          <input type="text" [(ngModel)]="search" (keyup.enter)="loadStock()" placeholder="Search..." class="w-full border rounded px-3 py-2 text-sm" />
+          <label class="field-label">Search SKU / Barcode</label>
+          <input type="text" [(ngModel)]="search" (keyup.enter)="loadStock()" placeholder="Search..." class="ctl" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Brand</label>
-          <select [(ngModel)]="selectedBrandId" (change)="onBrandChange()" class="w-full border rounded px-3 py-2 text-sm">
+          <label class="field-label">Brand</label>
+          <select [(ngModel)]="selectedBrandId" (change)="onBrandChange()" class="ctl">
             <option [ngValue]="null">All Brands</option>
             @for (b of brands(); track b.id) {
               <option [ngValue]="b.id">{{ b.name }}</option>
@@ -42,8 +42,8 @@ import { RouterLink } from '@angular/router';
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Stock Status</label>
-          <select [(ngModel)]="selectedStatus" (change)="loadStock()" class="w-full border rounded px-3 py-2 text-sm">
+          <label class="field-label">Stock Status</label>
+          <select [(ngModel)]="selectedStatus" (change)="loadStock()" class="ctl">
             <option [ngValue]="null">All Statuses</option>
             <option value="Available">Available</option>
             <option value="Quarantined">Quarantined</option>

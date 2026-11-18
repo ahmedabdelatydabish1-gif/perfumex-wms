@@ -10,7 +10,7 @@ import { OutboundService, PackingOrderDto } from "../services/outbound.service";
   imports: [CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Packing Station Execution</h1>
@@ -20,7 +20,7 @@ import { OutboundService, PackingOrderDto } from "../services/outbound.service";
 
       <div class="bg-white p-4 rounded-lg shadow-sm border flex items-end space-x-4">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Sales Order ID</label>
+          <label class="field-label">Sales Order ID</label>
           <input type="text" [(ngModel)]="salesOrderId" placeholder="Sales Order GUID..." class="border rounded px-3 py-2 text-sm w-80" />
         </div>
         <button mat-flat-button color="primary" (click)="loadPackingOrder()">Open Packing Station</button>
@@ -49,7 +49,7 @@ import { OutboundService, PackingOrderDto } from "../services/outbound.service";
             </div>
 
             <div *ngIf="pkg.status === 'Open'" class="bg-gray-50 p-3 rounded space-y-2">
-              <label class="block text-xs font-medium text-gray-700">Scan Item into Box</label>
+              <label class="field-label">Scan Item into Box</label>
               <div class="flex space-x-2">
                 <input type="text" [(ngModel)]="itemBarcodes[pkg.id]" placeholder="Item Barcode / SKU..." class="border rounded px-2 py-1 text-xs flex-1" />
                 <input type="number" [(ngModel)]="itemQtys[pkg.id]" placeholder="Qty" class="border rounded px-2 py-1 text-xs w-16" />

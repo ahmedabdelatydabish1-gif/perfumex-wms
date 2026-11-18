@@ -12,7 +12,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Intra-Warehouse Relocation</h1>
@@ -26,20 +26,20 @@ import { ToastService } from '../../../shared/feedback/toast.service';
         <h2 class="text-base font-bold">New Relocation Move</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Source Location *</label>
-            <input type="text" [(ngModel)]="sourceLoc" placeholder="BIN-A01-01" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Source Location *</label>
+            <input type="text" [(ngModel)]="sourceLoc" placeholder="BIN-A01-01" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Item SKU *</label>
-            <input type="text" [(ngModel)]="itemSku" placeholder="PERF-CREED-AVENTUS" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Item SKU *</label>
+            <input type="text" [(ngModel)]="itemSku" placeholder="PERF-CREED-AVENTUS" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Quantity *</label>
-            <input type="number" [(ngModel)]="qty" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Quantity *</label>
+            <input type="number" [(ngModel)]="qty" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Destination Location *</label>
-            <input type="text" [(ngModel)]="destLoc" placeholder="BIN-B02-04" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Destination Location *</label>
+            <input type="text" [(ngModel)]="destLoc" placeholder="BIN-B02-04" class="ctl" />
           </div>
         </div>
         <div class="flex justify-end pt-2">

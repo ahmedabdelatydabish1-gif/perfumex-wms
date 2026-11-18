@@ -647,3 +647,26 @@ tbody tr:hover {
   box-shadow: var(--shadow-sm);
   overflow-x: auto;
 }
+
+/* ==========================================================================
+   Layout rhythm for inner pages: one label style, one table body rhythm.
+   ========================================================================== */
+.field-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+tbody td {
+  font-size: 13px;
+  color: #1e293b;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+thead th {
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}

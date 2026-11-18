@@ -17,7 +17,7 @@ interface NumberingSequence {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div>
         <h1 class="page-title">Numbering Sequences</h1>
         <p class="page-subtitle">

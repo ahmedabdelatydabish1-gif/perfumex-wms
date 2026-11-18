@@ -12,7 +12,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
   imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe, ConfirmDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Sales Orders Management</h1>
@@ -24,12 +24,12 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
       <!-- Filters Panel -->
       <div class="bg-white p-4 rounded-lg shadow-sm border grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Search (Order # / Customer / Ext Ref)</label>
-          <input type="text" [(ngModel)]="searchTerm" (input)="loadOrders()" placeholder="SO-..., External Ref, Customer..." class="w-full border rounded px-3 py-2 text-sm" />
+          <label class="field-label">Search (Order # / Customer / Ext Ref)</label>
+          <input type="text" [(ngModel)]="searchTerm" (input)="loadOrders()" placeholder="SO-..., External Ref, Customer..." class="ctl" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Status</label>
-          <select [(ngModel)]="statusFilter" (change)="loadOrders()" class="w-full border rounded px-3 py-2 text-sm">
+          <label class="field-label">Status</label>
+          <select [(ngModel)]="statusFilter" (change)="loadOrders()" class="ctl">
             <option value="">All Statuses</option>
             <option value="Draft">Draft</option>
             <option value="Confirmed">Confirmed</option>
@@ -42,8 +42,8 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Priority</label>
-          <select [(ngModel)]="priorityFilter" (change)="loadOrders()" class="w-full border rounded px-3 py-2 text-sm">
+          <label class="field-label">Priority</label>
+          <select [(ngModel)]="priorityFilter" (change)="loadOrders()" class="ctl">
             <option value="">All Priorities</option>
             <option value="Critical">Critical</option>
             <option value="High">High</option>
@@ -77,7 +77,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
               <tr class="hover:bg-gray-50">
                 <td class="p-3 font-semibold text-slate-700">{{ so.orderNumber }}</td>
                 <td class="p-3 font-mono text-xs text-gray-600">{{ so.externalReference || '-' }}</td>
-                <td class="p-3 font-medium">{{ so.customerName }} <span class="text-xs text-gray-400">({{ so.customerCode }})</span></td>
+                <td class="p-3 font-medium">{{ so.customerName }} <span class="text-xs text-slate-500">({{ so.customerCode }})</span></td>
                 <td class="p-3">{{ so.warehouseName }}</td>
                 <td class="p-3 text-xs">{{ so.requestedDeliveryDate ? (so.requestedDeliveryDate | slice:0:10) : '-' }}</td>
                 <td class="p-3 text-right font-bold">{{ so.totalQuantity }}</td>

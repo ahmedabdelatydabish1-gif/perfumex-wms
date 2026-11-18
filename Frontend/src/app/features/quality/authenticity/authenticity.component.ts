@@ -11,7 +11,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Fragrance Authenticity & Anti-Counterfeit</h1>
@@ -54,7 +54,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
                   @if (r.autoQuarantined) {
                     <span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800 font-bold">LOCKED</span>
                   } @else {
-                    <span class="text-gray-400 text-xs">No</span>
+                    <span class="text-slate-500 text-xs">No</span>
                   }
                 </td>
                 <td class="p-3 text-center">

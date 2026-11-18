@@ -26,7 +26,7 @@ interface ItemLineRow {
   imports: [FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6 max-w-6xl mx-auto">
+    <div class="space-y-6 max-w-6xl mx-auto">
       <div class="page-header">
         <div>
           <h1 class="page-title">Create Sales Order</h1>
@@ -43,10 +43,10 @@ interface ItemLineRow {
           <!-- Customer Selection with Quick Add Button (P11-03) -->
           <div>
             <div class="flex justify-between items-center mb-1">
-              <label class="block text-xs font-semibold text-gray-700">Customer *</label>
+              <label class="field-label">Customer *</label>
               <button type="button" class="text-xs text-slate-600 hover:underline font-bold" (click)="toggleQuickAddCustomer()">+ Quick Add</button>
             </div>
-            <select [(ngModel)]="customerId" (change)="onCustomerSelected()" class="w-full border rounded px-3 py-2 text-sm bg-white">
+            <select [(ngModel)]="customerId" (change)="onCustomerSelected()" class="ctl">
               <option value="">Select Customer...</option>
               @for (c of customers(); track c.id) {
                 <option [value]="c.id">{{ c.nameEn }} ({{ c.code }}) - Min Shelf: {{ c.minShelf }}d</option>
@@ -56,8 +56,8 @@ interface ItemLineRow {
 
           <!-- Warehouse Default (P11-03) -->
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">Warehouse *</label>
-            <select [(ngModel)]="warehouseId" class="w-full border rounded px-3 py-2 text-sm bg-white">
+            <label class="field-label">Warehouse *</label>
+            <select [(ngModel)]="warehouseId" class="ctl">
               <option value="">Select Warehouse...</option>
               @for (w of warehouses(); track w.id) {
                 <option [value]="w.id">{{ w.name }} ({{ w.code }})</option>
@@ -67,8 +67,8 @@ interface ItemLineRow {
 
           <!-- Priority Default (P11-03) -->
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">Order Priority *</label>
-            <select [(ngModel)]="priority" class="w-full border rounded px-3 py-2 text-sm bg-white">
+            <label class="field-label">Order Priority *</label>
+            <select [(ngModel)]="priority" class="ctl">
               <option value="Normal">Normal</option>
               <option value="High">High</option>
               <option value="Critical">Critical</option>
@@ -79,35 +79,35 @@ interface ItemLineRow {
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">External Reference (ERP/E-Commerce)</label>
-            <input type="text" [(ngModel)]="externalReference" placeholder="e.g. ERP-SO-8841" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">External Reference (ERP/E-Commerce)</label>
+            <input type="text" [(ngModel)]="externalReference" placeholder="e.g. ERP-SO-8841" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Requested Delivery Date</label>
-            <input type="date" [(ngModel)]="requestedDeliveryDate" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Requested Delivery Date</label>
+            <input type="date" [(ngModel)]="requestedDeliveryDate" class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Batch Requirement</label>
-            <select [(ngModel)]="batchRequirement" class="w-full border rounded px-3 py-2 text-sm">
+            <label class="field-label">Batch Requirement</label>
+            <select [(ngModel)]="batchRequirement" class="ctl">
               <option value="Any">Any Batch (FEFO/FIFO)</option>
               <option value="SpecificBatch">Specific Batch Required</option>
               <option value="SingleBatchOnly">Single Batch Only</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Min. Shelf Life (Days)</label>
-            <input type="number" [(ngModel)]="minRemainingShelfLifeDays" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Min. Shelf Life (Days)</label>
+            <input type="number" [(ngModel)]="minRemainingShelfLifeDays" class="ctl" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Shipping Instructions / Notes</label>
-            <input type="text" [(ngModel)]="shippingInstructions" placeholder="e.g. Fragile glass bottles, handle with care." class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Shipping Instructions / Notes</label>
+            <input type="text" [(ngModel)]="shippingInstructions" placeholder="e.g. Fragile glass bottles, handle with care." class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Delivery Address</label>
-            <input type="text" [(ngModel)]="deliveryAddress" placeholder="Customer address or custom delivery dock" class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Delivery Address</label>
+            <input type="text" [(ngModel)]="deliveryAddress" placeholder="Customer address or custom delivery dock" class="ctl" />
           </div>
         </div>
       </div>

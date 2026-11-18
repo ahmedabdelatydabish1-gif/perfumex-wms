@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
   imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="flex justify-between items-center">
         <div>
           <h1 class="text-2xl font-bold tracking-tight text-red-700">Quarantine & QC Isolation</h1>
@@ -62,8 +62,8 @@ import { RouterLink } from '@angular/router';
             <h2 class="text-lg font-bold">Release Quarantined Stock</h2>
             <p class="text-xs text-gray-600">Releasing SKU: <strong>{{ sel.itemSku }}</strong> (Qty: {{ sel.quantity }})</p>
             <div>
-              <label class="block text-xs font-medium text-gray-700 mb-1">Mandatory Reason *</label>
-              <textarea [(ngModel)]="releaseReason" rows="3" placeholder="QC passed, laboratory certificate attached..." class="w-full border rounded p-2 text-sm"></textarea>
+              <label class="field-label">Mandatory Reason *</label>
+              <textarea [(ngModel)]="releaseReason" rows="3" placeholder="QC passed, laboratory certificate attached..." class="ctl"></textarea>
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button mat-stroked-button (click)="selectedItem.set(null)">Cancel</button>

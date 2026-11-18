@@ -11,7 +11,7 @@ import { InboundService, InboundAppointmentDto } from '../services/inbound.servi
   imports: [MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <header class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1>Dock &amp; inbound appointments</h1>

@@ -11,7 +11,7 @@ import { RouterLink } from '@angular/router';
   imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Stock Ledger (Append-Only)</h1>
@@ -22,12 +22,12 @@ import { RouterLink } from '@angular/router';
 
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-white p-4 rounded-lg shadow-sm border">
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">SKU Search</label>
-          <input type="text" [(ngModel)]="sku" (keyup.enter)="loadLedger()" placeholder="SKU..." class="w-full border rounded px-3 py-2 text-sm" />
+          <label class="field-label">SKU Search</label>
+          <input type="text" [(ngModel)]="sku" (keyup.enter)="loadLedger()" placeholder="SKU..." class="ctl" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Transaction Type</label>
-          <select [(ngModel)]="txType" (change)="loadLedger()" class="w-full border rounded px-3 py-2 text-sm">
+          <label class="field-label">Transaction Type</label>
+          <select [(ngModel)]="txType" (change)="loadLedger()" class="ctl">
             <option value="">All Types</option>
             <option value="Receipt">Receipt</option>
             <option value="Issue">Issue</option>
@@ -38,8 +38,8 @@ import { RouterLink } from '@angular/router';
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Document Reference</label>
-          <input type="text" [(ngModel)]="docRef" (keyup.enter)="loadLedger()" placeholder="PO, GRN, Order #..." class="w-full border rounded px-3 py-2 text-sm" />
+          <label class="field-label">Document Reference</label>
+          <input type="text" [(ngModel)]="docRef" (keyup.enter)="loadLedger()" placeholder="PO, GRN, Order #..." class="ctl" />
         </div>
         <div class="flex items-end">
           <button mat-flat-button color="primary" class="w-full" (click)="loadLedger()">Apply Filter</button>

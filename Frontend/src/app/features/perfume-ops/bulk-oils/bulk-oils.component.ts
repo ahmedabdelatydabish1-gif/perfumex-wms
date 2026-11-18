@@ -11,19 +11,19 @@ import { FormsModule } from '@angular/forms';
       <h2 class="text-xl font-bold mb-4">Bulk Fragrance Oils Management (الزيوت العطرية السائبة)</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700">Container</label>
-          <select [(ngModel)]="selectedContainer" class="mt-1 block w-full rounded border-gray-300 p-2 border">
+          <label class="field-label">Container</label>
+          <select [(ngModel)]="selectedContainer" class="ctl">
             <option value="DRUM-001">DRUM-001 (Oud Wood Concentrated Oil)</option>
             <option value="DRUM-002">DRUM-002 (French Vanilla Extrait)</option>
           </select>
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">Withdrawal Amount</label>
-          <input type="number" [(ngModel)]="amount" class="mt-1 block w-full rounded border-gray-300 p-2 border" />
+          <label class="field-label">Withdrawal Amount</label>
+          <input type="number" [(ngModel)]="amount" class="ctl" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">UOM</label>
-          <select [(ngModel)]="uom" class="mt-1 block w-full rounded border-gray-300 p-2 border">
+          <label class="field-label">UOM</label>
+          <select [(ngModel)]="uom" class="ctl">
             <option value="L">Liters (L)</option>
             <option value="ml">Milliliters (ml)</option>
             <option value="Kg">Kilograms (Kg)</option>

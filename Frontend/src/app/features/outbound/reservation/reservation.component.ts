@@ -11,7 +11,7 @@ import { AllocationDto, AllocationPreviewItemDto, OutboundService } from "../ser
   imports: [CommonModule, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6 space-y-6">
+    <div class="space-y-6">
       <div class="page-header">
         <div>
           <h1 class="page-title">Stock Allocation & Reservation</h1>
@@ -22,12 +22,12 @@ import { AllocationDto, AllocationPreviewItemDto, OutboundService } from "../ser
       <div class="bg-white p-4 rounded-lg shadow-sm border space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Sales Order ID</label>
-            <input type="text" [(ngModel)]="salesOrderId" placeholder="Enter Sales Order GUID..." class="w-full border rounded px-3 py-2 text-sm" />
+            <label class="field-label">Sales Order ID</label>
+            <input type="text" [(ngModel)]="salesOrderId" placeholder="Enter Sales Order GUID..." class="ctl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-700 mb-1">Strategy</label>
-            <select [(ngModel)]="strategy" class="w-full border rounded px-3 py-2 text-sm">
+            <label class="field-label">Strategy</label>
+            <select [(ngModel)]="strategy" class="ctl">
               <option value="FEFO">FEFO (First Expired, First Out - Perfumes)</option>
               <option value="FIFO">FIFO (First In, First Out)</option>
               <option value="FixedLocation">Fixed Location / Zone</option>
