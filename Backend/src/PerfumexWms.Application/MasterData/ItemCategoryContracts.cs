@@ -46,7 +46,8 @@ public sealed record UpdateItemCategoryRequest(
     Guid? DefaultTrackingMethodId = null,
     Guid? DefaultUomId = null,
     string? Description = null,
-    bool IsActive = true);
+    bool IsActive = true,
+    string? Code = null);
 
 public sealed record QuickCreateCategoryRequest(
     string Code,

@@ -150,6 +150,7 @@ export interface CreateItemCategoryRequest {
 }
 
 export interface UpdateItemCategoryRequest {
+  code?: string | null;
   name: string;
   nameAr?: string | null;
   parentId?: string | null;

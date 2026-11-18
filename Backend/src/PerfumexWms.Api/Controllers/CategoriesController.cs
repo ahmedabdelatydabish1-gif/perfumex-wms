@@ -80,6 +80,7 @@ public sealed class CategoriesController(
     {
         var allCategories = await db.ItemCategories
             .AsNoTracking()
+            .Where(c => c.IsActive)
             .OrderBy(c => c.Name)
             .ToListAsync(cancellationToken);
 
@@ -218,6 +219,19 @@ public sealed class CategoriesController(
             }
         }
 
+        if (!string.IsNullOrWhiteSpace(request.Code))
+        {
+            var newCode = request.Code.Trim().ToUpperInvariant();
+            if (newCode != category.Code)
+            {
+                if (await db.ItemCategories.AnyAsync(c => c.Code == newCode && c.Id != id, cancellationToken))
+                {
+                    throw BusinessRuleErrors.CodeExists();
+                }
+                category.UpdateCode(newCode);
+            }
+        }
+
         category.Update(
             request.Name,
             request.NameAr,
@@ -251,20 +265,29 @@ public sealed class CategoriesController(
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         var category = await db.ItemCategories
-            .Include(c => c.Children)
             .SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
 
         if (category is null) return NotFound();
 
-        var activeChildren = category.Children.Any(c => !c.IsDeleted && c.IsActive);
-        if (activeChildren)
-        {
-            throw new ValidationAppException([new FieldError("id", "category_has_children", "Cannot deactivate or delete a category that contains active subcategories.")]);
-        }
+        // Recursively remove/soft-delete child categories so main categories can be deleted freely
+        await DeleteCategoryAndDescendantsAsync(category.Id, cancellationToken);
 
-        category.Deactivate();
+        db.ItemCategories.Remove(category);
         await db.SaveChangesAsync(cancellationToken);
         return NoContent();
+    }
+
+    private async Task DeleteCategoryAndDescendantsAsync(Guid parentId, CancellationToken cancellationToken)
+    {
+        var children = await db.ItemCategories
+            .Where(c => c.ParentId == parentId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var child in children)
+        {
+            await DeleteCategoryAndDescendantsAsync(child.Id, cancellationToken);
+            db.ItemCategories.Remove(child);
+        }
     }
 
     [HttpGet("exists"), HasPermission("Category.View")]

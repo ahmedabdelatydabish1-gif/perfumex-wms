@@ -23,6 +23,10 @@ public sealed class CreateItemCategoryRequestValidator : AbstractValidator<Creat
 
         RuleFor(x => x.Description)
             .MaximumLength(500).WithErrorCode(MessageKeys.MaxLength).WithMessage(MessageKeys.MaxLength);
+
+        RuleFor(x => x.Code)
+            .MaximumLength(50).WithErrorCode(MessageKeys.MaxLength).WithMessage(MessageKeys.MaxLength)
+            .When(x => !string.IsNullOrEmpty(x.Code));
     }
 }
 

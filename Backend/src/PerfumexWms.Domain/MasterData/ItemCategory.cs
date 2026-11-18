@@ -76,6 +76,12 @@ public sealed class ItemCategory : BaseEntity
         IsActive = isActive;
     }
 
+    public void UpdateCode(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException("Code is required.", nameof(code));
+        Code = code.Trim().ToUpperInvariant();
+    }
+
     public void SetParent(Guid? parentId) => ParentId = parentId;
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;

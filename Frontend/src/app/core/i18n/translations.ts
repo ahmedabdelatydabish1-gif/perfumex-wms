@@ -900,7 +900,7 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
   'masterData.categories.treeTitle': 'شجرة التصنيفات الهرمية',
   'masterData.categories.new': 'إضافة تصنيف جديد',
   'masterData.categories.edit': 'تعديل التصنيف',
-  'masterData.categories.parent': 'التصنيف الأب',
+  'masterData.categories.parent': 'القسم الرئيسي',
   'masterData.categories.defaultStorage': 'نوع التخزين الافتراضي',
   'masterData.categories.defaultTracking': 'طريقة التتبع الافتراضية',
   'masterData.categories.defaultUom': 'وحدة القياس الافتراضية',

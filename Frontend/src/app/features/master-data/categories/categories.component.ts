@@ -72,6 +72,26 @@ import { ItemCategoryDto, ItemCategoryTreeNode, MasterDataApi } from '../master-
                     @if (node.defaultStorageType) {
                       <span class="badge badge--storage">{{ node.defaultStorageType }}</span>
                     }
+                    <span class="cat-node__spacer"></span>
+                    <div class="cat-node__row-actions">
+                      <button
+                        type="button"
+                        class="cat-node__action-btn cat-node__action-btn--edit"
+                        title="{{ 'common.edit' | t }}"
+                        (click)="$event.stopPropagation(); selectCategory(node.id)"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        type="button"
+                        class="cat-node__action-btn cat-node__action-btn--delete"
+                        title="{{ 'common.delete' | t }}"
+                        *hasPermission="'Category.Edit'"
+                        (click)="$event.stopPropagation(); deleteCategoryById(node.id, node.nameAr || node.name)"
+                      >
+                        🗑️
+                      </button>
+                    </div>
                   </div>
 
                   @if (node.children && node.children.length > 0) {
@@ -91,6 +111,26 @@ import { ItemCategoryDto, ItemCategoryTreeNode, MasterDataApi } from '../master-
                           @if (child.defaultStorageType) {
                             <span class="badge badge--storage">{{ child.defaultStorageType }}</span>
                           }
+                          <span class="cat-node__spacer"></span>
+                          <div class="cat-node__row-actions">
+                            <button
+                              type="button"
+                              class="cat-node__action-btn cat-node__action-btn--edit"
+                              title="{{ 'common.edit' | t }}"
+                              (click)="$event.stopPropagation(); selectCategory(child.id)"
+                            >
+                              ✏️
+                            </button>
+                            <button
+                              type="button"
+                              class="cat-node__action-btn cat-node__action-btn--delete"
+                              title="{{ 'common.delete' | t }}"
+                              *hasPermission="'Category.Edit'"
+                              (click)="$event.stopPropagation(); deleteCategoryById(child.id, child.nameAr || child.name)"
+                            >
+                              🗑️
+                            </button>
+                          </div>
                         </div>
                       }
                     </div>
@@ -113,7 +153,7 @@ import { ItemCategoryDto, ItemCategoryTreeNode, MasterDataApi } from '../master-
             <div class="cat-form__row">
               <mat-form-field appearance="outline">
                 <mat-label>{{ 'form.code' | t }}</mat-label>
-                <input matInput formControlName="code" [readonly]="!!editingId()" />
+                <input matInput formControlName="code" />
               </mat-form-field>
 
               <mat-form-field appearance="outline">
@@ -165,12 +205,16 @@ import { ItemCategoryDto, ItemCategoryTreeNode, MasterDataApi } from '../master-
 
             <div class="cat-page__actions">
               @if (editingId()) {
-                <button mat-button color="warn" type="button" *hasPermission="'Category.Edit'" (click)="deleteSelected()">
+                <button mat-flat-button class="cat-btn--delete" type="button" *hasPermission="'Category.Edit'" (click)="deleteSelected()">
                   {{ 'common.delete' | t }}
                 </button>
               }
-              <button mat-button type="button" (click)="startCreate()">{{ 'form.cancel' | t }}</button>
-              <button mat-flat-button type="submit" [disabled]="saving()">{{ 'form.save' | t }}</button>
+              <button mat-flat-button class="cat-btn--cancel" type="button" (click)="startCreate()">
+                {{ 'form.cancel' | t }}
+              </button>
+              <button mat-flat-button color="primary" class="cat-btn--save" type="submit" [disabled]="saving()">
+                {{ 'form.save' | t }}
+              </button>
             </div>
           </form>
         </div>
@@ -197,10 +241,65 @@ import { ItemCategoryDto, ItemCategoryTreeNode, MasterDataApi } from '../master-
       .cat-node__ar { color: var(--color-muted); font-size: 0.88rem; }
       .badge { padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
       .badge--storage { background: var(--color-border-subtle); color: #334155; border: 1px solid #cbd5e1; }
+      .cat-node__spacer { flex: 1; }
+      .cat-node__row-actions { display: flex; gap: 4px; opacity: 0.4; transition: opacity 0.15s; }
+      .cat-node__row:hover .cat-node__row-actions { opacity: 1; }
+      .cat-node__action-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-size: 13px;
+        padding: 3px 6px;
+        border-radius: 4px;
+        line-height: 1;
+        transition: all 0.15s ease-in-out;
+      }
+      .cat-node__action-btn--edit:hover {
+        background: rgb(37 99 235 / 0.12);
+        border-color: rgb(37 99 235 / 0.25);
+      }
+      .cat-node__action-btn--delete:hover {
+        background: rgb(220 38 38 / 0.12);
+        border-color: rgb(220 38 38 / 0.25);
+      }
       .cat-form__body { display: grid; gap: 12px; margin-top: 12px; }
       .cat-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
       .cat-page__hint { opacity: 0.7; margin: 0; }
       .cat-page__error { color: #b3261e; margin: 0; }
+
+      .cat-btn--delete {
+        background-color: #dc2626 !important;
+        color: #ffffff !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 18px;
+        transition: background-color 0.15s ease-in-out;
+      }
+      .cat-btn--delete:hover {
+        background-color: #b91c1c !important;
+      }
+      .cat-btn--cancel {
+        background-color: #64748b !important;
+        color: #ffffff !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 18px;
+        transition: background-color 0.15s ease-in-out;
+      }
+      .cat-btn--cancel:hover {
+        background-color: #475569 !important;
+      }
+      .cat-btn--save {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 18px;
+        transition: background-color 0.15s ease-in-out;
+      }
+      .cat-btn--save:hover {
+        background-color: #1d4ed8 !important;
+      }
     `,
   ],
 })
@@ -284,7 +383,7 @@ export class CategoriesComponent {
           description: cat.description ?? '',
           isActive: cat.isActive,
         });
-        this.form.controls.code.disable();
+        this.form.controls.code.enable();
         this.formError.set(null);
       },
       error: () => this.toasts.show('form.loadFailed'),
@@ -302,6 +401,7 @@ export class CategoriesComponent {
 
     const req$ = this.editingId()
       ? this.api.updateCategory(this.editingId()!, {
+          code: val.code,
           name: val.name,
           nameAr: val.nameAr || null,
           parentId: val.parentId || null,
@@ -336,18 +436,29 @@ export class CategoriesComponent {
     });
   }
 
-  protected deleteSelected(): void {
-    const id = this.editingId();
-    if (!id) return;
+  protected deleteCategoryById(id: string, name?: string): void {
+    const displayName = name ? ` "${name}"` : '';
+    if (!confirm(`هل أنت متأكد من حذف القسم${displayName}؟`)) {
+      return;
+    }
     this.api.deleteCategory(id).subscribe({
       next: () => {
         this.toasts.show('form.saved');
-        this.startCreate();
+        if (this.editingId() === id) {
+          this.startCreate();
+        }
         this.reload();
       },
       error: (err: unknown) => {
         applyServerErrors(this.form, err, this.formError);
       },
     });
+  }
+
+  protected deleteSelected(): void {
+    const id = this.editingId();
+    if (!id) return;
+    const name = this.form.controls.name.value;
+    this.deleteCategoryById(id, name);
   }
 }
