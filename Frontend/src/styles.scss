@@ -670,3 +670,126 @@ thead th {
   border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   Operations pages: filters, tables, KPI cards and notices share the master-data look.
+   ========================================================================== */
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.filter-field--action {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.form-grid__wide {
+  grid-column: 1 / -1;
+}
+.actions-end {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.actions-cell {
+  white-space: nowrap;
+  text-align: center;
+}
+.actions-cell > * + * {
+  margin-inline-start: var(--space-1);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.master-data__table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.cell-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.cell-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #475569;
+}
+.empty-cell {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--color-muted);
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+.kpi-card {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.kpi-card__label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
+}
+.kpi-card__value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-brand);
+  font-variant-numeric: tabular-nums;
+}
+.kpi-card__unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-muted);
+  margin-inline-start: 4px;
+}
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+
+  p {
+    margin: var(--space-1) 0 0;
+    color: inherit;
+  }
+}
+.notice--warning {
+  background: var(--color-warning-bg);
+  border-color: #fde68a;
+  color: #92400e;
+}
+.notice--info {
+  background: var(--color-info-bg);
+  border-color: #bae6fd;
+  color: #075985;
+}
+.section-card {
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-4);
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+}

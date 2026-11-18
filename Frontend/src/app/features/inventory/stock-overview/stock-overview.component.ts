@@ -2,131 +2,131 @@ import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { InventoryService, StockOverviewItem } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { MasterDataApi } from '../../master-data/master-data.api';
+import { InventoryService, StockOverviewItem } from '../services/inventory.service';
 
 @Component({
   selector: 'app-stock-overview',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, RouterLink, SlicePipe],
+  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="space-y-6">
-      <div class="page-header">
+    <section class="master-data">
+      <header class="master-data__header">
         <div>
-          <h1 class="page-title">Stock Overview</h1>
-          <p class="page-subtitle">Real-time inventory levels across warehouses, brands, batches and locations.</p>
+          <h1>{{ 'ops.stock.title' | t }}</h1>
+          <p class="master-data__hint">{{ 'ops.stock.subtitle' | t }}</p>
         </div>
-        <div class="flex gap-2">
-          <a routerLink="/inventory/ledger" mat-stroked-button>View Ledger</a>
-          <a routerLink="/inventory/quarantine" mat-stroked-button color="warn">Quarantine Stock</a>
+        <div class="master-data__actions">
+          <a routerLink="/inventory/ledger" mat-stroked-button>{{ 'ops.stock.viewLedger' | t }}</a>
+          <a routerLink="/inventory/quarantine" mat-stroked-button>{{ 'nav.quarantine' | t }}</a>
+        </div>
+      </header>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <span class="kpi-card__label">{{ 'ops.stock.totalItems' | t }}</span>
+          <span class="kpi-card__value">{{ totalCount() }}</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-card__label">{{ 'ops.stock.available' | t }}</span>
+          <span class="kpi-card__value">{{ totalAvailable() }}</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-card__label">{{ 'ops.stock.reserved' | t }}</span>
+          <span class="kpi-card__value">{{ totalReserved() }}</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-card__label">{{ 'ops.stock.quarantined' | t }}</span>
+          <span class="kpi-card__value">{{ totalQuarantined() }}</span>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-card__label">{{ 'ops.stock.damaged' | t }}</span>
+          <span class="kpi-card__value">{{ totalDamaged() }}</span>
         </div>
       </div>
 
-      <!-- Dependent Filters: Brand -> Product -> Variant & Location -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-white p-4 rounded-lg shadow-sm border">
-        <div>
-          <label class="field-label">Search SKU / Barcode</label>
-          <input type="text" [(ngModel)]="search" (keyup.enter)="loadStock()" placeholder="Search..." class="ctl" />
+      <div class="master-data__filters">
+        <div class="filter-field">
+          <label class="field-label" for="stock-search">{{ 'ops.filter.search' | t }}</label>
+          <input
+            id="stock-search"
+            class="ctl"
+            type="text"
+            [(ngModel)]="search"
+            (keyup.enter)="loadStock()"
+            [placeholder]="'ops.stock.searchPlaceholder' | t"
+          />
         </div>
-        <div>
-          <label class="field-label">Brand</label>
-          <select [(ngModel)]="selectedBrandId" (change)="onBrandChange()" class="ctl">
-            <option [ngValue]="null">All Brands</option>
+        <div class="filter-field">
+          <label class="field-label" for="stock-brand">{{ 'ops.filter.brand' | t }}</label>
+          <select id="stock-brand" class="ctl" [(ngModel)]="selectedBrandId" (change)="loadStock()">
+            <option [ngValue]="null">{{ 'ops.filter.allBrands' | t }}</option>
             @for (b of brands(); track b.id) {
               <option [ngValue]="b.id">{{ b.name }}</option>
             }
           </select>
         </div>
-        <div>
-          <label class="field-label">Stock Status</label>
-          <select [(ngModel)]="selectedStatus" (change)="loadStock()" class="ctl">
-            <option [ngValue]="null">All Statuses</option>
-            <option value="Available">Available</option>
-            <option value="Quarantined">Quarantined</option>
-            <option value="Damaged">Damaged</option>
-            <option value="Expired">Expired</option>
-            <option value="InTransit">In Transit</option>
-          </select>
-        </div>
-        <div class="flex items-end">
-          <button mat-flat-button color="primary" class="w-full" (click)="loadStock()">Filter</button>
+        <div class="filter-field filter-field--action">
+          <button mat-flat-button color="primary" type="button" (click)="loadStock()">{{ 'ops.action.apply' | t }}</button>
         </div>
       </div>
 
-      <!-- Quick Metrics -->
-      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div class="bg-white border border-slate-200 p-4 rounded-lg">
-          <div class="text-xs font-semibold text-slate-800 uppercase">Total Items</div>
-          <div class="text-2xl font-bold text-slate-900">{{ totalCount() }}</div>
-        </div>
-        <div class="bg-green-50 border border-green-200 p-4 rounded-lg">
-          <div class="text-xs font-semibold text-green-800 uppercase">Available</div>
-          <div class="text-2xl font-bold text-green-900">{{ totalAvailable() }}</div>
-        </div>
-        <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
-          <div class="text-xs font-semibold text-yellow-800 uppercase">Reserved</div>
-          <div class="text-2xl font-bold text-yellow-900">{{ totalReserved() }}</div>
-        </div>
-        <div class="bg-red-50 border border-red-200 p-4 rounded-lg">
-          <div class="text-xs font-semibold text-red-800 uppercase">Quarantined</div>
-          <div class="text-2xl font-bold text-red-900">{{ totalQuarantined() }}</div>
-        </div>
-        <div class="bg-white border border-slate-200 p-4 rounded-lg">
-          <div class="text-xs font-semibold text-slate-800 uppercase">Damaged</div>
-          <div class="text-2xl font-bold text-slate-900">{{ totalDamaged() }}</div>
-        </div>
-      </div>
-
-      <!-- Table -->
-      <div class="table-card">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-gray-50 border-b text-gray-700">
-            <tr>
-              <th class="p-3">SKU / Item</th>
-              <th class="p-3">Brand</th>
-              <th class="p-3">Warehouse / Location</th>
-              <th class="p-3">Batch / Expiry</th>
-              <th class="p-3">Serial</th>
-              <th class="p-3">Status</th>
-              <th class="p-3 text-right">On Hand</th>
-              <th class="p-3 text-right">Reserved</th>
-              <th class="p-3 text-right">Available</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            @for (item of items(); track item.balanceId) {
-              <tr class="hover:bg-gray-50">
-                <td class="p-3 font-medium">{{ item.itemSku }} <span class="text-xs text-gray-500 block">{{ item.itemNameEn }}</span></td>
-                <td class="p-3">{{ item.brandName || '-' }}</td>
-                <td class="p-3">{{ item.warehouseName }} <span class="text-xs text-gray-500 block">{{ item.locationBarcode }}</span></td>
-                <td class="p-3">{{ item.batchNumber || '-' }} <span class="text-xs text-gray-500 block">{{ item.expiryDate ? (item.expiryDate | slice:0:10) : '' }}</span></td>
-                <td class="p-3">{{ item.serialNumber || '-' }}</td>
-                <td class="p-3">
-                  <span [class]="'px-2 py-0.5 rounded text-xs font-medium ' + (item.isAvailableStatus ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800')">
-                    {{ item.stockStatusName }}
-                  </span>
-                </td>
-                <td class="p-3 text-right font-semibold">{{ item.onHandQuantity }} {{ item.uomCode }}</td>
-                <td class="p-3 text-right text-yellow-600">{{ item.reservedQuantity }}</td>
-                <td class="p-3 text-right text-green-600 font-bold">{{ item.availableQuantity }}</td>
-              </tr>
-            } @empty {
+      <div class="master-data__table-wrap">
+        <div class="table-scroll">
+          <table class="master-data__table">
+            <thead>
               <tr>
-                <td colspan="9" class="p-6 text-center text-gray-500">No stock balances matching the selected filters.</td>
+                <th>{{ 'ops.col.sku' | t }}</th>
+                <th>{{ 'ops.col.brand' | t }}</th>
+                <th>{{ 'ops.col.warehouseLocation' | t }}</th>
+                <th>{{ 'ops.col.batchExpiry' | t }}</th>
+                <th>{{ 'ops.col.serial' | t }}</th>
+                <th>{{ 'ops.col.status' | t }}</th>
+                <th class="num">{{ 'ops.col.onHand' | t }}</th>
+                <th class="num">{{ 'ops.col.reserved' | t }}</th>
+                <th class="num">{{ 'ops.col.available' | t }}</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.balanceId) {
+                <tr>
+                  <td>
+                    <strong>{{ item.itemSku }}</strong>
+                    <span class="cell-sub">{{ item.itemNameEn }}</span>
+                  </td>
+                  <td>{{ item.brandName || '—' }}</td>
+                  <td>
+                    {{ item.warehouseName }}
+                    <span class="cell-sub">{{ item.locationBarcode }}</span>
+                  </td>
+                  <td>
+                    {{ item.batchNumber || '—' }}
+                    <span class="cell-sub">{{ item.expiryDate ? (item.expiryDate | slice: 0 : 10) : '' }}</span>
+                  </td>
+                  <td class="cell-mono">{{ item.serialNumber || '—' }}</td>
+                  <td><span [class]="badgeClass(item)">{{ item.stockStatusName }}</span></td>
+                  <td class="num">{{ item.onHandQuantity }} {{ item.uomCode }}</td>
+                  <td class="num">{{ item.reservedQuantity }}</td>
+                  <td class="num"><strong>{{ item.availableQuantity }}</strong></td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="9" class="empty-cell">{{ 'ops.stock.empty' | t }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  `
+    </section>
+  `,
 })
 export class StockOverviewComponent implements OnInit {
   private readonly inventory = inject(InventoryService);
+  private readonly masterData = inject(MasterDataApi);
 
   readonly items = signal<StockOverviewItem[]>([]);
   readonly brands = signal<Array<{ id: string; name: string }>>([]);
@@ -138,31 +138,35 @@ export class StockOverviewComponent implements OnInit {
 
   search = '';
   selectedBrandId: string | null = null;
-  selectedStatus: string | null = null;
 
   ngOnInit(): void {
+    this.masterData.listBrands({ pageSize: 100 }).subscribe({
+      next: (res) => this.brands.set(res.items.map((b) => ({ id: b.id, name: b.name }))),
+    });
     this.loadStock();
   }
 
-  onBrandChange(): void {
-    this.loadStock();
+  badgeClass(item: StockOverviewItem): string {
+    return 'badge ' + (item.isAvailableStatus ? 'badge--success' : 'badge--danger');
   }
 
   loadStock(): void {
-    this.inventory.getStockOverview({
-      search: this.search,
-      brandId: this.selectedBrandId,
-      page: 1,
-      pageSize: 50
-    }).subscribe({
-      next: (res) => {
-        this.items.set(res.items);
-        this.totalCount.set(res.totalCount);
-        this.totalAvailable.set(res.items.reduce((s, x) => s + x.availableQuantity, 0));
-        this.totalReserved.set(res.items.reduce((s, x) => s + x.reservedQuantity, 0));
-        this.totalQuarantined.set(res.items.reduce((s, x) => s + x.quarantinedQuantity, 0));
-        this.totalDamaged.set(res.items.reduce((s, x) => s + x.damagedQuantity, 0));
-      }
-    });
+    this.inventory
+      .getStockOverview({
+        search: this.search,
+        brandId: this.selectedBrandId,
+        page: 1,
+        pageSize: 50,
+      })
+      .subscribe({
+        next: (res) => {
+          this.items.set(res.items);
+          this.totalCount.set(res.totalCount);
+          this.totalAvailable.set(res.items.reduce((s, x) => s + x.availableQuantity, 0));
+          this.totalReserved.set(res.items.reduce((s, x) => s + x.reservedQuantity, 0));
+          this.totalQuarantined.set(res.items.reduce((s, x) => s + x.quarantinedQuantity, 0));
+          this.totalDamaged.set(res.items.reduce((s, x) => s + x.damagedQuantity, 0));
+        },
+      });
   }
 }
