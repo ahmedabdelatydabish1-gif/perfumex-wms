@@ -52,7 +52,7 @@ public sealed class DemoOperationsSeeder(IConfiguration configuration) : Idempot
         // Advance shipping notices with their lines, then the dock appointments that point at them.
         var asnSpecs = new (string Number, string Supplier, string Po, int Day, string Carrier, string Status, (string Sku, decimal Qty, string Uom)[] Lines)[]
         {
-            ("ASN-DEMO-001", "SUP-GULF", "PO-2026-0412", 1, "Aramex", "Expected",
+            ("ASN-DEMO-001", "SUP-GULF", "PO-2026-0412", 0, "Aramex", "Arrived",
                 new[] { ("PF-ARM-001", 24m, "PCS"), ("PF-LAT-001", 36m, "PCS"), ("PF-RAS-001", 18m, "PCS") }),
             ("ASN-DEMO-002", "SUP-EURO-AROMA", "PO-2026-0418", 2, "DHL Freight", "Submitted",
                 new[] { ("OIL-ROSE-001", 2000m, "ML"), ("OIL-OUD-001", 1500m, "ML") }),
@@ -62,6 +62,12 @@ public sealed class DemoOperationsSeeder(IConfiguration configuration) : Idempot
                 new[] { ("PF-HOR-001", 60m, "PCS"), ("PF-EMB-002", 40m, "PCS") }),
             ("ASN-DEMO-005", "SUP-ALCOHOL", "PO-2026-0425", 4, "Local Haulage", "Submitted",
                 new[] { ("ALC-PERF-96", 200m, "L") }),
+            ("ASN-DEMO-006", "SUP-NILE", "PO-2026-0431", 5, "Aramex", "Expected",
+                new[] { ("PF-LUM-001", 40m, "PCS"), ("PF-AJM-002", 30m, "PCS") }),
+            ("ASN-DEMO-007", "SUP-CAIRO-GLASS", "PO-2026-0433", 3, "Bosta", "Submitted",
+                new[] { ("PKG-BOX-100", 300m, "PCS") }),
+            ("ASN-DEMO-008", "SUP-EURO-AROMA", "PO-2026-0436", 7, "DHL Freight", "Draft",
+                new[] { ("OIL-OUD-001", 800m, "ML"), ("PF-MNO-001", 50m, "PCS") }),
         };
 
         foreach (var spec in asnSpecs)
@@ -100,6 +106,8 @@ public sealed class DemoOperationsSeeder(IConfiguration configuration) : Idempot
             ("APT-DEMO-002", "ASN-DEMO-002", today.AddDays(2).AddHours(10), "Truck 07 (box)", "Ali Nasser", "+20 111 555 0144", 3, 12, "Inbound Team B"),
             ("APT-DEMO-003", null, today.AddHours(14), "Van 03", "Karim Adel", "+20 122 555 0166", 1, 6, "Inbound Team A"),
             ("APT-DEMO-004", "ASN-DEMO-003", today.AddHours(16), "Truck 21", "Samir Fawzy", "+20 100 555 0199", 5, 30, "Inbound Team B"),
+            ("APT-DEMO-005", "ASN-DEMO-006", today.AddDays(5).AddHours(9), "Truck 09 (box)", "Mostafa Reda", "+20 115 555 0112", 3, 14, "Inbound Team A"),
+            ("APT-DEMO-006", "ASN-DEMO-007", today.AddDays(3).AddHours(11), "Truck 04 (box)", "Youssef Amin", "+20 120 555 0188", 2, 10, "Inbound Team B"),
         };
 
         foreach (var a in appointments)
@@ -135,6 +143,12 @@ public sealed class DemoOperationsSeeder(IConfiguration configuration) : Idempot
                 new[] { ("PF-LUM-001", 20m) }),
             ("SO-DEMO-005", "CUST-ONLINE", "Normal", "DHL", true,
                 new[] { ("COS-BM-250", 30m), ("PF-EMB-001", 4m) }),
+            ("SO-DEMO-006", "CUST-NOOR", "Normal", "Aramex", true,
+                new[] { ("PF-LAT-001", 10m), ("PF-ARM-001", 6m) }),
+            ("SO-DEMO-007", "CUST-LOTUS", "Low", "Bosta", true,
+                new[] { ("PF-RAS-001", 8m), ("PF-LUM-001", 5m) }),
+            ("SO-DEMO-008", "CUST-ONLINE", "High", "DHL", true,
+                new[] { ("COS-BM-250", 20m) }),
         };
 
         foreach (var o in orderSpecs)

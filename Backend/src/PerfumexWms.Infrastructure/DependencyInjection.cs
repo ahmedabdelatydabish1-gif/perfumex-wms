@@ -176,6 +176,7 @@ public static class DependencyInjection
         services.AddSeeder<ReferenceDataSeeder>();
         services.AddSeeder<DemoDataSeeder>();
         services.AddSeeder<DemoOperationsSeeder>();
+        services.AddSeeder<DemoWorkflowSeeder>();
 
         return services;
     }
