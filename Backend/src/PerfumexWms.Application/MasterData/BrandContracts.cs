@@ -35,7 +35,8 @@ public sealed record UpdateBrandRequest(
     string? Website = null,
     string? Classification = null,
     string? Description = null,
-    bool IsActive = true);
+    bool IsActive = true,
+    string? Code = null);
 
 public sealed record QuickCreateBrandRequest(
     string Code,

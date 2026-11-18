@@ -171,6 +171,19 @@ public sealed class BrandsController(
 
         if (brand is null) return NotFound();
 
+        if (!string.IsNullOrWhiteSpace(request.Code))
+        {
+            var newCode = request.Code.Trim().ToUpperInvariant();
+            if (newCode != brand.Code)
+            {
+                if (await db.Brands.AnyAsync(b => b.Code == newCode && b.Id != id, cancellationToken))
+                {
+                    throw BusinessRuleErrors.CodeExists();
+                }
+                brand.UpdateCode(newCode);
+            }
+        }
+
         brand.Update(
             request.Name,
             request.NameAr,
@@ -206,12 +219,26 @@ public sealed class BrandsController(
     }
 
     [HttpDelete("{id:guid}"), HasPermission("Brand.Edit")]
-    public async Task<IActionResult> Deactivate(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var brand = await db.Brands.SingleOrDefaultAsync(b => b.Id == id, cancellationToken);
+        var brand = await db.Brands
+            .Include(b => b.Suppliers)
+            .Include(b => b.Documents)
+            .SingleOrDefaultAsync(b => b.Id == id, cancellationToken);
+
         if (brand is null) return NotFound();
 
-        brand.Deactivate();
+        foreach (var supplier in brand.Suppliers)
+        {
+            db.BrandSuppliers.Remove(supplier);
+        }
+
+        foreach (var doc in brand.Documents)
+        {
+            db.BrandDocuments.Remove(doc);
+        }
+
+        db.Brands.Remove(brand);
         await db.SaveChangesAsync(cancellationToken);
         return NoContent();
     }

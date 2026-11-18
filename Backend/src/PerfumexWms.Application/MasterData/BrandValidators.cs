@@ -36,6 +36,10 @@ public sealed class UpdateBrandRequestValidator : AbstractValidator<UpdateBrandR
 {
     public UpdateBrandRequestValidator()
     {
+        RuleFor(x => x.Code)
+            .MaximumLength(50).WithErrorCode(MessageKeys.MaxLength).WithMessage(MessageKeys.MaxLength)
+            .When(x => !string.IsNullOrEmpty(x.Code));
+
         RuleFor(x => x.Name)
             .NotEmpty().WithErrorCode(MessageKeys.Required).WithMessage(MessageKeys.Required)
             .MaximumLength(200).WithErrorCode(MessageKeys.MaxLength).WithMessage(MessageKeys.MaxLength);

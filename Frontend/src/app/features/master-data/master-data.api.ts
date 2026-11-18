@@ -191,6 +191,7 @@ export interface CreateBrandRequest {
 }
 
 export interface UpdateBrandRequest {
+  code?: string | null;
   name: string;
   nameAr?: string | null;
   logoUrl?: string | null;
@@ -491,6 +492,10 @@ export class MasterDataApi {
   }
 
   deactivateBrand(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/brands/${id}`);
+  }
+
+  deleteBrand(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/brands/${id}`);
   }
 

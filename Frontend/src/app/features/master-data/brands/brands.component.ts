@@ -38,8 +38,8 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
         </div>
         <div class="master-data__actions">
           <app-quick-add [config]="quickAddConfig" (created)="onQuickCreated()" />
-          <button mat-flat-button type="button" *hasPermission="'Brand.Create'" (click)="startCreate()">
-            {{ 'org.new' | t }}
+          <button mat-flat-button class="btn-primary" type="button" *hasPermission="'Brand.Create'" (click)="startCreate()">
+            + {{ 'masterData.brands.new' | t }}
           </button>
         </div>
       </header>
@@ -97,11 +97,14 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
                 <td>{{ (row.isActive ? 'form.active' : 'form.inactive') | t }}</td>
                 <td>
                   <div class="action-buttons">
-                    <button mat-button type="button" (click)="viewDetails(row.id)">
+                    <button mat-button class="btn-action btn-action--details" type="button" (click)="viewDetails(row.id)">
                       {{ 'masterData.brands.details' | t }}
                     </button>
-                    <button mat-button type="button" *hasPermission="'Brand.Edit'" (click)="startEdit(row)">
-                      {{ 'common.edit' | t }}
+                    <button mat-button class="btn-action btn-action--edit" type="button" *hasPermission="'Brand.Edit'" (click)="startEdit(row)">
+                      ✏️ {{ 'common.edit' | t }}
+                    </button>
+                    <button mat-button class="btn-action btn-action--delete" type="button" *hasPermission="'Brand.Edit'" (click)="deleteBrand(row.id, row.nameAr || row.name)">
+                      🗑️ {{ 'common.delete' | t }}
                     </button>
                   </div>
                 </td>
@@ -111,9 +114,13 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
         </table>
 
         <footer class="master-data__pager">
-          <button mat-button type="button" [disabled]="page() <= 1" (click)="setPage(page() - 1)">{{ 'org.prev' | t }}</button>
+          <button mat-button class="btn-pager" type="button" [disabled]="page() <= 1" (click)="setPage(page() - 1)">
+            {{ 'org.prev' | t }}
+          </button>
           <span>{{ page() }} / {{ pageCount() }}</span>
-          <button mat-button type="button" [disabled]="page() >= pageCount()" (click)="setPage(page() + 1)">{{ 'org.next' | t }}</button>
+          <button mat-button class="btn-pager" type="button" [disabled]="page() >= pageCount()" (click)="setPage(page() + 1)">
+            {{ 'org.next' | t }}
+          </button>
         </footer>
       }
 
@@ -128,7 +135,7 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
           <div class="master-data__two">
             <mat-form-field appearance="outline">
               <mat-label>{{ 'form.code' | t }}</mat-label>
-              <input matInput formControlName="code" [readonly]="!!editingId()" />
+              <input matInput formControlName="code" />
             </mat-form-field>
 
             <mat-form-field appearance="outline">
@@ -162,14 +169,14 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
 
             <mat-form-field appearance="outline">
               <mat-label>{{ 'masterData.brands.classification' | t }}</mat-label>
-              <input matInput formControlName="classification" placeholder="Luxury, Niche, Designer, MassMarket..." />
+              <input matInput formControlName="classification" placeholder="Luxury, Niche, Designer, Mass Market, Artisanal..." />
             </mat-form-field>
           </div>
 
           <div class="master-data__two">
             <mat-form-field appearance="outline">
               <mat-label>{{ 'form.website' | t }}</mat-label>
-              <input matInput formControlName="website" />
+              <input matInput formControlName="website" placeholder="https://example.com" />
             </mat-form-field>
 
             <div class="logo-upload-group">
@@ -190,9 +197,18 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
             <mat-checkbox formControlName="isActive">{{ 'form.active' | t }}</mat-checkbox>
           </div>
 
-          <div class="master-data__actions">
-            <button mat-button type="button" (click)="cancel()">{{ 'form.cancel' | t }}</button>
-            <button mat-flat-button type="submit" [disabled]="saving()">{{ 'form.save' | t }}</button>
+          <div class="master-data__actions form-actions">
+            @if (editingId()) {
+              <button mat-flat-button class="btn-form btn-form--delete" type="button" *hasPermission="'Brand.Edit'" (click)="deleteSelected()">
+                {{ 'common.delete' | t }}
+              </button>
+            }
+            <button mat-flat-button class="btn-form btn-form--cancel" type="button" (click)="cancel()">
+              {{ 'form.cancel' | t }}
+            </button>
+            <button mat-flat-button class="btn-form btn-form--save" type="submit" [disabled]="saving()">
+              {{ 'form.save' | t }}
+            </button>
           </div>
         </form>
       }
@@ -206,7 +222,7 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
       .master-data__table { width: 100%; border-collapse: collapse; }
       .master-data__table th, .master-data__table td { padding: 10px 8px; border-bottom: 1px solid rgb(0 0 0 / 0.08); text-align: start; }
       .master-data__inactive { opacity: 0.55; }
-      .master-data__form { display: grid; gap: 8px; max-width: 800px; padding: 20px; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 12px; background: #fff; }
+      .master-data__form { display: grid; gap: 12px; max-width: 850px; padding: 24px; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / 0.04); }
       .master-data__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: center; }
       .master-data__hint { opacity: 0.7; }
       .master-data__error { color: #b3261e; margin: 0; }
@@ -218,8 +234,98 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
       .field-with-add { display: flex; align-items: center; gap: 8px; }
       .badge { padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
       .badge--class { background: #fef3c7; color: #92400e; }
-      .brand-link { color: var(--color-accent); cursor: pointer; text-decoration: none; font-weight: 600; } .brand-link:hover { color: var(--color-accent-hover); text-decoration: underline; }
-      .action-buttons { display: flex; gap: 4px; }
+      .brand-link { color: var(--color-accent); cursor: pointer; text-decoration: none; font-weight: 600; }
+      .brand-link:hover { color: var(--color-accent-hover); text-decoration: underline; }
+      .action-buttons { display: flex; gap: 6px; align-items: center; }
+
+      /* Styled Buttons */
+      .btn-primary {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 18px;
+        transition: background-color 0.15s ease-in-out;
+      }
+      .btn-primary:hover {
+        background-color: #1d4ed8 !important;
+      }
+
+      .btn-action {
+        font-size: 0.85rem;
+        padding: 0 8px;
+        line-height: 28px;
+        height: 28px;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.15s ease-in-out;
+      }
+      .btn-action--details {
+        color: #0284c7 !important;
+        border: 1px solid rgb(2 132 199 / 0.3);
+      }
+      .btn-action--details:hover {
+        background-color: rgb(2 132 199 / 0.1) !important;
+      }
+      .btn-action--edit {
+        color: #2563eb !important;
+        border: 1px solid rgb(37 99 235 / 0.3);
+      }
+      .btn-action--edit:hover {
+        background-color: rgb(37 99 235 / 0.1) !important;
+      }
+      .btn-action--delete {
+        color: #dc2626 !important;
+        border: 1px solid rgb(220 38 38 / 0.3);
+      }
+      .btn-action--delete:hover {
+        background-color: rgb(220 38 38 / 0.1) !important;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 12px;
+        border-top: 1px solid rgb(0 0 0 / 0.08);
+        padding-top: 16px;
+      }
+
+      .btn-form {
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 20px;
+        height: 38px;
+        transition: background-color 0.15s ease-in-out;
+      }
+      .btn-form--delete {
+        background-color: #dc2626 !important;
+        color: #ffffff !important;
+        margin-inline-end: auto;
+      }
+      .btn-form--delete:hover {
+        background-color: #b91c1c !important;
+      }
+      .btn-form--cancel {
+        background-color: #64748b !important;
+        color: #ffffff !important;
+      }
+      .btn-form--cancel:hover {
+        background-color: #475569 !important;
+      }
+      .btn-form--save {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+      }
+      .btn-form--save:hover {
+        background-color: #1d4ed8 !important;
+      }
+
+      .btn-pager {
+        border-radius: 6px;
+        font-weight: 500;
+      }
     `,
   ],
 })
@@ -347,13 +453,39 @@ export class BrandsComponent {
       description: row.description ?? '',
       isActive: row.isActive,
     });
-    this.form.controls.code.disable();
+    this.form.controls.code.enable();
     this.formError.set(null);
     this.editing.set(true);
   }
 
   protected cancel(): void {
     this.editing.set(false);
+  }
+
+  protected deleteBrand(id: string, name?: string): void {
+    const displayName = name ? ` "${name}"` : '';
+    if (!confirm(`هل أنت متأكد من حذف البراند${displayName}؟`)) {
+      return;
+    }
+    this.api.deleteBrand(id).subscribe({
+      next: () => {
+        this.toasts.show('form.saved');
+        if (this.editingId() === id) {
+          this.cancel();
+        }
+        this.reload();
+      },
+      error: (err: unknown) => {
+        applyServerErrors(this.form, err, this.formError);
+      },
+    });
+  }
+
+  protected deleteSelected(): void {
+    const id = this.editingId();
+    if (!id) return;
+    const name = this.form.controls.name.value;
+    this.deleteBrand(id, name);
   }
 
   protected save(): void {
@@ -367,6 +499,7 @@ export class BrandsComponent {
 
     const req$ = this.editingId()
       ? this.api.updateBrand(this.editingId()!, {
+          code: val.code,
           name: val.name,
           nameAr: val.nameAr || null,
           countryCode: val.countryCode || null,

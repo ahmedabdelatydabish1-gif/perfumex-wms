@@ -58,7 +58,7 @@ import {
               </div>
             </div>
           </div>
-          <button mat-button type="button" (click)="goBack()">← {{ 'common.back' | t }}</button>
+          <button mat-flat-button class="btn-back" type="button" (click)="goBack()">← {{ 'common.back' | t }}</button>
         </header>
 
         <!-- Navigation Tabs -->
@@ -164,7 +164,7 @@ import {
                 <h2>{{ 'masterData.brands.tabs.suppliers' | t }}</h2>
                 <p class="tab-hint">{{ 'masterData.brands.suppliersHint' | t }}</p>
               </div>
-              <button mat-flat-button type="button" *hasPermission="'Brand.Edit'" (click)="showAddSupplier.set(true)">
+              <button mat-flat-button class="btn-primary" type="button" *hasPermission="'Brand.Edit'" (click)="showAddSupplier.set(true)">
                 + {{ 'masterData.brands.addSupplier' | t }}
               </button>
             </header>
@@ -239,7 +239,7 @@ import {
                 <h2>{{ 'masterData.brands.tabs.documents' | t }}</h2>
                 <p class="tab-hint">{{ 'masterData.brands.documentsHint' | t }}</p>
               </div>
-              <button mat-flat-button type="button" *hasPermission="'Brand.Edit'" (click)="showAddDocument.set(true)">
+              <button mat-flat-button class="btn-primary" type="button" *hasPermission="'Brand.Edit'" (click)="showAddDocument.set(true)">
                 + {{ 'masterData.brands.addDocument' | t }}
               </button>
             </header>
@@ -446,6 +446,68 @@ import {
   styles: [
     `
       .brand-detail { display: grid; gap: 16px; }
+      /* Styled Buttons */
+      .btn-back {
+        background-color: #64748b !important;
+        color: #ffffff !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 16px;
+      }
+      .btn-back:hover {
+        background-color: #475569 !important;
+      }
+      .btn-primary {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 16px;
+      }
+      .btn-primary:hover {
+        background-color: #1d4ed8 !important;
+      }
+      .btn-form--cancel {
+        background-color: #64748b !important;
+        color: #ffffff !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 16px;
+      }
+      .btn-form--cancel:hover {
+        background-color: #475569 !important;
+      }
+      .btn-form--save {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 0 16px;
+      }
+      .btn-form--save:hover {
+        background-color: #1d4ed8 !important;
+      }
+      .btn-action--delete {
+        color: #dc2626 !important;
+        border: 1px solid rgb(220 38 38 / 0.3);
+        border-radius: 6px;
+        font-weight: 500;
+        padding: 0 10px;
+      }
+      .btn-action--delete:hover {
+        background-color: rgb(220 38 38 / 0.1) !important;
+      }
+      .btn-action--verify {
+        color: #16a34a !important;
+        border: 1px solid rgb(22 163 74 / 0.3);
+        border-radius: 6px;
+        font-weight: 500;
+        padding: 0 10px;
+      }
+      .btn-action--verify:hover {
+        background-color: rgb(22 163 74 / 0.1) !important;
+      }
+
       .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 20px; }
       .brand-header { display: flex; justify-content: space-between; align-items: center; }
       .brand-header__main { display: flex; gap: 16px; align-items: center; }

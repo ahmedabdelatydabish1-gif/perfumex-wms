@@ -93,6 +93,12 @@ public sealed class Brand : BaseEntity
     }
 
     public void SetLogoUrl(string? logoUrl) => LogoUrl = string.IsNullOrWhiteSpace(logoUrl) ? null : logoUrl.Trim();
+    public void UpdateCode(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException("Code is required.", nameof(code));
+        Code = code.Trim().ToUpperInvariant();
+    }
+
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
 }
