@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, computed, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -7,14 +7,57 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi, ItemDto, ItemStatusHistoryDto } from '../master-data.api';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { translateText, TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { ImportExportService } from '../../import-export/import-export.service';
+import { BarcodeInputComponent } from '../../../shared/forms/barcode-input.component';
 import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.component';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 
+export interface ImportPreview {
+  totalRows: number;
+  validRows: number;
+  invalidRows: number;
+  errors: { rowNumber: number; column: string; message: string; fixHint: string }[];
+}
+
+/** Reads a CSV file (quoted fields and line breaks inside quotes allowed). The first line is the header. */
+function parseCsv(text: string): Record<string, string>[] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  const clean = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (clean[i + 1] === '"') { cell += '"'; i++; } else { quoted = false; }
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      quoted = true;
+    } else if (ch === ',') {
+      row.push(cell); cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && clean[i + 1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+  const filled = rows.filter((r) => r.some((c) => c.trim() !== ''));
+  if (filled.length === 0) return [];
+  const keys = filled[0].map((h) => h.trim());
+  return filled.slice(1).map((r) => Object.fromEntries(keys.map((k, idx) => [k, (r[idx] ?? '').trim()])));
+}
+
 @Component({
   selector: 'app-items',
-  imports: [ConfirmDialogComponent, 
+  imports: [ConfirmDialogComponent, BarcodeInputComponent,
     ReactiveFormsModule,
     FormsModule,
     MatButtonModule,
@@ -29,6 +72,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data">
+      <input #importFile type="file" accept=".csv,text/csv" hidden (change)="onImportFile($event)" />
       <header class="master-data__header">
         <div>
           <h1>{{ 'nav.items' | t }}</h1>
@@ -39,7 +83,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             📥 Export CSV
           </button>
           <button mat-stroked-button type="button" (click)="triggerImport()">
-            📤 Import
+            📤 {{ 'items.import.button' | t }}
           </button>
           <button mat-flat-button color="primary" type="button" (click)="startCreate()">
             + New Item
@@ -65,12 +109,12 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Product Type</mat-label>
+          <mat-label> {{ 'items.wiz.productType' | t }}</mat-label>
           <mat-select (selectionChange)="filterProductType.set($event.value); load()">
             <mat-option value="">All Types</mat-option>
             <mat-option value="Perfume">Perfume</mat-option>
             <mat-option value="FragranceOil">Fragrance Oil</mat-option>
-            <mat-option value="Cosmetics">Cosmetics</mat-option>
+            <mat-option value="Cosmetics"> {{ 'items.wiz.pt.cosmetics' | t }}</mat-option>
             <mat-option value="Packaging">Packaging</mat-option>
             <mat-option value="GiftSet">Gift Set</mat-option>
           </mat-select>
@@ -85,6 +129,26 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
           <button mat-stroked-button color="warn" (click)="bulkStatus('Inactive')">Set Inactive</button>
           <button mat-button (click)="clearSelection()">Deselect all</button>
         </div>
+      }
+
+      <!-- Import preview: nothing is created until the user confirms -->
+      @if (importPreview(); as preview) {
+        <div class="master-data__bulk-bar">
+          <strong>{{ 'items.import.title' | t }}</strong>
+          <span>{{ importFileName }}</span>
+          <span>{{ 'items.import.rows' | t }}: {{ preview.totalRows }}</span>
+          <span>{{ 'items.import.valid' | t }}: {{ preview.validRows }}</span>
+          <span>{{ 'items.import.invalid' | t }}: {{ preview.invalidRows }}</span>
+          <button mat-flat-button color="primary" type="button" [disabled]="preview.validRows === 0" (click)="commitImport()">{{ 'items.import.confirm' | t }}</button>
+          <button mat-button type="button" (click)="cancelImport()">{{ 'items.wiz.cancel' | t }}</button>
+        </div>
+        @if (preview.errors.length > 0) {
+          <ul class="master-data__hint">
+            @for (e of preview.errors.slice(0, 20); track $index) {
+              <li>{{ 'items.import.errors' | t }} · {{ e.rowNumber }} · {{ e.column }}: {{ e.message }}</li>
+            }
+          </ul>
+        }
       }
 
       <!-- Items List Data Grid (P3-24) -->
@@ -176,11 +240,11 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             </div>
             <div class="ui-s-85a182a0">
               <strong>SKU:</strong> {{ item.sku }} · 
-              <strong>Category:</strong> {{ item.categoryName || 'Finished Products' }} · 
-              <strong>Brand:</strong> {{ item.brandName || '—' }} · 
-              <strong>Variant:</strong> {{ item.size || 'Standard' }} {{ item.concentration ? '(' + item.concentration + ')' : '' }} · 
-              <strong>Tracking:</strong> {{ item.trackingMethodName || 'Batch + Expiry' }} · 
-              <strong>Base UOM:</strong> {{ item.baseUomCode || 'Piece' }} · 
+              <strong> {{ 'items.wiz.category' | t }}</strong> {{ item.categoryName || 'Finished Products' }} · 
+              <strong> {{ 'items.wiz.brand' | t }}</strong> {{ item.brandName || '—' }} · 
+              <strong> {{ 'items.wiz.variant' | t }}</strong> {{ item.size || 'Standard' }} {{ item.concentration ? '(' + item.concentration + ')' : '' }} · 
+              <strong> {{ 'items.wiz.trackingLbl' | t }}</strong> {{ item.trackingMethodName || 'Batch + Expiry' }} · 
+              <strong> {{ 'items.wiz.baseUomLbl' | t }}</strong> {{ item.baseUomCode || 'Piece' }} · 
               <strong>Status:</strong> {{ item.status }}
             </div>
             @if (item.barcode) {
@@ -196,8 +260,8 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
       @if (isFormOpen()) {
         <div class="master-data__form ui-s-6dfb6fb2">
           <div class="ui-s-cc5279e3">
-            <h2 class="ui-s-1386d503">{{ editingId() ? 'Edit Item: ' + form.value.sku : 'Create Item Wizard' }}</h2>
-            <button mat-button type="button" (click)="cancelForm()">✕ Close</button>
+            <h2 class="ui-s-1386d503">{{ editingId() ? ('items.wiz.editTitle' | t) + ': ' + form.value.sku : ('items.wiz.title' | t) }}</h2>
+            <button mat-button type="button" (click)="cancelForm()">✕ {{ 'items.wiz.close' | t }}</button>
           </div>
 
           <!-- Stepper Navigation for Wizard (P3-25) -->
@@ -205,7 +269,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             <nav class="master-data__steps ui-s-5e1b1d3a">
               @for (step of wizardSteps; track step; let i = $index) {
                 <button mat-button type="button" [class.active-step]="activeStep() === i" (click)="activeStep.set(i)" [style.font-weight]="activeStep() === i ? 'bold' : 'normal'" [style.color]="activeStep() === i ? 'var(--color-brand)' : 'var(--color-muted)'">
-                  Step {{ i + 1 }}: {{ step }}
+                  {{ 'items.wiz.step' | t }} {{ i + 1 }}: {{ step | t }}
                 </button>
               }
             </nav>
@@ -213,59 +277,68 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             <!-- Tabbed navigation for Edit (P3-27) -->
             <nav class="master-data__steps ui-s-5e1b1d3a">
               <button mat-button type="button" (click)="activeStep.set(0)" [style.font-weight]="activeStep() === 0 ? 'bold' : 'normal'">Basic Info</button>
-              <button mat-button type="button" (click)="activeStep.set(1)" [style.font-weight]="activeStep() === 1 ? 'bold' : 'normal'">Product Details</button>
+              <button mat-button type="button" (click)="activeStep.set(1)" [style.font-weight]="activeStep() === 1 ? 'bold' : 'normal'"> {{ 'items.wiz.s2' | t }}</button>
               <button mat-button type="button" (click)="activeStep.set(2)" [style.font-weight]="activeStep() === 2 ? 'bold' : 'normal'">Inventory & Packaging</button>
-              <button mat-button type="button" (click)="activeStep.set(3)" [style.font-weight]="activeStep() === 3 ? 'bold' : 'normal'">Storage Settings</button>
+              <button mat-button type="button" (click)="activeStep.set(3)" [style.font-weight]="activeStep() === 3 ? 'bold' : 'normal'"> {{ 'items.wiz.s4' | t }}</button>
               <button mat-button type="button" (click)="activeStep.set(4)" [style.font-weight]="activeStep() === 4 ? 'bold' : 'normal'">Review & Preview</button>
               <button mat-button type="button" (click)="activeStep.set(5); loadHistory()" [style.font-weight]="activeStep() === 5 ? 'bold' : 'normal'">Status & History</button>
               <button mat-button type="button" (click)="activeStep.set(6); loadVariants()">Variants</button>
               <button mat-button type="button" (click)="activeStep.set(7); loadFragrance()">Fragrance</button>
-              <button mat-button type="button" (click)="activeStep.set(8); loadCosmetics()">Cosmetics</button>
+              <button mat-button type="button" (click)="activeStep.set(8); loadCosmetics()"> {{ 'items.wiz.pt.cosmetics' | t }}</button>
             </nav>
           }
 
           <form [formGroup]="form" (ngSubmit)="save()">
             <!-- Step 1: Basic Information -->
             @if (activeStep() === 0) {
+              @if (!editingId()) {
+                <div class="ui-s-c5ffe379">
+                  <app-barcode-input
+                    [label]="'items.wiz.scanLabel' | t"
+                    [hint]="'items.wiz.scanHint' | t"
+                    [placeholder]="'items.wiz.scanPh' | t"
+                    (scanned)="onWizardScan($event.code)" />
+                </div>
+              }
               <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
-                  <mat-label>SKU (Unique)</mat-label>
-                  <input class="ui-s-5f7abeb8" matInput formControlName="sku" [readonly]="!!editingId()" placeholder="e.g. DIOR-SAUV-100" />
+                  <mat-label> {{ 'items.wiz.sku' | t }}</mat-label>
+                  <input class="ui-s-5f7abeb8" matInput formControlName="sku" [readonly]="!!editingId()" [placeholder]="'items.wiz.ph.sku' | t" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Name (English)</mat-label>
-                  <input matInput formControlName="nameEn" placeholder="e.g. Sauvage Eau de Parfum" />
+                  <mat-label> {{ 'items.wiz.nameEn' | t }}</mat-label>
+                  <input matInput formControlName="nameEn" [placeholder]="'items.wiz.ph.nameEn' | t" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Name (Arabic)</mat-label>
+                  <mat-label> {{ 'items.wiz.nameAr' | t }}</mat-label>
                   <input matInput formControlName="nameAr" placeholder="سوفاج ماء عطر" dir="rtl" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Category ID</mat-label>
-                  <input matInput formControlName="categoryId" placeholder="Category GUID" />
+                  <mat-label> {{ 'items.wiz.categoryId' | t }}</mat-label>
+                  <input matInput formControlName="categoryId" [placeholder]="'items.wiz.ph.categoryId' | t" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Brand ID / Brand</mat-label>
-                  <input matInput formControlName="brandId" placeholder="Brand GUID" />
+                  <mat-label> {{ 'items.wiz.brandId' | t }}</mat-label>
+                  <input matInput formControlName="brandId" [placeholder]="'items.wiz.ph.brandId' | t" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Manufacturer ID</mat-label>
-                  <input matInput formControlName="manufacturerId" placeholder="Manufacturer GUID" />
+                  <mat-label> {{ 'items.wiz.manufacturerId' | t }}</mat-label>
+                  <input matInput formControlName="manufacturerId" [placeholder]="'items.wiz.ph.manufacturerId' | t" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Product Type</mat-label>
+                  <mat-label> {{ 'items.wiz.productType' | t }}</mat-label>
                   <mat-select formControlName="productType">
-                    <mat-option value="Perfume">Perfume (Fragrance)</mat-option>
-                    <mat-option value="FragranceOil">Fragrance Oil / Raw Material</mat-option>
-                    <mat-option value="Cosmetics">Cosmetics</mat-option>
-                    <mat-option value="Packaging">Bottle / Packaging</mat-option>
-                    <mat-option value="GiftSet">Gift Set / Bundle</mat-option>
+                    <mat-option value="Perfume"> {{ 'items.wiz.pt.perfume' | t }}</mat-option>
+                    <mat-option value="FragranceOil"> {{ 'items.wiz.pt.oil' | t }}</mat-option>
+                    <mat-option value="Cosmetics"> {{ 'items.wiz.pt.cosmetics' | t }}</mat-option>
+                    <mat-option value="Packaging"> {{ 'items.wiz.pt.packaging' | t }}</mat-option>
+                    <mat-option value="GiftSet"> {{ 'items.wiz.pt.giftset' | t }}</mat-option>
                   </mat-select>
                 </mat-form-field>
               </div>
@@ -275,40 +348,40 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             @if (activeStep() === 1) {
               <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
-                  <mat-label>Size / Volume</mat-label>
-                  <input matInput formControlName="size" placeholder="e.g. 50ml, 100ml, 250g" />
+                  <mat-label> {{ 'items.wiz.size' | t }}</mat-label>
+                  <input matInput formControlName="size" [placeholder]="'items.wiz.ph.size' | t" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Concentration</mat-label>
-                  <input matInput formControlName="concentration" placeholder="e.g. Parfum, EDP, EDT, EDC" />
+                  <mat-label> {{ 'items.wiz.concentration' | t }}</mat-label>
+                  <input matInput formControlName="concentration" [placeholder]="'items.wiz.ph.concentration' | t" />
                 </mat-form-field>
 
                 <mat-form-field class="ui-s-b4526548" appearance="outline">
-                  <mat-label>Description</mat-label>
-                  <textarea matInput formControlName="description" rows="2" placeholder="Product description, scent notes, details..."></textarea>
+                  <mat-label> {{ 'items.wiz.description' | t }}</mat-label>
+                  <textarea matInput formControlName="description" rows="2" [placeholder]="'items.wiz.ph.description' | t"></textarea>
                 </mat-form-field>
 
                 <!-- Conditional Perfume Fields (P3-26) -->
                 @if (form.value.productType === 'Perfume' || form.value.productType === 'FragranceOil') {
                   <div class="ui-s-f46f3636">
-                    <h4 class="ui-s-596a0b4e">🌸 Fragrance Attributes (Specialized)</h4>
+                    <h4 class="ui-s-596a0b4e"> {{ 'items.wiz.fragHead' | t }}</h4>
                     <div class="ui-s-e467e11a">
                       <mat-form-field appearance="outline">
-                        <mat-label>Fragrance Family</mat-label>
-                        <input matInput formControlName="fragranceFamily" placeholder="Woody, Oriental, Fresh, Floral" />
+                        <mat-label> {{ 'items.wiz.fragFamily' | t }}</mat-label>
+                        <input matInput formControlName="fragranceFamily" [placeholder]="'items.wiz.ph.fragFamily' | t" />
                       </mat-form-field>
                       <mat-form-field appearance="outline">
-                        <mat-label>Top Notes</mat-label>
-                        <input matInput formControlName="topNotes" placeholder="Calabrian Bergamot, Pepper" />
+                        <mat-label> {{ 'items.wiz.topNotes' | t }}</mat-label>
+                        <input matInput formControlName="topNotes" [placeholder]="'items.wiz.ph.topNotes' | t" />
                       </mat-form-field>
                       <mat-form-field appearance="outline">
-                        <mat-label>Middle (Heart) Notes</mat-label>
-                        <input matInput formControlName="middleNotes" placeholder="Sichuan Pepper, Lavender, Pink Pepper" />
+                        <mat-label> {{ 'items.wiz.midNotes' | t }}</mat-label>
+                        <input matInput formControlName="middleNotes" [placeholder]="'items.wiz.ph.midNotes' | t" />
                       </mat-form-field>
                       <mat-form-field appearance="outline">
-                        <mat-label>Base Notes</mat-label>
-                        <input matInput formControlName="baseNotes" placeholder="Ambroxan, Cedar, Labdanum" />
+                        <mat-label> {{ 'items.wiz.baseNotes' | t }}</mat-label>
+                        <input matInput formControlName="baseNotes" [placeholder]="'items.wiz.ph.baseNotes' | t" />
                       </mat-form-field>
                     </div>
                   </div>
@@ -317,22 +390,22 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
                 <!-- Conditional Cosmetics Fields (P3-26) -->
                 @if (form.value.productType === 'Cosmetics') {
                   <div class="ui-s-5e4e1d85">
-                    <h4 class="ui-s-b791af6a">💄 Cosmetics Attributes</h4>
+                    <h4 class="ui-s-b791af6a"> {{ 'items.wiz.cosHead' | t }}</h4>
                     <div class="ui-s-e467e11a">
                       <mat-form-field appearance="outline">
-                        <mat-label>Ingredients (INCI)</mat-label>
-                        <input matInput formControlName="ingredients" placeholder="Water, Glycerin, Niacinamide..." />
+                        <mat-label> {{ 'items.wiz.ingredients' | t }}</mat-label>
+                        <input matInput formControlName="ingredients" [placeholder]="'items.wiz.ph.ingredients' | t" />
                       </mat-form-field>
                       <mat-form-field appearance="outline">
-                        <mat-label>Skin Type</mat-label>
-                        <input matInput formControlName="skinType" placeholder="All, Oily, Sensitive" />
+                        <mat-label> {{ 'items.wiz.skinType' | t }}</mat-label>
+                        <input matInput formControlName="skinType" [placeholder]="'items.wiz.ph.skinType' | t" />
                       </mat-form-field>
                       <mat-form-field appearance="outline">
-                        <mat-label>Shade</mat-label>
-                        <input matInput formControlName="shade" placeholder="e.g. 020 Light Beige" />
+                        <mat-label> {{ 'items.wiz.shade' | t }}</mat-label>
+                        <input matInput formControlName="shade" [placeholder]="'items.wiz.ph.shade' | t" />
                       </mat-form-field>
                       <mat-form-field appearance="outline">
-                        <mat-label>PAO (Period After Opening months)</mat-label>
+                        <mat-label> {{ 'items.wiz.pao' | t }}</mat-label>
                         <input matInput type="number" formControlName="paoMonths" placeholder="12" />
                       </mat-form-field>
                     </div>
@@ -345,35 +418,35 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             @if (activeStep() === 2) {
               <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
-                  <mat-label>Base UOM ID / Code</mat-label>
-                  <input matInput formControlName="baseUomId" placeholder="Base UOM GUID" />
+                  <mat-label> {{ 'items.wiz.baseUom' | t }}</mat-label>
+                  <input matInput formControlName="baseUomId" [placeholder]="'items.wiz.ph.baseUom' | t" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Tracking Method</mat-label>
+                  <mat-label> {{ 'items.wiz.tracking' | t }}</mat-label>
                   <mat-select formControlName="trackingMethod">
-                    <mat-option value="BatchExpiry">Batch + Expiry Date</mat-option>
-                    <mat-option value="Serial">Serialized Tracking</mat-option>
-                    <mat-option value="None">None / Standard Stock</mat-option>
+                    <mat-option value="BatchExpiry"> {{ 'items.wiz.tr.batch' | t }}</mat-option>
+                    <mat-option value="Serial"> {{ 'items.wiz.tr.serial' | t }}</mat-option>
+                    <mat-option value="None"> {{ 'items.wiz.tr.none' | t }}</mat-option>
                   </mat-select>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Barcode / GTIN / EAN</mat-label>
-                  <input matInput formControlName="barcode" placeholder="e.g. 3348901428514" />
+                  <mat-label> {{ 'items.wiz.barcode' | t }}</mat-label>
+                  <input matInput formControlName="barcode" [placeholder]="'items.wiz.ph.barcode' | t" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Weight (kg)</mat-label>
+                  <mat-label> {{ 'items.wiz.weight' | t }}</mat-label>
                   <input matInput type="number" step="0.01" formControlName="weightKg" placeholder="0.35" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Dimensions (L × W × H cm)</mat-label>
+                  <mat-label> {{ 'items.wiz.dims' | t }}</mat-label>
                   <div class="ui-s-0d55f66a">
-                    <input matInput type="number" formControlName="lengthCm" placeholder="L" />
-                    <input matInput type="number" formControlName="widthCm" placeholder="W" />
-                    <input matInput type="number" formControlName="heightCm" placeholder="H" />
+                    <input matInput type="number" formControlName="lengthCm" [placeholder]="'items.wiz.ph.dimL' | t" />
+                    <input matInput type="number" formControlName="widthCm" [placeholder]="'items.wiz.ph.dimW' | t" />
+                    <input matInput type="number" formControlName="heightCm" [placeholder]="'items.wiz.ph.dimH' | t" />
                   </div>
                 </mat-form-field>
 
@@ -390,47 +463,47 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             @if (activeStep() === 3) {
               <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
-                  <mat-label>Storage Type</mat-label>
+                  <mat-label> {{ 'items.wiz.storageType' | t }}</mat-label>
                   <mat-select formControlName="storageType">
-                    <mat-option value="AirConditioned">Air Conditioned (15-25°C)</mat-option>
-                    <mat-option value="FlammableSafe">Flammable / Alcohol Bunker</mat-option>
-                    <mat-option value="CoolRoom">Cool Room (2-8°C)</mat-option>
-                    <mat-option value="Ambient">Standard Ambient</mat-option>
+                    <mat-option value="AirConditioned"> {{ 'items.wiz.st.ac' | t }}</mat-option>
+                    <mat-option value="FlammableSafe"> {{ 'items.wiz.st.flam' | t }}</mat-option>
+                    <mat-option value="CoolRoom"> {{ 'items.wiz.st.cool' | t }}</mat-option>
+                    <mat-option value="Ambient"> {{ 'items.wiz.st.ambient' | t }}</mat-option>
                   </mat-select>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Min Temperature (°C)</mat-label>
+                  <mat-label> {{ 'items.wiz.tMin' | t }}</mat-label>
                   <input matInput type="number" formControlName="temperatureMin" placeholder="15" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Max Temperature (°C)</mat-label>
+                  <mat-label> {{ 'items.wiz.tMax' | t }}</mat-label>
                   <input matInput type="number" formControlName="temperatureMax" placeholder="25" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Min Humidity (%)</mat-label>
+                  <mat-label> {{ 'items.wiz.hMin' | t }}</mat-label>
                   <input matInput type="number" formControlName="humidityMin" placeholder="30" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Max Humidity (%)</mat-label>
+                  <mat-label> {{ 'items.wiz.hMax' | t }}</mat-label>
                   <input matInput type="number" formControlName="humidityMax" placeholder="60" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Min Stock</mat-label>
+                  <mat-label> {{ 'items.wiz.minStock' | t }}</mat-label>
                   <input matInput type="number" formControlName="minStock" placeholder="10" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Max Stock</mat-label>
+                  <mat-label> {{ 'items.wiz.maxStock' | t }}</mat-label>
                   <input matInput type="number" formControlName="maxStock" placeholder="500" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Reorder Point</mat-label>
+                  <mat-label> {{ 'items.wiz.reorder' | t }}</mat-label>
                   <input matInput type="number" formControlName="reorderPoint" placeholder="50" />
                 </mat-form-field>
               </div>
@@ -440,29 +513,29 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             @if (activeStep() === 4) {
               <div>
                 <div class="item-summary-card ui-s-08546229">
-                  <h4 class="ui-s-c33d33c0">Item Summary Preview</h4>
+                  <h4 class="ui-s-c33d33c0">{{ 'items.wiz.previewTitle' | t }}</h4>
                   <div class="ui-s-001c2204">
-                    <strong>{{ form.value.nameEn || 'Untitled Item' }}</strong>
+                    <strong>{{ form.value.nameEn || ('items.wiz.untitled' | t) }}</strong>
                     @if (form.value.nameAr) { <span class="ui-s-d2abea56">({{ form.value.nameAr }})</span> }
                   </div>
                   <div class="ui-s-f256a7ed">
-                    <strong>Category:</strong> Finished Products · 
-                    <strong>Brand:</strong> {{ form.value.brandId || 'Standard' }} · 
-                    <strong>Product:</strong> {{ form.value.nameEn || '—' }} · 
-                    <strong>Variant:</strong> {{ form.value.size || '100ml' }} · 
-                    <strong>Tracking:</strong> {{ form.value.trackingMethod || 'Batch+Expiry' }} · 
-                    <strong>Base UOM:</strong> {{ form.value.baseUomId || 'Piece' }}
+                    <strong>{{ 'items.wiz.category' | t }}</strong> {{ 'items.wiz.finished' | t }} · 
+                    <strong> {{ 'items.wiz.brand' | t }}</strong> {{ form.value.brandId || ('items.wiz.standard' | t) }} · 
+                    <strong> {{ 'items.wiz.product' | t }}</strong> {{ form.value.nameEn || '—' }} · 
+                    <strong> {{ 'items.wiz.variant' | t }}</strong> {{ form.value.size || '100ml' }} · 
+                    <strong> {{ 'items.wiz.trackingLbl' | t }}</strong> {{ form.value.trackingMethod || ('items.wiz.batchExpiry' | t) }} · 
+                    <strong> {{ 'items.wiz.baseUomLbl' | t }}</strong> {{ form.value.baseUomId || ('items.wiz.piece' | t) }}
                   </div>
                 </div>
 
                 @if (form.invalid) {
                   <div class="ui-s-1d5ed02c">
-                    ⚠️ Please fill all required fields before saving: SKU, Name (English), Category, Product Type, Base UOM, and Tracking Method.
+                    ⚠️ {{ 'items.wiz.requiredHint' | t }}
                   </div>
                 }
 
                 <div class="ui-s-8e86974b">
-                  <mat-checkbox formControlName="isDraft">Save as Draft (Item will not be published to active stock until published)</mat-checkbox>
+                  <mat-checkbox formControlName="isDraft"> {{ 'items.wiz.draftCheck' | t }}</mat-checkbox>
                 </div>
               </div>
             }
@@ -524,12 +597,12 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
                 <div class="ui-s-d436e303">
                   <mat-form-field appearance="outline"><mat-label>Variant SKU</mat-label><input matInput [value]="variantSku()" (input)="variantSku.set($any($event.target).value)" placeholder="Auto-suggested"></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Size</mat-label><mat-select [value]="variantSize()" (selectionChange)="variantSize.set($event.value)"><mat-option value="30ml">30ml</mat-option><mat-option value="50ml">50ml</mat-option><mat-option value="75ml">75ml</mat-option><mat-option value="100ml">100ml</mat-option><mat-option value="200ml">200ml</mat-option></mat-select></mat-form-field>
-                  <mat-form-field appearance="outline"><mat-label>Concentration</mat-label><mat-select [value]="variantConcentration()" (selectionChange)="variantConcentration.set($event.value)"><mat-option value="Parfum">Parfum</mat-option><mat-option value="Eau de Parfum">Eau de Parfum</mat-option><mat-option value="Eau de Toilette">Eau de Toilette</mat-option><mat-option value="Eau de Cologne">Eau de Cologne</mat-option></mat-select></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label> {{ 'items.wiz.concentration' | t }}</mat-label><mat-select [value]="variantConcentration()" (selectionChange)="variantConcentration.set($event.value)"><mat-option value="Parfum">Parfum</mat-option><mat-option value="Eau de Parfum">Eau de Parfum</mat-option><mat-option value="Eau de Toilette">Eau de Toilette</mat-option><mat-option value="Eau de Cologne">Eau de Cologne</mat-option></mat-select></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Packaging</mat-label><mat-select [value]="variantPackaging()" (selectionChange)="variantPackaging.set($event.value)"><mat-option value="Standard">Standard</mat-option><mat-option value="Tester">Tester</mat-option><mat-option value="Gift Box">Gift Box</mat-option><mat-option value="Travel Size">Travel Size</mat-option></mat-select></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Barcode / scan</mat-label><input matInput [value]="variantBarcode()" (input)="variantBarcode.set($any($event.target).value)" (keydown.enter)="$event.preventDefault()"></mat-form-field>
                   <button mat-flat-button color="primary" type="button" (click)="addVariant()">Add variant</button>
                 </div>
-                <table class="master-data__table"><thead><tr><th>SKU</th><th>Size</th><th>Concentration</th><th>Packaging</th><th>Barcode</th><th>Status</th></tr></thead><tbody>
+                <table class="master-data__table"><thead><tr><th>SKU</th><th>Size</th><th> {{ 'items.wiz.concentration' | t }}</th><th>Packaging</th><th>Barcode</th><th>Status</th></tr></thead><tbody>
                   @for(v of variants();track v.id){<tr><td>{{v.variantSku}}</td><td>{{v.size}}</td><td>{{v.concentration}}</td><td>{{v.packagingType}}</td><td>{{v.barcode}}</td><td>{{v.status}}</td></tr>}
                 </tbody></table>
               </section>
@@ -540,7 +613,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
                   <mat-form-field appearance="outline"><mat-label>Family</mat-label><mat-select [(value)]="fragranceFamily"><mat-option value="Floral">Floral</mat-option><mat-option value="Woody">Woody</mat-option><mat-option value="Oriental">Oriental / Amber</mat-option><mat-option value="Fresh">Fresh</mat-option><mat-option value="Citrus">Citrus</mat-option><mat-option value="Gourmand">Gourmand</mat-option></mat-select></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Season</mat-label><mat-select [(value)]="fragranceSeason"><mat-option value="Spring">Spring</mat-option><mat-option value="Summer">Summer</mat-option><mat-option value="Fall">Fall</mat-option><mat-option value="Winter">Winter</mat-option><mat-option value="All Season">All season</mat-option></mat-select></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Occasion</mat-label><mat-select [(value)]="fragranceOccasion"><mat-option value="Daily">Daily</mat-option><mat-option value="Evening">Evening</mat-option><mat-option value="Formal">Formal</mat-option><mat-option value="Casual">Casual</mat-option><mat-option value="Special">Special occasion</mat-option></mat-select></mat-form-field>
-                  <mat-form-field appearance="outline"><mat-label>Description</mat-label><input matInput [(ngModel)]="fragranceDescription" [ngModelOptions]="{standalone:true}"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label> {{ 'items.wiz.description' | t }}</mat-label><input matInput [(ngModel)]="fragranceDescription" [ngModelOptions]="{standalone:true}"></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Top notes (comma-separated)</mat-label><input matInput [(ngModel)]="fragranceTopNotes" [ngModelOptions]="{standalone:true}" placeholder="Bergamot, Rose"></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Middle notes</mat-label><input matInput [(ngModel)]="fragranceMiddleNotes" [ngModelOptions]="{standalone:true}"></mat-form-field>
                   <mat-form-field appearance="outline"><mat-label>Base notes</mat-label><input matInput [(ngModel)]="fragranceBaseNotes" [ngModelOptions]="{standalone:true}"></mat-form-field>
@@ -551,7 +624,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
               <section class="ui-s-de1f41bc"><h3>Cosmetics attributes</h3><div class="form-grid ui-s-b6cf4042">
                 <mat-form-field appearance="outline"><mat-label>Ingredients</mat-label><textarea matInput [(ngModel)]="cosmeticsIngredients" [ngModelOptions]="{standalone:true}"></textarea></mat-form-field>
                 <mat-form-field appearance="outline"><mat-label>Skin type</mat-label><mat-select [(value)]="cosmeticsSkinType"><mat-option value="All">All</mat-option><mat-option value="Dry">Dry</mat-option><mat-option value="Oily">Oily</mat-option><mat-option value="Sensitive">Sensitive</mat-option><mat-option value="Combination">Combination</mat-option></mat-select></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Shade</mat-label><input matInput [(ngModel)]="cosmeticsShade" [ngModelOptions]="{standalone:true}"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label> {{ 'items.wiz.shade' | t }}</mat-label><input matInput [(ngModel)]="cosmeticsShade" [ngModelOptions]="{standalone:true}"></mat-form-field>
                 <mat-form-field appearance="outline"><mat-label>PAO (months)</mat-label><input matInput type="number" [(ngModel)]="cosmeticsPaoMonths" [ngModelOptions]="{standalone:true}"></mat-form-field>
                 <mat-form-field appearance="outline"><mat-label>Regulatory documents</mat-label><input matInput [(ngModel)]="cosmeticsDocuments" [ngModelOptions]="{standalone:true}"></mat-form-field>
               </div><button mat-flat-button color="primary" type="button" (click)="saveCosmetics()">Save cosmetics attributes</button></section>
@@ -561,16 +634,16 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
             <footer class="master-data__pager ui-s-5142ab0c">
               <div>
                 @if (!editingId() && activeStep() > 0) {
-                  <button mat-button type="button" (click)="activeStep.set(activeStep() - 1)">← Back</button>
+                  <button mat-button type="button" (click)="activeStep.set(activeStep() - 1)">← {{ 'items.wiz.back' | t }}</button>
                 }
               </div>
               <div class="ui-s-38861b51">
-                <button mat-button type="button" (click)="cancelForm()">Cancel</button>
+                <button mat-button type="button" (click)="cancelForm()"> {{ 'items.wiz.cancel' | t }}</button>
                 @if (!editingId() && activeStep() < 4) {
-                  <button mat-flat-button color="primary" type="button" (click)="activeStep.set(activeStep() + 1)">Next Step →</button>
+                  <button mat-flat-button color="primary" type="button" (click)="activeStep.set(activeStep() + 1)">{{ 'items.wiz.next' | t }} →</button>
                 } @else {
                   <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
-                    {{ editingId() ? 'Save Changes' : (form.value.isDraft ? 'Save Draft' : 'Create Item') }}
+                    {{ editingId() ? ('items.wiz.saveChanges' | t) : (form.value.isDraft ? ('items.wiz.saveDraft' | t) : ('items.wiz.create' | t)) }}
                   </button>
                 }
               </div>
@@ -590,6 +663,12 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
 })
 export class ItemsComponent implements OnInit {
   readonly pendingDeactivateItem = signal<ItemDto | null>(null);
+  readonly importPreview = signal<ImportPreview | null>(null);
+  importFileName = '';
+  private importRows: Record<string, string>[] = [];
+  private readonly importInput = viewChild<ElementRef<HTMLInputElement>>('importFile');
+  private readonly importApi = inject(ImportExportService);
+  private readonly language = inject(LanguageService);
   private readonly toast = inject(ToastService);
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
@@ -617,11 +696,11 @@ export class ItemsComponent implements OnInit {
   cosmeticsIngredients = ''; cosmeticsSkinType = 'All'; cosmeticsShade = ''; cosmeticsPaoMonths: number | null = null; cosmeticsDocuments = '';
 
   readonly wizardSteps = [
-    'Basic Information',
-    'Product Details',
-    'Inventory Settings',
-    'Storage Settings',
-    'Review & Save'
+    'items.wiz.s1',
+    'items.wiz.s2',
+    'items.wiz.s3',
+    'items.wiz.s4',
+    'items.wiz.s5'
   ];
 
   form = this.fb.group({
@@ -836,6 +915,98 @@ export class ItemsComponent implements OnInit {
   }
 
   triggerImport() {
-    this.toast.show('Import functionality: Select CSV or Excel catalog file according to PERFUMEX standard schema.');
+    this.importInput()?.nativeElement.click();
+  }
+
+  onImportFile(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    file.text().then((text) => {
+      const rows = parseCsv(text);
+      if (rows.length === 0) {
+        this.toast.show(this.t('items.import.empty'));
+        return;
+      }
+      this.importFileName = file.name;
+      this.importRows = rows;
+      this.importApi.previewImport({ entityType: 'Items', fileName: file.name, rows }).subscribe({
+        next: (res: ImportPreview) => this.importPreview.set(res),
+        error: () => this.toast.show(this.t('items.import.fail')),
+      });
+    }).catch(() => this.toast.show(this.t('items.import.fail')));
+  }
+
+  commitImport() {
+    const preview = this.importPreview();
+    if (!preview || preview.validRows === 0) return;
+    this.importApi.commitImport({ entityType: 'Items', fileName: this.importFileName, policy: 'SkipFailed', rows: this.importRows }).subscribe({
+      next: (res: { importedCount: number; failedCount: number }) => {
+        this.toast.show(`${this.t('items.import.done')}: ${res.importedCount} / ${res.failedCount}`);
+        this.cancelImport();
+        this.load();
+      },
+      error: () => this.toast.show(this.t('items.import.fail')),
+    });
+  }
+
+  cancelImport() {
+    this.importPreview.set(null);
+    this.importRows = [];
+    this.importFileName = '';
+  }
+
+  /** A scanned code that belongs to an existing item fills the new-item form with that item's data. */
+  onWizardScan(code: string) {
+    if (this.editingId()) return;
+    this.api.listItems({ search: code, pageSize: 10 }).subscribe({
+      next: (res) => {
+        const match = res.items.find((i) => i.barcode === code);
+        if (!match) {
+          this.toast.show(this.t('items.wiz.scanNotFound'));
+          return;
+        }
+        this.api.getItem(match.id).subscribe((item) => this.fillFromItem(item));
+      },
+      error: () => this.toast.show(this.t('items.wiz.scanNotFound')),
+    });
+  }
+
+  private fillFromItem(item: ItemDto) {
+    // SKU and barcode must be unique, so they stay empty for the new item.
+    this.form.patchValue({
+      sku: '',
+      barcode: '',
+      nameEn: item.nameEn,
+      nameAr: item.nameAr ?? '',
+      description: item.description ?? '',
+      categoryId: item.categoryId,
+      brandId: item.brandId ?? '',
+      manufacturerId: item.manufacturerId ?? '',
+      productTypeId: item.productTypeId,
+      baseUomId: item.baseUomId,
+      trackingMethodId: item.trackingMethodId,
+      size: item.size ?? '',
+      concentration: item.concentration ?? '',
+      weightKg: item.weightKg ?? null,
+      lengthCm: item.lengthCm ?? null,
+      widthCm: item.widthCm ?? null,
+      heightCm: item.heightCm ?? null,
+      temperatureMin: item.temperatureMin ?? null,
+      temperatureMax: item.temperatureMax ?? null,
+      humidityMin: item.humidityMin ?? null,
+      humidityMax: item.humidityMax ?? null,
+      storageType: item.storageType ?? 'AirConditioned',
+      minStock: item.minStock ?? null,
+      maxStock: item.maxStock ?? null,
+      reorderPoint: item.reorderPoint ?? null,
+      safetyStock: item.safetyStock ?? null,
+    });
+    this.toast.show(this.t('items.wiz.scanFilled'));
+  }
+
+  private t(key: string): string {
+    return translateText(this.language.lang(), key);
   }
 }
