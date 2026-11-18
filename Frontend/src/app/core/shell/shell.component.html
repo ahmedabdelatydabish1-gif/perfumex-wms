@@ -47,8 +47,10 @@
     </button>
     <mat-menu #userMenu="matMenu" class="luxury-menu">
       <div class="user-menu-info">
-        <div class="user-role-badge">SYSTEM_ADMIN</div>
-        <div class="user-email-text">admin&#64;perfumex.com</div>
+        <div class="user-name-text">{{ auth.userName() ?? ('shell.guest' | t) }}</div>
+        @for (role of auth.roles(); track role) {
+          <div class="user-role-badge">{{ role }}</div>
+        }
       </div>
       <mat-divider></mat-divider>
       <button mat-menu-item routerLink="/administration/security">

@@ -3,7 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { finalize, map, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { skipAuth } from '../http/http-context';
-import { decodeClaims, permissionsFromClaims, userIdFromClaims, userNameFromClaims } from './token';
+import { decodeClaims, permissionsFromClaims, rolesFromClaims, userIdFromClaims, userNameFromClaims } from './token';
 
 export interface TokenPair {
   accessToken: string;
@@ -28,6 +28,8 @@ export class AuthService {
   readonly mfaPending = computed(() => this.challenge() !== null);
   readonly userName = signal<string | null>(null);
   readonly permissions = signal<string[]>([]);
+  /** The role codes of the signed-in user, read from the token. */
+  readonly roles = signal<string[]>([]);
   /** The signed-in user's id, taken from the current access token. */
   readonly userId = computed(() => {
     const token = this.tokens()?.accessToken;
@@ -78,6 +80,7 @@ export class AuthService {
     this.tokens.set(tokens);
     this.userName.set(userName ?? userNameFromClaims(claims));
     this.permissions.set(permissions ?? permissionsFromClaims(claims));
+    this.roles.set(rolesFromClaims(claims));
   }
 
   /** Gets a new access token. Concurrent callers share one refresh request, and the permissions follow the new token. */
@@ -109,5 +112,6 @@ export class AuthService {
     this.challenge.set(null);
     this.userName.set(null);
     this.permissions.set([]);
+    this.roles.set([]);
   }
 }

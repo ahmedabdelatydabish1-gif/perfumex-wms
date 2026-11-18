@@ -21,6 +21,14 @@ export function permissionsFromClaims(claims: TokenClaims): string[] {
   return [];
 }
 
+/** The role codes in the token (one `role` claim per role, a string or a list). */
+export function rolesFromClaims(claims: TokenClaims): string[] {
+  const value = claims['role'];
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string');
+  return [];
+}
+
 const NAME_CLAIMS = ['unique_name', 'name', 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
 
 export function userNameFromClaims(claims: TokenClaims): string | null {

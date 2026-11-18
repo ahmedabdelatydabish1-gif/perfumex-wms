@@ -10,14 +10,19 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  // --- Inventory & Stock ---
-  { id: 'inventory', section: 'nav.sections.inventory', labelKey: 'nav.inventory', icon: 'inventory_2', route: '/inventory', permission: 'Inventory.View' },
-  { id: 'inventory-ledger', section: 'nav.sections.inventory', labelKey: 'nav.stockLedger', icon: 'receipt_long', route: '/inventory/ledger', permission: 'Inventory.View' },
-  { id: 'batches', section: 'nav.sections.inventory', labelKey: 'nav.batches', icon: 'layers', route: '/inventory/batches', permission: 'Inventory.View' },
-  { id: 'serials', section: 'nav.sections.inventory', labelKey: 'nav.serials', icon: 'tag', route: '/inventory/serials', permission: 'Inventory.View' },
-  { id: 'quarantine', section: 'nav.sections.inventory', labelKey: 'nav.quarantine', icon: 'warning_amber', route: '/inventory/quarantine', permission: 'Inventory.View' },
-  { id: 'replenishment', section: 'nav.sections.inventory', labelKey: 'nav.replenishment', icon: 'sync_alt', route: '/inventory/replenishment', permission: 'Inventory.View' },
-  { id: 'counting', section: 'nav.sections.inventory', labelKey: 'nav.counting', icon: 'fact_check', route: '/inventory/counting', permission: 'Inventory.View' },
+  // --- Master Catalog ---
+  { id: 'items', section: 'nav.sections.masterData', labelKey: 'nav.items', icon: 'category', route: '/master-data/items', permission: 'Item.View' },
+  { id: 'categories', section: 'nav.sections.masterData', labelKey: 'nav.categories', icon: 'account_tree', route: '/master-data/categories', permission: 'Category.View' },
+  { id: 'brands', section: 'nav.sections.masterData', labelKey: 'nav.brands', icon: 'loyalty', route: '/master-data/brands', permission: 'Brand.View' },
+  { id: 'suppliers', section: 'nav.sections.masterData', labelKey: 'nav.suppliers', icon: 'storefront', route: '/master-data/suppliers', permission: 'Supplier.View' },
+  { id: 'customers', section: 'nav.sections.masterData', labelKey: 'nav.customers', icon: 'groups', route: '/master-data/customers', permission: 'Customer.View' },
+  { id: 'warehouses', section: 'nav.sections.masterData', labelKey: 'nav.warehouses', icon: 'warehouse', route: '/master-data/warehouses', permission: 'Warehouse.View' },
+  { id: 'locations', section: 'nav.sections.masterData', labelKey: 'nav.locations', icon: 'grid_view', route: '/master-data/locations', permission: 'Location.View' },
+  { id: 'barcodes', section: 'nav.sections.masterData', labelKey: 'nav.barcodes', icon: 'qr_code_2', route: '/master-data/barcodes', permission: 'Barcode.View' },
+  { id: 'gift-sets', section: 'nav.sections.masterData', labelKey: 'nav.giftSets', icon: 'redeem', route: '/master-data/gift-sets', permission: 'GiftSet.View' },
+  { id: 'product-conditions', section: 'nav.sections.masterData', labelKey: 'nav.productConditions', icon: 'fact_check', route: '/master-data/product-conditions', permission: 'ProductCondition.View' },
+  { id: 'uoms', section: 'nav.sections.masterData', labelKey: 'nav.uoms', icon: 'straighten', route: '/master-data/uoms', permission: 'Item.View' },
+  { id: 'manufacturers', section: 'nav.sections.masterData', labelKey: 'nav.manufacturers', icon: 'factory', route: '/master-data/manufacturers', permission: 'Item.View' },
 
   // --- Inbound & Receiving ---
   { id: 'asn', section: 'nav.sections.inbound', labelKey: 'nav.asn', icon: 'local_shipping', route: '/inbound/asn', permission: 'Receiving.View' },
@@ -26,6 +31,15 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'grn', section: 'nav.sections.inbound', labelKey: 'nav.grn', icon: 'assignment_turned_in', route: '/inbound/grn', permission: 'Receiving.View' },
   { id: 'cross-dock', section: 'nav.sections.inbound', labelKey: 'nav.crossDock', icon: 'forklift', route: '/inbound/cross-dock', permission: 'Receiving.View' },
   { id: 'supplier-returns', section: 'nav.sections.inbound', labelKey: 'nav.supplierReturns', icon: 'assignment_return', route: '/inbound/returns', permission: 'Receiving.View' },
+
+  // --- Inventory & Stock ---
+  { id: 'inventory', section: 'nav.sections.inventory', labelKey: 'nav.inventory', icon: 'inventory_2', route: '/inventory', permission: 'Inventory.View' },
+  { id: 'inventory-ledger', section: 'nav.sections.inventory', labelKey: 'nav.stockLedger', icon: 'receipt_long', route: '/inventory/ledger', permission: 'Inventory.View' },
+  { id: 'batches', section: 'nav.sections.inventory', labelKey: 'nav.batches', icon: 'layers', route: '/inventory/batches', permission: 'Inventory.View' },
+  { id: 'serials', section: 'nav.sections.inventory', labelKey: 'nav.serials', icon: 'tag', route: '/inventory/serials', permission: 'Inventory.View' },
+  { id: 'quarantine', section: 'nav.sections.inventory', labelKey: 'nav.quarantine', icon: 'warning_amber', route: '/inventory/quarantine', permission: 'Inventory.View' },
+  { id: 'replenishment', section: 'nav.sections.inventory', labelKey: 'nav.replenishment', icon: 'sync_alt', route: '/inventory/replenishment', permission: 'Inventory.View' },
+  { id: 'counting', section: 'nav.sections.inventory', labelKey: 'nav.counting', icon: 'fact_check', route: '/inventory/counting', permission: 'Inventory.View' },
 
   // --- Quality & Inspection ---
   { id: 'inspections', section: 'nav.sections.quality', labelKey: 'nav.inspections', icon: 'verified', route: '/quality/inspections', permission: 'QC.View' },
@@ -40,7 +54,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'relocation', section: 'nav.sections.tasks', labelKey: 'nav.relocation', icon: 'swap_horiz', route: '/tasks/relocation', permission: 'Putaway.View' },
   { id: 'transfers', section: 'nav.sections.tasks', labelKey: 'nav.transfers', icon: 'compare_arrows', route: '/tasks/transfers', permission: 'Transfer.View' },
 
-  // --- Outbound & Orders ---
+  // --- Outbound & Fulfillment ---
   { id: 'sales-orders', section: 'nav.sections.outbound', labelKey: 'nav.salesOrders', icon: 'shopping_cart', route: '/sales-orders', permission: 'SalesOrder.View' },
   { id: 'reservation', section: 'nav.sections.outbound', labelKey: 'nav.reservation', icon: 'lock_clock', route: '/outbound/reservation', permission: 'SalesOrder.View' },
   { id: 'waves', section: 'nav.sections.outbound', labelKey: 'nav.waves', icon: 'waves', route: '/outbound/waves', permission: 'Picking.View' },
@@ -52,20 +66,6 @@ export const NAV_ITEMS: NavItem[] = [
   // --- Perfume Laboratory ---
   { id: 'decanting', section: 'nav.sections.perfumeOps', labelKey: 'nav.decanting', icon: 'science', route: '/perfume-ops/decanting', permission: 'Decanting.View' },
   { id: 'bulk-oils', section: 'nav.sections.perfumeOps', labelKey: 'nav.bulkOils', icon: 'water_drop', route: '/perfume-ops/bulk-oils', permission: 'Decanting.View' },
-
-  // --- Master Catalog ---
-  { id: 'items', section: 'nav.sections.masterData', labelKey: 'nav.items', icon: 'category', route: '/master-data/items', permission: 'Item.View' },
-  { id: 'categories', section: 'nav.sections.masterData', labelKey: 'nav.categories', icon: 'account_tree', route: '/master-data/categories', permission: 'Category.View' },
-  { id: 'brands', section: 'nav.sections.masterData', labelKey: 'nav.brands', icon: 'loyalty', route: '/master-data/brands', permission: 'Brand.View' },
-  { id: 'suppliers', section: 'nav.sections.masterData', labelKey: 'nav.suppliers', icon: 'storefront', route: '/master-data/suppliers', permission: 'Supplier.View' },
-  { id: 'customers', section: 'nav.sections.masterData', labelKey: 'nav.customers', icon: 'groups', route: '/master-data/customers', permission: 'Customer.View' },
-  { id: 'warehouses', section: 'nav.sections.masterData', labelKey: 'nav.warehouses', icon: 'warehouse', route: '/master-data/warehouses', permission: 'Warehouse.View' },
-  { id: 'locations', section: 'nav.sections.masterData', labelKey: 'nav.locations', icon: 'grid_view', route: '/master-data/locations', permission: 'Location.View' },
-  { id: 'barcodes', section: 'nav.sections.masterData', labelKey: 'nav.barcodes', icon: 'qr_code_2', route: '/master-data/barcodes', permission: 'Barcode.View' },
-  { id: 'gift-sets', section: 'nav.sections.masterData', labelKey: 'nav.giftSets', icon: 'redeem', route: '/master-data/gift-sets', permission: 'GiftSet.View' },
-  { id: 'product-conditions', section: 'nav.sections.masterData', labelKey: 'nav.productConditions', icon: 'fact_check', route: '/master-data/product-conditions', permission: 'ProductCondition.View' },
-  { id: 'uoms', section: 'nav.sections.masterData', labelKey: 'nav.uoms', icon: 'straighten', route: '/master-data/uoms', permission: 'Item.View' },
-  { id: 'manufacturers', section: 'nav.sections.masterData', labelKey: 'nav.manufacturers', icon: 'factory', route: '/master-data/manufacturers', permission: 'Item.View' },
 
   // --- Reports & Analytics ---
   { id: 'reports', section: 'nav.sections.reports', labelKey: 'nav.reports', icon: 'assessment', route: '/reports', permission: 'Report.View' },
