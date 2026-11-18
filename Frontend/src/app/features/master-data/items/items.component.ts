@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
-import { MasterDataApi, ItemDto, ItemStatusHistoryDto } from '../master-data.api';
+import { MasterDataApi, ItemDto, ItemStatusHistoryDto, ItemCategoryDto, BrandDto, ManufacturerDto, UomDto } from '../master-data.api';
 import { translateText, TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ImportExportService } from '../../import-export/import-export.service';
@@ -318,17 +318,40 @@ function parseCsv(text: string): Record<string, string>[] {
 
                 <mat-form-field appearance="outline">
                   <mat-label> {{ 'items.wiz.categoryId' | t }}</mat-label>
-                  <input matInput formControlName="categoryId" [placeholder]="'items.wiz.ph.categoryId' | t" />
+                  <mat-select formControlName="categoryId">
+                    @for (cat of categories(); track cat.id) {
+                      <mat-option [value]="cat.id">{{ cat.nameAr || cat.name }} ({{ cat.code }})</mat-option>
+                    }
+                    @if (form.value.categoryId && !isKnownCategory(form.value.categoryId)) {
+                      <mat-option [value]="form.value.categoryId">{{ form.value.categoryId }}</mat-option>
+                    }
+                  </mat-select>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
                   <mat-label> {{ 'items.wiz.brandId' | t }}</mat-label>
-                  <input matInput formControlName="brandId" [placeholder]="'items.wiz.ph.brandId' | t" />
+                  <mat-select formControlName="brandId">
+                    <mat-option [value]="null">-- {{ 'items.wiz.noBrand' | t }} --</mat-option>
+                    @for (b of brands(); track b.id) {
+                      <mat-option [value]="b.id">{{ b.nameAr || b.name }} ({{ b.code }})</mat-option>
+                    }
+                    @if (form.value.brandId && !isKnownBrand(form.value.brandId)) {
+                      <mat-option [value]="form.value.brandId">{{ form.value.brandId }}</mat-option>
+                    }
+                  </mat-select>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
                   <mat-label> {{ 'items.wiz.manufacturerId' | t }}</mat-label>
-                  <input matInput formControlName="manufacturerId" [placeholder]="'items.wiz.ph.manufacturerId' | t" />
+                  <mat-select formControlName="manufacturerId">
+                    <mat-option [value]="null">-- {{ 'items.wiz.noManufacturer' | t }} --</mat-option>
+                    @for (m of manufacturers(); track m.id) {
+                      <mat-option [value]="m.id">{{ m.nameAr || m.name }} ({{ m.code }})</mat-option>
+                    }
+                    @if (form.value.manufacturerId && !isKnownManufacturer(form.value.manufacturerId)) {
+                      <mat-option [value]="form.value.manufacturerId">{{ form.value.manufacturerId }}</mat-option>
+                    }
+                  </mat-select>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
@@ -349,12 +372,26 @@ function parseCsv(text: string): Record<string, string>[] {
               <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
                   <mat-label> {{ 'items.wiz.size' | t }}</mat-label>
-                  <input matInput formControlName="size" [placeholder]="'items.wiz.ph.size' | t" />
+                  <mat-select formControlName="size">
+                    @for (s of sizeOptions; track s) {
+                      <mat-option [value]="s">{{ s }}</mat-option>
+                    }
+                    @if (form.value.size && !sizeOptions.includes(form.value.size)) {
+                      <mat-option [value]="form.value.size">{{ form.value.size }}</mat-option>
+                    }
+                  </mat-select>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
                   <mat-label> {{ 'items.wiz.concentration' | t }}</mat-label>
-                  <input matInput formControlName="concentration" [placeholder]="'items.wiz.ph.concentration' | t" />
+                  <mat-select formControlName="concentration">
+                    @for (c of concentrationOptions; track c.value) {
+                      <mat-option [value]="c.value">{{ c.labelAr }}</mat-option>
+                    }
+                    @if (form.value.concentration && !isKnownConcentration(form.value.concentration)) {
+                      <mat-option [value]="form.value.concentration">{{ form.value.concentration }}</mat-option>
+                    }
+                  </mat-select>
                 </mat-form-field>
 
                 <mat-form-field class="ui-s-b4526548" appearance="outline">
@@ -419,7 +456,14 @@ function parseCsv(text: string): Record<string, string>[] {
               <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
                   <mat-label> {{ 'items.wiz.baseUom' | t }}</mat-label>
-                  <input matInput formControlName="baseUomId" [placeholder]="'items.wiz.ph.baseUom' | t" />
+                  <mat-select formControlName="baseUomId">
+                    @for (u of uoms(); track u.id) {
+                      <mat-option [value]="u.id">{{ u.nameAr || u.name }} ({{ u.code }})</mat-option>
+                    }
+                    @if (form.value.baseUomId && !isKnownUom(form.value.baseUomId)) {
+                      <mat-option [value]="form.value.baseUomId">{{ form.value.baseUomId }}</mat-option>
+                    }
+                  </mat-select>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
@@ -442,12 +486,18 @@ function parseCsv(text: string): Record<string, string>[] {
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label> {{ 'items.wiz.dims' | t }}</mat-label>
-                  <div class="ui-s-0d55f66a">
-                    <input matInput type="number" formControlName="lengthCm" [placeholder]="'items.wiz.ph.dimL' | t" />
-                    <input matInput type="number" formControlName="widthCm" [placeholder]="'items.wiz.ph.dimW' | t" />
-                    <input matInput type="number" formControlName="heightCm" [placeholder]="'items.wiz.ph.dimH' | t" />
-                  </div>
+                  <mat-label>{{ 'items.wiz.dimLength' | t }}</mat-label>
+                  <input matInput type="number" step="0.1" formControlName="lengthCm" [placeholder]="'items.wiz.ph.dimL' | t" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'items.wiz.dimWidth' | t }}</mat-label>
+                  <input matInput type="number" step="0.1" formControlName="widthCm" [placeholder]="'items.wiz.ph.dimW' | t" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'items.wiz.dimHeight' | t }}</mat-label>
+                  <input matInput type="number" step="0.1" formControlName="heightCm" [placeholder]="'items.wiz.ph.dimH' | t" />
                 </mat-form-field>
 
                 <!-- Packaging tab if editing -->
@@ -492,20 +542,7 @@ function parseCsv(text: string): Record<string, string>[] {
                   <input matInput type="number" formControlName="humidityMax" placeholder="60" />
                 </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label> {{ 'items.wiz.minStock' | t }}</mat-label>
-                  <input matInput type="number" formControlName="minStock" placeholder="10" />
-                </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label> {{ 'items.wiz.maxStock' | t }}</mat-label>
-                  <input matInput type="number" formControlName="maxStock" placeholder="500" />
-                </mat-form-field>
-
-                <mat-form-field appearance="outline">
-                  <mat-label> {{ 'items.wiz.reorder' | t }}</mat-label>
-                  <input matInput type="number" formControlName="reorderPoint" placeholder="50" />
-                </mat-form-field>
               </div>
             }
 
@@ -519,12 +556,12 @@ function parseCsv(text: string): Record<string, string>[] {
                     @if (form.value.nameAr) { <span class="ui-s-d2abea56">({{ form.value.nameAr }})</span> }
                   </div>
                   <div class="ui-s-f256a7ed">
-                    <strong>{{ 'items.wiz.category' | t }}</strong> {{ 'items.wiz.finished' | t }} · 
-                    <strong> {{ 'items.wiz.brand' | t }}</strong> {{ form.value.brandId || ('items.wiz.standard' | t) }} · 
+                    <strong>{{ 'items.wiz.category' | t }}</strong> {{ getCategoryName(form.value.categoryId) || 'Finished Products' }} · 
+                    <strong> {{ 'items.wiz.brand' | t }}</strong> {{ getBrandName(form.value.brandId) || ('items.wiz.standard' | t) }} · 
                     <strong> {{ 'items.wiz.product' | t }}</strong> {{ form.value.nameEn || '—' }} · 
                     <strong> {{ 'items.wiz.variant' | t }}</strong> {{ form.value.size || '100ml' }} · 
                     <strong> {{ 'items.wiz.trackingLbl' | t }}</strong> {{ form.value.trackingMethod || ('items.wiz.batchExpiry' | t) }} · 
-                    <strong> {{ 'items.wiz.baseUomLbl' | t }}</strong> {{ form.value.baseUomId || ('items.wiz.piece' | t) }}
+                    <strong> {{ 'items.wiz.baseUomLbl' | t }}</strong> {{ getUomName(form.value.baseUomId) || ('items.wiz.piece' | t) }}
                   </div>
                 </div>
 
@@ -681,6 +718,66 @@ export class ItemsComponent implements OnInit {
   previewItem = signal<ItemDto | null>(null);
   selectedIds = signal<Set<string>>(new Set());
 
+  categories = signal<ItemCategoryDto[]>([]);
+  brands = signal<BrandDto[]>([]);
+  manufacturers = signal<ManufacturerDto[]>([]);
+  uoms = signal<UomDto[]>([]);
+
+  readonly sizeOptions: string[] = [
+    '10ml', '15ml', '20ml', '30ml', '50ml', '75ml', '100ml', '125ml', '150ml', '200ml', '250ml', '500ml', '1000ml',
+    '50g', '100g', '250g', '500g', 'Standard'
+  ];
+
+  readonly concentrationOptions = [
+    { value: 'Parfum', labelAr: 'Parfum (عطر خام / مركز)', labelEn: 'Parfum' },
+    { value: 'Eau de Parfum', labelAr: 'Eau de Parfum (EDP / ماء عطر)', labelEn: 'Eau de Parfum' },
+    { value: 'Eau de Toilette', labelAr: 'Eau de Toilette (EDT / ماء تواليت)', labelEn: 'Eau de Toilette' },
+    { value: 'Eau de Cologne', labelAr: 'Eau de Cologne (EDC / كولونيا)', labelEn: 'Eau de Cologne' },
+    { value: 'Extrait de Parfum', labelAr: 'Extrait de Parfum (مستخلص عطر)', labelEn: 'Extrait de Parfum' },
+    { value: 'Eau Fraîche', labelAr: 'Eau Fraîche (ماء منعش)', labelEn: 'Eau Fraîche' },
+    { value: 'Attar / Oil', labelAr: 'Attar / Oil (دهن عطر / زيت مركز)', labelEn: 'Attar / Oil' },
+    { value: 'Body Mist', labelAr: 'Body Mist (معطر للجسم)', labelEn: 'Body Mist' },
+    { value: 'Hair Mist', labelAr: 'Hair Mist (معطر للشعر)', labelEn: 'Hair Mist' },
+  ];
+
+  isKnownCategory(id: string | null | undefined): boolean {
+    return !id || this.categories().some(c => c.id === id);
+  }
+
+  isKnownBrand(id: string | null | undefined): boolean {
+    return !id || this.brands().some(b => b.id === id);
+  }
+
+  isKnownManufacturer(id: string | null | undefined): boolean {
+    return !id || this.manufacturers().some(m => m.id === id);
+  }
+
+  isKnownUom(id: string | null | undefined): boolean {
+    return !id || this.uoms().some(u => u.id === id);
+  }
+
+  isKnownConcentration(val: string | null | undefined): boolean {
+    return !val || this.concentrationOptions.some(c => c.value === val);
+  }
+
+  getCategoryName(id: string | null | undefined): string {
+    if (!id) return '';
+    const c = this.categories().find(x => x.id === id);
+    return c ? (c.nameAr || c.name) : id;
+  }
+
+  getBrandName(id: string | null | undefined): string {
+    if (!id) return '';
+    const b = this.brands().find(x => x.id === id);
+    return b ? (b.nameAr || b.name) : id;
+  }
+
+  getUomName(id: string | null | undefined): string {
+    if (!id) return '';
+    const u = this.uoms().find(x => x.id === id);
+    return u ? (u.nameAr || u.name) : id;
+  }
+
   // Filter signals
   filterSearch = signal('');
   filterStatus = signal('');
@@ -759,6 +856,32 @@ export class ItemsComponent implements OnInit {
 
   ngOnInit() {
     this.load();
+    this.loadLookups();
+  }
+
+  loadLookups() {
+    this.api.listCategories({ pageSize: 200 }).subscribe({
+      next: (res) => {
+        this.categories.set(res.items);
+        if (!this.editingId() && (!this.form.value.categoryId || this.form.value.categoryId === '3fa85f64-5717-4562-b3fc-2c963f66afa6') && res.items.length > 0) {
+          this.form.patchValue({ categoryId: res.items[0].id });
+        }
+      }
+    });
+    this.api.listBrands({ pageSize: 200 }).subscribe({
+      next: (res) => this.brands.set(res.items)
+    });
+    this.api.listManufacturers({ pageSize: 200 }).subscribe({
+      next: (res) => this.manufacturers.set(res.items)
+    });
+    this.api.listUoms({ pageSize: 200 }).subscribe({
+      next: (res) => {
+        this.uoms.set(res.items);
+        if (!this.editingId() && (!this.form.value.baseUomId || this.form.value.baseUomId === '3fa85f64-5717-4562-b3fc-2c963f66afa6') && res.items.length > 0) {
+          this.form.patchValue({ baseUomId: res.items[0].id });
+        }
+      }
+    });
   }
 
   load() {
@@ -782,19 +905,29 @@ export class ItemsComponent implements OnInit {
 
   startCreate() {
     this.editingId.set(null);
+    const defaultCat = this.categories()[0]?.id || '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    const defaultUom = this.uoms()[0]?.id || '3fa85f64-5717-4562-b3fc-2c963f66afa6';
     this.form.reset({
       sku: '',
       nameEn: '',
       nameAr: '',
       description: '',
-      categoryId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+      categoryId: defaultCat,
+      brandId: null,
+      manufacturerId: null,
       productType: 'Perfume',
       productTypeId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-      baseUomId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+      baseUomId: defaultUom,
       trackingMethod: 'BatchExpiry',
       trackingMethodId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
       storageType: 'AirConditioned',
+      size: '100ml',
+      concentration: 'Eau de Parfum',
       isDraft: false,
+      minStock: 10,
+      maxStock: 500,
+      reorderPoint: 50,
+      safetyStock: 20,
     });
     this.activeStep.set(0);
     this.isFormOpen.set(true);
