@@ -129,6 +129,8 @@ if (app.Configuration.GetValue("Swagger:Enabled", true))
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "PERFUMEX WMS API v1"));
 }
 
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 

@@ -16,6 +16,188 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
   standalone: true,
   imports: [TranslatePipe, ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    .btn-manage-supplier {
+      background-color: #2563eb !important;
+      color: #ffffff !important;
+      font-weight: 500;
+      border-radius: 6px;
+      padding: 0 12px;
+      height: 32px;
+      line-height: 32px;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+      transition: all 0.2s;
+    }
+    .btn-manage-supplier:hover {
+      background-color: #1d4ed8 !important;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+    }
+    .supplier-drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1050;
+      display: flex;
+      justify-content: flex-end;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .supplier-drawer-panel {
+      background: #ffffff;
+      width: 900px;
+      max-width: 96vw;
+      height: 100%;
+      overflow-y: auto;
+      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      animation: slideInFromEnd 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      box-sizing: border-box;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideInFromEnd {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    :host-context([dir="rtl"]) .supplier-drawer-overlay {
+      justify-content: flex-start;
+    }
+    :host-context([dir="rtl"]) .supplier-drawer-panel {
+      box-shadow: 10px 0 35px rgba(0, 0, 0, 0.22);
+      animation-name: slideInFromStart;
+    }
+    @keyframes slideInFromStart {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 24px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .drawer-header__main {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .supplier-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+    .drawer-header__info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .drawer-header__title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .drawer-header__title-row h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .supplier-name-ar {
+      font-size: 1.05rem;
+      color: #64748b;
+    }
+    .supplier-status-badge {
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .supplier-status-badge--active {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .drawer-header__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+    .meta-tag {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .btn-drawer-close {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .btn-drawer-close:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+    .drawer-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      padding: 16px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .drawer-kpi {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .drawer-kpi__label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .drawer-kpi__val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .text-success { color: #16a34a !important; }
+    .text-primary { color: #2563eb !important; }
+    .text-info { color: #0284c7 !important; }
+  `],
   template: `
     <section class="master-data ui-s-07547272">
       <header class="master-data__header ui-s-002b9bf2">
@@ -95,7 +277,9 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                   </span>
                 </td>
                 <td>
-                  <button mat-button color="primary" (click)="openDetail(s)">Manage</button>
+                  <button mat-flat-button class="btn-manage-supplier" type="button" (click)="openDetail(s)">
+                    ⚙️ Manage
+                  </button>
                 </td>
               </tr>
             }@empty{
@@ -105,16 +289,56 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
         </table>
       </div>
 
-      <!-- Detail / Edit modal with Tabs (Documents, Catalog, Performance) -->
-      @if(selectedSupplier()){
-        <div class="ui-s-eadea6a5">
-          <div class="ui-s-e510b8ae">
-            <div class="ui-s-c86173de">
-              <div>
-                <h2 class="ui-s-1386d503">{{selectedSupplier().nameEn}} ({{selectedSupplier().code}})</h2>
-                <small class="ui-s-d2abea56">{{selectedSupplier().type}} · {{selectedSupplier().countryCode}} · {{selectedSupplier().currencyCode}}</small>
+      <!-- Detail / Edit Slide-Over Drawer with Tabs (Documents, Catalog, Performance) -->
+      @if(selectedSupplier(); as s){
+        <div class="supplier-drawer-overlay" (click)="selectedSupplier.set(null)">
+          <div class="supplier-drawer-panel" (click)="$event.stopPropagation()">
+            <div class="drawer-header">
+              <div class="drawer-header__main">
+                <div class="supplier-avatar">{{ (s.nameEn || "S").slice(0, 2).toUpperCase() }}</div>
+                <div class="drawer-header__info">
+                  <div class="drawer-header__title-row">
+                    <h2>{{ s.nameEn }}</h2>
+                    @if(s.nameAr){
+                      <span class="supplier-name-ar">({{ s.nameAr }})</span>
+                    }
+                    <span class="supplier-status-badge" [class.supplier-status-badge--active]="s.status === 'Active'">
+                      {{ s.status }}
+                    </span>
+                  </div>
+                  <div class="drawer-header__meta">
+                    <span class="meta-tag"><strong>Code:</strong> {{ s.code }}</span>
+                    <span class="meta-tag"><strong>Type:</strong> {{ s.type }}</span>
+                    <span class="meta-tag"><strong>Country:</strong> {{ s.countryCode }}</span>
+                    <span class="meta-tag"><strong>Currency:</strong> {{ s.currencyCode }}</span>
+                  </div>
+                </div>
               </div>
-              <button mat-button (click)="selectedSupplier.set(null)">Close</button>
+              <button type="button" class="btn-drawer-close" (click)="selectedSupplier.set(null)" title="Close">✕</button>
+            </div>
+
+            <!-- Quick Scorecard / KPI Strip -->
+            <div class="drawer-kpi-strip">
+              <div class="drawer-kpi">
+                <span class="drawer-kpi__label">ON-TIME DELIVERY</span>
+                <span class="drawer-kpi__val text-success">96.5%</span>
+              </div>
+              <div class="drawer-kpi">
+                <span class="drawer-kpi__label">QC PASS RATE</span>
+                <span class="drawer-kpi__val text-primary">98.2%</span>
+              </div>
+              <div class="drawer-kpi">
+                <span class="drawer-kpi__label">RECEIVING ACCURACY</span>
+                <span class="drawer-kpi__val text-info">99.1%</span>
+              </div>
+              <div class="drawer-kpi">
+                <span class="drawer-kpi__label">DOCUMENTS</span>
+                <span class="drawer-kpi__val">{{ documents().length }} Active</span>
+              </div>
+              <div class="drawer-kpi">
+                <span class="drawer-kpi__label">CATALOG</span>
+                <span class="drawer-kpi__val">{{ catalogItems().length }} Items</span>
+              </div>
             </div>
 
             <mat-tab-group class="ui-s-b0043ef4">

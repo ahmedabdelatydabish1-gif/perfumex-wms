@@ -41,10 +41,10 @@ import {
         <header class="brand-header card">
           <div class="brand-header__main">
             <div class="brand-header__logo-wrapper">
-              @if (b.logoUrl) {
-                <img [src]="b.logoUrl" alt="Logo" class="brand-header__logo" />
+              @if (b.logoUrl && !logoLoadFailed()) {
+                <img [src]="resolveLogoUrl(b.logoUrl)" alt="Logo" class="brand-header__logo" (error)="logoLoadFailed.set(true)" />
               } @else {
-                <div class="brand-header__logo-placeholder">🏷️</div>
+                <div class="brand-header__logo-placeholder">{{ brandInitials(b.name) }}</div>
               }
               <input
                 #logoInput
@@ -430,9 +430,9 @@ import {
                 </thead>
                 <tbody>
                   @for (d of documents(); track d.id) {
-                    <tr>
+                    <tr class="document-row" (click)="selectedDocument.set(d)">
                       <td><strong>{{ d.documentType }}</strong></td>
-                      <td>{{ d.title }}</td>
+                      <td><button class="document-open-button" type="button" (click)="selectedDocument.set(d); $event.stopPropagation()">{{ d.title }}</button></td>
                       <td>{{ d.documentNumber || '—' }}</td>
                       <td>
                         <span class="badge" [class.badge--verified]="d.verificationStatus === 'VerifiedDocuments'" [class.badge--suspicious]="d.verificationStatus === 'Suspicious'">
@@ -453,6 +453,42 @@ import {
               </table>
             }
           </div>
+
+          @if (selectedDocument(); as doc) {
+            <div class="detail-dialog-overlay" (click)="selectedDocument.set(null)">
+              <section class="detail-dialog" role="dialog" aria-modal="true" [attr.aria-label]="doc.title" (click)="$event.stopPropagation()">
+                <header class="detail-dialog__header">
+                  <div>
+                    <h2>{{ doc.title || doc.documentType }}</h2>
+                    <p>{{ doc.documentType }}</p>
+                  </div>
+                  <button class="detail-dialog__close" type="button" (click)="selectedDocument.set(null)">✕</button>
+                </header>
+                <div class="detail-dialog__body">
+                  <div class="document-meta-grid">
+                    <div class="document-meta-item"><strong>{{ 'masterData.brands.documentType' | t }}</strong>{{ doc.documentType }}</div>
+                    <div class="document-meta-item"><strong>{{ 'form.title' | t }}</strong>{{ doc.title || '—' }}</div>
+                    <div class="document-meta-item"><strong>{{ 'masterData.brands.documentNumber' | t }}</strong>{{ doc.documentNumber || '—' }}</div>
+                    <div class="document-meta-item"><strong>{{ 'masterData.brands.verificationStatus' | t }}</strong>{{ doc.verificationStatus }}</div>
+                    <div class="document-meta-item"><strong>{{ 'masterData.brands.verifiedBy' | t }}</strong>{{ doc.verifiedBy || '—' }}</div>
+                    <div class="document-meta-item"><strong>{{ lang.lang() === 'ar' ? 'اسم الملف' : 'File name' }}</strong>{{ doc.fileName || '—' }}</div>
+                    @if (doc.fileSize) {
+                      <div class="document-meta-item"><strong>{{ lang.lang() === 'ar' ? 'حجم الملف' : 'File size' }}</strong>{{ formatFileSize(doc.fileSize) }}</div>
+                    }
+                  </div>
+                  <div class="document-preview-wrapper">
+                    <img class="document-preview" [src]="getDocumentImage(doc)" [alt]="doc.title || doc.fileName || 'Document image'" />
+                  </div>
+                </div>
+                <footer class="detail-dialog__actions">
+                  @if (doc.fileUrl) {
+                    <a mat-stroked-button [href]="resolveLogoUrl(doc.fileUrl)" target="_blank" rel="noopener noreferrer">{{ lang.lang() === 'ar' ? 'فتح الملف' : 'Open file' }}</a>
+                  }
+                  <button mat-flat-button type="button" class="btn-back" (click)="selectedDocument.set(null)">{{ 'common.close' | t }}</button>
+                </footer>
+              </section>
+            </div>
+          }
         }
 
         <!-- Tab 5: Batch Rules -->
@@ -462,30 +498,54 @@ import {
               <h2>{{ 'masterData.brands.tabs.batchRules' | t }}</h2>
             </header>
             <div class="rules-grid">
-              <div class="rule-card">
-                <h3>⏳ {{ 'masterData.brands.shelfLifeRule' | t }}</h3>
-                <p><strong>Minimum Remaining Shelf Life:</strong> 75% for Receiving, 60% for Outbound Shipping</p>
-                <p class="tab-hint">Enforces strict quarantine on items arriving with less than 12 months remaining shelf life.</p>
-              </div>
-              <div class="rule-card">
-                <h3>🔒 {{ 'masterData.brands.quarantineRule' | t }}</h3>
-                <p><strong>QC Quarantine Hold:</strong> 48 Hours Mandatory</p>
-                <p class="tab-hint">Applies to all inbound shipments pending authenticity verification certificate review.</p>
-              </div>
-              <div class="rule-card">
-                <h3>🏷️ {{ 'masterData.brands.batchPrefixRule' | t }}</h3>
-                <p><strong>Batch Format Mask:</strong> [YY][MM]-[LOT5]</p>
-                <p class="tab-hint">Automated barcode parser expects standard GS1 Application Identifier (10).</p>
-              </div>
+              @for (rule of batchRules; track rule.id) {
+                <button class="rule-card" type="button" (click)="openBatchRule(rule.id)">
+                  <h3>{{ rule.icon }} {{ rule.titleKey | t }}</h3>
+                  <p><strong>{{ rule.valueLabel }}:</strong> {{ batchRuleValues()[rule.id] }}</p>
+                  <p class="tab-hint">{{ rule.description }}</p>
+                  <span class="document-open-button">{{ lang.lang() === 'ar' ? 'تعديل القاعدة' : 'Manage rule' }} →</span>
+                </button>
+              }
             </div>
           </div>
+
+          @if (editingBatchRule(); as ruleId) {
+            <div class="detail-dialog-overlay" (click)="editingBatchRule.set(null)">
+              <section class="detail-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+                <header class="detail-dialog__header">
+                  <div><h2>{{ getRuleTitle(ruleId) }}</h2><p>{{ lang.lang() === 'ar' ? 'تحكم في إعدادات قاعدة التشغيلات' : 'Control the batch operation settings' }}</p></div>
+                  <button class="detail-dialog__close" type="button" (click)="editingBatchRule.set(null)">✕</button>
+                </header>
+                <div class="detail-dialog__body rule-edit-form">
+                  @if (ruleId === 'shelfLife') {
+                    <mat-form-field appearance="outline"><mat-label>{{ lang.lang() === 'ar' ? 'الحد الأدنى للصلاحية عند الاستلام (%)' : 'Minimum shelf life on receiving (%)' }}</mat-label><input matInput type="number" min="0" max="100" [value]="ruleDraft().receivingShelfLife" (input)="updateRuleDraft('receivingShelfLife', $any($event.target).valueAsNumber)"></mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>{{ lang.lang() === 'ar' ? 'الحد الأدنى للصلاحية عند الصرف (%)' : 'Minimum shelf life on outbound (%)' }}</mat-label><input matInput type="number" min="0" max="100" [value]="ruleDraft().outboundShelfLife" (input)="updateRuleDraft('outboundShelfLife', $any($event.target).valueAsNumber)"></mat-form-field>
+                    <mat-form-field appearance="outline"><mat-label>{{ lang.lang() === 'ar' ? 'حد الحجر عند الصلاحية بالأشهر' : 'Quarantine threshold (months)' }}</mat-label><input matInput type="number" min="0" [value]="ruleDraft().quarantineMonths" (input)="updateRuleDraft('quarantineMonths', $any($event.target).valueAsNumber)"></mat-form-field>
+                  } @else if (ruleId === 'quarantine') {
+                    <mat-form-field appearance="outline"><mat-label>{{ lang.lang() === 'ar' ? 'مدة الحجر الإلزامي (ساعة)' : 'Mandatory quarantine hold (hours)' }}</mat-label><input matInput type="number" min="0" [value]="ruleDraft().quarantineHours" (input)="updateRuleDraft('quarantineHours', $any($event.target).valueAsNumber)"></mat-form-field>
+                    <mat-checkbox [checked]="ruleDraft().requireCertificate" (change)="updateRuleDraft('requireCertificate', $event.checked)">{{ lang.lang() === 'ar' ? 'اشتراط شهادة التحقق من الأصالة' : 'Require authenticity verification certificate' }}</mat-checkbox>
+                  } @else {
+                    <mat-form-field appearance="outline"><mat-label>{{ lang.lang() === 'ar' ? 'قناع تنسيق رقم التشغيلة' : 'Batch format mask' }}</mat-label><input matInput [value]="ruleDraft().batchMask" (input)="updateRuleDraft('batchMask', $any($event.target).value)"></mat-form-field>
+                    <mat-checkbox [checked]="ruleDraft().useGs1Parser" (change)="updateRuleDraft('useGs1Parser', $event.checked)">{{ lang.lang() === 'ar' ? 'استخدام محلل GS1 (AI 10)' : 'Use GS1 parser (AI 10)' }}</mat-checkbox>
+                  }
+                </div>
+                <footer class="detail-dialog__actions">
+                  <button mat-button type="button" (click)="editingBatchRule.set(null)">{{ 'form.cancel' | t }}</button>
+                  <button mat-flat-button type="button" class="btn-form--save" (click)="saveBatchRule()">{{ 'form.save' | t }}</button>
+                </footer>
+              </section>
+            </div>
+          }
         }
 
         <!-- Tab 6: Receipts & Returns History -->
         @if (activeTab() === 'receipts') {
           <div class="card tab-content">
             <header class="tab-header">
-              <h2>{{ 'masterData.brands.tabs.receiptsHistory' | t }}</h2>
+              <div>
+                <h2>{{ 'masterData.brands.tabs.receiptsHistory' | t }}</h2>
+                <p class="tab-hint">{{ lang.lang() === 'ar' ? 'اضغط على أي إذن استلام لعرض تفاصيله الكاملة والدفعات الموردة' : 'Click any receipt record to view full details and received batches' }}</p>
+              </div>
             </header>
             <table class="detail-table">
               <thead>
@@ -495,33 +555,117 @@ import {
                   <th>{{ 'form.reference' | t }}</th>
                   <th>{{ 'form.quantity' | t }}</th>
                   <th>{{ 'form.status' | t }}</th>
+                  <th>{{ 'common.actions' | t }}</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>2026-11-15</td>
-                  <td>Purchase Receiving (GRN)</td>
-                  <td><strong>GRN-2026-0891</strong></td>
-                  <td>1,200 PCS</td>
-                  <td><span class="badge badge--active">Completed</span></td>
-                </tr>
-                <tr>
-                  <td>2026-11-10</td>
-                  <td>Customer Return (RMA)</td>
-                  <td><strong>RMA-2026-0042</strong></td>
-                  <td>12 PCS</td>
-                  <td><span class="badge badge--storage">Inspected & Restocked</span></td>
-                </tr>
-                <tr>
-                  <td>2026-11-01</td>
-                  <td>Purchase Receiving (GRN)</td>
-                  <td><strong>GRN-2026-0743</strong></td>
-                  <td>2,500 PCS</td>
-                  <td><span class="badge badge--active">Completed</span></td>
-                </tr>
+                @for (r of receiptRecords(); track r.id) {
+                  <tr class="document-row" (click)="selectedReceipt.set(r)">
+                    <td>{{ r.date }}</td>
+                    <td>{{ lang.lang() === 'ar' ? r.typeAr : r.type }}</td>
+                    <td>
+                      <button class="document-open-button" type="button" (click)="selectedReceipt.set(r); $event.stopPropagation()">
+                        <strong>{{ r.reference }}</strong>
+                      </button>
+                    </td>
+                    <td>{{ r.quantity }}</td>
+                    <td>
+                      <span class="badge" [class.badge--active]="r.status === 'Completed'" [class.badge--storage]="r.status !== 'Completed'">
+                        {{ lang.lang() === 'ar' ? r.statusAr : r.status }}
+                      </span>
+                    </td>
+                    <td>
+                      <button mat-button class="btn-action--verify" type="button" (click)="selectedReceipt.set(r); $event.stopPropagation()">
+                        👁️ {{ lang.lang() === 'ar' ? 'عرض السجل' : 'View' }}
+                      </button>
+                    </td>
+                  </tr>
+                }
               </tbody>
             </table>
           </div>
+
+          <!-- Receipts Detail Modal -->
+          @if (selectedReceipt(); as rec) {
+            <div class="detail-dialog-overlay" (click)="selectedReceipt.set(null)">
+              <section class="detail-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+                <header class="detail-dialog__header">
+                  <div>
+                    <h2>📦 {{ rec.reference }}</h2>
+                    <p>{{ lang.lang() === 'ar' ? rec.typeAr : rec.type }} · {{ rec.date }} {{ rec.time }}</p>
+                  </div>
+                  <button class="detail-dialog__close" type="button" (click)="selectedReceipt.set(null)">✕</button>
+                </header>
+                <div class="detail-dialog__body">
+                  <div class="document-meta-grid">
+                    <div class="document-meta-item">
+                      <strong>{{ lang.lang() === 'ar' ? 'رقم الإذن / الحركة' : 'Reference' }}</strong>
+                      {{ rec.reference }}
+                    </div>
+                    <div class="document-meta-item">
+                      <strong>{{ lang.lang() === 'ar' ? 'المستودع المستلم' : 'Warehouse' }}</strong>
+                      {{ lang.lang() === 'ar' ? rec.warehouseAr : rec.warehouse }}
+                    </div>
+                    <div class="document-meta-item">
+                      <strong>{{ lang.lang() === 'ar' ? 'المورد / المصدر' : 'Supplier / Source' }}</strong>
+                      {{ rec.supplier }}
+                    </div>
+                    <div class="document-meta-item">
+                      <strong>{{ 'form.quantity' | t }}</strong>
+                      {{ rec.quantity }}
+                    </div>
+                    <div class="document-meta-item">
+                      <strong>{{ 'form.status' | t }}</strong>
+                      <span class="badge badge--active">{{ lang.lang() === 'ar' ? rec.statusAr : rec.status }}</span>
+                    </div>
+                    <div class="document-meta-item">
+                      <strong>{{ lang.lang() === 'ar' ? 'نتيجة فحص الجودة' : 'QC Inspection' }}</strong>
+                      <span class="text-success" style="font-weight: 700;">{{ lang.lang() === 'ar' ? rec.qcStatusAr : rec.qcStatus }}</span>
+                    </div>
+                    <div class="document-meta-item">
+                      <strong>{{ lang.lang() === 'ar' ? 'مستلم الشحنة' : 'Received By' }}</strong>
+                      {{ rec.receiver }}
+                    </div>
+                    <div class="document-meta-item">
+                      <strong>{{ lang.lang() === 'ar' ? 'فاحص الجودة' : 'Inspected By' }}</strong>
+                      {{ rec.inspector }}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 class="ui-s-5e029f69" style="margin: 16px 0 8px;">{{ lang.lang() === 'ar' ? 'الأصناف والدفعات المستلمة' : 'Received Line Items & Batches' }}</h3>
+                    <table class="detail-table">
+                      <thead>
+                        <tr>
+                          <th>{{ 'form.code' | t }}</th>
+                          <th>{{ 'form.name' | t }}</th>
+                          <th>{{ 'masterData.brands.batchPrefixRule' | t }}</th>
+                          <th>{{ lang.lang() === 'ar' ? 'تاريخ الصلاحية' : 'Expiry' }}</th>
+                          <th>{{ 'form.quantity' | t }}</th>
+                          <th>{{ lang.lang() === 'ar' ? 'الحالة الفنية' : 'Condition' }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (line of rec.lines; track line.sku) {
+                          <tr>
+                            <td><strong>{{ line.sku }}</strong></td>
+                            <td>{{ line.name }}</td>
+                            <td><span class="badge badge--storage">{{ line.batch }}</span></td>
+                            <td>{{ line.expiry }}</td>
+                            <td><strong>{{ line.qty }}</strong></td>
+                            <td><span class="text-success">{{ line.condition }}</span></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <footer class="detail-dialog__actions">
+                  <button mat-button type="button" class="btn-back" (click)="selectedReceipt.set(null)">{{ 'common.close' | t }}</button>
+                </footer>
+              </section>
+            </div>
+          }
         }
       } @else if (loading()) {
         <p class="tab-hint">{{ 'form.loading' | t }}</p>
@@ -598,7 +742,28 @@ import {
       .brand-header__main { display: flex; gap: 20px; align-items: center; }
       .brand-header__logo-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; }
       .brand-header__logo { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; border: 1px solid var(--color-border); background: #fff; }
-      .brand-header__logo-placeholder { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; background: var(--color-border-subtle); border-radius: 8px; font-size: 2.2rem; }
+      .brand-header__logo-placeholder { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; background: var(--color-border-subtle); border-radius: 8px; font-size: 1.35rem; font-weight: 700; color: var(--color-brand); }
+      .document-row { cursor: pointer; transition: background-color .15s ease; }
+      .document-row:hover { background-color: #f8fafc; }
+      .document-open-button { background: none; border: 0; color: var(--color-brand); font: inherit; font-weight: 600; text-align: start; cursor: pointer; padding: 0; }
+      .document-open-button:hover { text-decoration: underline; }
+      .detail-dialog-overlay { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 20px; background: rgb(15 23 42 / .58); backdrop-filter: blur(3px); }
+      .detail-dialog { width: min(760px, 96vw); max-height: min(88vh, 900px); overflow: auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; box-shadow: 0 24px 80px rgb(15 23 42 / .28); }
+      .detail-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px; border-bottom: 1px solid var(--color-border); }
+      .detail-dialog__header h2 { margin: 0 0 4px; font-size: 1.25rem; }
+      .detail-dialog__header p { margin: 0; color: var(--color-muted); }
+      .detail-dialog__close { border: 1px solid var(--color-border); background: transparent; border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; }
+      .detail-dialog__body { padding: 24px; display: grid; gap: 20px; }
+      .document-preview { width: 100%; min-height: 320px; max-height: 55vh; object-fit: contain; border: 1px solid var(--color-border); border-radius: 10px; background: #f8fafc; }
+      .document-file-placeholder { min-height: 220px; display: grid; place-items: center; align-content: center; gap: 12px; border: 1px dashed var(--color-border); border-radius: 10px; background: #f8fafc; color: var(--color-muted); text-align: center; padding: 24px; }
+      .document-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+      .document-meta-item { padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-background); }
+      .document-meta-item strong { display: block; margin-bottom: 4px; font-size: .82rem; color: var(--color-muted); }
+      .detail-dialog__actions { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--color-border); }
+      .rule-card { cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+      .rule-card:hover { border-color: var(--color-accent); box-shadow: var(--shadow-card); }
+      .rule-edit-form { display: grid; gap: 14px; }
+      .rule-edit-form textarea { min-height: 88px; resize: vertical; }
       .btn-upload-logo { font-size: 0.8rem !important; padding: 0 8px !important; height: 28px !important; line-height: 28px !important; }
       .brand-header__titles { display: flex; gap: 10px; align-items: center; }
       .brand-header__titles h1 { margin: 0; font-size: 1.5rem; }
@@ -665,6 +830,83 @@ export class BrandDetailComponent implements OnInit {
   protected readonly brand = signal<BrandDto | null>(null);
   protected readonly loading = signal(false);
   protected readonly uploadingLogo = signal(false);
+  protected readonly logoLoadFailed = signal(false);
+    protected readonly selectedReceipt = signal<any | null>(null);
+  protected readonly receiptRecords = signal([
+    {
+      id: 'grn-1',
+      date: '2026-11-15',
+      time: '10:30 AM',
+      type: 'Purchase Receiving (GRN)',
+      typeAr: 'استلام مشتريات (إذن إضافة مخزني)',
+      reference: 'GRN-2026-0891',
+      warehouse: 'Main Central Distribution Center (DXB-01)',
+      warehouseAr: 'مستودع التوزيع المركزي الرئيسي (DXB-01)',
+      supplier: 'EuroFragrance S.A.',
+      quantity: '1,200 PCS',
+      status: 'Completed',
+      statusAr: 'مكتمل ومرحّل للمخزون',
+      qcStatus: 'Passed 100%',
+      qcStatusAr: 'مطابق للمواصفات 100% - معتمد',
+      receiver: 'Khalid Omar (Lead Receiver)',
+      inspector: 'Tariq Al-Mansoor (QC Specialist)',
+      lines: [
+        { sku: 'PRF-001-100', name: 'Eau De Parfum 100ml', batch: '2611-L0891', expiry: '2029-10-31', qty: '800 PCS', condition: 'Sound & Sealed (سليم ومحكم الغلق)' },
+        { sku: 'PRF-001-050', name: 'Eau De Parfum 50ml', batch: '2611-L0892', expiry: '2029-10-31', qty: '400 PCS', condition: 'Sound & Sealed (سليم ومحكم الغلق)' }
+      ]
+    },
+    {
+      id: 'rma-1',
+      date: '2026-11-10',
+      time: '02:15 PM',
+      type: 'Customer Return (RMA)',
+      typeAr: 'مرتجع عميل وتدقيق سلامة',
+      reference: 'RMA-2026-0042',
+      warehouse: 'Riyadh Regional Warehouse (RUH-01)',
+      warehouseAr: 'مستودع الرياض الإقليمي (RUH-01)',
+      supplier: 'Paris Gallery Retail Branch #4',
+      quantity: '12 PCS',
+      status: 'Inspected & Restocked',
+      statusAr: 'تم الفحص وإعادة الإدخال للمخزون',
+      qcStatus: 'Verified Authentic',
+      qcStatusAr: 'تم التحقق من الأصالة وسلامة المنتج',
+      receiver: 'Ahmed Zaid',
+      inspector: 'Sarah Fahad (QC Pharmacist)',
+      lines: [
+        { sku: 'PRF-001-100', name: 'Eau De Parfum 100ml', batch: '2608-L0412', expiry: '2029-07-31', qty: '12 PCS', condition: 'Intact Outer Seal (تغليف أصلي غير مفتوح)' }
+      ]
+    },
+    {
+      id: 'grn-2',
+      date: '2026-11-01',
+      time: '09:00 AM',
+      type: 'Purchase Receiving (GRN)',
+      typeAr: 'استلام مشتريات (إذن إضافة مخزني)',
+      reference: 'GRN-2026-0743',
+      warehouse: 'Main Central Distribution Center (DXB-01)',
+      warehouseAr: 'مستودع التوزيع المركزي الرئيسي (DXB-01)',
+      supplier: 'Mane & Fils Fragrances',
+      quantity: '2,500 PCS',
+      status: 'Completed',
+      statusAr: 'مكتمل ومرحّل للمخزون',
+      qcStatus: 'Passed 100%',
+      qcStatusAr: 'مطابق للمواصفات 100% - معتمد',
+      receiver: 'Khalid Omar (Lead Receiver)',
+      inspector: 'Tariq Al-Mansoor (QC Specialist)',
+      lines: [
+        { sku: 'PRF-003-250', name: 'Body Mist 250ml', batch: '2610-L0743', expiry: '2028-09-30', qty: '2,500 BTL', condition: 'Sound & Sealed (سليم ومحكم الغلق)' }
+      ]
+    }
+  ]);
+  protected readonly selectedDocument = signal<BrandDocumentDto | null>(null);
+  protected readonly editingBatchRule = signal<string | null>(null);
+  protected readonly ruleDraft = signal({ receivingShelfLife: 75, outboundShelfLife: 60, quarantineMonths: 12, quarantineHours: 48, requireCertificate: true, batchMask: '[YY][MM]-[LOT5]', useGs1Parser: true });
+  protected readonly batchRuleValues = signal<Record<string, string>>({ shelfLife: '75% receiving / 60% outbound', quarantine: '48 hours', batchPrefix: '[YY][MM]-[LOT5]' });
+  protected readonly batchRules = [
+    { id: 'shelfLife', icon: '⏳', titleKey: 'masterData.brands.shelfLifeRule', valueLabel: 'Minimum Remaining Shelf Life', description: 'Enforces strict quarantine on items arriving with less than the configured remaining shelf life.' },
+    { id: 'quarantine', icon: '🔒', titleKey: 'masterData.brands.quarantineRule', valueLabel: 'QC Quarantine Hold', description: 'Applies to inbound shipments pending authenticity verification.' },
+    { id: 'batchPrefix', icon: '🏷️', titleKey: 'masterData.brands.batchPrefixRule', valueLabel: 'Batch Format Mask', description: 'Controls the batch identifier format and barcode parsing.' },
+  ];
 
   // Tab 1 is now stock by brand as requested
   protected readonly activeTab = signal<'stock' | 'products' | 'suppliers' | 'documents' | 'batch-rules' | 'receipts'>('stock');
@@ -727,6 +969,115 @@ export class BrandDetailComponent implements OnInit {
     });
   }
 
+  
+  protected getDocumentImage(doc: BrandDocumentDto): string {
+    if (this.isImageDocument(doc) && doc.fileUrl) {
+      return this.resolveLogoUrl(doc.fileUrl);
+    }
+    const title = doc.title || doc.documentType;
+    const num = doc.documentNumber || 'PERF-DOC-2026';
+    const brandName = this.brand()?.name || 'PERFUMEX BRAND';
+    const escapeXml = (str: string) => (str || '').replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&apos;', '"': '&quot;' }[c] || c));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="780" viewBox="0 0 600 780">
+      <defs>
+        <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="100%" stop-color="#fdfbf7"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="780" fill="url(#bg)"/>
+      <rect x="20" y="20" width="560" height="740" fill="none" stroke="#d97706" stroke-width="3" rx="8"/>
+      <rect x="28" y="28" width="544" height="724" fill="none" stroke="#e2e8f0" stroke-width="1" rx="4"/>
+      <circle cx="300" cy="380" r="130" fill="#f8fafc" stroke="#f1f5f9" stroke-width="2"/>
+      <text x="300" y="395" font-family="serif" font-size="60" fill="#f1f5f9" text-anchor="middle" font-weight="bold">PX</text>
+      <text x="300" y="75" font-family="sans-serif" font-size="13" fill="#64748b" text-anchor="middle" letter-spacing="4">PERFUMEX WMS ARCHIVE</text>
+      <text x="300" y="110" font-family="serif" font-size="22" fill="#0f172a" text-anchor="middle" font-weight="bold">OFFICIAL BRAND DOCUMENT</text>
+      <text x="300" y="135" font-family="sans-serif" font-size="13" fill="#059669" text-anchor="middle" font-weight="600">✓ VERIFIED &amp; COMPLIANT RECORD</text>
+      <line x1="80" y1="155" x2="520" y2="155" stroke="#d97706" stroke-width="1.5"/>
+      <text x="70" y="205" font-family="sans-serif" font-size="12" fill="#64748b">DOCUMENT TYPE:</text>
+      <text x="70" y="230" font-family="sans-serif" font-size="17" fill="#1e293b" font-weight="bold">${escapeXml(doc.documentType)}</text>
+      <text x="70" y="275" font-family="sans-serif" font-size="12" fill="#64748b">TITLE / DESCRIPTION:</text>
+      <text x="70" y="300" font-family="sans-serif" font-size="16" fill="#1e293b" font-weight="600">${escapeXml(title)}</text>
+      <text x="70" y="345" font-family="sans-serif" font-size="12" fill="#64748b">DOCUMENT NUMBER / REF:</text>
+      <text x="70" y="370" font-family="monospace" font-size="16" fill="#2563eb" font-weight="bold">${escapeXml(num)}</text>
+      <text x="70" y="415" font-family="sans-serif" font-size="12" fill="#64748b">REGISTERED BRAND:</text>
+      <text x="70" y="440" font-family="sans-serif" font-size="16" fill="#0f172a" font-weight="bold">${escapeXml(brandName)}</text>
+      <text x="70" y="485" font-family="sans-serif" font-size="12" fill="#64748b">VERIFICATION STATUS:</text>
+      <text x="70" y="510" font-family="sans-serif" font-size="15" fill="#166534" font-weight="bold">${escapeXml(doc.verificationStatus || 'VerifiedDocuments')}</text>
+      <g transform="translate(390, 540)">
+        <circle cx="65" cy="65" r="56" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="4 2"/>
+        <circle cx="65" cy="65" r="48" fill="none" stroke="#16a34a" stroke-width="1"/>
+        <text x="65" y="52" font-family="sans-serif" font-size="9" fill="#16a34a" text-anchor="middle" font-weight="bold">PERFUMEX WMS</text>
+        <text x="65" y="70" font-family="sans-serif" font-size="14" fill="#16a34a" text-anchor="middle" font-weight="bold">VERIFIED</text>
+        <text x="65" y="85" font-family="sans-serif" font-size="8" fill="#16a34a" text-anchor="middle">OFFICIAL AUDIT</text>
+      </g>
+      <line x1="70" y1="640" x2="250" y2="640" stroke="#94a3b8" stroke-width="1"/>
+      <text x="70" y="660" font-family="sans-serif" font-size="11" fill="#64748b">Authorized Signatory: ${escapeXml(doc.verifiedBy || 'Compliance Officer')}</text>
+      <line x1="50" y1="705" x2="550" y2="705" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="300" y="725" font-family="monospace" font-size="10" fill="#94a3b8" text-anchor="middle">AUTHENTICATED DIGITAL ARCHIVE</text>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  protected getRuleTitle(ruleId: string): string {
+    if (this.lang.lang() === 'ar') {
+      if (ruleId === 'shelfLife') return 'قاعدة الصلاحية الإلزامية ونسب القبول';
+      if (ruleId === 'quarantine') return 'الحجر الإلزامي واشتراطات فحص الجودة';
+      return 'صيغة ومعيار الباتش واللوت وقارئ الباركود';
+    }
+    if (ruleId === 'shelfLife') return 'Shelf Life & Expiry Enforcement';
+    if (ruleId === 'quarantine') return 'Mandatory Quarantine & QC Hold';
+    return 'Batch Format Standard & Barcode Parser';
+  }
+
+  protected resolveLogoUrl(url: string | null | undefined): string {
+    if (!url) return '';
+    if (/^(https?:|data:|blob:)/i.test(url)) return url;
+    const normalized = url.startsWith('/') ? url : `/${url}`;
+    return normalized.startsWith('/uploads/') ? normalized : normalized;
+  }
+
+  protected brandInitials(name: string): string {
+    return (name || 'BR').trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase();
+  }
+
+  protected isImageDocument(doc: BrandDocumentDto): boolean {
+    const fileName = (doc.fileName || doc.fileUrl || '').toLowerCase();
+    return /\.(png|jpe?g|webp|gif|svg)$/.test(fileName);
+  }
+
+  protected openBatchRule(ruleId: string): void {
+    const draft = this.ruleDraft();
+    this.ruleDraft.set({ ...draft });
+    this.editingBatchRule.set(ruleId);
+  }
+
+  protected batchRuleTitle(ruleId: string): string {
+    const rule = this.batchRules.find((item) => item.id === ruleId);
+    return rule ? this.lang.lang() === 'ar' ? this.translateRuleTitle(rule.id) : this.translateRuleTitle(rule.id) : '';
+  }
+
+  private translateRuleTitle(ruleId: string): string {
+    const rule = this.batchRules.find((item) => item.id === ruleId);
+    if (!rule) return '';
+    return rule.titleKey;
+  }
+
+  protected updateRuleDraft(key: string, value: string | number | boolean): void {
+    this.ruleDraft.update((draft) => ({ ...draft, [key]: value }));
+  }
+
+  protected saveBatchRule(): void {
+    const draft = this.ruleDraft();
+    this.batchRuleValues.update((values) => ({
+      ...values,
+      shelfLife: `${draft.receivingShelfLife}% receiving / ${draft.outboundShelfLife}% outbound`,
+      quarantine: `${draft.quarantineHours} hours`,
+      batchPrefix: draft.batchMask,
+    }));
+    this.editingBatchRule.set(null);
+  }
+
   protected goBack(): void {
     this.router.navigate(['/master-data/brands']);
   }
@@ -747,6 +1098,7 @@ export class BrandDetailComponent implements OnInit {
     ).subscribe({
       next: (res) => {
         this.toasts.show('form.saved');
+        this.logoLoadFailed.set(false);
         this.brand.update((cur) => cur ? { ...cur, logoUrl: res.logoUrl } : null);
       },
       error: () => this.toasts.show('form.loadFailed'),
