@@ -121,7 +121,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         align-items: center;
         justify-content: center;
         padding: 24px;
-        background: #f8fafc;
+        background: var(--color-background);
         position: relative;
       }
 
@@ -133,14 +133,14 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
       .lang-toggle-btn {
         color: #334155;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 8px;
         display: flex;
         align-items: center;
         gap: 6px;
         &:hover {
-          background: #f1f5f9;
+          background: var(--color-border-subtle);
         }
       }
 
@@ -148,9 +148,9 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         width: min(440px, 100%);
         padding: 36px 32px;
         border-radius: 16px;
-        background: #ffffff;
+        background: var(--color-surface);
         box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-        border: 1px solid #e2e8f0;
+        border: 1px solid var(--color-border);
       }
 
       .brand-header {
@@ -163,7 +163,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         height: 56px;
         margin: 0 auto 12px;
         border-radius: 14px;
-        background: linear-gradient(135deg, #d4af37 0%, #c5a059 50%, #957134 100%);
+        background: linear-gradient(135deg, #d4af37 0%, var(--color-accent) 50%, #957134 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -174,20 +174,20 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         font-size: 32px;
         width: 32px;
         height: 32px;
-        color: #ffffff;
+        color: var(--color-surface);
       }
 
       .brand-name {
         font-size: 1.6rem;
         font-weight: 800;
         letter-spacing: 0.12em;
-        color: #0f172a;
+        color: var(--color-brand);
         margin: 0 0 4px;
       }
 
       .brand-caption {
         font-size: 0.75rem;
-        color: #64748b;
+        color: var(--color-muted);
         margin: 0;
         font-weight: 500;
       }
@@ -215,8 +215,8 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         font-weight: 600;
         font-size: 0.95rem;
         border-radius: 8px;
-        background: #0f172a !important;
-        color: #ffffff !important;
+        background: var(--color-brand) !important;
+        color: var(--color-surface) !important;
         &:hover {
           background: #1e293b !important;
         }
@@ -230,7 +230,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         &::before, &::after {
           content: '';
           flex: 1;
-          border-bottom: 1px solid #e2e8f0;
+          border-bottom: 1px solid var(--color-border);
         }
       }
 
@@ -245,7 +245,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       .admin-quick-btn {
         height: 42px;
         border-radius: 8px;
-        border-color: #c5a059 !important;
+        border-color: var(--color-accent) !important;
         color: #957134 !important;
         background: #fbf8f2;
         font-weight: 600;
@@ -259,7 +259,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
       }
 
       .admin-badge-icon {
-        color: #c5a059;
+        color: var(--color-accent);
       }
 
       .error-banner {

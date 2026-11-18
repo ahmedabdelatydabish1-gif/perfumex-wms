@@ -210,8 +210,8 @@ import { BrandDto, MasterDataApi } from '../master-data.api';
       .master-data__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: center; }
       .master-data__hint { opacity: 0.7; }
       .master-data__error { color: #b3261e; margin: 0; }
-      .brand-logo { width: 36px; height: 36px; object-fit: contain; border-radius: 4px; border: 1px solid #e2e8f0; }
-      .brand-logo-placeholder { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: #f1f5f9; border-radius: 4px; font-size: 1.2rem; }
+      .brand-logo { width: 36px; height: 36px; object-fit: contain; border-radius: 4px; border: 1px solid var(--color-border); }
+      .brand-logo-placeholder { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: var(--color-border-subtle); border-radius: 4px; font-size: 1.2rem; }
       .brand-logo-preview { width: 48px; height: 48px; object-fit: contain; border-radius: 6px; border: 1px solid #cbd5e1; margin-top: 4px; }
       .logo-upload-group { display: flex; flex-direction: column; gap: 4px; }
       .logo-label { font-size: 0.85rem; font-weight: 500; color: #475569; }

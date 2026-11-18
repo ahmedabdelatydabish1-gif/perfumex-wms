@@ -194,9 +194,9 @@ import { ItemCategoryDto, ItemCategoryTreeNode, MasterDataApi } from '../master-
       .cat-node__row--child { font-size: 0.92rem; }
       .cat-node__code { color: #1e293b; }
       .cat-node__name { color: #334155; }
-      .cat-node__ar { color: #64748b; font-size: 0.88rem; }
+      .cat-node__ar { color: var(--color-muted); font-size: 0.88rem; }
       .badge { padding: 2px 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
-      .badge--storage { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+      .badge--storage { background: var(--color-border-subtle); color: #334155; border: 1px solid #cbd5e1; }
       .cat-form__body { display: grid; gap: 12px; margin-top: 12px; }
       .cat-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
       .cat-page__hint { opacity: 0.7; margin: 0; }

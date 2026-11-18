@@ -257,7 +257,7 @@ import {
       .card { background: #fff; border: 1px solid rgb(0 0 0 / 0.08); border-radius: 12px; padding: 20px; }
       .tab-header { display: flex; justify-content: space-between; align-items: center; }
       .tab-header h2 { margin: 0; font-size: 1.35rem; }
-      .tab-hint { color: #64748b; margin: 4px 0 0; font-size: 0.88rem; }
+      .tab-hint { color: var(--color-muted); margin: 4px 0 0; font-size: 0.88rem; }
       .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
       .section-header h3 { margin: 0; font-size: 1.15rem; }
       .calculator-card { background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%); border-color: #bae6fd; }
@@ -267,10 +267,10 @@ import {
       .calc-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
       .calc-qty { max-width: 140px; }
       .calc-arrow { font-size: 1.5rem; color: var(--color-accent); }
-      .calc-result-banner { margin-top: 12px; padding: 12px 16px; background: #fff; border: 1px solid #bae6fd; border-radius: 8px; font-size: 1.2rem; color: #0f172a; }
+      .calc-result-banner { margin-top: 12px; padding: 12px 16px; background: #fff; border: 1px solid #bae6fd; border-radius: 8px; font-size: 1.2rem; color: var(--color-brand); }
       .detail-table { width: 100%; border-collapse: collapse; }
       .detail-table th, .detail-table td { padding: 10px 12px; border-bottom: 1px solid rgb(0 0 0 / 0.08); text-align: start; }
-      .inline-form { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; display: grid; gap: 12px; margin-bottom: 16px; }
+      .inline-form { background: var(--color-background); border: 1px solid var(--color-border); border-radius: 8px; padding: 16px; display: grid; gap: 12px; margin-bottom: 16px; }
       .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: center; }
       .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
       .badge { padding: 3px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }

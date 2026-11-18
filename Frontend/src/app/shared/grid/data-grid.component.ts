@@ -175,7 +175,7 @@ function csvCell(value: string): string {
       .dg__bar {
         justify-content: space-between;
         padding: 14px 18px;
-        background: #ffffff;
+        background: var(--color-surface);
         border-bottom: 1px solid var(--color-border);
       }
       .dg__btn,
@@ -200,9 +200,9 @@ function csvCell(value: string): string {
         gap: 6px;
       }
       .dg__btn:hover:not(:disabled) {
-        background: #f8fafc;
+        background: var(--color-background);
         border-color: #cbd5e1;
-        color: #0f172a;
+        color: var(--color-brand);
       }
       .dg__btn:focus-visible,
       .dg__select:focus-visible,
@@ -219,7 +219,7 @@ function csvCell(value: string): string {
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-3);
-        background: #f8fafc;
+        background: var(--color-background);
         border-bottom: 1px solid var(--color-border);
         padding: 12px 18px;
       }
@@ -238,7 +238,7 @@ function csvCell(value: string): string {
         border-collapse: collapse;
       }
       .dg__table th {
-        background: #f8fafc;
+        background: var(--color-background);
         padding: 12px 18px;
         border-bottom: 1px solid var(--color-border);
         font-size: 12px;
@@ -251,7 +251,7 @@ function csvCell(value: string): string {
       }
       .dg__table td {
         padding: 14px 18px;
-        border-bottom: 1px solid var(--color-border-subtle, #f1f5f9);
+        border-bottom: 1px solid var(--color-border-subtle, var(--color-border-subtle));
         font-size: 13.5px;
         color: var(--color-text);
         text-align: start;
@@ -259,7 +259,7 @@ function csvCell(value: string): string {
         transition: background-color 0.1s ease;
       }
       .dg__table tbody tr:hover td {
-        background-color: #f8fafc;
+        background-color: var(--color-background);
       }
       .dg__end {
         text-align: end !important;
@@ -284,7 +284,7 @@ function csvCell(value: string): string {
       }
       .dg__footer {
         padding: 12px 18px;
-        background: #f8fafc;
+        background: var(--color-background);
         border-top: 1px solid var(--color-border);
         font-size: var(--font-size-sm);
       }
