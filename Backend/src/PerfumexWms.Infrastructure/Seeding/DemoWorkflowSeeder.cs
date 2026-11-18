@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PerfumexWms.Application.Inbound;
 using PerfumexWms.Application.Outbound;
@@ -11,12 +12,11 @@ namespace PerfumexWms.Infrastructure.Seeding;
 /// <summary>
 /// Pushes demo records through the real receiving, allocation, shipping and dispatch services,
 /// so the GRNs, stock, allocations, shipments and dispatches link up. Runs after DemoOperationsSeeder.
-/// Each step is isolated: a failed step is logged and the rest still runs. Turned on with Seeding:DemoData.
+/// Each step runs in its own DI scope with its own DbContext. A failed step is logged and the rest still run,
+/// and it cannot leave pending changes behind for later steps. Turned on with Seeding:DemoData.
 /// </summary>
 public sealed class DemoWorkflowSeeder(
-    IReceivingService receiving,
-    IAllocationService allocation,
-    IShipmentDispatchService shipping,
+    IServiceScopeFactory scopeFactory,
     IConfiguration configuration,
     ILogger<DemoWorkflowSeeder> logger) : IdempotentSeeder
 {
@@ -43,7 +43,8 @@ public sealed class DemoWorkflowSeeder(
             return;
         }
 
-        var warehouse = await context.Warehouses.IgnoreQueryFilters()
+        // Read-only lookups on the shared context. Nothing is written through it.
+        var warehouse = await context.Warehouses.IgnoreQueryFilters().AsNoTracking()
             .FirstOrDefaultAsync(w => w.Code == WarehouseCode && !w.IsDeleted, cancellationToken);
         if (warehouse is null)
         {
@@ -53,14 +54,17 @@ public sealed class DemoWorkflowSeeder(
         var ct = cancellationToken;
         var warehouseId = warehouse.Id;
         var today = DateTime.UtcNow.Date;
-        var items = await context.Items.IgnoreQueryFilters().Where(i => !i.IsDeleted).ToDictionaryAsync(i => i.Sku, i => i.Id, ct);
-        var uoms = await context.Uoms.IgnoreQueryFilters().Where(u => !u.IsDeleted).ToDictionaryAsync(u => u.Code, u => u.Id, ct);
-        var locations = await context.Locations.IgnoreQueryFilters()
+        var items = await context.Items.IgnoreQueryFilters().AsNoTracking().Where(i => !i.IsDeleted).ToDictionaryAsync(i => i.Sku, i => i.Id, ct);
+        var uoms = await context.Uoms.IgnoreQueryFilters().AsNoTracking().Where(u => !u.IsDeleted).ToDictionaryAsync(u => u.Code, u => u.Id, ct);
+        var locations = await context.Locations.IgnoreQueryFilters().AsNoTracking()
             .Where(l => l.WarehouseId == warehouseId && !l.IsDeleted)
             .ToDictionaryAsync(l => l.Code, l => l.Id, ct);
-        var asnIds = await context.Asns.IgnoreQueryFilters()
+        var asnIds = await context.Asns.IgnoreQueryFilters().AsNoTracking()
             .Where(a => a.WarehouseId == warehouseId && !a.IsDeleted)
             .ToDictionaryAsync(a => a.AsnNumber, a => a.Id, ct);
+        var orderIds = await context.SalesOrders.IgnoreQueryFilters().AsNoTracking()
+            .Where(s => s.WarehouseId == warehouseId && !s.IsDeleted)
+            .ToDictionaryAsync(s => s.OrderNumber, s => s.Id, ct);
 
         // 1. Receive the arrived advance notices at the receiving dock. Each GRN posts stock and completes its ASN.
         foreach (var receipt in Receipts)
@@ -75,8 +79,9 @@ public sealed class DemoWorkflowSeeder(
                 continue;
             }
 
-            await RunAsync($"receive {receipt.Asn}", async () =>
+            await RunAsync($"receive {receipt.Asn}", async sp =>
             {
+                var receiving = sp.GetRequiredService<IReceivingService>();
                 var session = await receiving.StartSessionAsync(
                     new StartReceivingSessionRequest(warehouseId, AsnId: asnId, ReceivingLocationId: locations["R-01-01"], Notes: "Demo receiving session."),
                     ct);
@@ -84,9 +89,9 @@ public sealed class DemoWorkflowSeeder(
                 foreach (var line in receipt.Lines)
                 {
                     var isPerfume = !line.Sku.StartsWith("PKG", StringComparison.Ordinal);
-                    await RunAsync($"receive line {line.Sku}", async () =>
+                    await RunAsync($"receive line {line.Sku}", async lineSp =>
                     {
-                        await receiving.ReceiveLineByScanAsync(new ReceiveLineScanRequest(
+                        await lineSp.GetRequiredService<IReceivingService>().ReceiveLineByScanAsync(new ReceiveLineScanRequest(
                             ReceivingSessionId: session.Id,
                             ItemId: items[line.Sku],
                             Quantity: line.Qty,
@@ -107,41 +112,49 @@ public sealed class DemoWorkflowSeeder(
             });
         }
 
-        // 2. Allocate confirmed orders from stock on hand, then ship the chosen ones.
-        var orders = await context.SalesOrders.IgnoreQueryFilters()
-            .Where(s => s.WarehouseId == warehouseId && !s.IsDeleted)
-            .ToListAsync(ct);
-
+        // 2. Allocate confirmed orders from stock on hand. Each step checks the order's current status itself.
         foreach (var number in OrdersToAllocate)
         {
-            var order = orders.FirstOrDefault(o => o.OrderNumber == number);
-            if (order is null || order.Status != SalesOrderStatus.Confirmed)
+            if (!orderIds.TryGetValue(number, out var orderId))
             {
                 continue;
             }
 
-            await RunAsync($"allocate {number}", () =>
-                allocation.AllocateOrderAsync(new AllocateSalesOrderRequest(order.Id, null, AllowPartial: true, Notes: "Demo allocation."), ct));
+            await RunAsync($"allocate {number}", sp =>
+            {
+                var order = sp.GetRequiredService<AppDbContext>().SalesOrders.AsNoTracking().FirstOrDefault(o => o.Id == orderId);
+                return order is not null && order.Status == SalesOrderStatus.Confirmed
+                    ? sp.GetRequiredService<IAllocationService>().AllocateOrderAsync(new AllocateSalesOrderRequest(orderId, null, AllowPartial: true, Notes: "Demo allocation."), ct)
+                    : Task.CompletedTask;
+            });
         }
 
+        // 3. Ship the chosen allocated orders, dispatch them and confirm delivery for the first one.
         foreach (var number in OrdersToShip)
         {
-            var order = orders.FirstOrDefault(o => o.OrderNumber == number);
-            if (order is null || order.Status is not (SalesOrderStatus.Allocated or SalesOrderStatus.PartiallyAllocated))
-            {
-                continue;
-            }
-
-            if (await context.Shipments.IgnoreQueryFilters().AnyAsync(s => s.SalesOrderId == order.Id, ct))
+            if (!orderIds.TryGetValue(number, out var orderId))
             {
                 continue;
             }
 
             var suffix = number[^3..];
-            await RunAsync($"ship {number}", async () =>
+            await RunAsync($"ship {number}", async sp =>
             {
+                var db = sp.GetRequiredService<AppDbContext>();
+                var order = await db.SalesOrders.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(o => o.Id == orderId, ct);
+                if (order is null || order.Status is not (SalesOrderStatus.Allocated or SalesOrderStatus.PartiallyAllocated))
+                {
+                    return;
+                }
+
+                if (await db.Shipments.IgnoreQueryFilters().AnyAsync(s => s.SalesOrderId == orderId, ct))
+                {
+                    return;
+                }
+
+                var shipping = sp.GetRequiredService<IShipmentDispatchService>();
                 var shipment = await shipping.CreateShipmentAsync(new CreateShipmentRequest(
-                    SalesOrderId: order.Id,
+                    SalesOrderId: orderId,
                     WarehouseId: warehouseId,
                     Carrier: order.Carrier,
                     TrackingNumber: "TRK-" + suffix,
@@ -169,11 +182,14 @@ public sealed class DemoWorkflowSeeder(
         }
     }
 
-    private async Task RunAsync(string step, Func<Task> action)
+    /// <summary>Runs one demo step in its own scope with a fresh DbContext, so a failure cannot poison later steps.</summary>
+    private async Task RunAsync(string step, Func<IServiceProvider, Task> action)
     {
         try
         {
-            await action();
+            await using var scope = scopeFactory.CreateAsyncScope();
+            scope.ServiceProvider.GetRequiredService<AppDbContext>().AllowSystemScopeBypass = true;
+            await action(scope.ServiceProvider);
         }
         catch (Exception ex)
         {

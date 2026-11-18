@@ -280,7 +280,7 @@ public sealed class ReceivingService : IReceivingService
                 l.BatchId,
                 l.SerialId,
                 underInspectionStatus?.Id,
-                notes: $"GRN Receipt: {grn.GrnNumber}"));
+                notes: $"GRN Receipt: {grn.GrnNumber}") with { ToWarehouseId = grn.WarehouseId });
         }
 
         var postResult = await _postingService.PostTransactionAsync(new PostStockTransactionRequest(
