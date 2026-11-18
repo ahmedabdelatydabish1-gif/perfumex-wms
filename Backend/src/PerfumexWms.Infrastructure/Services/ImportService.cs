@@ -1,56 +1,210 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.ImportExport;
 using PerfumexWms.Domain.ImportExport;
+using PerfumexWms.Domain.MasterData;
+using PerfumexWms.Domain.Reference;
 using PerfumexWms.Infrastructure.Persistence;
 
 namespace PerfumexWms.Infrastructure.Services;
 
 public sealed class ImportService(AppDbContext db) : IImportService
 {
-    public Task<ImportPreviewResponse> PreviewImportAsync(ImportPreviewRequest request, CancellationToken ct = default)
+    private sealed record ItemReferences(
+        Dictionary<string, ItemCategory> Categories,
+        Dictionary<string, Brand> Brands,
+        Dictionary<string, Uom> Uoms,
+        List<TrackingMethod> TrackingMethods,
+        ProductType? DefaultProductType);
+
+    public async Task<ImportPreviewResponse> PreviewImportAsync(ImportPreviewRequest request, CancellationToken ct = default)
     {
         var errors = new List<ImportRowValidationError>();
-        var rowNum = 1;
+        var invalidRows = 0;
 
-        foreach (var row in request.Rows)
+        if (IsItems(request.EntityType))
         {
-            rowNum++;
-            if (request.EntityType.Equals("Items", StringComparison.OrdinalIgnoreCase))
+            var refs = await LoadItemReferencesAsync(ct);
+            var taken = await LoadExistingSkusAsync(ct);
+            for (var i = 0; i < request.Rows.Count; i++)
             {
-                if (!row.TryGetValue("SKU", out var sku) || string.IsNullOrWhiteSpace(sku))
-                    errors.Add(new ImportRowValidationError(rowNum, "SKU", "SKU is required", "Provide unique product SKU"));
-                if (!row.TryGetValue("NameEn", out var name) || string.IsNullOrWhiteSpace(name))
-                    errors.Add(new ImportRowValidationError(rowNum, "NameEn", "English name is required", "Provide item title"));
+                var before = errors.Count;
+                ValidateItemRow(request.Rows[i], i + 2, refs, taken, errors);
+                if (errors.Count > before) invalidRows++;
             }
         }
 
-        var valid = request.Rows.Count - errors.Count;
-        return Task.FromResult(new ImportPreviewResponse(request.Rows.Count, valid, errors.Count, errors));
+        var total = request.Rows.Count;
+        return new ImportPreviewResponse(total, total - invalidRows, invalidRows, errors);
     }
 
     public async Task<CommitImportResponse> CommitImportAsync(CommitImportRequest request, CancellationToken ct = default)
     {
+        var imported = 0;
+        var failed = 0;
+
+        if (IsItems(request.EntityType))
+        {
+            var refs = await LoadItemReferencesAsync(ct);
+            var taken = await LoadExistingSkusAsync(ct);
+            var errors = new List<ImportRowValidationError>();
+            var valid = new List<(Item Item, int Row)>();
+
+            for (var i = 0; i < request.Rows.Count; i++)
+            {
+                var before = errors.Count;
+                var sku = ValidateItemRow(request.Rows[i], i + 2, refs, taken, errors);
+                if (errors.Count > before || sku is null)
+                {
+                    failed++;
+                    continue;
+                }
+                valid.Add((BuildItem(request.Rows[i], sku, refs), i + 2));
+            }
+
+            var abort = request.Policy.Equals("AbortAll", StringComparison.OrdinalIgnoreCase) && failed > 0;
+            if (!abort)
+            {
+                db.Items.AddRange(valid.Select(v => v.Item));
+                imported = valid.Count;
+            }
+            else
+            {
+                failed = request.Rows.Count;
+            }
+        }
+
         var batch = new ImportBatch
         {
             BatchNumber = $"IMP-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}",
             EntityType = request.EntityType,
             OriginalFileName = request.FileName,
             TotalRows = request.Rows.Count,
-            SuccessfulRows = request.Rows.Count,
-            FailedRows = 0,
-            Status = "Completed",
+            SuccessfulRows = imported,
+            FailedRows = failed,
+            Status = failed == 0 ? "Completed" : imported == 0 ? "Failed" : "CompletedWithErrors",
             PartialImportPolicy = request.Policy
         };
 
         db.ImportBatches.Add(batch);
         await db.SaveChangesAsync(ct);
 
-        return new CommitImportResponse(
-            batch.Id,
-            batch.BatchNumber,
-            batch.SuccessfulRows,
-            batch.FailedRows,
-            batch.Status);
+        return new CommitImportResponse(batch.Id, batch.BatchNumber, batch.SuccessfulRows, batch.FailedRows, batch.Status);
+    }
+
+    private static bool IsItems(string entityType) => entityType.Equals("Items", StringComparison.OrdinalIgnoreCase);
+
+    private async Task<HashSet<string>> LoadExistingSkusAsync(CancellationToken ct)
+    {
+        var skus = await db.Items.IgnoreQueryFilters().Select(i => i.Sku).ToListAsync(ct);
+        return new HashSet<string>(skus, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private async Task<ItemReferences> LoadItemReferencesAsync(CancellationToken ct)
+    {
+        var categories = new Dictionary<string, ItemCategory>(StringComparer.OrdinalIgnoreCase);
+        foreach (var c in await db.ItemCategories.Where(x => x.IsActive).ToListAsync(ct)) categories.TryAdd(c.Code, c);
+
+        var brands = new Dictionary<string, Brand>(StringComparer.OrdinalIgnoreCase);
+        foreach (var b in await db.Brands.Where(x => x.IsActive).ToListAsync(ct)) brands.TryAdd(b.Code, b);
+
+        var uoms = new Dictionary<string, Uom>(StringComparer.OrdinalIgnoreCase);
+        foreach (var u in await db.Uoms.Where(x => x.IsActive).ToListAsync(ct)) uoms.TryAdd(u.Code, u);
+
+        var trackingMethods = await db.TrackingMethods.Where(x => x.IsActive).ToListAsync(ct);
+        var productTypes = await db.ProductTypes.Where(x => x.IsActive).ToListAsync(ct);
+        var defaultType = productTypes.FirstOrDefault(p => p.Code.Equals("Perfume", StringComparison.OrdinalIgnoreCase)) ?? productTypes.FirstOrDefault();
+
+        return new ItemReferences(categories, brands, uoms, trackingMethods, defaultType);
+    }
+
+    /// <summary>Checks one item row, adds its SKU to <paramref name="taken"/> when valid, and returns the normalized SKU (null when invalid).</summary>
+    private static string? ValidateItemRow(
+        IReadOnlyDictionary<string, string> row,
+        int rowNumber,
+        ItemReferences refs,
+        HashSet<string> taken,
+        List<ImportRowValidationError> errors)
+    {
+        var before = errors.Count;
+        var sku = Value(row, "SKU").ToUpperInvariant();
+        var nameEn = Value(row, "NameEn");
+
+        if (sku.Length == 0) errors.Add(new ImportRowValidationError(rowNumber, "SKU", "SKU is required", "Provide unique product SKU"));
+        else if (taken.Contains(sku)) errors.Add(new ImportRowValidationError(rowNumber, "SKU", $"SKU {sku} already exists", "Use a new SKU"));
+
+        if (nameEn.Length == 0) errors.Add(new ImportRowValidationError(rowNumber, "NameEn", "English name is required", "Provide item title"));
+
+        var categoryCode = Value(row, "CategoryCode");
+        if (!refs.Categories.ContainsKey(categoryCode))
+            errors.Add(new ImportRowValidationError(rowNumber, "CategoryCode", $"Unknown category '{categoryCode}'", "Use an active category code"));
+
+        var brandCode = Value(row, "BrandCode");
+        if (brandCode.Length > 0 && !refs.Brands.ContainsKey(brandCode))
+            errors.Add(new ImportRowValidationError(rowNumber, "BrandCode", $"Unknown brand '{brandCode}'", "Use an active brand code or leave empty"));
+
+        var uomCode = Value(row, "BaseUom");
+        if (!refs.Uoms.ContainsKey(uomCode))
+            errors.Add(new ImportRowValidationError(rowNumber, "BaseUom", $"Unknown unit '{uomCode}'", "Use an active UOM code, for example PCS"));
+
+        var barcode = Value(row, "Barcode");
+        var tracking = FindTracking(refs, Value(row, "TrackingMethod"));
+        if (tracking is null)
+            errors.Add(new ImportRowValidationError(rowNumber, "TrackingMethod", "Unknown tracking method", "Use Batch, Serial or None"));
+        else if (tracking.RequiresSerial && barcode.Length == 0)
+            errors.Add(new ImportRowValidationError(rowNumber, "Barcode", "Serial tracking needs a barcode", "Provide the barcode"));
+
+        if (refs.DefaultProductType is null)
+            errors.Add(new ImportRowValidationError(rowNumber, "SKU", "No active product type exists", "Create a product type first"));
+
+        if (errors.Count > before) return null;
+
+        taken.Add(sku);
+        return sku;
+    }
+
+    private static Item BuildItem(IReadOnlyDictionary<string, string> row, string sku, ItemReferences refs)
+    {
+        var brandCode = Value(row, "BrandCode");
+        var barcode = Value(row, "Barcode");
+        return new Item(
+            sku: sku,
+            nameEn: Value(row, "NameEn"),
+            nameAr: Optional(row, "NameAr"),
+            description: null,
+            categoryId: refs.Categories[Value(row, "CategoryCode")].Id,
+            brandId: brandCode.Length > 0 ? refs.Brands[brandCode].Id : null,
+            manufacturerId: null,
+            productTypeId: refs.DefaultProductType!.Id,
+            baseUomId: refs.Uoms[Value(row, "BaseUom")].Id,
+            trackingMethodId: FindTracking(refs, Value(row, "TrackingMethod"))!.Id,
+            minStock: Decimal(row, "MinStock"),
+            maxStock: Decimal(row, "MaxStock"),
+            barcode: barcode.Length > 0 ? barcode : null);
+    }
+
+    private static TrackingMethod? FindTracking(ItemReferences refs, string value)
+    {
+        if (value.Length == 0) return null;
+        return refs.TrackingMethods.FirstOrDefault(t =>
+            t.Code.Equals(value, StringComparison.OrdinalIgnoreCase)
+            || t.Name.Equals(value, StringComparison.OrdinalIgnoreCase)
+            || t.Name.StartsWith(value, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string Value(IReadOnlyDictionary<string, string> row, string column) =>
+        row.TryGetValue(column, out var value) ? value.Trim() : string.Empty;
+
+    private static string? Optional(IReadOnlyDictionary<string, string> row, string column)
+    {
+        var value = Value(row, column);
+        return value.Length == 0 ? null : value;
+    }
+
+    private static decimal? Decimal(IReadOnlyDictionary<string, string> row, string column)
+    {
+        var value = Value(row, column);
+        return decimal.TryParse(value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var number)
+            ? number
+            : null;
     }
 }
