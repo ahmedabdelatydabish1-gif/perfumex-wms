@@ -50,6 +50,9 @@ public sealed class DatabaseSeedRunner(
 {
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
+        // Ensure database exists and migrations are applied first.
+        // If the database does not exist yet, MigrateAsync creates it before any connection is opened directly to it.
+        await context.Database.MigrateAsync(cancellationToken);
         await context.Database.OpenConnectionAsync(cancellationToken);
 
         var lockAcquired = false;
@@ -68,7 +71,6 @@ public sealed class DatabaseSeedRunner(
                 IF @result < 0 THROW 51000, 'Could not acquire the database seeding lock.', 1;
                 """, cancellationToken);
             lockAcquired = true;
-            await context.Database.MigrateAsync(cancellationToken);
 
             foreach (var seeder in seeders.OrderBy(seeder => seeder.Order))
             {
