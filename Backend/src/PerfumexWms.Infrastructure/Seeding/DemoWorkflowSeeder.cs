@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inbound;
 using PerfumexWms.Application.Outbound;
 using PerfumexWms.Domain.Outbound;
@@ -23,6 +24,7 @@ public sealed class DemoWorkflowSeeder(
     public override int Order => 310;
 
     private const string WarehouseCode = "WH-MAIN";
+    private const int MaxAttempts = 3;
 
     private static readonly (string Asn, string Po, string Invoice, string DeliveryNote, (string Sku, decimal Qty)[] Lines)[] Receipts =
     {
@@ -67,6 +69,7 @@ public sealed class DemoWorkflowSeeder(
             .ToDictionaryAsync(s => s.OrderNumber, s => s.Id, ct);
 
         // 1. Receive the arrived advance notices at the receiving dock. Each GRN posts stock and completes its ASN.
+        // Every stage runs in its own scope, so the session, the lines and the GRN post never share a DbContext.
         foreach (var receipt in Receipts)
         {
             if (!asnIds.TryGetValue(receipt.Asn, out var asnId))
@@ -79,32 +82,56 @@ public sealed class DemoWorkflowSeeder(
                 continue;
             }
 
-            await RunAsync($"receive {receipt.Asn}", async sp =>
+            var sessionId = Guid.Empty;
+            await RunAsync($"start receiving {receipt.Asn}", async sp =>
             {
-                var receiving = sp.GetRequiredService<IReceivingService>();
-                var session = await receiving.StartSessionAsync(
+                var session = await sp.GetRequiredService<IReceivingService>().StartSessionAsync(
                     new StartReceivingSessionRequest(warehouseId, AsnId: asnId, ReceivingLocationId: locations["R-01-01"], Notes: "Demo receiving session."),
                     ct);
+                sessionId = session.Id;
+            });
 
-                foreach (var line in receipt.Lines)
+            if (sessionId == Guid.Empty)
+            {
+                continue;
+            }
+
+            var receivedLines = 0;
+            foreach (var line in receipt.Lines)
+            {
+                var isPerfume = !line.Sku.StartsWith("PKG", StringComparison.Ordinal);
+                var receivingSessionId = sessionId;
+                var succeeded = await RunAsync($"receive line {line.Sku}", async lineSp =>
                 {
-                    var isPerfume = !line.Sku.StartsWith("PKG", StringComparison.Ordinal);
-                    await RunAsync($"receive line {line.Sku}", async lineSp =>
-                    {
-                        await lineSp.GetRequiredService<IReceivingService>().ReceiveLineByScanAsync(new ReceiveLineScanRequest(
-                            ReceivingSessionId: session.Id,
-                            ItemId: items[line.Sku],
-                            Quantity: line.Qty,
-                            UomId: uoms["PCS"],
-                            BatchNumber: isPerfume ? $"BT-{today:yyMM}-{line.Sku[^3..]}" : null,
-                            ManufacturingDate: isPerfume ? today.AddMonths(-3) : null,
-                            ExpiryDate: isPerfume ? today.AddYears(2) : null,
-                            DestinationLocationId: locations["R-01-01"]), ct);
-                    });
-                }
+                    await lineSp.GetRequiredService<IReceivingService>().ReceiveLineByScanAsync(new ReceiveLineScanRequest(
+                        ReceivingSessionId: receivingSessionId,
+                        ItemId: items[line.Sku],
+                        Quantity: line.Qty,
+                        UomId: uoms["PCS"],
+                        BatchNumber: isPerfume ? $"BT-{today:yyMM}-{line.Sku[^3..]}" : null,
+                        ManufacturingDate: isPerfume ? today.AddMonths(-3) : null,
+                        ExpiryDate: isPerfume ? today.AddYears(2) : null,
+                        DestinationLocationId: locations["R-01-01"]), ct);
+                });
 
-                await receiving.PostGrnAsync(new PostGrnRequest(
-                    ReceivingSessionId: session.Id,
+                if (succeeded)
+                {
+                    receivedLines++;
+                }
+            }
+
+            if (receivedLines == 0)
+            {
+                // Posting an empty GRN only produces "must contain at least one item", so skip it and say why.
+                logger.LogWarning("Demo receipt {Asn} has no received lines, so its GRN was not posted.", receipt.Asn);
+                continue;
+            }
+
+            var postedSessionId = sessionId;
+            await RunAsync($"post GRN {receipt.Asn}", async sp =>
+            {
+                await sp.GetRequiredService<IReceivingService>().PostGrnAsync(new PostGrnRequest(
+                    ReceivingSessionId: postedSessionId,
                     PoReference: receipt.Po,
                     InvoiceNumber: receipt.Invoice,
                     DeliveryNoteNumber: receipt.DeliveryNote,
@@ -182,18 +209,32 @@ public sealed class DemoWorkflowSeeder(
         }
     }
 
-    /// <summary>Runs one demo step in its own scope with a fresh DbContext, so a failure cannot poison later steps.</summary>
-    private async Task RunAsync(string step, Func<IServiceProvider, Task> action)
+    /// <summary>
+    /// Runs one demo step in its own scope with a fresh DbContext, so a failure cannot poison later steps.
+    /// A concurrency conflict is retried in a new scope, which reloads every row the step needs.
+    /// Returns false when the step failed for good; the failure is logged and the seeder carries on.
+    /// </summary>
+    private async Task<bool> RunAsync(string step, Func<IServiceProvider, Task> action)
     {
-        try
+        for (var attempt = 1; ; attempt++)
         {
-            await using var scope = scopeFactory.CreateAsyncScope();
-            scope.ServiceProvider.GetRequiredService<AppDbContext>().AllowSystemScopeBypass = true;
-            await action(scope.ServiceProvider);
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Demo workflow step failed: {Step}", step);
+            try
+            {
+                await using var scope = scopeFactory.CreateAsyncScope();
+                scope.ServiceProvider.GetRequiredService<AppDbContext>().AllowSystemScopeBypass = true;
+                await action(scope.ServiceProvider);
+                return true;
+            }
+            catch (ConcurrencyConflictException) when (attempt < MaxAttempts)
+            {
+                logger.LogInformation("Demo workflow step {Step} hit a concurrency conflict. Retrying ({Attempt}/{Max}).", step, attempt + 1, MaxAttempts);
+                await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Demo workflow step failed: {Step}", step);
+                return false;
+            }
         }
     }
 }
