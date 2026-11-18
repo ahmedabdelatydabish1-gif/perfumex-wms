@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-decanting',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="p-6 bg-white rounded-lg shadow-sm">
-      <h2 class="text-xl font-bold mb-4">Decanting Operations Wizard (معالج التعبئة والتجزئة)</h2>
+      <h2 class="text-xl font-bold mb-4">{{ 'pg.decanting.1' | t }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div>
           <label class="field-label">Source SKU (عطر المصدر)</label>

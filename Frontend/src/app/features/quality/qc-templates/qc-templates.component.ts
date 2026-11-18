@@ -4,17 +4,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { QualityService, QcInspectionTemplateDto } from '../services/quality.service';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-qc-templates',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">QC Inspection Templates</h1>
+          <h1 class="page-title">{{ 'pg.qc-templates.1' | t }}</h1>
           <p class="page-subtitle">Configured checklists for Perfume & Cosmetics, checkpoint evidence rules, and sampling policies.</p>
         </div>
         <div class="flex gap-2">

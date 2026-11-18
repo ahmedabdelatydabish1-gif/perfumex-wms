@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-notification-center',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TranslatePipe, CommonModule],
   template: `
     <div class="space-y-6">
-      <h1 class="page-title">Notification & Alert Center</h1>
+      <h1 class="page-title">{{ 'pg.notification-center.1' | t }}</h1>
       <div class="bg-white p-4 rounded shadow border space-y-3">
         <div class="p-3 bg-red-50 border-l-4 border-red-600 rounded flex justify-between items-center">
           <div>

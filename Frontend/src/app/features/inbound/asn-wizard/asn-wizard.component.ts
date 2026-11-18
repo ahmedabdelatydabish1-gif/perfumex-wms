@@ -5,17 +5,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { InboundService, AsnDto } from '../services/inbound.service';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-asn-wizard',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Advance Shipping Notices (ASN)</h1>
+          <h1 class="page-title">{{ 'pg.asn-wizard.x1' | t }}</h1>
           <p class="page-subtitle">Create and track inbound ASN documents, expected arrival dates and manifest lines.</p>
         </div>
         <div class="flex gap-2">
@@ -27,7 +28,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       <!-- New ASN Wizard Form Modal -->
       @if (showWizard()) {
         <div class="bg-white border rounded-lg p-6 shadow-sm space-y-4">
-          <h2 class="text-lg font-bold">New ASN Entry</h2>
+          <h2 class="text-lg font-bold">{{ 'pg.asn-wizard.2' | t }}</h2>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label class="field-label">Supplier *</label>

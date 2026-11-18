@@ -5,17 +5,18 @@ import { InventoryService, ReplenishmentRuleItem, ReplenishmentTaskItem } from '
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-replenishment',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Replenishment Engine & Execution</h1>
+          <h1 class="page-title">{{ 'pg.replenishment.1' | t }}</h1>
           <p class="page-subtitle">Min/Max, Demand-Based, and Pick-Face forward replenishment tasks.</p>
         </div>
         <div class="flex gap-2">
@@ -51,7 +52,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Tasks List -->
       <div class="bg-white rounded-lg shadow-sm border p-4 space-y-3">
-        <h2 class="text-base font-bold">Pending Replenishment Tasks</h2>
+        <h2 class="text-base font-bold">{{ 'pg.replenishment.2' | t }}</h2>
         <table class="w-full text-left text-sm">
           <thead class="bg-gray-50 border-b text-gray-700">
             <tr>

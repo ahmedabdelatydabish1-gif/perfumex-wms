@@ -4,17 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InboundService, GrnDto } from '../services/inbound.service';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-grn-list',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Goods Receipt Notes (GRN)</h1>
+          <h1 class="page-title">{{ 'pg.grn-list.1' | t }}</h1>
           <p class="page-subtitle">Inspect posted warehouse receipts, variances, and navigate directly to QC inspection records.</p>
         </div>
         <a routerLink="/inbound/receiving" mat-flat-button color="primary">+ Start Receiving</a>

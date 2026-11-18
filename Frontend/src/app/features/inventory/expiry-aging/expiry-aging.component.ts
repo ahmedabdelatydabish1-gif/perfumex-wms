@@ -5,17 +5,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, ExpiryDashboard } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-expiry-aging',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Expiry & Aging Dashboard</h1>
+          <h1 class="page-title">{{ 'pg.expiry-aging.1' | t }}</h1>
           <p class="page-subtitle">Aging bucket distribution and automated FEFO expiration safeguards.</p>
         </div>
         <div class="flex gap-2">

@@ -4,17 +4,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { InboundService, CrossDockOrderDto } from '../services/inbound.service';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-cross-docking',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Cross-Docking Operations</h1>
+          <h1 class="page-title">{{ 'pg.cross-docking.1' | t }}</h1>
           <p class="page-subtitle">Fast-track direct transfer from Inbound GRN to Outbound Sales Orders with mandatory QC enforcement.</p>
         </div>
         <a routerLink="/inbound/receiving" mat-stroked-button>Back to Receiving</a>

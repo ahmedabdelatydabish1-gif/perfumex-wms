@@ -9,17 +9,18 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi } from '../master-data.api';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-barcodes',
   standalone: true,
-  imports: [ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
+  imports: [TranslatePipe, ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
       <header class="master-data__header ui-s-002b9bf2">
         <div>
-          <h1 class="page-title">Barcode Management & Label Designer</h1>
+          <h1 class="page-title">{{ 'pg.barcodes.1' | t }}</h1>
           <p class="master-data__hint ui-s-3bcfb9c8">EAN-13, UPC, Code128, QR, and SSCC pallet tracking with ZPL thermal label designer.</p>
         </div>
         <div class="ui-s-9c68691e">
@@ -184,7 +185,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
       @if(showRegisterModal()){
         <div class="ui-s-ac24e74a">
           <form class="ui-s-81c5bc8c" [formGroup]="registerForm" (ngSubmit)="saveRegister()">
-            <h2>Register New Barcode</h2>
+            <h2>{{ 'pg.barcodes.2' | t }}</h2>
             <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Barcode Value *</mat-label><input matInput formControlName="value"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Barcode Type</mat-label><mat-select formControlName="type"><mat-option value="Item">Item</mat-option><mat-option value="Variant">Variant</mat-option><mat-option value="Carton">Carton</mat-option><mat-option value="Pallet">Pallet / SSCC</mat-option><mat-option value="Location">Location</mat-option></mat-select></mat-form-field>

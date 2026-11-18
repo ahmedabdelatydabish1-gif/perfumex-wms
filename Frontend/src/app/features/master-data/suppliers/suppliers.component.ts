@@ -9,17 +9,18 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi } from '../master-data.api';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-suppliers',
   standalone: true,
-  imports: [ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
+  imports: [TranslatePipe, ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
       <header class="master-data__header ui-s-002b9bf2">
         <div>
-          <h1 class="page-title">Suppliers & Vendors</h1>
+          <h1 class="page-title">{{ 'pg.suppliers.1' | t }}</h1>
           <p class="master-data__hint ui-s-3bcfb9c8">Fragrance houses, packaging vendors, compliance certificates and product catalogs.</p>
         </div>
         <div class="ui-s-9c68691e">
@@ -239,7 +240,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
           <form class="ui-s-acab3dff" [formGroup]="wizardForm" (ngSubmit)="saveWizard()">
             <div class="ui-s-c86173de">
               <div>
-                <h2 class="ui-s-1386d503">New Supplier Wizard</h2>
+                <h2 class="ui-s-1386d503">{{ 'pg.suppliers.2' | t }}</h2>
                 <small class="ui-s-d2abea56">Step {{wizardStep()}} of 5: {{wizardStepTitle()}}</small>
               </div>
               <button mat-button type="button" (click)="wizardOpen.set(false)">Cancel</button>

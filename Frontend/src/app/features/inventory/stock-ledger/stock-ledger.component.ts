@@ -4,17 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, StockLedgerItem } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-stock-ledger',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Stock Ledger (Append-Only)</h1>
+          <h1 class="page-title">{{ 'pg.stock-ledger.1' | t }}</h1>
           <p class="page-subtitle">Immutable audit log of all quantity movements, before/after balances, and reversals.</p>
         </div>
         <a routerLink="/inventory" mat-stroked-button>Back to Overview</a>

@@ -8,17 +8,18 @@ import { MatSelectModule } from '@angular/material/select';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-warehouses',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="page-title">Warehouse Management</h1>
+          <h1 class="page-title">{{ 'pg.warehouses.1' | t }}</h1>
           <p class="ui-s-3bcfb9c8">Company, Branch, Warehouse hierarchy with manager assignment and storage capacity.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Add Warehouse</button>
@@ -63,7 +64,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       @if(showModal()){
         <div class="ui-s-76f55ef9">
           <form class="ui-s-445332e1" [formGroup]="form" (ngSubmit)="save()">
-            <h2 class="ui-s-d3747de8">Create New Warehouse</h2>
+            <h2 class="ui-s-d3747de8">{{ 'pg.warehouses.2' | t }}</h2>
             <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Code *</mat-label><input matInput formControlName="code" placeholder="e.g. WH-CAI-01"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Name *</mat-label><input matInput formControlName="name" placeholder="Cairo Central Distribution Hub"></mat-form-field>

@@ -4,24 +4,25 @@ import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { InboundService, InboundAppointmentDto } from '../services/inbound.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-appointments',
   standalone: true,
-  imports: [MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <header class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1>Dock &amp; inbound appointments</h1>
+          <h1>{{ 'pg.appointments.x1' | t }}</h1>
           <p class="text-sm text-gray-500">Dock slots for today's arrivals in the warehouse you have selected in the header.</p>
         </div>
         <a routerLink="/inbound/asn" mat-stroked-button>View ASNs</a>
       </header>
 
       <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-3">
-        <h2>Schedule a dock appointment</h2>
+        <h2>{{ 'pg.appointments.2' | t }}</h2>
         <p class="text-sm text-gray-500">
           Booking needs a dock location from your warehouse layout. It is not connected to this page yet, so booking stays
           disabled for now.

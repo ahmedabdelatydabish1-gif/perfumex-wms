@@ -2,16 +2,17 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ReportsService } from './reports.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-reports-center',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Warehouse Reports Center</h1>
+          <h1 class="page-title">{{ 'pg.reports-center.1' | t }}</h1>
           <p class="page-subtitle">Comprehensive reporting across inventory, inbound, outbound, perfume ops, and quality.</p>
         </div>
         <div class="flex gap-2">

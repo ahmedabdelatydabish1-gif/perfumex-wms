@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-production-warehouse',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="p-6 bg-white rounded-lg shadow-sm">
-      <h2 class="text-xl font-bold mb-4">Production Warehouse Operations (إدارة مستودع الإنتاج)</h2>
+      <h2 class="text-xl font-bold mb-4">{{ 'pg.production-warehouse.1' | t }}</h2>
       <div class="flex gap-2 border-b pb-2 mb-4">
         <button (click)="activeTab = 'issue'" [class.font-bold]="activeTab === 'issue'" class="px-4 py-1">Issue to Line</button>
         <button (click)="activeTab = 'return'" [class.font-bold]="activeTab === 'return'" class="px-4 py-1">Return from Line</button>

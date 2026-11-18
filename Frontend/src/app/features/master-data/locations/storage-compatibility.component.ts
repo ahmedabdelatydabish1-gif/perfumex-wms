@@ -6,17 +6,18 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MasterDataApi } from '../master-data.api';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-storage-compatibility',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="page-title">Storage Compatibility Engine</h1>
+          <h1 class="page-title">{{ 'pg.storage-compatibility.1' | t }}</h1>
           <p class="ui-s-3bcfb9c8">Category separation rules, flammable hazmat isolation, and putaway validation exceptions.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Add Compatibility Rule</button>
@@ -58,7 +59,7 @@ import { MasterDataApi } from '../master-data.api';
       @if(showModal()){
         <div class="ui-s-76f55ef9">
           <form class="ui-s-81c5bc8c" [formGroup]="form" (ngSubmit)="save()">
-            <h2 class="ui-s-d3747de8">New Storage Rule</h2>
+            <h2 class="ui-s-d3747de8">{{ 'pg.storage-compatibility.2' | t }}</h2>
             <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Product Category</mat-label><mat-select formControlName="categoryId"><mat-option value="Perfume Concentrates">Perfume Concentrates</mat-option><mat-option value="Alcohol / Solvents">Alcohol / Solvents</mat-option><mat-option value="Aerosols / Deodorants">Aerosols / Deodorants</mat-option></mat-select></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Storage Type</mat-label><mat-select formControlName="storageType"><mat-option value="Ambient">Ambient</mat-option><mat-option value="Cold Storage">Cold Storage</mat-option><mat-option value="Flammable / Hazmat">Flammable / Hazmat</mat-option></mat-select></mat-form-field>

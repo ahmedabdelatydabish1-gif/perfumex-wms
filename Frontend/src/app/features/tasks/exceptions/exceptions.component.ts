@@ -5,17 +5,18 @@ import { TaskService, WarehouseExceptionDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-exceptions',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex justify-between items-center">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-red-700">Warehouse Exception Management</h1>
+          <h1 class="text-2xl font-bold tracking-tight text-red-700">{{ 'pg.exceptions.1' | t }}</h1>
           <p class="text-sm text-gray-500">Auto-captured failed operations, location full / incompatible alerts, investigation and resolution.</p>
         </div>
         <a routerLink="/tasks/supervisor-queue" mat-stroked-button>Task Queue</a>

@@ -8,17 +8,18 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MasterDataApi } from '../master-data.api';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-locations',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
       <header class="ui-s-002b9bf2">
         <div>
-          <h1 class="page-title">Zones & Locations Management</h1>
+          <h1 class="page-title">{{ 'pg.locations.1' | t }}</h1>
           <p class="ui-s-3bcfb9c8">Hierarchy navigation (Warehouse → Zone → Aisle → Rack → Shelf → Bin), Bulk Generator, and Barcode printing.</p>
         </div>
         <div class="ui-s-9c68691e">
@@ -117,7 +118,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       @if(showBulkModal()){
         <div class="ui-s-76f55ef9">
           <form class="ui-s-8dfd808e" [formGroup]="bulkForm">
-            <h2 class="ui-s-4c7b292d">Bulk Location Pattern Generator</h2>
+            <h2 class="ui-s-4c7b292d">{{ 'pg.locations.2' | t }}</h2>
             <p class="ui-s-a03aa25e">Pattern format: [AislePrefix]-[Aisle]-[Rack]-[Shelf]-[Bin]</p>
             <div class="ui-s-2d447751">
               <mat-form-field appearance="outline"><mat-label>Aisle Prefix</mat-label><input matInput formControlName="aislePrefix"></mat-form-field>

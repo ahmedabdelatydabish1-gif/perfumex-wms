@@ -6,17 +6,18 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MasterDataApi } from '../master-data.api';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-restricted-locations',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="page-title">Restricted Locations & Access Security</h1>
+          <h1 class="page-title">{{ 'pg.restricted-locations.1' | t }}</h1>
           <p class="ui-s-3bcfb9c8">High-value perfume vaults and quarantine zones requiring supervisor approval and audit logs.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Add Location Restriction</button>
@@ -55,7 +56,7 @@ import { MasterDataApi } from '../master-data.api';
       @if(showModal()){
         <div class="ui-s-76f55ef9">
           <form class="ui-s-81c5bc8c" [formGroup]="form" (ngSubmit)="save()">
-            <h2 class="ui-s-d3747de8">Configure Restricted Location</h2>
+            <h2 class="ui-s-d3747de8">{{ 'pg.restricted-locations.2' | t }}</h2>
             <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Location ID (GUID)</mat-label><input matInput formControlName="locationId"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Security Level</mat-label><mat-select formControlName="securityLevel"><mat-option value="High Value Vault">High Value Vault</mat-option><mat-option value="Quarantine Isolation">Quarantine Isolation</mat-option><mat-option value="Hazardous Storage">Hazardous Storage</mat-option></mat-select></mat-form-field>

@@ -5,17 +5,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { QualityService, NonConformanceReportDto } from '../services/quality.service';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-ncrs',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex justify-between items-center">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-red-700">Non-Conformance Reports (NCR)</h1>
+          <h1 class="text-2xl font-bold tracking-tight text-red-700">{{ 'pg.ncrs.1' | t }}</h1>
           <p class="text-sm text-gray-500">Root cause analysis, corrective/preventive action workflows, and closure verification.</p>
         </div>
         <button mat-flat-button color="warn" (click)="openCreateModal()">+ Issue NCR</button>

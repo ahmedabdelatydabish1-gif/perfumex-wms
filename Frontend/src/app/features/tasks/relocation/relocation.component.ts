@@ -5,17 +5,18 @@ import { TaskService, InternalTransferDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-relocation',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Intra-Warehouse Relocation</h1>
+          <h1 class="page-title">{{ 'pg.relocation.1' | t }}</h1>
           <p class="page-subtitle">Relocate stock within the same warehouse. Total stock balance is unchanged, ledger movement recorded.</p>
         </div>
         <a routerLink="/tasks/transfers" mat-flat-button color="primary">Inter-Warehouse Transfers</a>
@@ -23,7 +24,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Quick Relocation Form -->
       <div class="bg-white border rounded-lg p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold">New Relocation Move</h2>
+        <h2 class="text-base font-bold">{{ 'pg.relocation.2' | t }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
             <label class="field-label">Source Location *</label>

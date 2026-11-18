@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PlatformService } from './platform.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 interface NumberingSequence {
   id: string;
@@ -15,11 +16,11 @@ interface NumberingSequence {
 @Component({
   selector: 'app-numbering-sequences',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TranslatePipe, CommonModule],
   template: `
     <div class="space-y-6">
       <div>
-        <h1 class="page-title">Numbering Sequences</h1>
+        <h1 class="page-title">{{ 'pg.numbering-sequences.1' | t }}</h1>
         <p class="page-subtitle">
           Auto-generated prefixes and counters for transactions and documents. Counters advance when a document is created.
         </p>

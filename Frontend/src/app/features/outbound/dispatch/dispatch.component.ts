@@ -3,17 +3,18 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
 import { OutboundService, ShipmentDto } from "../services/outbound.service";
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: "app-dispatch",
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule],
+  imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Dispatch, Shipping & Loading</h1>
+          <h1 class="page-title">{{ 'pg.dispatch.1' | t }}</h1>
           <p class="page-subtitle">Carrier selection, vehicle/driver assignment, package loading scan verification, and proof of delivery.</p>
         </div>
       </div>

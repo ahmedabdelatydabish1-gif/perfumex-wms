@@ -4,17 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, SerialTimeline } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-serial-tracking',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Serial Number Tracking</h1>
+          <h1 class="page-title">{{ 'pg.serial-tracking.1' | t }}</h1>
           <p class="page-subtitle">Scan or input bottle serial number to inspect entire movement lifecycle.</p>
         </div>
         <a routerLink="/inventory" mat-stroked-button>Back to Overview</a>

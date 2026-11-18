@@ -1,16 +1,17 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-platform-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">System Configuration Hierarchy</h1>
+          <h1 class="page-title">{{ 'pg.settings.1' | t }}</h1>
           <p class="page-subtitle">Settings inherit from System → Company → Branch → Warehouse → Item level.</p>
         </div>
         <button class="px-4 py-2 bg-slate-600 text-white rounded hover:bg-slate-700 font-medium">Save Changes</button>

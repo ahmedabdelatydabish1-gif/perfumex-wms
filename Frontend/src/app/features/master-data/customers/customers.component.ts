@@ -6,15 +6,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MasterDataApi } from '../master-data.api';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-customers', standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [TranslatePipe, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-be8868be">
       <header class="master-data__header ui-s-002b9bf2">
-        <div><h1>Customers</h1><p class="master-data__hint">Customer accounts, delivery preferences and shelf-life requirements.</p></div>
+        <div><h1>{{ 'pg.customers.1' | t }}</h1><p class="master-data__hint">Customer accounts, delivery preferences and shelf-life requirements.</p></div>
         <button mat-flat-button color="primary" (click)="start()">New customer</button>
       </header>
       <div class="ui-s-0a8321c2">

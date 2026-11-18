@@ -3,17 +3,18 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
 import { OutboundService, PackingOrderDto } from "../services/outbound.service";
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: "app-packing",
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule],
+  imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Packing Station Execution</h1>
+          <h1 class="page-title">{{ 'pg.packing.1' | t }}</h1>
           <p class="page-subtitle">Scan picked items, match quantities, suggest package types, verify weight tolerance, and generate labels.</p>
         </div>
       </div>

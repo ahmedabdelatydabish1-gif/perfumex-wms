@@ -4,17 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { TaskService, WarehouseTaskDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-my-tasks',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6 max-w-5xl mx-auto">
       <div class="page-header">
         <div>
-          <h1 class="page-title">My Mobile Task Queue</h1>
+          <h1 class="page-title">{{ 'pg.my-tasks.1' | t }}</h1>
           <p class="text-base text-gray-500">Scanner & tablet optimized view with large touch targets and instant status execution.</p>
         </div>
         <a routerLink="/tasks/putaway" mat-flat-button color="primary" class="h-12 px-6 text-base font-bold">Go to Putaway</a>

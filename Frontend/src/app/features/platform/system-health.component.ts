@@ -1,16 +1,17 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PlatformService } from './platform.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-system-health',
   standalone: true,
-  imports: [CommonModule],
+  imports: [TranslatePipe, CommonModule],
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">System Health & Diagnostic Telemetry</h1>
+          <h1 class="page-title">{{ 'pg.system-health.1' | t }}</h1>
           <p class="page-subtitle">Live operational status of APIs, SQL Server, Background Jobs, and Connectors.</p>
         </div>
         <span class="px-3 py-1 bg-green-100 text-green-800 font-bold rounded-full text-xs">All Systems Operational</span>

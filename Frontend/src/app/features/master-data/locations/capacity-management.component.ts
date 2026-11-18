@@ -2,17 +2,18 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MasterDataApi } from '../master-data.api';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-capacity-management',
   standalone: true,
-  imports: [CommonModule, MatButtonModule],
+  imports: [TranslatePipe, CommonModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="page-title">Capacity Management & Threshold Alerts</h1>
+          <h1 class="page-title">{{ 'pg.capacity-management.1' | t }}</h1>
           <p class="ui-s-3bcfb9c8">Real-time location occupancy percentages, weight load tracking, and >85% threshold alerts.</p>
         </div>
         <button mat-stroked-button (click)="load()">Refresh Data</button>

@@ -5,17 +5,18 @@ import { TaskService, PutawayTaskDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-putaway',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Putaway Execution Station</h1>
+          <h1 class="page-title">{{ 'pg.putaway.1' | t }}</h1>
           <p class="page-subtitle">Guided scan sequence (Source → SKU → Qty → Destination), compatibility validation, and bin override with reason.</p>
         </div>
         <a routerLink="/tasks/relocation" mat-stroked-button>Stock Relocation</a>
@@ -23,7 +24,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
       <!-- Putaway Scan Flow Panel (P10-09, P10-11) -->
       <div class="bg-white border border-slate-200 p-6 rounded-lg space-y-4">
-        <h2 class="text-base font-bold text-slate-900 uppercase">Putaway Guided Scan Station</h2>
+        <h2 class="text-base font-bold text-slate-900 uppercase">{{ 'pg.putaway.2' | t }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
             <label class="field-label">1. Scan Source Staging *</label>

@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-approval-inbox',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="space-y-6">
-      <h1 class="page-title">Approval Inbox & Tasks</h1>
+      <h1 class="page-title">{{ 'pg.approval-inbox.1' | t }}</h1>
       <div class="bg-white p-4 rounded shadow border">
         <div class="flex space-x-4 mb-4">
           <input type="text" placeholder="Filter requests..." class="border p-2 rounded w-64" />

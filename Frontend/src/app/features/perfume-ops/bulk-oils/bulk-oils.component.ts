@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-bulk-oils',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="p-6 bg-white rounded-lg shadow-sm">
-      <h2 class="text-xl font-bold mb-4">Bulk Fragrance Oils Management (الزيوت العطرية السائبة)</h2>
+      <h2 class="text-xl font-bold mb-4">{{ 'pg.bulk-oils.1' | t }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <div>
           <label class="field-label">Container</label>

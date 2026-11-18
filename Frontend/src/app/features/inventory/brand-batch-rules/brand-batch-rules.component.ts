@@ -4,17 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, BrandBatchRule, BatchParseResult } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-brand-batch-rules',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Brand Batch Rules & Parser</h1>
+          <h1 class="page-title">{{ 'pg.brand-batch-rules.1' | t }}</h1>
           <p class="page-subtitle">Configure regex extraction patterns for perfume brands. Rules require review before use.</p>
         </div>
         <a routerLink="/inventory/batches" mat-stroked-button>Back to Batches</a>
@@ -22,7 +23,7 @@ import { RouterLink } from '@angular/router';
 
       <!-- Live Parser Test Tool (P7-21) -->
       <div class="bg-white border border-slate-200 p-4 rounded-lg space-y-3">
-        <h2 class="text-sm font-bold text-slate-900 uppercase">Test Batch Code Parser (Requires User Confirmation)</h2>
+        <h2 class="text-sm font-bold text-slate-900 uppercase">{{ 'pg.brand-batch-rules.2' | t }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <input type="text" [(ngModel)]="testCode" placeholder="Enter batch code (e.g. 3B01, 22M101)..." class="border rounded px-3 py-2 text-sm bg-white" />
           <button mat-flat-button color="primary" (click)="testParser()">Parse Code</button>

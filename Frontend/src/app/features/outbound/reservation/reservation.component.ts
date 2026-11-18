@@ -4,17 +4,18 @@ import { FormsModule } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { AllocationDto, AllocationPreviewItemDto, OutboundService } from "../services/outbound.service";
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: "app-reservation",
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Stock Allocation & Reservation</h1>
+          <h1 class="page-title">{{ 'pg.reservation.1' | t }}</h1>
           <p class="page-subtitle">Preview inventory allocation strategies (FIFO/FEFO), shelf-life compliance, and override batches.</p>
         </div>
       </div>
@@ -42,7 +43,7 @@ import { AllocationDto, AllocationPreviewItemDto, OutboundService } from "../ser
 
       <div *ngIf="previews().length > 0" class="bg-white rounded-lg shadow-sm border overflow-hidden">
         <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
-          <h2 class="font-semibold text-sm">Allocation Preview (Eligible Batches & Shelf-Life)</h2>
+          <h2 class="font-semibold text-sm">{{ 'pg.reservation.2' | t }}</h2>
           <span class="text-xs bg-slate-50 text-slate-800 px-2 py-1 rounded">Strategy: {{ strategy }}</span>
         </div>
         <table class="w-full text-left text-sm">
@@ -71,7 +72,7 @@ import { AllocationDto, AllocationPreviewItemDto, OutboundService } from "../ser
 
       <div *ngIf="allocations().length > 0" class="bg-white rounded-lg shadow-sm border overflow-hidden">
         <div class="p-4 border-b bg-green-50 flex justify-between items-center">
-          <h2 class="font-semibold text-sm text-green-900">Active Allocations</h2>
+          <h2 class="font-semibold text-sm text-green-900">{{ 'pg.reservation.x1' | t }}</h2>
           <span class="text-xs text-green-800">Confirmed</span>
         </div>
         <table class="w-full text-left text-sm">

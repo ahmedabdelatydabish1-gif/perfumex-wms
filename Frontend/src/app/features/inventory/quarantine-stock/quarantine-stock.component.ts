@@ -4,17 +4,18 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, QuarantineItem } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-quarantine-stock',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="flex justify-between items-center">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight text-red-700">Quarantine & QC Isolation</h1>
+          <h1 class="text-2xl font-bold tracking-tight text-red-700">{{ 'pg.quarantine-stock.1' | t }}</h1>
           <p class="text-sm text-gray-500">Manage non-available stock under inspection and process release approvals.</p>
         </div>
         <a routerLink="/inventory" mat-stroked-button>Back to Overview</a>
@@ -59,7 +60,7 @@ import { RouterLink } from '@angular/router';
       @if (selectedItem(); as sel) {
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
           <div class="bg-white rounded-lg shadow-xl p-6 max-w-md w-full space-y-4">
-            <h2 class="text-lg font-bold">Release Quarantined Stock</h2>
+            <h2 class="text-lg font-bold">{{ 'pg.quarantine-stock.2' | t }}</h2>
             <p class="text-xs text-gray-600">Releasing SKU: <strong>{{ sel.itemSku }}</strong> (Qty: {{ sel.quantity }})</p>
             <div>
               <label class="field-label">Mandatory Reason *</label>

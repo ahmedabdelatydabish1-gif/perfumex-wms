@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-labor-productivity',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="space-y-6">
-      <h1 class="page-title">Labor Management & Productivity Dashboard</h1>
+      <h1 class="page-title">{{ 'pg.labor-productivity.1' | t }}</h1>
       <div class="grid grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded shadow border text-center">
           <div class="text-gray-500 text-xs">Total Active Labor</div>
@@ -28,7 +29,7 @@ import { FormsModule } from '@angular/forms';
         </div>
       </div>
       <div class="bg-white p-4 rounded shadow border">
-        <h2 class="font-semibold mb-3">Workload Distribution & Reassignment</h2>
+        <h2 class="font-semibold mb-3">{{ 'pg.labor-productivity.2' | t }}</h2>
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b text-gray-600">

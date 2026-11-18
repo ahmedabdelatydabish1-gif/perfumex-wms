@@ -3,23 +3,24 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
 import { OutboundService, WaveDto } from "../services/outbound.service";
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: "app-wave-planning",
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule],
+  imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Wave Planning & Order Batching</h1>
+          <h1 class="page-title">{{ 'pg.wave-planning.1' | t }}</h1>
           <p class="page-subtitle">Group ready sales orders, choose picking method, and release waves.</p>
         </div>
       </div>
 
       <div class="bg-white p-5 rounded-lg shadow-sm border space-y-4">
-        <h2 class="font-semibold text-sm">Create New Wave</h2>
+        <h2 class="font-semibold text-sm">{{ 'pg.wave-planning.2' | t }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
             <label class="field-label">Warehouse ID</label>
@@ -48,7 +49,7 @@ import { OutboundService, WaveDto } from "../services/outbound.service";
 
       <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
         <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
-          <h2 class="font-semibold text-sm">Active Waves</h2>
+          <h2 class="font-semibold text-sm">{{ 'pg.wave-planning.x1' | t }}</h2>
           <button mat-stroked-button (click)="loadWaves()">Refresh</button>
         </div>
         <table class="w-full text-left text-sm">

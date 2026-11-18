@@ -2,15 +2,16 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PlatformService } from './platform.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-global-search',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="space-y-6 max-w-4xl mx-auto">
       <div>
-        <h1 class="page-title">Global System Search</h1>
+        <h1 class="page-title">{{ 'pg.global-search.1' | t }}</h1>
         <p class="page-subtitle">Search instantly across SKUs, items, batches, locations, serials, and transactions in Arabic and English.</p>
       </div>
 

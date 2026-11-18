@@ -4,17 +4,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { TaskService, InterWarehouseTransferDto } from '../services/task.service';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-transfers',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Inter-Warehouse Transfers (IWT)</h1>
+          <h1 class="page-title">{{ 'pg.transfers.1' | t }}</h1>
           <p class="page-subtitle">Full lifecycle: Draft → Approval → Picking → Dispatched → In-Transit → Scan Receipt → Reconciliation.</p>
         </div>
         <button mat-flat-button color="primary" (click)="openCreateTransfer()">+ New Transfer Order</button>

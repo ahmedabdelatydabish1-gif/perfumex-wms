@@ -4,17 +4,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, PackagingUnitItem } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-packaging-units',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Packaging Units (Pallets & Cartons)</h1>
+          <h1 class="page-title">{{ 'pg.packaging-units.1' | t }}</h1>
           <p class="page-subtitle">Build pallets, scan cartons, process partial openings, and execute pallet relocations.</p>
         </div>
         <a routerLink="/inventory" mat-stroked-button>Back to Overview</a>
@@ -23,7 +24,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Pallet Builder -->
         <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
-          <h2 class="text-sm font-bold uppercase text-gray-700">Scan & Add Carton to Pallet</h2>
+          <h2 class="text-sm font-bold uppercase text-gray-700">{{ 'pg.packaging-units.2' | t }}</h2>
           <div class="space-y-2">
             <input type="text" [(ngModel)]="palletBarcode" placeholder="Scan Pallet Barcode..." class="ctl" />
             <input type="text" [(ngModel)]="cartonBarcode" placeholder="Scan Carton Barcode..." class="ctl" />
@@ -33,7 +34,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
         <!-- Move Pallet -->
         <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
-          <h2 class="text-sm font-bold uppercase text-gray-700">Relocate Pallet (Source → Destination Scan)</h2>
+          <h2 class="text-sm font-bold uppercase text-gray-700">{{ 'pg.packaging-units.3' | t }}</h2>
           <div class="space-y-2">
             <input type="text" [(ngModel)]="movePalletBarcode" placeholder="Scan Pallet Barcode..." class="ctl" />
             <input type="text" [(ngModel)]="targetLocationBarcode" placeholder="Scan Target Location Barcode..." class="ctl" />

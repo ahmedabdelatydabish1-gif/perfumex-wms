@@ -8,17 +8,18 @@ import { MatSelectModule } from '@angular/material/select';
 import { MasterDataApi } from '../master-data.api';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-equipment',
   standalone: true,
-  imports: [ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [TranslatePipe, ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="master-data ui-s-07547272">
       <header class="ui-s-aca4bc4d">
         <div>
-          <h1 class="page-title">Warehouse Equipment & Maintenance</h1>
+          <h1 class="page-title">{{ 'pg.equipment.1' | t }}</h1>
           <p class="ui-s-3bcfb9c8">Forklifts, Hand Pallet Trucks, Barcode Scanners, and scheduled maintenance tracking.</p>
         </div>
         <button mat-flat-button color="primary" (click)="showModal.set(true)">Register Equipment</button>
@@ -63,7 +64,7 @@ import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.
       @if(showModal()){
         <div class="ui-s-76f55ef9">
           <form class="ui-s-81c5bc8c" [formGroup]="form" (ngSubmit)="save()">
-            <h2 class="ui-s-d3747de8">Register New Equipment</h2>
+            <h2 class="ui-s-d3747de8">{{ 'pg.equipment.2' | t }}</h2>
             <div class="ui-s-bbc0178b">
               <mat-form-field appearance="outline"><mat-label>Code *</mat-label><input matInput formControlName="code" placeholder="e.g. FL-01"></mat-form-field>
               <mat-form-field appearance="outline"><mat-label>Name *</mat-label><input matInput formControlName="name" placeholder="Electric Reach Truck"></mat-form-field>

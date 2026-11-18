@@ -7,6 +7,7 @@ import { CreateSalesOrderLineRequest, CreateSalesOrderRequest, SalesOrderService
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { environment } from '../../../../environments/environment';
 import { MasterDataApi } from '../../master-data/master-data.api';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 interface ItemLineRow {
   itemId: string;
@@ -23,13 +24,13 @@ interface ItemLineRow {
 @Component({
   selector: 'app-sales-order-create',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6 max-w-6xl mx-auto">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Create Sales Order</h1>
+          <h1 class="page-title">{{ 'pg.sales-order-create.1' | t }}</h1>
           <p class="page-subtitle">Enter customer details, warehouse, priority defaults, and order line items.</p>
         </div>
         <a routerLink="/sales-orders" mat-stroked-button>Back to List</a>
@@ -37,7 +38,7 @@ interface ItemLineRow {
 
       <!-- Order Header Panel -->
       <div class="bg-white border rounded-lg p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-gray-800 border-b pb-2">Order Information & Defaults</h2>
+        <h2 class="text-base font-bold text-gray-800 border-b pb-2">{{ 'pg.sales-order-create.2' | t }}</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <!-- Customer Selection with Quick Add Button (P11-03) -->
@@ -135,7 +136,7 @@ interface ItemLineRow {
       <div class="bg-white border rounded-lg p-5 shadow-sm space-y-4">
         <div class="flex justify-between items-center border-b pb-2">
           <div>
-            <h2 class="text-base font-bold text-gray-800">Order Lines Grid</h2>
+            <h2 class="text-base font-bold text-gray-800">{{ 'pg.sales-order-create.3' | t }}</h2>
             <p class="text-xs text-gray-500">Add SKUs, ordered quantities, UOMs, and specific batch/shelf-life rules.</p>
           </div>
           <button mat-stroked-button color="primary" (click)="addLineRow()">+ Add Line</button>

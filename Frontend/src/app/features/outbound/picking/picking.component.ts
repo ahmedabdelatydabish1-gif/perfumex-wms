@@ -3,17 +3,18 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
 import { OutboundService, PickingLineDto, PickingTaskDto } from "../services/outbound.service";
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: "app-picking",
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule],
+  imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Order Picking Execution</h1>
+          <h1 class="page-title">{{ 'pg.picking.1' | t }}</h1>
           <p class="page-subtitle">Pick by scan (location -> item/tote), short pick handling, and zone/cluster verification.</p>
         </div>
       </div>

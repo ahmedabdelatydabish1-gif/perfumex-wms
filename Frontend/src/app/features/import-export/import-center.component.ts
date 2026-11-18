@@ -2,15 +2,16 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ImportExportService } from './import-export.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-import-center',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [TranslatePipe, CommonModule, FormsModule],
   template: `
     <div class="space-y-6 max-w-5xl mx-auto">
       <div>
-        <h1 class="page-title">Bulk Data Import & Template Center</h1>
+        <h1 class="page-title">{{ 'pg.import-center.1' | t }}</h1>
         <p class="page-subtitle">Fast, validated import wizard with duplicate checks, preview, and Excel/CSV template generator.</p>
       </div>
 

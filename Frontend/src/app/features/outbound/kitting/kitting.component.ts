@@ -4,24 +4,25 @@ import { FormsModule } from "@angular/forms";
 import { MatButtonModule } from "@angular/material/button";
 import { KittingTemplateDto, OutboundService } from "../services/outbound.service";
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: "app-kitting",
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule],
+  imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Kitting & Gift Set Assembly</h1>
+          <h1 class="page-title">{{ 'pg.kitting.1' | t }}</h1>
           <p class="page-subtitle">Assemble perfume gift sets, check component availability, and generate kit barcodes.</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
-          <h2 class="font-semibold text-sm">Select Kitting Template</h2>
+          <h2 class="font-semibold text-sm">{{ 'pg.kitting.2' | t }}</h2>
           <div *ngFor="let t of templates()" class="p-3 border rounded-lg cursor-pointer hover:bg-white" [ngClass]="{'border-slate-600 bg-white': selectedTemplate()?.id === t.id}" (click)="selectTemplate(t)">
             <p class="font-bold text-sm">{{ t.name }}</p>
             <p class="text-xs font-mono text-gray-500">{{ t.templateCode }}</p>
