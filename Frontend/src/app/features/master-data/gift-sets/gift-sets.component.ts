@@ -5,6 +5,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { CameraScannerComponent } from '../../../shared/forms/camera-scanner.component';
 import { MasterDataApi, ItemDto } from '../master-data.api';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
@@ -41,7 +43,9 @@ interface StatusOption {
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule
+    MatSelectModule,
+    MatAutocompleteModule,
+    CameraScannerComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
@@ -578,9 +582,31 @@ interface StatusOption {
       border-radius: 12px;
       padding: 14px 16px;
       display: grid;
-      grid-template-columns: 2fr 1fr 1.5fr auto;
+      grid-template-columns: minmax(280px, 2.8fr) minmax(90px, 0.8fr) minmax(150px, 1.4fr) auto;
       gap: 12px;
       align-items: center;
+    }
+    .item-selector-container { display: flex; gap: 8px; align-items: center; min-width: 0; }
+    .btn-qr-scan {
+      height: 48px; padding: 0 12px; border: 0; border-radius: 8px; white-space: nowrap;
+      background: linear-gradient(135deg, #d4af37, #b8860b); color: #0f172a; font-weight: 800; cursor: pointer;
+    }
+    .btn-quick-qr {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px;
+      border: 1px solid rgba(212,175,55,.4); background: rgba(212,175,55,.15); color: #946c00;
+      font-weight: 700; cursor: pointer;
+    }
+    .item-opt-content { display: flex; align-items: center; gap: 10px; width: 100%; }
+    .item-opt-sku { background: #0f172a; color: #d4af37; font-family: monospace; font-weight: 800; font-size: .75rem; padding: 2px 6px; border-radius: 4px; }
+    .item-opt-name { flex: 1; font-weight: 600; color: #1e293b; }
+    .item-opt-barcode { color: #64748b; font-size: .75rem; font-family: monospace; }
+    @media (max-width: 900px) {
+      .component-form-row { grid-template-columns: 1fr 1fr; }
+      .item-selector-container { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .component-form-row { grid-template-columns: 1fr; }
+      .item-selector-container { grid-column: auto; }
     }
     .btn-remove-component {
       color: #ef4444 !important;
@@ -838,47 +864,22 @@ interface StatusOption {
         </div>
 
         <form [formGroup]="form" (ngSubmit)="save()" class="gift-modal-body">
-          <!-- SKU Selection & Auto-Generation Box -->
+          <!-- Bundle SKU: generated automatically or entered manually -->
           <div class="sku-controls-box">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <label style="font-weight: 800; font-size: 0.9rem; color: #0f172a;">
-                رمز كود الطقم (Bundle SKU)
-              </label>
+              <label style="font-weight: 800; font-size: 0.9rem; color: #0f172a;">رمز كود الطقم (Bundle SKU)</label>
               <div class="sku-mode-switch">
-                <button type="button" [class]="'btn-mode-pill ' + (skuMode() === 'auto' ? 'active' : '')" (click)="setSkuMode('auto')">
-                  توليد تلقائي
-                </button>
-                <button type="button" [class]="'btn-mode-pill ' + (skuMode() === 'select' ? 'active' : '')" (click)="setSkuMode('select')">
-                  اختيار من الكتالوج
-                </button>
-                <button type="button" [class]="'btn-mode-pill ' + (skuMode() === 'manual' ? 'active' : '')" (click)="setSkuMode('manual')">
-                  إدخال يدوي
-                </button>
+                <button type="button" [class]="'btn-mode-pill ' + (skuMode() === 'auto' ? 'active' : '')" (click)="setSkuMode('auto')">توليد تلقائي</button>
+                <button type="button" [class]="'btn-mode-pill ' + (skuMode() === 'manual' ? 'active' : '')" (click)="setSkuMode('manual')">إدخال يدوي</button>
               </div>
             </div>
-
-            @if(skuMode() === 'select') {
-              <mat-form-field appearance="outline" style="width: 100%;">
-                <mat-label>اختر من أصناف أو أطقم الكتالوج الموجودة</mat-label>
-                <mat-select (selectionChange)="onSkuSelectedFromCatalog($event.value)">
-                  @for(item of catalogItems(); track item.id) {
-                    <mat-option [value]="item.sku">
-                      {{ item.sku }} — {{ item.nameAr || item.nameEn }}
-                    </mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            }
-
             <div class="sku-input-wrapper">
               <mat-form-field appearance="outline" style="flex: 1; margin-bottom: -1.25em;">
                 <mat-label>كود الطقم (SKU)</mat-label>
                 <input matInput formControlName="bundleSku" placeholder="مثال: GIFT-2026-1049" [readonly]="!!id()">
               </mat-form-field>
               @if(!id()) {
-                <button type="button" mat-flat-button class="btn-auto-sku" (click)="generateAutoSku()">
-                  ⚡ توليد كود جديد
-                </button>
+                <button type="button" mat-flat-button class="btn-auto-sku" (click)="generateAutoSku()">⚡ توليد كود جديد</button>
               }
             </div>
           </div>
@@ -979,41 +980,43 @@ interface StatusOption {
           </div>
 
           <!-- Components Selection List -->
-          <div class="form-section-title">
-            <span>🧪</span>
-            مكونات وعناصر باقة الهدية
+          <div class="form-section-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:8px;"><span>🧪</span>مكونات وعناصر باقة الهدية</div>
+            <button type="button" class="btn-quick-qr" (click)="openQrScanner(null)" title="مسح رمز المنتج وإضافته">📷 مسح QR لإضافة منتج</button>
           </div>
           <div class="components-form-container" formArrayName="components">
             @for(row of components.controls; track $index; let i = $index) {
               <div class="component-form-row" [formGroupName]="i">
-                <!-- Searchable Item Selection -->
-                <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
-                  <mat-label>اختر عنصر العطر / المكون</mat-label>
-                  <mat-select formControlName="itemId">
-                    @for(it of catalogItems(); track it.id) {
-                      <mat-option [value]="it.id">
-                        {{ it.sku }} — {{ it.nameAr || it.nameEn }}
-                      </mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-
-                <!-- Quantity -->
-                <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
+                <div class="item-selector-container">
+                  <mat-form-field appearance="outline" style="flex:1; min-width:0; margin-bottom:-1.25em;">
+                    <mat-label>اسم المنتج أو SKU أو الباركود</mat-label>
+                    <input matInput [value]="getItemSearchDisplay(i, row.get('itemId')?.value)"
+                           (input)="onItemSearchChange(i, $any($event.target).value)"
+                           [matAutocomplete]="itemAutocomplete" placeholder="اكتب اسم المنتج للبحث...">
+                    <mat-autocomplete #itemAutocomplete="matAutocomplete" (optionSelected)="onItemSelect(i, $event.option.value)">
+                      @for(it of getFilteredItems(i); track it.id) {
+                        <mat-option [value]="it.id">
+                          <div class="item-opt-content">
+                            <span class="item-opt-sku">{{ it.sku }}</span>
+                            <span class="item-opt-name">{{ it.nameAr || it.nameEn }}</span>
+                            @if(it.barcode) { <span class="item-opt-barcode">📟 {{ it.barcode }}</span> }
+                          </div>
+                        </mat-option>
+                      }
+                      @if(getFilteredItems(i).length === 0) { <mat-option disabled>لا توجد منتجات مطابقة</mat-option> }
+                    </mat-autocomplete>
+                  </mat-form-field>
+                  <button type="button" class="btn-qr-scan" (click)="openQrScanner(i)" title="مسح QR أو باركود المنتج">📷 QR</button>
+                </div>
+                <mat-form-field appearance="outline" style="margin-bottom:-1.25em;">
                   <mat-label>الكمية</mat-label>
                   <input matInput type="number" min="0.01" step="1" formControlName="quantity">
                 </mat-form-field>
-
-                <!-- Notes -->
-                <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
+                <mat-form-field appearance="outline" style="margin-bottom:-1.25em;">
                   <mat-label>ملاحظات المكون</mat-label>
                   <input matInput formControlName="notes" placeholder="مثال: عبوة زجاجية 100 مل">
                 </mat-form-field>
-
-                <!-- Remove Component -->
-                <button type="button" class="btn-remove-component" (click)="removeComponent(i)" title="إزالة هذا المكون">
-                  ✕
-                </button>
+                <button type="button" class="btn-remove-component" (click)="removeComponent(i)" title="إزالة هذا المكون">✕</button>
               </div>
             }
           </div>
@@ -1030,6 +1033,31 @@ interface StatusOption {
             💾 {{ id() ? 'حفظ تعديلات الطقم' : 'إنشاء وحفظ طقم الهدايا' }}
           </button>
         </div>
+      </div>
+    </div>
+  }
+
+  <!-- QR / barcode scanner modal for gift-set components -->
+  @if(qrScannerOpen()) {
+    <div class="gift-modal-overlay" style="z-index:1200" (click)="closeQrScanner()">
+      <div class="gift-modal-dialog" style="max-width:520px" (click)="$event.stopPropagation()">
+        <div class="gift-modal-header">
+          <h2 class="gift-modal-title"><span>📷</span>مسح رمز QR أو باركود المنتج</h2>
+          <button type="button" class="btn-modal-close" (click)="closeQrScanner()">✕</button>
+        </div>
+        <div class="gift-modal-body" style="padding:20px; text-align:center">
+          <p style="color:#64748b; margin-bottom:16px">وجّه كاميرا الجهاز إلى رمز المنتج، أو استخدم ماسح الباركود اليدوي.</p>
+          <app-camera-scanner (scanned)="handleScannedCode($event)"></app-camera-scanner>
+          <div style="display:flex; gap:8px; margin-top:20px">
+            <mat-form-field appearance="outline" style="flex:1; margin-bottom:-1.25em">
+              <mat-label>رمز QR أو الباركود أو SKU</mat-label>
+              <input matInput [value]="manualQrCode()" (input)="manualQrCode.set($any($event.target).value)"
+                     (keydown.enter)="handleScannedCode(manualQrCode())" placeholder="امسح أو اكتب الكود...">
+            </mat-form-field>
+            <button type="button" mat-flat-button color="primary" (click)="handleScannedCode(manualQrCode())">تأكيد</button>
+          </div>
+        </div>
+        <div class="gift-modal-footer"><button type="button" mat-button (click)="closeQrScanner()">إلغاء</button></div>
       </div>
     </div>
   }
@@ -1182,7 +1210,11 @@ export class GiftSetsComponent implements OnInit {
   catalogItems = signal<ItemDto[]>([]);
   selectedViewGiftSet = signal<any | null>(null);
   confirmDeleteGiftSet = signal<any | null>(null);
-  skuMode = signal<'auto' | 'select' | 'manual'>('auto');
+  skuMode = signal<'auto' | 'manual'>('auto');
+  itemSearchMap = signal<Record<number, string>>({});
+  qrScannerOpen = signal(false);
+  activeQrRowIndex = signal<number | null>(null);
+  manualQrCode = signal('');
 
   // Packaging materials options in Arabic
   readonly packagingOptions: PackagingOption[] = [
@@ -1254,12 +1286,22 @@ export class GiftSetsComponent implements OnInit {
       next: (res) => {
         if (res && res.items && res.items.length) {
           this.catalogItems.set(res.items);
+          this.syncComponentSearchLabels();
         } else {
           this.seedCatalogFallback();
         }
       },
       error: () => {
         this.seedCatalogFallback();
+      }
+    });
+  }
+
+  private syncComponentSearchLabels(): void {
+    this.components.controls.forEach((row, index) => {
+      const item = this.catalogItems().find(candidate => candidate.id === row.get('itemId')?.value);
+      if (item && this.itemSearchMap()[index] === undefined) {
+        this.itemSearchMap.update(map => ({ ...map, [index]: this.formatItemName(item) }));
       }
     });
   }
@@ -1273,31 +1315,103 @@ export class GiftSetsComponent implements OnInit {
     ]);
   }
 
-  setSkuMode(mode: 'auto' | 'select' | 'manual'): void {
+  setSkuMode(mode: 'auto' | 'manual'): void {
     this.skuMode.set(mode);
-    if (mode === 'auto' && !this.form.controls.bundleSku.value) {
-      this.generateAutoSku();
-    }
+    if (mode === 'auto' && !this.form.controls.bundleSku.value) this.generateAutoSku();
   }
 
   generateAutoSku(): void {
     const year = new Date().getFullYear();
     const random = Math.floor(1000 + Math.random() * 9000);
-    const sku = `GIFT-${year}-${random}`;
-    this.form.patchValue({ bundleSku: sku });
+    this.form.patchValue({ bundleSku: `GIFT-${year}-${random}` });
   }
 
-  onSkuSelectedFromCatalog(sku: string): void {
-    this.form.patchValue({ bundleSku: sku });
-    const item = this.catalogItems().find(x => x.sku === sku);
+  formatItemName(item: ItemDto): string {
+    return `${item.sku} — ${item.nameAr || item.nameEn}`;
+  }
+
+  getItemSearchDisplay(index: number, itemId: string | null): string {
+    const typed = this.itemSearchMap()[index];
+    if (typed !== undefined) return typed;
+    const item = this.catalogItems().find(x => x.id === itemId);
+    return item ? this.formatItemName(item) : '';
+  }
+
+  onItemSearchChange(index: number, query: string): void {
+    this.itemSearchMap.update(map => ({ ...map, [index]: query }));
+    if (!query.trim()) this.components.at(index)?.patchValue({ itemId: '' });
+  }
+
+  onItemSelect(index: number, itemId: string): void {
+    const item = this.catalogItems().find(x => x.id === itemId);
+    if (!item) return;
+    this.components.at(index)?.patchValue({ itemId: item.id });
+    this.itemSearchMap.update(map => ({ ...map, [index]: this.formatItemName(item) }));
+  }
+
+  getFilteredItems(index: number): ItemDto[] {
+    const query = (this.itemSearchMap()[index] || '').trim().toLocaleLowerCase();
+    if (!query) return this.catalogItems();
+    return this.catalogItems().filter(item =>
+      item.sku?.toLocaleLowerCase().includes(query) ||
+      item.nameAr?.toLocaleLowerCase().includes(query) ||
+      item.nameEn?.toLocaleLowerCase().includes(query) ||
+      item.barcode?.toLocaleLowerCase().includes(query)
+    );
+  }
+
+  openQrScanner(rowIndex: number | null): void {
+    this.activeQrRowIndex.set(rowIndex);
+    this.manualQrCode.set('');
+    this.qrScannerOpen.set(true);
+  }
+
+  closeQrScanner(): void {
+    this.qrScannerOpen.set(false);
+    this.activeQrRowIndex.set(null);
+    this.manualQrCode.set('');
+  }
+
+  handleScannedCode(rawCode: string): void {
+    const code = (rawCode || '').trim();
+    if (!code) return;
+    const item = this.catalogItems().find(candidate =>
+      candidate.sku?.toLocaleLowerCase() === code.toLocaleLowerCase() ||
+      candidate.barcode?.toLocaleLowerCase() === code.toLocaleLowerCase() ||
+      candidate.id?.toLocaleLowerCase() === code.toLocaleLowerCase()
+    );
     if (item) {
-      if (!this.form.controls.nameAr.value) {
-        this.form.patchValue({ nameAr: `باقة ${item.nameAr || item.nameEn}` });
-      }
-      if (!this.form.controls.nameEn.value) {
-        this.form.patchValue({ nameEn: `${item.nameEn} Gift Bundle` });
-      }
+      this.applyScannedItem(item);
+      return;
     }
+    this.api.listItems({ search: code, pageSize: 100 }).subscribe({
+      next: res => {
+        const found = res.items?.find(candidate =>
+          candidate.sku?.toLocaleLowerCase() === code.toLocaleLowerCase() ||
+          candidate.barcode?.toLocaleLowerCase() === code.toLocaleLowerCase() ||
+          candidate.id?.toLocaleLowerCase() === code.toLocaleLowerCase()
+        ) || res.items?.[0];
+        if (!found) {
+          this.toast.show(`لم يتم العثور على منتج يطابق الرمز: ${code}`);
+          return;
+        }
+        this.catalogItems.update(items => items.some(x => x.id === found.id) ? items : [found, ...items]);
+        this.applyScannedItem(found);
+      },
+      error: () => this.toast.show(`لم يتم العثور على منتج يطابق الرمز: ${code}`)
+    });
+  }
+
+  private applyScannedItem(item: ItemDto): void {
+    const rowIndex = this.activeQrRowIndex();
+    if (rowIndex !== null && rowIndex < this.components.length) {
+      this.components.at(rowIndex).patchValue({ itemId: item.id });
+      this.itemSearchMap.update(map => ({ ...map, [rowIndex]: this.formatItemName(item) }));
+    } else {
+      this.addComponent(item.id);
+    }
+    this.toast.show(`تم تحديد المنتج: ${item.nameAr || item.nameEn}`);
+    this.closeQrScanner();
   }
 
   generateAutoBarcode(): void {
@@ -1309,6 +1423,7 @@ export class GiftSetsComponent implements OnInit {
   start(): void {
     this.id.set(null);
     this.skuMode.set('auto');
+    this.itemSearchMap.set({});
     this.components.clear();
     this.form.reset({
       bundleSku: '',
@@ -1331,6 +1446,7 @@ export class GiftSetsComponent implements OnInit {
   edit(g: any): void {
     this.id.set(g.id);
     this.skuMode.set('manual');
+    this.itemSearchMap.set({});
     const period = this.getPeriodInfo(g.assemblyMethod);
     const packaging = (g.packagingMaterials || '').split(',').map((s: string) => s.trim()).filter(Boolean);
 
@@ -1349,12 +1465,15 @@ export class GiftSetsComponent implements OnInit {
 
     this.components.clear();
     for (const c of g.components || []) {
+      const rowIndex = this.components.length;
       this.components.push(this.fb.group({
         itemId: [c.itemId, Validators.required],
         variantId: [c.variantId || null],
         quantity: [c.quantity, [Validators.required, Validators.min(0.01)]],
         notes: [c.notes || '']
       }));
+      const item = this.catalogItems().find(x => x.id === c.itemId);
+      if (item) this.itemSearchMap.update(map => ({ ...map, [rowIndex]: this.formatItemName(item) }));
     }
 
     if (this.components.length === 0) {
@@ -1364,14 +1483,17 @@ export class GiftSetsComponent implements OnInit {
     this.open.set(true);
   }
 
-  addComponent(): void {
-    const firstItemId = this.catalogItems()[0]?.id || '';
+  addComponent(defaultItemId?: string): void {
+    const firstItemId = defaultItemId || this.catalogItems()[0]?.id || '';
+    const rowIndex = this.components.length;
     this.components.push(this.fb.group({
       itemId: [firstItemId, Validators.required],
       variantId: [null],
       quantity: [1, [Validators.required, Validators.min(0.01)]],
       notes: ['']
     }));
+    const item = this.catalogItems().find(x => x.id === firstItemId);
+    if (item) this.itemSearchMap.update(map => ({ ...map, [rowIndex]: this.formatItemName(item) }));
   }
 
   removeComponent(index: number): void {
