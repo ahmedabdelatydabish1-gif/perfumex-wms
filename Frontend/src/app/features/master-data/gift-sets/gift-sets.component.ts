@@ -798,8 +798,22 @@ interface StatusOption {
               </span>
             </td>
             <td>
-              <span [class]="'period-badge ' + (getPeriodInfo(g.assemblyMethod).validFrom ? '' : 'permanent')">
-                {{ getPeriodInfo(g.assemblyMethod).periodLabel }}
+              <span [class]="'period-badge ' + (  onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    if (val) {
+      this.form.patchValue({ [controlName]: val });
+    }
+  }
+
+  getPeriodInfo(g.assemblyMethod).validFrom ? '' : 'permanent')">
+                {{   onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    if (val) {
+      this.form.patchValue({ [controlName]: val });
+    }
+  }
+
+  getPeriodInfo(g.assemblyMethod).periodLabel }}
               </span>
             </td>
             <td>
@@ -937,16 +951,25 @@ interface StatusOption {
           <!-- Validity Period Dates -->
           <div class="form-section-title">
             <span>📅</span>
-            فترة صلاحية العرض والهدية
+            فترة صلاحية العرض والهدية (اختر من التقويم أو اكتب التاريخ مباشرة)
           </div>
           <div class="form-grid-2">
             <mat-form-field appearance="outline">
               <mat-label>تاريخ البدء (صالح من)</mat-label>
-              <input matInput type="date" formControlName="validFrom">
+              <input matInput formControlName="validFrom" placeholder="YYYY-MM-DD">
+              <button mat-icon-button matSuffix type="button" (click)="pickerFrom.showPicker()" style="color: #d4af37; cursor: pointer; font-size: 1.1rem;" title="اختر من التقويم">
+                📅
+              </button>
+              <input #pickerFrom type="date" style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none;" (change)="onDatePicked('validFrom', $event)">
             </mat-form-field>
+
             <mat-form-field appearance="outline">
               <mat-label>تاريخ الانتهاء (صالح إلى)</mat-label>
-              <input matInput type="date" formControlName="validTo">
+              <input matInput formControlName="validTo" placeholder="YYYY-MM-DD">
+              <button mat-icon-button matSuffix type="button" (click)="pickerTo.showPicker()" style="color: #d4af37; cursor: pointer; font-size: 1.1rem;" title="اختر من التقويم">
+                📅
+              </button>
+              <input #pickerTo type="date" style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none;" (change)="onDatePicked('validTo', $event)">
             </mat-form-field>
           </div>
 
@@ -1094,7 +1117,14 @@ interface StatusOption {
                 {{ viewSet.nameEn }}
               </div>
               <div style="margin-top: 10px; font-size: 0.88rem; color: #047857; font-weight: 700;">
-                📅 فترة الصلاحية: {{ getPeriodInfo(viewSet.assemblyMethod).periodLabel }}
+                📅 فترة الصلاحية: {{   onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    if (val) {
+      this.form.patchValue({ [controlName]: val });
+    }
+  }
+
+  getPeriodInfo(viewSet.assemblyMethod).periodLabel }}
               </div>
             </div>
 
@@ -1447,7 +1477,14 @@ export class GiftSetsComponent implements OnInit {
     this.id.set(g.id);
     this.skuMode.set('manual');
     this.itemSearchMap.set({});
-    const period = this.getPeriodInfo(g.assemblyMethod);
+    const period = this.  onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    if (val) {
+      this.form.patchValue({ [controlName]: val });
+    }
+  }
+
+  getPeriodInfo(g.assemblyMethod);
     const packaging = (g.packagingMaterials || '').split(',').map((s: string) => s.trim()).filter(Boolean);
 
     this.form.patchValue({
@@ -1582,6 +1619,13 @@ export class GiftSetsComponent implements OnInit {
   editFromView(g: any): void {
     this.selectedViewGiftSet.set(null);
     this.edit(g);
+  }
+
+    onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    if (val) {
+      this.form.patchValue({ [controlName]: val });
+    }
   }
 
   getPeriodInfo(assemblyMethod: string | null | undefined): { method: string; validFrom: string; validTo: string; periodLabel: string } {

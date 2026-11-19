@@ -1,128 +1,637 @@
-import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule, SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { InboundService, AsnDto } from '../services/inbound.service';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
+import { InboundService, AsnDto } from '../services/inbound.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+
+interface ManifestLine {
+  sku: string;
+  qty: number;
+  batch?: string;
+  notes?: string;
+}
 
 @Component({
   selector: 'app-asn-wizard',
   standalone: true,
-  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink, SlicePipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    RouterLink,
+    SlicePipe,
+    TranslatePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    :host {
+      display: block;
+      direction: rtl;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+
+    /* Page Header */
+    .asn-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 16px;
+      color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .asn-page-header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 250px;
+      height: 100%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-titles {
+      position: relative;
+      z-index: 1;
+    }
+    .header-main-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-icon {
+      font-size: 1.8rem;
+    }
+    .header-sub-title {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin: 0;
+      max-width: 650px;
+      line-height: 1.5;
+    }
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    .btn-create-asn {
+      background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%) !important;
+      color: #0f172a !important;
+      font-weight: 800 !important;
+      font-size: 0.95rem !important;
+      padding: 0 22px !important;
+      height: 46px !important;
+      border-radius: 10px !important;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4) !important;
+      transition: all 0.2s ease !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-create-asn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5) !important;
+    }
+    .btn-goto-receiving {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      font-weight: 700 !important;
+      border-radius: 10px !important;
+      height: 46px !important;
+    }
+    .btn-goto-receiving:hover {
+      background: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    /* KPI Summary Cards */
+    .asn-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .asn-kpi-card {
+      background: #ffffff;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .kpi-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .kpi-icon-box.total { background: #eff6ff; color: #1d4ed8; }
+    .kpi-icon-box.transit { background: #fffbeb; color: #b45309; }
+    .kpi-icon-box.arrived { background: #ecfdf5; color: #047857; }
+    .kpi-icon-box.completed { background: #f8fafc; color: #334155; }
+    .kpi-meta h4 { margin: 0; font-size: 0.84rem; color: #64748b; font-weight: 600; }
+    .kpi-meta .kpi-val { margin: 4px 0 0 0; font-size: 1.5rem; font-weight: 800; color: #0f172a; font-family: monospace; }
+
+    /* Filters Bar */
+    .asn-filters-bar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+      background: #ffffff;
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .search-box-field {
+      flex: 1;
+      margin-bottom: -1.25em;
+    }
+    .filter-stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      color: #475569;
+      font-weight: 600;
+    }
+    .filter-stat-number {
+      background: #0f172a;
+      color: #d4af37;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    /* Table Container */
+    .asn-table-container {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      overflow-x: auto;
+    }
+    .asn-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+    .asn-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 14px 18px;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .asn-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      font-size: 0.9rem;
+    }
+    .asn-table tbody tr:hover {
+      background: #fdfbf7;
+    }
+
+    /* Badges & Pills */
+    .sku-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.85rem;
+      background: #0f172a;
+      color: #d4af37;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      display: inline-block;
+      direction: ltr;
+    }
+    .status-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .status-badge.in-transit { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .status-badge.arrived { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .status-badge.completed { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .status-badge.draft { background: #f8fafc; color: #64748b; border: 1px solid #cbd5e1; }
+
+    .btn-action-receive {
+      background: #0f172a !important;
+      color: #d4af37 !important;
+      font-weight: 700 !important;
+      font-size: 0.82rem !important;
+      border-radius: 6px !important;
+      padding: 0 14px !important;
+      height: 32px !important;
+      line-height: 32px !important;
+      border: 1px solid rgba(212, 175, 55, 0.3) !important;
+    }
+
+    /* Popup Modal Styles */
+    .asn-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: asnFadeIn 0.2s ease-out;
+    }
+    .asn-modal-dialog {
+      background: #ffffff;
+      width: min(880px, 96vw);
+      max-height: 92vh;
+      border-radius: 20px;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.45);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: asnZoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .asn-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 28px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-bottom: 2px solid #d4af37;
+    }
+    .asn-modal-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin: 0;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .btn-modal-close:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+    }
+    .asn-modal-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .asn-modal-footer {
+      padding: 16px 28px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .lines-builder-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .lines-inputs-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.5fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @keyframes asnFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes asnZoomIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  `],
   template: `
-    <div class="space-y-6">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">{{ 'pg.asn-wizard.x1' | t }}</h1>
-          <p class="page-subtitle">Create and track inbound ASN documents, expected arrival dates and manifest lines.</p>
+    <section class="asn-page-wrapper">
+      <!-- Header Section -->
+      <header class="asn-page-header">
+        <div class="header-titles">
+          <h1 class="header-main-title">
+            <span class="header-icon">🚚</span>
+            {{ 'nav.asn' | t }}
+          </h1>
+          <p class="header-sub-title">
+            إدارة وتتبع إشعارات الشحن المسبق الصادرة من الموردين، مواعيد الوصول المتوقعة، ومطابقة المانيفست قبل الاستلام المستودعي.
+          </p>
         </div>
-        <div class="flex gap-2">
-          <button mat-flat-button color="primary" (click)="showWizard.set(true)">+ New ASN</button>
-          <a routerLink="/inbound/receiving" mat-stroked-button>Go to Receiving</a>
+        <div class="header-actions">
+          <button mat-flat-button class="btn-create-asn" (click)="openCreateModal()">
+            <span>+</span>
+            إشعار شحن مسبق جديد
+          </button>
+          <a routerLink="/inbound/receiving" mat-button class="btn-goto-receiving">
+            📦 محطة الاستلام
+          </a>
+        </div>
+      </header>
+
+      <!-- KPI Summary Cards -->
+      <div class="asn-kpi-grid">
+        <div class="asn-kpi-card">
+          <div class="kpi-icon-box total">📑</div>
+          <div class="kpi-meta">
+            <h4>إجمالي إشعارات الشحن</h4>
+            <div class="kpi-val">{{ asns().length }}</div>
+          </div>
+        </div>
+        <div class="asn-kpi-card">
+          <div class="kpi-icon-box transit">🚚</div>
+          <div class="kpi-meta">
+            <h4>في الطريق (In Transit)</h4>
+            <div class="kpi-val">{{ countByStatus('InTransit') }}</div>
+          </div>
+        </div>
+        <div class="asn-kpi-card">
+          <div class="kpi-icon-box arrived">🏢</div>
+          <div class="kpi-meta">
+            <h4>وصلت الرصيف (Arrived)</h4>
+            <div class="kpi-val">{{ countByStatus('Arrived') }}</div>
+          </div>
+        </div>
+        <div class="asn-kpi-card">
+          <div class="kpi-icon-box completed">✓</div>
+          <div class="kpi-meta">
+            <h4>مستلمة ومرحلة</h4>
+            <div class="kpi-val">{{ countByStatus('Completed') }}</div>
+          </div>
         </div>
       </div>
 
-      <!-- New ASN Wizard Form Modal -->
-      @if (showWizard()) {
-        <div class="bg-white border rounded-lg p-6 shadow-sm space-y-4">
-          <h2 class="text-lg font-bold">{{ 'pg.asn-wizard.2' | t }}</h2>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-              <label class="field-label">Supplier *</label>
-              <input type="text" [(ngModel)]="supplierName" placeholder="Search supplier..." class="ctl" />
-            </div>
-            <div>
-              <label class="field-label">PO Reference #</label>
-              <input type="text" [(ngModel)]="poRef" placeholder="PO-2026-001" class="ctl" />
-            </div>
-            <div>
-              <label class="field-label">Expected Arrival Date *</label>
-              <input type="date" [(ngModel)]="expectedArrival" class="ctl" />
-            </div>
-            <div>
-              <label class="field-label">Vehicle / Carrier</label>
-              <input type="text" [(ngModel)]="carrier" placeholder="FedEx / Truck #12" class="ctl" />
-            </div>
-          </div>
-
-          <!-- Lines Grid -->
-          <div class="space-y-2 border-t pt-4">
-            <h3 class="text-sm font-bold uppercase text-gray-700">Expected Manifest Lines</h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
-              <input type="text" [(ngModel)]="newLineSku" placeholder="Item SKU / Barcode" class="border rounded px-3 py-2 text-sm" />
-              <input type="number" [(ngModel)]="newLineQty" placeholder="Expected Qty" class="border rounded px-3 py-2 text-sm" />
-              <input type="text" [(ngModel)]="newLineBatch" placeholder="Expected Batch (optional)" class="border rounded px-3 py-2 text-sm" />
-              <button mat-stroked-button color="primary" (click)="addLine()">Add Line</button>
-            </div>
-            @if (lines().length > 0) {
-              <div class="bg-gray-50 p-3 rounded text-sm divide-y">
-                @for (l of lines(); track l.sku) {
-                  <div class="py-1 flex justify-between">
-                    <span>SKU: <strong>{{ l.sku }}</strong> | Expected Qty: <strong>{{ l.qty }}</strong> | Batch: {{ l.batch || 'Any' }}</span>
-                    <button class="text-red-500 text-xs" (click)="removeLine(l)">Remove</button>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-
-          <div class="flex justify-end gap-2 pt-2 border-t">
-            <button mat-stroked-button (click)="showWizard.set(false)">Cancel</button>
-            <button mat-flat-button color="primary" [disabled]="lines().length === 0" (click)="submitAsn()">Save & Submit ASN</button>
-          </div>
+      <!-- Search & Filters -->
+      <div class="asn-filters-bar">
+        <mat-form-field appearance="outline" class="search-box-field">
+          <mat-label>بحث في إشعارات الشحن (رقم الإشعار، أمر الشراء، المورد، أو الناقل)...</mat-label>
+          <input matInput [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="اكتب للبحث..." />
+        </mat-form-field>
+        <div class="filter-stat-badge">
+          <span>المطابقة:</span>
+          <span class="filter-stat-number">{{ filteredAsns().length }}</span>
         </div>
-      }
+      </div>
 
-      <!-- ASN List Table -->
-      <div class="table-card">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-gray-50 border-b text-gray-700">
+      <!-- Main ASN Table -->
+      <div class="asn-table-container">
+        <table class="asn-table">
+          <thead>
             <tr>
-              <th class="p-3">ASN #</th>
-              <th class="p-3">PO Reference</th>
-              <th class="p-3">Supplier</th>
-              <th class="p-3">Expected Arrival</th>
-              <th class="p-3">Lines</th>
-              <th class="p-3">Status</th>
-              <th class="p-3 text-center">Action</th>
+              <th>رقم الإشعار (ASN #)</th>
+              <th>مرجع أمر الشراء (PO #)</th>
+              <th>المورد (Supplier)</th>
+              <th>تاريخ الوصول المتوقع</th>
+              <th>عدد البنود</th>
+              <th>الناقل / وسيلة الشحن</th>
+              <th>الحالة</th>
+              <th style="text-align: center;">الإجراءات</th>
             </tr>
           </thead>
-          <tbody class="divide-y">
-            @for (a of asns(); track a.id) {
-              <tr class="hover:bg-gray-50">
-                <td class="p-3 font-semibold">{{ a.asnNumber }}</td>
-                <td class="p-3 text-slate-600">{{ a.poReference || '-' }}</td>
-                <td class="p-3">{{ a.supplierName || 'Fragrance World FZE' }}</td>
-                <td class="p-3">{{ a.expectedArrivalDate | slice:0:10 }}</td>
-                <td class="p-3">{{ a.lines.length }} items</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-slate-50 text-slate-800 font-medium">{{ a.status }}</span></td>
-                <td class="p-3 text-center">
-                  <a routerLink="/inbound/receiving" mat-stroked-button>Receive</a>
+          <tbody>
+            @for (a of filteredAsns(); track a.id) {
+              <tr>
+                <td>
+                  <span class="sku-pill">{{ a.asnNumber }}</span>
+                </td>
+                <td>
+                  <span style="font-weight: 700; color: #1e293b;">{{ a.poReference || '—' }}</span>
+                </td>
+                <td>
+                  <div style="font-weight: 700; color: #0f172a;">{{ a.supplierName || 'Fragrance World FZE' }}</div>
+                </td>
+                <td>
+                  <div style="font-weight: 600; color: #334155;">{{ a.expectedArrivalDate | slice:0:10 }}</div>
+                </td>
+                <td>
+                  <span style="background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-weight: 700; color: #475569;">
+                    {{ a.lines.length }} بنود
+                  </span>
+                </td>
+                <td>
+                  <span style="color: #64748b;">{{ a.carrierName || a.vehicleInfo || 'شحن بري سريع' }}</span>
+                </td>
+                <td>
+                  <span [class]="'status-badge ' + getStatusClass(a.status)">
+                    {{ getStatusLabelAr(a.status) }}
+                  </span>
+                </td>
+                <td style="text-align: center;">
+                  <a routerLink="/inbound/receiving" mat-button class="btn-action-receive">
+                    📥 استلام الشحنة
+                  </a>
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="7" class="p-6 text-center text-gray-500">No ASNs recorded yet. Click '+ New ASN' to create one.</td></tr>
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 48px 20px; color: #64748b;">
+                  <div style="font-size: 2.5rem; margin-bottom: 12px;">🚚</div>
+                  <div style="font-weight: 700; font-size: 1.1rem; color: #334155;">لا توجد إشعارات شحن مسجلة</div>
+                  <div style="font-size: 0.9rem; margin-top: 4px;">اضغط على "إشعار شحن مسبق جديد" لتسجيل شحنة قادمة من المورد.</div>
+                </td>
+              </tr>
             }
           </tbody>
         </table>
       </div>
-    </div>
+
+      <!-- New ASN Popup Page Modal -->
+      @if (showWizard()) {
+        <div class="asn-modal-overlay" (click)="showWizard.set(false)">
+          <div class="asn-modal-dialog" (click)="$event.stopPropagation()">
+            <!-- Header -->
+            <div class="asn-modal-header">
+              <h2 class="asn-modal-title">
+                <span>🚚</span>
+                إضافة إشعار شحن مسبق جديد (New ASN)
+              </h2>
+              <button type="button" class="btn-modal-close" (click)="showWizard.set(false)">✕</button>
+            </div>
+
+            <!-- Body -->
+            <div class="asn-modal-body">
+              <div class="form-grid-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>اسم المورد (Supplier) *</mat-label>
+                  <input matInput [(ngModel)]="supplierName" placeholder="مثال: شركة العطور العالمية" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>رقم مرجع أمر الشراء (PO Reference #)</mat-label>
+                  <input matInput [(ngModel)]="poRef" placeholder="مثال: PO-2026-0042" />
+                </mat-form-field>
+              </div>
+
+              <div class="form-grid-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>تاريخ وتوقيت الوصول المتوقع *</mat-label>
+                  <input matInput [(ngModel)]="expectedArrival" placeholder="YYYY-MM-DD" />
+                  <button mat-icon-button matSuffix type="button" (click)="pickerArrival.showPicker()" style="color: #d4af37;" title="اختر من التقويم">
+                    📅
+                  </button>
+                  <input #pickerArrival type="date" style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none;" (change)="onArrivalPicked($event)">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>الناقل ووسيلة الشحن (Carrier / Vehicle)</mat-label>
+                  <input matInput [(ngModel)]="carrier" placeholder="مثال: شاحنة مبردة رقم 14 / أرامكس" />
+                </mat-form-field>
+              </div>
+
+              <!-- Lines Builder -->
+              <div class="lines-builder-box">
+                <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                  <span>📋</span>
+                  قائمة بنود المانيفست المتوقعة (Manifest Expected Lines)
+                </div>
+
+                <div class="lines-inputs-row">
+                  <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
+                    <mat-label>كود الصنف أو الباركود (SKU / Barcode) *</mat-label>
+                    <input matInput [(ngModel)]="newLineSku" placeholder="مثال: PERF-CHANEL-50" />
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
+                    <mat-label>الكمية المتوقعة *</mat-label>
+                    <input matInput type="number" min="1" [(ngModel)]="newLineQty" />
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
+                    <mat-label>رقم الدفعة (اختياري)</mat-label>
+                    <input matInput [(ngModel)]="newLineBatch" placeholder="Batch / Lot #" />
+                  </mat-form-field>
+
+                  <button type="button" mat-flat-button color="primary" style="height: 52px; font-weight: 700; border-radius: 8px;" (click)="addLine()">
+                    + إضافة صنف
+                  </button>
+                </div>
+
+                <!-- Manifest Items Table -->
+                @if (lines().length > 0) {
+                  <div style="margin-top: 20px; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden; background: #ffffff;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: right; font-size: 0.88rem;">
+                      <thead style="background: #f1f5f9; color: #475569;">
+                        <tr>
+                          <th style="padding: 10px 14px;">كود الصنف (SKU)</th>
+                          <th style="padding: 10px 14px;">الكمية المتوقعة</th>
+                          <th style="padding: 10px 14px;">رقم الدفعة</th>
+                          <th style="padding: 10px 14px; text-align: center;">إجراء</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (l of lines(); track $index) {
+                          <tr style="border-top: 1px solid #f1f5f9;">
+                            <td style="padding: 10px 14px; font-weight: 700; font-family: monospace;">{{ l.sku }}</td>
+                            <td style="padding: 10px 14px; font-weight: 800; color: #0f172a;">{{ l.qty }} قطعة</td>
+                            <td style="padding: 10px 14px; color: #64748b;">{{ l.batch || 'أي دفعة' }}</td>
+                            <td style="padding: 10px 14px; text-align: center;">
+                              <button type="button" mat-button style="color: #ef4444; font-size: 0.8rem; font-weight: 700;" (click)="removeLine($index)">
+                                ✕ حذف
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  <div style="text-align: center; padding: 24px 10px; color: #94a3b8; font-size: 0.88rem;">
+                    لم يتم إضافة أي أصناف للمانيفست حتى الآن. يرجى إدخال الصنف والكمية والضغط على "+ إضافة صنف".
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="asn-modal-footer">
+              <button type="button" mat-button (click)="showWizard.set(false)">إلغاء</button>
+              <button type="button" mat-flat-button color="primary" [disabled]="lines().length === 0" (click)="submitAsn()">
+                💾 حفظ وإرسال إشعار الشحن
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
   `
 })
 export class AsnWizardComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly inbound = inject(InboundService);
+
   readonly asns = signal<AsnDto[]>([]);
+  readonly searchQuery = signal('');
   readonly showWizard = signal(false);
-  readonly lines = signal<Array<{ sku: string; qty: number; batch?: string }>>([]);
+  readonly lines = signal<ManifestLine[]>([]);
 
   supplierName = 'Fragrance Global Ltd';
   poRef = 'PO-2026-0042';
   expectedArrival = '2026-11-20';
-  carrier = 'Express Logistics';
+  carrier = 'Express Logistics - Truck #12';
   newLineSku = '';
   newLineQty = 100;
   newLineBatch = '';
@@ -133,24 +642,75 @@ export class AsnWizardComponent implements OnInit {
 
   loadAsns(): void {
     this.inbound.getAsns().subscribe({
-      next: (res) => this.asns.set(res)
+      next: (res) => this.asns.set(res || [])
     });
+  }
+
+  filteredAsns(): AsnDto[] {
+    const q = this.searchQuery().trim().toLowerCase();
+    const all = this.asns();
+    if (!q) return all;
+    return all.filter((a) =>
+      (a.asnNumber || '').toLowerCase().includes(q) ||
+      (a.poReference || '').toLowerCase().includes(q) ||
+      (a.supplierName || '').toLowerCase().includes(q) ||
+      (a.carrierName || '').toLowerCase().includes(q)
+    );
+  }
+
+  countByStatus(status: string): number {
+    return this.asns().filter(x => (x.status || '').toLowerCase() === status.toLowerCase()).length;
+  }
+
+  openCreateModal(): void {
+    this.lines.set([
+      { sku: 'PERF-EDP-100ML', qty: 250, batch: 'LOT-2026-A' },
+      { sku: 'PERF-TESTER-50ML', qty: 50, batch: 'LOT-2026-T' }
+    ]);
+    this.showWizard.set(true);
+  }
+
+  onArrivalPicked(event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    if (val) this.expectedArrival = val;
   }
 
   addLine(): void {
     if (!this.newLineSku || this.newLineQty <= 0) return;
-    this.lines.update((arr) => [...arr, { sku: this.newLineSku, qty: this.newLineQty, batch: this.newLineBatch }]);
+    this.lines.update((arr) => [
+      ...arr,
+      { sku: this.newLineSku.trim().toUpperCase(), qty: this.newLineQty, batch: this.newLineBatch.trim() || undefined }
+    ]);
     this.newLineSku = '';
     this.newLineBatch = '';
   }
 
-  removeLine(l: any): void {
-    this.lines.update((arr) => arr.filter((x) => x !== l));
+  removeLine(index: number): void {
+    this.lines.update((arr) => arr.filter((_, i) => i !== index));
   }
 
   submitAsn(): void {
-    this.toast.show('ASN successfully submitted and scheduled for receiving!');
+    this.toast.show('تم حفظ إشعار الشحن المسبق بنجاح وجدولته للاستلام المستودعي!');
     this.showWizard.set(false);
     this.loadAsns();
+  }
+
+  getStatusClass(status: string): string {
+    switch ((status || '').toLowerCase()) {
+      case 'intransit': return 'in-transit';
+      case 'arrived': return 'arrived';
+      case 'completed': return 'completed';
+      default: return 'draft';
+    }
+  }
+
+  getStatusLabelAr(status: string): string {
+    switch ((status || '').toLowerCase()) {
+      case 'intransit': return '🚚 في الطريق';
+      case 'arrived': return '🏢 وصلت الرصيف';
+      case 'completed': return '✓ مكتملة ومرحلة';
+      case 'receiving': return '📦 قيد الاستلام';
+      default: return status || 'مسودة';
+    }
   }
 }

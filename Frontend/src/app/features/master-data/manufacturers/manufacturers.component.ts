@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,7 +17,9 @@ import { ManufacturerDto, MasterDataApi } from '../master-data.api';
 
 @Component({
   selector: 'app-manufacturers',
+  standalone: true,
   imports: [
+    CommonModule,
     ReactiveFormsModule,
     MatButtonModule,
     MatCheckboxModule,
@@ -28,151 +31,535 @@ import { ManufacturerDto, MasterDataApi } from '../master-data.api';
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    :host {
+      display: block;
+      direction: rtl;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+
+    /* Page Header */
+    .mfr-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 16px;
+      color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .mfr-page-header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 250px;
+      height: 100%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-titles {
+      position: relative;
+      z-index: 1;
+    }
+    .header-main-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-icon {
+      font-size: 1.8rem;
+    }
+    .header-sub-title {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin: 0;
+      max-width: 650px;
+      line-height: 1.5;
+    }
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+    .btn-create-mfr {
+      background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%) !important;
+      color: #0f172a !important;
+      font-weight: 800 !important;
+      font-size: 0.95rem !important;
+      padding: 0 24px !important;
+      height: 46px !important;
+      border-radius: 10px !important;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4) !important;
+      transition: all 0.2s ease !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-create-mfr:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5) !important;
+    }
+
+    /* Filters Bar */
+    .mfr-filters-bar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+      background: #ffffff;
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .search-box-field {
+      flex: 1;
+      margin-bottom: -1.25em;
+    }
+    .filter-stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      color: #475569;
+      font-weight: 600;
+    }
+    .filter-stat-number {
+      background: #0f172a;
+      color: #d4af37;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-weight: 800;
+      font-family: monospace;
+    }
+
+    /* Table Container */
+    .mfr-table-container {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      overflow-x: auto;
+    }
+    .mfr-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+    .mfr-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 14px 18px;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .mfr-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      font-size: 0.9rem;
+    }
+    .mfr-table tbody tr:hover {
+      background: #fdfbf7;
+    }
+
+    /* Badges & Pills */
+    .sku-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.85rem;
+      background: #0f172a;
+      color: #d4af37;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      display: inline-block;
+      direction: ltr;
+    }
+    .country-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .status-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+    .status-badge.active {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .status-badge.inactive {
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Actions Buttons */
+    .table-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .btn-action-edit {
+      background: #eff6ff !important;
+      color: #1d4ed8 !important;
+      border: 1px solid #bfdbfe !important;
+      font-weight: 700 !important;
+      font-size: 0.82rem !important;
+      border-radius: 6px !important;
+      padding: 0 12px !important;
+      height: 32px !important;
+      line-height: 32px !important;
+    }
+    .btn-action-edit:hover {
+      background: #dbeafe !important;
+    }
+    .btn-action-delete {
+      background: #fff1f2 !important;
+      color: #be123c !important;
+      border: 1px solid #fecdd3 !important;
+      font-weight: 700 !important;
+      font-size: 0.82rem !important;
+      border-radius: 6px !important;
+      padding: 0 10px !important;
+      height: 32px !important;
+      line-height: 32px !important;
+    }
+    .btn-action-delete:hover {
+      background: #ffe4e6 !important;
+    }
+
+    /* Pager */
+    .mfr-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    /* Modal Dialog */
+    .mfr-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(6px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: mfrFadeIn 0.2s ease-out;
+    }
+    .mfr-modal-dialog {
+      background: #ffffff;
+      width: min(800px, 96vw);
+      max-height: 92vh;
+      border-radius: 20px;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.45);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: mfrZoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .mfr-modal-header {
+      padding: 20px 28px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-bottom: 2px solid #d4af37;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mfr-modal-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin: 0;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .btn-modal-close:hover {
+      background: #ef4444;
+      border-color: #ef4444;
+    }
+    .mfr-modal-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .mfr-modal-footer {
+      padding: 16px 28px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    @keyframes mfrFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes mfrZoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  `],
   template: `
-    <section class="master-data">
-      <header class="master-data__header">
-        <div>
-          <h1>{{ 'nav.manufacturers' | t }}</h1>
-          <p class="master-data__hint">{{ 'masterData.manufacturers.subtitle' | t }}</p>
+    <section class="mfr-page-wrapper">
+      <!-- Header Section -->
+      <header class="mfr-page-header">
+        <div class="header-titles">
+          <h1 class="header-main-title">
+            <span class="header-icon">🏭</span>
+            {{ 'nav.manufacturers' | t }}
+          </h1>
+          <p class="header-sub-title">
+            إدارة بيانات الشركات المصنعة، المصانع المعتمدة، دول المنشأ، ومواقع وبيانات التواصل للمنتجات والعطور.
+          </p>
         </div>
-        <div class="master-data__actions">
+        <div class="header-actions">
           <app-quick-add [config]="quickAddConfig" (created)="onQuickCreated()" />
-          <button mat-flat-button type="button" *hasPermission="'Item.Create'" (click)="startCreate()">
-            {{ 'org.new' | t }}
+          <button mat-flat-button class="btn-create-mfr" *hasPermission="'Item.Create'" (click)="startCreate()">
+            <span>+</span>
+            إضافة شركة مصنعة جديدة
           </button>
         </div>
       </header>
 
-      <mat-form-field appearance="outline" class="master-data__search">
-        <mat-label>{{ 'form.searchPlaceholder' | t }}</mat-label>
-        <input matInput (input)="searchInput$.next($any($event.target).value)" />
-      </mat-form-field>
+      <!-- Filters Bar -->
+      <div class="mfr-filters-bar">
+        <mat-form-field appearance="outline" class="search-box-field">
+          <mat-label>بحث في الشركات المصنعة (الكود، الاسم بالعربي، أو الإنجليزي)...</mat-label>
+          <input matInput (input)="searchInput$.next($any($event.target).value)" placeholder="اكتب للبحث..." />
+        </mat-form-field>
+        <div class="filter-stat-badge">
+          <span>إجمالي المصنعين:</span>
+          <span class="filter-stat-number">{{ rows().length }}</span>
+        </div>
+      </div>
 
+      <!-- Main Manufacturers Table -->
       @if (loading()) {
-        <p class="master-data__hint">{{ 'form.loading' | t }}</p>
+        <div style="text-align: center; padding: 48px; color: #64748b;">
+          <p>جاري تحميل الشركات المصنعة...</p>
+        </div>
       } @else if (rows().length === 0) {
-        <p class="master-data__hint">{{ 'form.noResults' | t }}</p>
+        <div class="mfr-table-container" style="text-align: center; padding: 48px 20px; color: #64748b;">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">🏭</div>
+          <div style="font-weight: 700; font-size: 1.1rem; color: #334155;">لا توجد شركات مصنعة مطابقة</div>
+          <div style="font-size: 0.9rem; margin-top: 4px;">اضغط على "إضافة شركة مصنعة جديدة" لإدخال شركة جديدة.</div>
+        </div>
       } @else {
-        <table class="master-data__table">
-          <thead>
-            <tr>
-              <th>{{ 'form.code' | t }}</th>
-              <th>{{ 'form.name' | t }}</th>
-              <th>{{ 'form.nameAr' | t }}</th>
-              <th>{{ 'form.country' | t }}</th>
-              <th>{{ 'form.contact' | t }}</th>
-              <th>{{ 'form.status' | t }}</th>
-              <th class="visually-hidden">{{ 'common.actions' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of rows(); track row.id) {
-              <tr [class.master-data__inactive]="!row.isActive">
-                <td><strong>{{ row.code }}</strong></td>
-                <td>{{ row.name }}</td>
-                <td>{{ row.nameAr || '—' }}</td>
-                <td>{{ row.countryCode || '—' }}</td>
-                <td>{{ row.contactEmail || row.contactPhone || '—' }}</td>
-                <td>{{ (row.isActive ? 'form.active' : 'form.inactive') | t }}</td>
-                <td>
-                  <button mat-button type="button" *hasPermission="'Item.Edit'" (click)="startEdit(row)">
-                    {{ 'common.edit' | t }}
-                  </button>
-                </td>
+        <div class="mfr-table-container">
+          <table class="mfr-table">
+            <thead>
+              <tr>
+                <th>كود الشركة</th>
+                <th>اسم الشركة المصنعة</th>
+                <th>دولة المنشأ</th>
+                <th>وسائل التواصل</th>
+                <th>الموقع الإلكتروني</th>
+                <th>الحالة</th>
+                <th style="text-align: center;">الإجراءات</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.id) {
+                <tr [style.opacity]="row.isActive ? '1' : '0.6'">
+                  <td>
+                    <span class="sku-pill">{{ row.code }}</span>
+                  </td>
+                  <td>
+                    <div style="font-weight: 700; color: #0f172a; font-size: 0.98rem;">{{ row.nameAr || row.name }}</div>
+                    <div style="font-size: 0.82rem; color: #64748b; direction: ltr; text-align: right;">{{ row.name }}</div>
+                  </td>
+                  <td>
+                    <span class="country-pill">{{ row.countryCode || '—' }}</span>
+                  </td>
+                  <td>
+                    <div style="font-size: 0.88rem; color: #334155;">{{ row.contactEmail || row.contactPhone || '—' }}</div>
+                  </td>
+                  <td>
+                    @if (row.website) {
+                      <a [href]="row.website" target="_blank" style="color: #1d4ed8; text-decoration: underline; font-size: 0.85rem;">{{ row.website }}</a>
+                    } @else {
+                      <span style="color: #94a3b8;">—</span>
+                    }
+                  </td>
+                  <td>
+                    <span [class]="'status-badge ' + (row.isActive ? 'active' : 'inactive')">
+                      {{ row.isActive ? 'مفعل' : 'معطل' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      <button mat-button class="btn-action-edit" *hasPermission="'Item.Edit'" (click)="startEdit(row)">
+                        ✏️ تعديل
+                      </button>
+                      <button mat-button class="btn-action-delete" *hasPermission="'Item.Edit'" (click)="confirmDelete(row)">
+                        🗑️ حذف
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
 
-        <footer class="master-data__pager">
-          <button mat-button type="button" [disabled]="page() <= 1" (click)="setPage(page() - 1)">{{ 'org.prev' | t }}</button>
-          <span>{{ page() }} / {{ pageCount() }}</span>
-          <button mat-button type="button" [disabled]="page() >= pageCount()" (click)="setPage(page() + 1)">{{ 'org.next' | t }}</button>
-        </footer>
+          <footer class="mfr-pager">
+            <button mat-button type="button" [disabled]="page() <= 1" (click)="setPage(page() - 1)">السابق</button>
+            <span>صفحة {{ page() }} من {{ pageCount() }}</span>
+            <button mat-button type="button" [disabled]="page() >= pageCount()" (click)="setPage(page() + 1)">التالي</button>
+          </footer>
+        </div>
       }
 
+      <!-- Add/Edit Modal Popup Dialog -->
       @if (editing()) {
-        <form [formGroup]="form" (ngSubmit)="save()" class="master-data__form">
-          <h2>{{ (editingId() ? 'masterData.manufacturers.edit' : 'masterData.manufacturers.new') | t }}</h2>
+        <div class="mfr-modal-overlay" (click)="cancel()">
+          <div class="mfr-modal-dialog" (click)="$event.stopPropagation()">
+            <!-- Modal Header -->
+            <div class="mfr-modal-header">
+              <h2 class="mfr-modal-title">
+                <span>🏭</span>
+                {{ editingId() ? 'تعديل بيانات الشركة المصنعة' : 'إضافة شركة مصنعة جديدة' }}
+              </h2>
+              <button type="button" class="btn-modal-close" (click)="cancel()">✕</button>
+            </div>
 
-          @if (formError()) {
-            <p class="master-data__error" role="alert">{{ formError() }}</p>
-          }
+            <!-- Modal Body Form -->
+            <form [formGroup]="form" (ngSubmit)="save()" class="mfr-modal-body">
+              @if (formError()) {
+                <div style="background: #fef2f2; color: #b91c1c; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #fecaca; font-weight: 600;">
+                  {{ formError() }}
+                </div>
+              }
 
-          <div class="master-data__two">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'form.code' | t }}</mat-label>
-              <input matInput formControlName="code" [readonly]="!!editingId()" />
-            </mat-form-field>
+              <div class="form-grid-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>كود الشركة (Code)</mat-label>
+                  <input matInput formControlName="code" [readonly]="!!editingId()" placeholder="e.g. CHANEL-FR" />
+                </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'form.name' | t }}</mat-label>
-              <input matInput formControlName="name" />
-            </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>رمز الدولة (Country Code)</mat-label>
+                  <input matInput formControlName="countryCode" placeholder="FR, IT, US, AE..." />
+                </mat-form-field>
+              </div>
+
+              <div class="form-grid-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>الاسم بالعربي (Name AR)</mat-label>
+                  <input matInput formControlName="nameAr" placeholder="مثال: شانيل باريس" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>الاسم بالإنجليزي (Name EN)</mat-label>
+                  <input matInput formControlName="name" placeholder="e.g. Chanel S.A." />
+                </mat-form-field>
+              </div>
+
+              <div class="form-grid-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>الموقع الإلكتروني (Website)</mat-label>
+                  <input matInput formControlName="website" placeholder="https://..." />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>البريد الإلكتروني للاتصال (Email)</mat-label>
+                  <input matInput type="email" formControlName="contactEmail" placeholder="contact@example.com" />
+                </mat-form-field>
+              </div>
+
+              <div class="form-grid-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>رقم هاتف الاتصال (Phone)</mat-label>
+                  <input matInput formControlName="contactPhone" placeholder="+971..." />
+                </mat-form-field>
+
+                <div style="display: flex; align-items: center; padding: 0 12px;">
+                  <mat-checkbox formControlName="isActive" color="primary">الشركة المصنعة نشطة ومفعلة</mat-checkbox>
+                </div>
+              </div>
+
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>الوصف وملاحظات الترخيص</mat-label>
+                <textarea matInput formControlName="description" rows="2" placeholder="معلومات المصنع، خطوط الإنتاج..."></textarea>
+              </mat-form-field>
+            </form>
+
+            <!-- Modal Footer -->
+            <div class="mfr-modal-footer">
+              @if (editingId()) {
+                <button type="button" mat-button class="btn-action-delete" (click)="deleteCurrentInModal()">
+                  🗑️ حذف / تعطيل
+                </button>
+              } @else {
+                <div></div>
+              }
+              <div style="display: flex; gap: 10px;">
+                <button type="button" mat-button (click)="cancel()">إلغاء</button>
+                <button type="button" mat-flat-button color="primary" [disabled]="saving() || form.invalid" (click)="save()">
+                  💾 {{ editingId() ? 'حفظ التعديلات' : 'إنشاء وحفظ الشركة' }}
+                </button>
+              </div>
+            </div>
           </div>
-
-          <div class="master-data__two">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'form.nameAr' | t }}</mat-label>
-              <input matInput formControlName="nameAr" />
-            </mat-form-field>
-
-            <app-searchable-select
-              lookup="countries"
-              [label]="'form.country' | t"
-              formControlName="countryCode"
-            />
-          </div>
-
-          <div class="master-data__two">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'form.website' | t }}</mat-label>
-              <input matInput formControlName="website" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'form.contactEmail' | t }}</mat-label>
-              <input matInput type="email" formControlName="contactEmail" />
-            </mat-form-field>
-          </div>
-
-          <div class="master-data__two">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'form.contactPhone' | t }}</mat-label>
-              <input matInput formControlName="contactPhone" />
-            </mat-form-field>
-
-            <mat-checkbox formControlName="isActive">{{ 'form.active' | t }}</mat-checkbox>
-          </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'form.description' | t }}</mat-label>
-            <textarea matInput formControlName="description" rows="2"></textarea>
-          </mat-form-field>
-
-          <div class="master-data__actions">
-            <button mat-button type="button" (click)="cancel()">{{ 'form.cancel' | t }}</button>
-            <button mat-flat-button type="submit" [disabled]="saving()">{{ 'form.save' | t }}</button>
-          </div>
-        </form>
+        </div>
       }
     </section>
   `,
-  styles: [
-    `
-      .master-data { display: grid; gap: 16px; }
-      .master-data__header, .master-data__actions, .master-data__pager { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-      .master-data__search { max-width: 360px; }
-      .master-data__table { width: 100%; border-collapse: collapse; }
-      .master-data__table th, .master-data__table td { padding: 10px 8px; border-bottom: 1px solid rgb(0 0 0 / 0.08); text-align: start; }
-      .master-data__inactive { opacity: 0.55; }
-      .master-data__form { display: grid; gap: 8px; max-width: 760px; padding: 16px; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 12px; }
-      .master-data__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-      .master-data__hint { opacity: 0.7; }
-      .master-data__error { color: #b3261e; margin: 0; }
-      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    `,
-  ],
 })
 export class ManufacturersComponent {
   private readonly api = inject(MasterDataApi);
@@ -277,6 +664,39 @@ export class ManufacturersComponent {
     this.editing.set(true);
   }
 
+  protected confirmDelete(row: ManufacturerDto): void {
+    const name = row.nameAr || row.name;
+    const ok = window.confirm(`هل أنت متأكد من حذف / تعطيل الشركة المصنعة "${name}" (${row.code})؟`);
+    if (!ok) return;
+
+    this.api.updateManufacturer(row.id, {
+      name: row.name,
+      nameAr: row.nameAr || null,
+      countryCode: row.countryCode || null,
+      website: row.website || null,
+      contactEmail: row.contactEmail || null,
+      contactPhone: row.contactPhone || null,
+      description: row.description || null,
+      isActive: false,
+    }).subscribe({
+      next: () => {
+        this.toasts.show('form.saved');
+        this.reload();
+      },
+      error: () => this.toasts.show('form.error'),
+    });
+  }
+
+  protected deleteCurrentInModal(): void {
+    const currentId = this.editingId();
+    if (!currentId) return;
+    const item = this.rows().find((x) => x.id === currentId);
+    if (item) {
+      this.confirmDelete(item);
+      this.editing.set(false);
+    }
+  }
+
   protected cancel(): void {
     this.editing.set(false);
   }
@@ -302,14 +722,14 @@ export class ManufacturersComponent {
           isActive: val.isActive,
         })
       : this.api.createManufacturer({
-          code: val.code,
-          name: val.name,
-          nameAr: val.nameAr || null,
-          countryCode: val.countryCode || null,
-          website: val.website || null,
-          contactEmail: val.contactEmail || null,
-          contactPhone: val.contactPhone || null,
-          description: val.description || null,
+          code: val.code.trim().toUpperCase(),
+          name: val.name.trim(),
+          nameAr: val.nameAr ? val.nameAr.trim() : null,
+          countryCode: val.countryCode ? val.countryCode.trim().toUpperCase() : null,
+          website: val.website ? val.website.trim() : null,
+          contactEmail: val.contactEmail ? val.contactEmail.trim() : null,
+          contactPhone: val.contactPhone ? val.contactPhone.trim() : null,
+          description: val.description ? val.description.trim() : null,
         });
 
     req$.pipe(finalize(() => this.saving.set(false))).subscribe({
