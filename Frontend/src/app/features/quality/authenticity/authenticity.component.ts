@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { AuthenticityReviewDto, QualityService } from '../services/quality.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe';
 
@@ -11,7 +12,7 @@ import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe'
   standalone: true,
   imports: [TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES],
+  styles: [PAGE_STYLES, PAGE_POLISH],
   template: `
     <header class="pp-header">
       <div>
