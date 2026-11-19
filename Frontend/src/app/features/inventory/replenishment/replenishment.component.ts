@@ -42,156 +42,128 @@ export interface ReplenishmentTask {
       display: block;
       direction: rtl;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      color: #0f172a;
+      color: #1c1917;
     }
-
-    /* Page Header */
+    .layout { display: flex; flex-direction: column; gap: 20px; }
     .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding: 24px 28px;
-      background: #0f172a;
-      border-radius: 12px;
-      border-bottom: 2px solid #d4af37;
-      color: #ffffff;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      padding-bottom: 20px; border-bottom: 1px solid #e7e5e4;
     }
-    .page-title {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-      color: #f8fafc;
+    .page-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin: 0 0 6px; color: #1c1917; }
+    .page-subtitle { font-size: 0.9rem; color: #57534e; margin: 0; line-height: 1.6; max-width: 62ch; }
+    .header-actions { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+    .btn-outline {
+      border: 1px solid #d6d3d1 !important; color: #292524 !important; background: #ffffff !important;
+      font-weight: 600 !important; font-size: 0.875rem !important; border-radius: 8px !important;
+      height: 42px !important; padding: 0 16px !important;
     }
-    .page-subtitle {
-      font-size: 0.88rem;
-      color: #94a3b8;
-      margin: 0;
-      line-height: 1.5;
+    .btn-primary {
+      background: #8a6d3b !important; color: #ffffff !important; font-weight: 600 !important;
+      font-size: 0.9rem !important; height: 42px !important; padding: 0 20px !important; border-radius: 8px !important;
     }
-    .btn-secondary-link {
-      background: rgba(255, 255, 255, 0.08) !important;
-      color: #e2e8f0 !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      font-weight: 600 !important;
-      font-size: 0.86rem !important;
-      border-radius: 8px !important;
-      height: 42px !important;
-      padding: 0 16px !important;
+    .btn-primary:hover { background: #735a2f !important; }
+    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; overflow: hidden; }
+    .stats { display: grid; }
+    .stat { padding: 18px 22px; border-inline-start: 1px solid #e7e5e4; }
+    .stat:first-child { border-inline-start: none; }
+    .stat-label { display: block; font-size: 0.8rem; color: #78716c; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; color: #1c1917; line-height: 1; }
+    .toolbar {
+      display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+      border-bottom: 1px solid #e7e5e4; flex-wrap: wrap;
     }
-
-    /* Evaluation Action Bar */
-    .eval-bar {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      margin-bottom: 20px;
-      background: #ffffff;
-      padding: 16px 20px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-    .eval-field {
-      flex: 1;
-      margin-bottom: -1.25em;
-    }
-    .btn-eval {
-      height: 52px !important;
-      font-weight: 700 !important;
-      border-radius: 8px !important;
-      padding: 0 24px !important;
-    }
-
-    /* Table Card */
-    .table-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: right;
-    }
+    .toolbar mat-form-field { flex: 1; min-width: 200px; margin-bottom: -1.25em; }
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: right; }
     .data-table th {
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 12px 18px;
-      border-bottom: 1px solid #e2e8f0;
-      white-space: nowrap;
+      background: #fafaf9; color: #57534e; font-weight: 600; font-size: 0.8rem;
+      padding: 12px 18px; border-bottom: 1px solid #e7e5e4; white-space: nowrap;
     }
-    .data-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.88rem;
-      vertical-align: middle;
+    .data-table td { padding: 14px 18px; border-bottom: 1px solid #f5f5f4; font-size: 0.88rem; vertical-align: middle; }
+    .data-table tbody tr:hover td { background: #fafaf9; }
+    .code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 3px 8px; border-radius: 6px;
+      direction: ltr; display: inline-block;
     }
-    .data-table tbody tr:hover {
-      background: #f8fafc;
+    .sub { font-size: 0.8rem; color: #78716c; margin-top: 3px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #57534e; }
+    .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1c1917; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
     }
-
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge.ok { background: #ecfdf5; color: #047857; }
+    .badge.wait { background: #fffbeb; color: #b45309; }
+    .badge.info { background: #eff6ff; color: #1d4ed8; }
+    .badge.neutral { background: #f5f5f4; color: #57534e; }
+    .badge.danger { background: #fff1f2; color: #be123c; }
+    .empty { padding: 48px 20px; text-align: center; color: #78716c; }
+    .empty-title { font-weight: 600; font-size: 1rem; color: #44403c; margin-bottom: 4px; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(28, 25, 23, 0.45); z-index: 1200;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-dialog {
+      background: #ffffff; width: min(520px, 95vw); border-radius: 14px; border: 1px solid #e7e5e4;
+      box-shadow: 0 24px 48px -16px rgba(28, 25, 23, 0.3); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .modal-header { padding: 18px 22px; border-bottom: 1px solid #e7e5e4; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #1c1917; }
+    .modal-close { background: none; border: none; color: #78716c; font-size: 1.1rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .modal-close:hover { background: #f5f5f4; }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; }
+    .modal-footer { padding: 14px 22px; border-top: 1px solid #e7e5e4; display: flex; justify-content: flex-end; gap: 10px; background: #fafaf9; }
+    .field { width: 100%; }
+    .btn-ghost { color: #57534e !important; font-weight: 600 !important; border-radius: 8px !important; height: 40px !important; }
+    @media (max-width: 800px) {
+      .page-header { flex-direction: column; align-items: flex-start; }
+    }
+    .eval-bar {
+      background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px;
+      padding: 16px 20px; display: flex; gap: 14px; align-items: center;
+    }
+    .eval-field { flex: 1; max-width: 420px; margin-bottom: -1.25em; }
+    .btn-eval {
+      background: #8a6d3b !important; color: #ffffff !important; font-weight: 600 !important;
+      border-radius: 8px !important; height: 42px !important; padding: 0 20px !important;
+    }
+    .btn-eval:hover { background: #735a2f !important; }
     .task-code {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      color: #0f172a;
-      direction: ltr;
-      display: inline-block;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 3px 8px; border-radius: 6px; direction: ltr; display: inline-block;
     }
     .loc-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      padding: 2px 8px;
-      border-radius: 4px;
-      display: inline-block;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 600; direction: ltr;
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 6px;
     }
-    .loc-from { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
-    .loc-to { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-weight: 700; }
-
-    .status-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 12px;
-      display: inline-block;
-    }
-    .status-badge.pending { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-    .status-badge.completed { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-
+    .loc-pill.from { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .loc-pill.to { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .qty { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.98rem; color: #1c1917; white-space: nowrap; }
     .btn-exec {
-      background: #0f172a !important;
-      color: #d4af37 !important;
-      border: 1px solid #334155 !important;
-      font-weight: 600 !important;
-      font-size: 0.82rem !important;
-      border-radius: 6px !important;
-      padding: 0 12px !important;
-      height: 32px !important;
+      border: 1px solid #d6d3d1 !important; color: #292524 !important; background: #ffffff !important;
+      font-weight: 600 !important; font-size: 0.8rem !important; border-radius: 8px !important; height: 34px !important; padding: 0 14px !important;
     }
+    .btn-exec:hover { background: #fafaf9 !important; }
+    .done-text { font-size: 0.82rem; font-weight: 600; color: #047857; }
+    @media (max-width: 800px) { .eval-bar { flex-direction: column; align-items: stretch; } .eval-field { max-width: none; } }
   `],
   template: `
-    <section class="replenishment-layout">
-      <!-- Header -->
+    <section class="layout">
       <header class="page-header">
         <div>
           <h1 class="page-title">{{ 'pg.replenishment.1' | t }}</h1>
-          <p class="page-subtitle">تغذية ونقل المخزون من مناطق التخزين الاحتياطي (Reserve) إلى أرفف الالتقاط السريع (Forward Pick) لضمان استمرارية التجهيز.</p>
+          <p class="page-subtitle">نقل البضاعة من مخزون الاحتياط إلى أرفف الالتقاط السريع، حتى لا تتوقف عمليات التجهيز.</p>
         </div>
-        <div>
-          <a routerLink="/inventory" mat-button class="btn-secondary-link">
-            العودة للمخزون
-          </a>
+        <div class="header-actions">
+          <a routerLink="/inventory" mat-button class="btn-outline">العودة للمخزون</a>
         </div>
       </header>
 
-      <!-- Evaluation Trigger Bar -->
       <div class="eval-bar">
         <mat-form-field appearance="outline" class="eval-field">
-          <mat-label>اختر المستودع للتقييم وتوليد المهام</mat-label>
+          <mat-label>المستودع</mat-label>
           <mat-select [(ngModel)]="selectedWarehouseId">
             <mat-option [value]="null">كافة المستودعات</mat-option>
             @for (w of warehouses(); track w.id) {
@@ -200,70 +172,63 @@ export interface ReplenishmentTask {
           </mat-select>
         </mat-form-field>
 
-        <button mat-flat-button color="primary" class="btn-eval" (click)="evaluateRules()">
-          تقييم وتوليد مهام التموين
-        </button>
+        <button mat-flat-button class="btn-eval" (click)="evaluateRules()">تقييم القواعد وتوليد المهام</button>
       </div>
 
-      <!-- Table Card -->
-      <div class="table-card">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>رقم المهمة (Task #)</th>
-              <th>الصنف والعطر</th>
-              <th>من موقع التخزين الاحتياطي</th>
-              <th>إلى موقع رف الالتقاط</th>
-              <th style="text-align: center;">الكمية المطلوبة</th>
-              <th>حالة المهمة</th>
-              <th style="text-align: center;">تنفيذ المهمة</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (task of tasks(); track task.id) {
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>
-                  <span class="task-code">{{ task.taskNumber }}</span>
-                </td>
-                <td>
-                  <div style="font-weight: 700; color: #0f172a;">{{ task.itemSku }}</div>
-                  <div style="font-size: 0.8rem; color: #64748b;">{{ task.itemName }}</div>
-                </td>
-                <td>
-                  <span class="loc-pill loc-from">{{ task.fromLocationBarcode }}</span>
-                </td>
-                <td>
-                  <span class="loc-pill loc-to">{{ task.toLocationBarcode }}</span>
-                </td>
-                <td style="text-align: center;">
-                  <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1rem; color: #0f172a;">
-                    {{ task.requestedQuantity }} {{ task.uomCode }}
-                  </span>
-                </td>
-                <td>
-                  <span [class]="'status-badge ' + (task.status === 'Completed' ? 'completed' : 'pending')">
-                    {{ task.status === 'Completed' ? 'تم التنفيذ' : (task.status === 'Pending' ? 'بانتظار النقل' : task.status) }}
-                  </span>
-                </td>
-                <td style="text-align: center;">
-                  @if (task.status !== 'Completed') {
-                    <button mat-button class="btn-exec" (click)="executeTask(task)">
-                      تأكيد النقل والمسح
-                    </button>
-                  } @else {
-                    <span style="color: #047857; font-size: 0.85rem; font-weight: 600;">✓ منجز</span>
-                  }
-                </td>
+                <th>رقم المهمة</th>
+                <th>الصنف</th>
+                <th>من (الاحتياط)</th>
+                <th>إلى (الالتقاط)</th>
+                <th style="text-align: center;">الكمية</th>
+                <th>الحالة</th>
+                <th style="text-align: center;">الإجراء</th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="7" style="text-align: center; padding: 48px 20px; color: #64748b;">
-                  لا توجد مهام إعادة تموين معلقة حالياً — مستويات أرفف الالتقاط كافية
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (task of tasks(); track task.id) {
+                <tr>
+                  <td><span class="task-code">{{ task.taskNumber }}</span></td>
+                  <td>
+                    <div style="font-weight: 700;">{{ task.itemSku }}</div>
+                    <div class="sub">{{ task.itemName }}</div>
+                  </td>
+                  <td><span class="loc-pill from">{{ task.fromLocationBarcode }}</span></td>
+                  <td><span class="loc-pill to">{{ task.toLocationBarcode }}</span></td>
+                  <td style="text-align: center;">
+                    <span class="qty">{{ task.requestedQuantity }}</span>
+                    <span class="sub" style="margin-top: 0;">{{ task.uomCode }}</span>
+                  </td>
+                  <td>
+                    <span [class]="'badge ' + (task.status === 'Completed' ? 'ok' : 'wait')">
+                      {{ task.status === 'Completed' ? 'تم التنفيذ' : (task.status === 'Pending' ? 'بانتظار النقل' : task.status) }}
+                    </span>
+                  </td>
+                  <td style="text-align: center;">
+                    @if (task.status !== 'Completed') {
+                      <button mat-button class="btn-exec" (click)="executeTask(task)">تأكيد النقل</button>
+                    } @else {
+                      <span class="done-text">منجزة</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    <div class="empty">
+                      <div class="empty-title">لا توجد مهام تموين معلقة</div>
+                      <div>مستويات أرفف الالتقاط كافية حالياً.</div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   `,
