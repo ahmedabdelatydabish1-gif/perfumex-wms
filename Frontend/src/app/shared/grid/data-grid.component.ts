@@ -95,7 +95,7 @@ function csvCell(value: string): string {
                         class="dg__input"
                         type="search"
                         [attr.aria-label]="column.labelKey | t"
-                        [value]="filterInputs()[column.key] ?? ''"
+                        [value]="filterInputs()[column.key] || ''"
                         (input)="onFilter(column.key, $any($event.target).value)"
                       />
                     }
