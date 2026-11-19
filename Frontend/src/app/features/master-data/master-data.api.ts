@@ -632,6 +632,9 @@ export class MasterDataApi {
   updateProductCondition(id: string, request: any): Observable<any> {
     return this.http.put<any>(`${this.base}/product-conditions/${id}`, request);
   }
+  deleteProductCondition(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/product-conditions/${id}`);
+  }
   validateConditionOperation(conditionCode: string, operation: string): Observable<{ allowed: boolean; reason?: string }> {
     return this.http.post<{ allowed: boolean; reason?: string }>(`${this.base}/product-conditions/validate-operation`, null, {
       params: { conditionCode, operation }

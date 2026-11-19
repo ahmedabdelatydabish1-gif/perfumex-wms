@@ -1,5 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { finalize, map, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { skipAuth } from '../http/http-context';
@@ -10,17 +11,20 @@ export interface TokenPair {
   refreshToken: string;
 }
 
+const TOKENS_STORAGE_KEY = 'perfumex.auth.tokens';
+
 /** Login either returns tokens, or asks for a second step (an MFA code) with a short-lived challenge token. */
 export type LoginResult =
   | { mfaRequired: false; tokens: TokenPair }
   | { mfaRequired: true; mfaChallengeToken: string };
 
-/** Holds the session: tokens in memory, the user's name and the permission codes read from the token. */
+/** Holds the session: tokens in storage & memory, user name and permission codes read from the token. */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly base = environment.apiBaseUrl;
-  private readonly tokens = signal<TokenPair | null>(null);
+  private readonly tokens = signal<TokenPair | null>(this.readStoredTokens());
   private readonly challenge = signal<string | null>(null);
   private inflightRefresh: Observable<string> | null = null;
 
@@ -38,6 +42,40 @@ export class AuthService {
 
   get accessToken(): string | null {
     return this.tokens()?.accessToken ?? null;
+  }
+
+  constructor() {
+    const stored = this.tokens();
+    if (stored?.accessToken) {
+      try {
+        const claims = decodeClaims(stored.accessToken);
+        this.userName.set(userNameFromClaims(claims));
+        this.permissions.set(permissionsFromClaims(claims));
+        this.roles.set(rolesFromClaims(claims));
+      } catch {
+        this.clearSessionState();
+      }
+    }
+  }
+
+  private readStoredTokens(): TokenPair | null {
+    try {
+      const raw = localStorage.getItem(TOKENS_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private clearSessionState(): void {
+    this.tokens.set(null);
+    this.challenge.set(null);
+    this.userName.set(null);
+    this.permissions.set([]);
+    this.roles.set([]);
+    try {
+      localStorage.removeItem(TOKENS_STORAGE_KEY);
+    } catch {}
   }
 
   login(userNameOrEmail: string, password: string): Observable<LoginResult> {
@@ -74,16 +112,19 @@ export class AuthService {
     this.challenge.set(null);
   }
 
-  /** Stores a session. Name and permissions come from the token when they are not given. */
+  /** Stores a session in signal and localStorage. Name and permissions come from token when not given. */
   setSession(tokens: TokenPair, userName: string | null, permissions: string[] | null): void {
     const claims = decodeClaims(tokens.accessToken);
     this.tokens.set(tokens);
+    try {
+      localStorage.setItem(TOKENS_STORAGE_KEY, JSON.stringify(tokens));
+    } catch {}
     this.userName.set(userName ?? userNameFromClaims(claims));
     this.permissions.set(permissions ?? permissionsFromClaims(claims));
     this.roles.set(rolesFromClaims(claims));
   }
 
-  /** Gets a new access token. Concurrent callers share one refresh request, and the permissions follow the new token. */
+  /** Gets a new access token. Concurrent callers share one refresh request, and permissions follow new token. */
   refresh(): Observable<string> {
     const refreshToken = this.tokens()?.refreshToken;
     if (!refreshToken) {
@@ -102,16 +143,13 @@ export class AuthService {
     return this.inflightRefresh;
   }
 
-  /** Ends the session on the server (the refresh token is revoked) and clears it here. */
+  /** Ends the session on the server (the refresh token is revoked), clears storage and redirects to login. */
   signOut(): void {
     const refreshToken = this.tokens()?.refreshToken;
     if (refreshToken) {
       this.http.post(`${this.base}/auth/logout`, { refreshToken }, { context: skipAuth() }).subscribe({ error: () => undefined });
     }
-    this.tokens.set(null);
-    this.challenge.set(null);
-    this.userName.set(null);
-    this.permissions.set([]);
-    this.roles.set([]);
+    this.clearSessionState();
+    this.router.navigate(['/login']);
   }
 }
