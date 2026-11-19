@@ -23,319 +23,243 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       display: block;
       direction: rtl;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      color: #0f172a;
+      color: #1c1917;
     }
-
-    /* Page Header */
+    .layout { display: flex; flex-direction: column; gap: 20px; }
     .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding: 24px 28px;
-      background: #0f172a;
-      border-radius: 12px;
-      border-bottom: 2px solid #d4af37;
-      color: #ffffff;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      padding-bottom: 20px; border-bottom: 1px solid #e7e5e4;
     }
-    .page-title {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-      color: #f8fafc;
+    .page-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin: 0 0 6px; color: #1c1917; }
+    .page-subtitle { font-size: 0.9rem; color: #57534e; margin: 0; line-height: 1.6; max-width: 62ch; }
+    .header-actions { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+    .btn-outline {
+      border: 1px solid #d6d3d1 !important; color: #292524 !important; background: #ffffff !important;
+      font-weight: 600 !important; font-size: 0.875rem !important; border-radius: 8px !important;
+      height: 42px !important; padding: 0 16px !important;
     }
-    .page-subtitle {
-      font-size: 0.88rem;
-      color: #94a3b8;
-      margin: 0;
-      line-height: 1.5;
+    .btn-primary {
+      background: #8a6d3b !important; color: #ffffff !important; font-weight: 600 !important;
+      font-size: 0.9rem !important; height: 42px !important; padding: 0 20px !important; border-radius: 8px !important;
     }
-    .header-actions {
-      display: flex;
-      gap: 12px;
+    .btn-primary:hover { background: #735a2f !important; }
+    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; overflow: hidden; }
+    .stats { display: grid; }
+    .stat { padding: 18px 22px; border-inline-start: 1px solid #e7e5e4; }
+    .stat:first-child { border-inline-start: none; }
+    .stat-label { display: block; font-size: 0.8rem; color: #78716c; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; color: #1c1917; line-height: 1; }
+    .toolbar {
+      display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+      border-bottom: 1px solid #e7e5e4; flex-wrap: wrap;
     }
-    .btn-secondary-link {
-      background: rgba(255, 255, 255, 0.08) !important;
-      color: #e2e8f0 !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      font-weight: 600 !important;
-      font-size: 0.86rem !important;
-      border-radius: 8px !important;
-      height: 42px !important;
-      padding: 0 16px !important;
-    }
-
-    /* Table Card */
-    .table-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: right;
-    }
+    .toolbar mat-form-field { flex: 1; min-width: 200px; margin-bottom: -1.25em; }
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: right; }
     .data-table th {
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 12px 18px;
-      border-bottom: 1px solid #e2e8f0;
-      white-space: nowrap;
+      background: #fafaf9; color: #57534e; font-weight: 600; font-size: 0.8rem;
+      padding: 12px 18px; border-bottom: 1px solid #e7e5e4; white-space: nowrap;
     }
-    .data-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.88rem;
-      vertical-align: middle;
+    .data-table td { padding: 14px 18px; border-bottom: 1px solid #f5f5f4; font-size: 0.88rem; vertical-align: middle; }
+    .data-table tbody tr:hover td { background: #fafaf9; }
+    .code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 3px 8px; border-radius: 6px;
+      direction: ltr; display: inline-block;
     }
-    .data-table tbody tr:hover {
-      background: #f8fafc;
+    .sub { font-size: 0.8rem; color: #78716c; margin-top: 3px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #57534e; }
+    .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1c1917; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
     }
-
-    .batch-code {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 0.88rem;
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 3px 8px;
-      border-radius: 5px;
-      border: 1px solid #e2e8f0;
-      direction: ltr;
-      display: inline-block;
-    }
-    .status-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 12px;
-      display: inline-block;
-    }
-    .status-badge.active { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .status-badge.quarantine { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-
-    .btn-trace {
-      background: #0f172a !important;
-      color: #d4af37 !important;
-      border: 1px solid #334155 !important;
-      font-weight: 600 !important;
-      font-size: 0.82rem !important;
-      border-radius: 6px !important;
-      padding: 0 14px !important;
-      height: 32px !important;
-    }
-
-    /* Traceability Modal */
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge.ok { background: #ecfdf5; color: #047857; }
+    .badge.wait { background: #fffbeb; color: #b45309; }
+    .badge.info { background: #eff6ff; color: #1d4ed8; }
+    .badge.neutral { background: #f5f5f4; color: #57534e; }
+    .badge.danger { background: #fff1f2; color: #be123c; }
+    .empty { padding: 48px 20px; text-align: center; color: #78716c; }
+    .empty-title { font-weight: 600; font-size: 1rem; color: #44403c; margin-bottom: 4px; }
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px);
-      z-index: 1200;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      position: fixed; inset: 0; background: rgba(28, 25, 23, 0.45); z-index: 1200;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-dialog {
-      background: #ffffff;
-      width: min(700px, 95vw);
-      max-height: 88vh;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.25);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      background: #ffffff; width: min(520px, 95vw); border-radius: 14px; border: 1px solid #e7e5e4;
+      box-shadow: 0 24px 48px -16px rgba(28, 25, 23, 0.3); overflow: hidden; display: flex; flex-direction: column;
     }
-    .modal-header {
-      padding: 18px 24px;
-      background: #0f172a;
-      color: #ffffff;
-      border-bottom: 2px solid #d4af37;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .modal-header { padding: 18px 22px; border-bottom: 1px solid #e7e5e4; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #1c1917; }
+    .modal-close { background: none; border: none; color: #78716c; font-size: 1.1rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .modal-close:hover { background: #f5f5f4; }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; }
+    .modal-footer { padding: 14px 22px; border-top: 1px solid #e7e5e4; display: flex; justify-content: flex-end; gap: 10px; background: #fafaf9; }
+    .field { width: 100%; }
+    .btn-ghost { color: #57534e !important; font-weight: 600 !important; border-radius: 8px !important; height: 40px !important; }
+    @media (max-width: 800px) {
+      .page-header { flex-direction: column; align-items: flex-start; }
     }
-    .modal-body {
-      padding: 24px;
-      overflow-y: auto;
-      flex: 1;
+    .btn-link-secondary {
+      border: 1px solid #d6d3d1 !important; color: #292524 !important; background: #ffffff !important;
+      font-weight: 600 !important; font-size: 0.85rem !important; border-radius: 8px !important;
+      height: 40px !important; padding: 0 14px !important;
     }
-    .trace-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 20px;
-      background: #f8fafc;
-      padding: 16px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-      text-align: center;
+    .batch-code {
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.86rem; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 3px 8px; border-radius: 6px; direction: ltr; display: inline-block;
     }
-    .trace-stat-label {
-      font-size: 0.78rem;
-      color: #64748b;
-      margin-bottom: 4px;
-      display: block;
+    .date { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #1c1917; direction: ltr; text-align: right; }
+    .date.expired { color: #be123c; font-weight: 700; }
+    .expired-tag { font-family: 'Cairo', sans-serif; font-size: 0.72rem; font-weight: 700; color: #be123c; margin-inline-start: 6px; }
+    .expiry-warn { font-size: 0.74rem; color: #b45309; margin-top: 3px; }
+    .qc-badge { background: #eff6ff; color: #1d4ed8; }
+    .btn-trace {
+      background: #1c1917 !important; color: #ffffff !important; font-weight: 600 !important;
+      font-size: 0.8rem !important; border-radius: 8px !important; height: 34px !important; padding: 0 14px !important;
     }
-    .trace-stat-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: #0f172a;
+    .btn-trace:hover { background: #292524 !important; }
+    /* Traceability dialog */
+    .trace-dialog { width: min(720px, 95vw); max-height: 88vh; }
+    .trace-body { overflow-y: auto; }
+    .trace-stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #e7e5e4; border-radius: 10px; overflow: hidden; margin-bottom: 22px; }
+    .trace-stat { padding: 16px; text-align: center; border-inline-start: 1px solid #e7e5e4; }
+    .trace-stat:first-child { border-inline-start: none; }
+    .trace-label { display: block; font-size: 0.78rem; color: #78716c; font-weight: 600; margin-bottom: 6px; }
+    .trace-val { font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; font-weight: 700; color: #1c1917; }
+    .trace-val.in { color: #047857; }
+    .trace-val.on { color: #1d4ed8; }
+    .trace-val.out { color: #57534e; }
+    .timeline-title { font-size: 0.9rem; font-weight: 700; color: #1c1917; margin: 0 0 16px; }
+    .timeline { position: relative; padding-inline-start: 22px; }
+    .timeline::before {
+      content: ''; position: absolute; top: 6px; bottom: 6px; inset-inline-start: 5px; width: 2px; background: #e7e5e4;
     }
-    .timeline-node {
-      border-right: 2px solid #cbd5e1;
-      padding-right: 16px;
-      padding-bottom: 16px;
-      position: relative;
-    }
+    .timeline-node { position: relative; padding-bottom: 18px; }
+    .timeline-node:last-child { padding-bottom: 0; }
     .timeline-node::before {
-      content: '';
-      position: absolute;
-      right: -6px;
-      top: 4px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #d4af37;
-      border: 2px solid #ffffff;
+      content: ''; position: absolute; inset-inline-start: -22px; top: 5px; width: 12px; height: 12px;
+      border-radius: 50%; background: #8a6d3b; border: 2px solid #ffffff; box-shadow: 0 0 0 1px #d6d3d1;
+    }
+    .node-stage { font-weight: 700; font-size: 0.9rem; color: #1c1917; }
+    .node-time { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #78716c; margin-inline-start: 8px; direction: ltr; display: inline-block; }
+    .node-meta { font-size: 0.82rem; color: #57534e; margin-top: 3px; line-height: 1.6; }
+    .node-meta strong { color: #1c1917; font-weight: 700; }
+    .node-by { font-size: 0.76rem; color: #a8a29e; margin-top: 2px; }
+    .mono-inline { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; direction: ltr; display: inline-block; }
+    @media (max-width: 800px) {
+      .trace-stats { grid-template-columns: 1fr; }
+      .trace-stat { border-inline-start: none; border-top: 1px solid #e7e5e4; }
+      .trace-stat:first-child { border-top: none; }
     }
   `],
   template: `
-    <section class="batch-layout">
-      <!-- Header -->
+    <section class="layout">
       <header class="page-header">
         <div>
           <h1 class="page-title">{{ 'pg.batch-management.1' | t }}</h1>
-          <p class="page-subtitle">تتبع أرقام التشغيلات، تواريخ الإنتاج والانتهاء، نتائج الفحص المخبري وشجرة التتبع الكاملة للتشغيلة.</p>
+          <p class="page-subtitle">أرقام التشغيلات وتواريخ الإنتاج والصلاحية ونتائج الفحص، مع شجرة تتبع كاملة لكل تشغيلة.</p>
         </div>
         <div class="header-actions">
-          <a routerLink="/inventory/brand-rules" mat-button class="btn-secondary-link">
-            قواعد تشغيلات الماركات
-          </a>
-          <a routerLink="/inventory/expiry" mat-button class="btn-secondary-link">
-            لوحة تقادم الصلاحية
-          </a>
+          <a routerLink="/inventory/brand-rules" mat-button class="btn-outline">قواعد تشغيلات الماركات</a>
+          <a routerLink="/inventory/expiry" mat-button class="btn-outline">لوحة تقادم الصلاحية</a>
         </div>
       </header>
 
-      <!-- Table Card -->
-      <div class="table-card">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>رقم الدفعة (Batch / Lot #)</th>
-              <th>الصنف والعطر</th>
-              <th>الماركة (Brand)</th>
-              <th>تاريخ الإنتاج</th>
-              <th>تاريخ الصلاحية</th>
-              <th>الفحص المخبري</th>
-              <th>الحالة</th>
-              <th style="text-align: center;">شجرة التتبع</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (b of batches(); track b.id) {
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>
-                  <span class="batch-code">{{ b.number }}</span>
-                </td>
-                <td>
-                  <div style="font-weight: 700; color: #0f172a;">{{ b.itemSku }}</div>
-                  <div style="font-size: 0.8rem; color: #64748b;">{{ b.itemName }}</div>
-                </td>
-                <td>{{ b.brandName || '—' }}</td>
-                <td>
-                  <span style="font-family: monospace; font-size: 0.84rem;">
-                    {{ b.manufacturingDate ? (b.manufacturingDate | slice:0:10) : '—' }}
-                  </span>
-                </td>
-                <td>
-                  <span style="font-family: monospace; font-size: 0.84rem;" [style.color]="b.isExpired ? '#be123c' : '#0f172a'" [style.fontWeight]="b.isExpired ? '700' : 'normal'">
-                    {{ b.expiryDate ? (b.expiryDate | slice:0:10) : '—' }}
+                <th>رقم الدفعة</th>
+                <th>الصنف</th>
+                <th>الماركة</th>
+                <th>تاريخ الإنتاج</th>
+                <th>تاريخ الصلاحية</th>
+                <th>الفحص المخبري</th>
+                <th>الحالة</th>
+                <th style="text-align: center;">التتبع</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of batches(); track b.id) {
+                <tr>
+                  <td><span class="batch-code">{{ b.number }}</span></td>
+                  <td>
+                    <div style="font-weight: 700;">{{ b.itemSku }}</div>
+                    <div class="sub">{{ b.itemName }}</div>
+                  </td>
+                  <td>{{ b.brandName || '—' }}</td>
+                  <td><span class="date">{{ b.manufacturingDate ? (b.manufacturingDate | slice:0:10) : '—' }}</span></td>
+                  <td>
+                    <span [class]="'date' + (b.isExpired ? ' expired' : '')">{{ b.expiryDate ? (b.expiryDate | slice:0:10) : '—' }}</span>
                     @if (b.isExpired) {
-                      <span style="font-size: 0.72rem; color: #be123c; margin-right: 4px;">(منتهي)</span>
+                      <span class="expired-tag">منتهية</span>
                     }
-                  </span>
-                </td>
-                <td>
-                  <span class="status-badge" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
-                    {{ b.qcStatus || 'QC Passed' }}
-                  </span>
-                </td>
-                <td>
-                  <span [class]="'status-badge ' + (b.status === 'Active' ? 'active' : 'quarantine')">
-                    {{ b.status === 'Active' ? 'نشطة ومتاحة' : b.status }}
-                  </span>
-                </td>
-                <td style="text-align: center;">
-                  <button mat-button class="btn-trace" (click)="viewTraceability(b.id)">
-                    شجرة التتبع
-                  </button>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="8" style="text-align: center; padding: 48px 20px; color: #64748b;">
-                  لا توجد دفعات مسجلة حالياً
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+                  </td>
+                  <td>
+                    <span class="badge qc-badge">{{ b.qcStatus || 'Passed' }}</span>
+                  </td>
+                  <td>
+                    <span [class]="'badge ' + (b.status === 'Active' ? 'ok' : 'wait')">{{ b.status === 'Active' ? 'نشطة ومتاحة' : b.status }}</span>
+                  </td>
+                  <td style="text-align: center;">
+                    <button mat-flat-button class="btn-trace" (click)="viewTraceability(b.id)">عرض التتبع</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="empty">
+                      <div class="empty-title">لا توجد دفعات مسجلة</div>
+                      <div>تُسجَّل الدفعات تلقائياً عند الاستلام إذا كان الصنف يتطلب تتبع الدفعات.</div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Traceability Tree Modal Dialog -->
       @if (traceability(); as tr) {
         <div class="modal-overlay" (click)="traceability.set(null)">
-          <div class="modal-dialog" (click)="$event.stopPropagation()">
+          <div class="modal-dialog trace-dialog" (click)="$event.stopPropagation()">
             <div class="modal-header">
-              <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">
-                شجرة تتبع التشغيلة: {{ tr.batch.number }}
-              </h3>
-              <button type="button" style="background: none; border: none; color: #94a3b8; font-size: 1.1rem; cursor: pointer;" (click)="traceability.set(null)">✕</button>
+              <h3 class="modal-title">شجرة تتبع الدفعة <span class="mono-inline">{{ tr.batch.number }}</span></h3>
+              <button type="button" class="modal-close" (click)="traceability.set(null)">✕</button>
             </div>
-            <div class="modal-body">
-              <div class="trace-stats-grid">
-                <div>
-                  <span class="trace-stat-label">إجمالي المستلم</span>
-                  <span class="trace-stat-val" style="color: #047857;">{{ tr.totalReceived }}</span>
+            <div class="modal-body trace-body">
+              <div class="trace-stats">
+                <div class="trace-stat">
+                  <span class="trace-label">إجمالي المستلم</span>
+                  <span class="trace-val in">{{ tr.totalReceived }}</span>
                 </div>
-                <div>
-                  <span class="trace-stat-label">الرصيد الحالي بالمخزن</span>
-                  <span class="trace-stat-val" style="color: #1d4ed8;">{{ tr.totalOnHand }}</span>
+                <div class="trace-stat">
+                  <span class="trace-label">الرصيد الحالي</span>
+                  <span class="trace-val on">{{ tr.totalOnHand }}</span>
                 </div>
-                <div>
-                  <span class="trace-stat-label">إجمالي المصروف والمشحون</span>
-                  <span class="trace-stat-val" style="color: #475569;">{{ tr.totalDispatched }}</span>
+                <div class="trace-stat">
+                  <span class="trace-label">المصروف والمشحون</span>
+                  <span class="trace-val out">{{ tr.totalDispatched }}</span>
                 </div>
               </div>
 
-              <div>
-                <h4 style="font-size: 0.88rem; font-weight: 700; color: #334155; margin-bottom: 16px;">
-                  التسلسل الزمني لحركات الدفعة
-                </h4>
+              <h4 class="timeline-title">التسلسل الزمني لحركات الدفعة</h4>
+              <div class="timeline">
                 @for (node of tr.traceabilityTimeline; track node.timestamp) {
                   <div class="timeline-node">
-                    <div style="font-weight: 700; color: #0f172a; font-size: 0.88rem;">
-                      {{ node.stage }}
-                      <span style="font-family: monospace; font-size: 0.78rem; font-weight: normal; color: #64748b; margin-right: 8px;">
-                        ({{ node.timestamp | slice:0:19 }})
-                      </span>
+                    <div>
+                      <span class="node-stage">{{ node.stage }}</span>
+                      <span class="node-time">{{ node.timestamp | slice:0:19 }}</span>
                     </div>
-                    <div style="font-size: 0.82rem; color: #475569; margin-top: 2px;">
-                      الموقع: <strong>{{ node.location }}</strong> | الكمية: <strong style="font-family: monospace;">{{ node.quantity }}</strong> | المرجع: {{ node.documentRef || '—' }}
+                    <div class="node-meta">
+                      الموقع: <strong class="mono-inline">{{ node.location }}</strong>
+                      &nbsp;·&nbsp; الكمية: <strong>{{ node.quantity }}</strong>
+                      &nbsp;·&nbsp; المرجع: <span class="mono-inline">{{ node.documentRef || '—' }}</span>
                     </div>
-                    <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 2px;">
-                      بواسطة: {{ node.userId || 'النظام التلقائي' }}
-                    </div>
+                    <div class="node-by">بواسطة {{ node.userId || 'النظام التلقائي' }}</div>
                   </div>
                 }
               </div>
