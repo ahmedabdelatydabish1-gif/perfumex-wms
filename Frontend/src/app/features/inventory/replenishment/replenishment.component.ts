@@ -10,6 +10,19 @@ import { MasterDataApi } from '../../master-data/master-data.api';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
+export interface ReplenishmentTask {
+  id: string;
+  taskNumber: string;
+  itemSku: string;
+  itemName: string;
+  fromLocationBarcode: string;
+  toLocationBarcode: string;
+  requestedQuantity: number;
+  uomCode: string;
+  status: string;
+  createdAt: string;
+}
+
 @Component({
   selector: 'app-replenishment',
   standalone: true,
@@ -255,19 +268,6 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
     </section>
   `,
 })
-export interface ReplenishmentTask {
-  id: string;
-  taskNumber: string;
-  itemSku: string;
-  itemName: string;
-  fromLocationBarcode: string;
-  toLocationBarcode: string;
-  requestedQuantity: number;
-  uomCode: string;
-  status: string;
-  createdAt: string;
-}
-
 export class ReplenishmentComponent implements OnInit {
   private readonly inventory = inject(InventoryService);
   private readonly masterData = inject(MasterDataApi);
