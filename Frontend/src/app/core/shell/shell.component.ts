@@ -11,13 +11,13 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { ActiveContextService } from '../context/active-context.service';
 import { AuthService } from '../auth/auth.service';
 import { LanguageService } from '../i18n/language.service';
 import { TranslatePipe } from '../i18n/translate.pipe';
 import { Lang } from '../i18n/translations';
 import { LoadingService } from '../loading/loading.service';
 import { NAV_ITEMS, visibleNavItems } from '../navigation/navigation';
-import { ContextSwitcherComponent } from './context-switcher.component';
 
 /** Application frame: header with language and user menu, sidebar from permissions, breadcrumbs and progress bar. */
 @Component({
@@ -37,13 +37,16 @@ import { ContextSwitcherComponent } from './context-switcher.component';
     MatSidenavModule,
     MatToolbarModule,
     TranslatePipe,
-    ContextSwitcherComponent,
   ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShellComponent {
+  constructor() {
+    this.context.loadDefaults();
+  }
+  private readonly context = inject(ActiveContextService);
   protected readonly auth = inject(AuthService);
   protected readonly language = inject(LanguageService);
   protected readonly loading = inject(LoadingService);

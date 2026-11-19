@@ -707,6 +707,12 @@ export class MasterDataApi {
   getSupplierDocuments(id: string): Observable<any[]> {
     return this.http.get<any[]>(`${this.base}/suppliers/${id}/documents`);
   }
+  uploadSupplierLogo(id: string, file: File): Observable<{ logoUrl: string }> {
+    const data = new FormData();
+    data.append("file", file, file.name);
+    return this.http.post<{ logoUrl: string }>(`${this.base}/suppliers/${id}/logo`, data);
+  }
+
   uploadSupplierDocument(id: string, request: any): Observable<any> {
     return this.http.post<any>(`${this.base}/suppliers/${id}/documents`, request);
   }

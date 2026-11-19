@@ -243,4 +243,41 @@ public sealed class SuppliersController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync(ct);
         return Ok(record);
     }
+
+    [HttpPost("{id:guid}/logo"), HasPermission("Supplier.Edit")]
+    public async Task<ActionResult<object>> UploadLogo(Guid id, IFormFile? file, [FromServices] IWebHostEnvironment env, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0)
+        {
+            return BadRequest(new { error = "Image file is required." });
+        }
+        if (file.Length > 2 * 1024 * 1024)
+        {
+            return BadRequest(new { error = "Supplier logo must not exceed 2MB." });
+        }
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var allowed = new[] { ".png", ".jpg", ".jpeg", ".webp", ".svg" };
+        if (!allowed.Contains(ext))
+        {
+            return BadRequest(new { error = "Allowed formats: PNG, JPG, JPEG, WEBP, SVG." });
+        }
+
+        var supplier = await db.Suppliers.SingleOrDefaultAsync(s => s.Id == id, ct);
+        if (supplier is null) return NotFound();
+
+        var uploadsDir = Path.Combine(env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"), "uploads", "suppliers");
+        Directory.CreateDirectory(uploadsDir);
+
+        var safeFileName = $"{supplier.Id}_{Guid.NewGuid():N}{ext}";
+        var physicalPath = Path.Combine(uploadsDir, safeFileName);
+
+        await using (var stream = new FileStream(physicalPath, FileMode.Create))
+        {
+            await file.CopyToAsync(stream, ct);
+        }
+
+        var publicUrl = $"/uploads/suppliers/{safeFileName}";
+        return Ok(new { logoUrl = publicUrl });
+    }
+
 }

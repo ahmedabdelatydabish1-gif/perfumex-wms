@@ -20,7 +20,11 @@
   <span class="spacer"></span>
 
   <div class="toolbar-actions">
-    <app-context-switcher />
+    <!-- Live Cloud Health Indicator -->
+    <div class="header-status-indicator">
+      <span class="status-pulse-dot"></span>
+      <span class="status-text">{{ language.lang() === 'ar' ? 'السحابة متصلة • العمليات نشطة' : 'System Live • Cloud WMS' }}</span>
+    </div>
 
     <button mat-stroked-button [matMenuTriggerFor]="langMenu" class="action-btn lang-btn" [attr.aria-label]="'shell.language' | t">
       <mat-icon class="action-icon">translate</mat-icon>
@@ -42,7 +46,12 @@
       <div class="user-avatar">
         <mat-icon>person</mat-icon>
       </div>
-      <span class="user-name-label">{{ auth.userName() ?? ('shell.guest' | t) }}</span>
+      <div class="user-label-group">
+        <span class="user-name-label">{{ auth.userName() ?? ('shell.guest' | t) }}</span>
+        @if (auth.roles().length) {
+          <span class="user-role-sub">{{ auth.roles()[0] }}</span>
+        }
+      </div>
       <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
     </button>
     <mat-menu #userMenu="matMenu" class="luxury-menu">

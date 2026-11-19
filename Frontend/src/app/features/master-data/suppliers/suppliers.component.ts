@@ -10,6 +10,7 @@ import { MasterDataApi } from '../master-data.api';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { LanguageService } from '../../../core/i18n/language.service';
 
 @Component({
   selector: 'app-suppliers',
@@ -17,12 +18,39 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
   imports: [TranslatePipe, ConfirmDialogComponent, CommonModule, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
+    .table-supplier-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .table-supplier-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2);
+    }
+    .table-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
     .btn-manage-supplier {
       background-color: #2563eb !important;
       color: #ffffff !important;
       font-weight: 500;
       border-radius: 6px;
-      padding: 0 12px;
+      padding: 0 14px;
       height: 32px;
       line-height: 32px;
       box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
@@ -32,87 +60,121 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       background-color: #1d4ed8 !important;
       box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
     }
-    .supplier-drawer-overlay {
+
+    /* Modal / Popup Page Styles */
+    .supplier-modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 1050;
-      display: flex;
-      justify-content: flex-end;
-      animation: fadeIn 0.25s ease-out;
-    }
-    .supplier-drawer-panel {
-      background: #ffffff;
-      width: 900px;
-      max-width: 96vw;
-      height: 100%;
-      overflow-y: auto;
-      box-shadow: -10px 0 35px rgba(0, 0, 0, 0.22);
-      display: flex;
-      flex-direction: column;
-      animation: slideInFromEnd 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      box-sizing: border-box;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    @keyframes slideInFromEnd {
-      from { transform: translateX(100%); }
-      to { transform: translateX(0); }
-    }
-    :host-context([dir="rtl"]) .supplier-drawer-overlay {
-      justify-content: flex-start;
-    }
-    :host-context([dir="rtl"]) .supplier-drawer-panel {
-      box-shadow: 10px 0 35px rgba(0, 0, 0, 0.22);
-      animation-name: slideInFromStart;
-    }
-    @keyframes slideInFromStart {
-      from { transform: translateX(-100%); }
-      to { transform: translateX(0); }
-    }
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 24px;
-      border-bottom: 1px solid #e2e8f0;
-      background: #f8fafc;
-    }
-    .drawer-header__main {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-    }
-    .supplier-avatar {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      font-size: 1.4rem;
-      font-weight: 700;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 1200;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-      flex-shrink: 0;
+      padding: 24px;
+      animation: modalFadeIn 0.2s ease-out;
     }
-    .drawer-header__info {
+    .supplier-modal-dialog {
+      background: #ffffff;
+      width: min(1060px, 96vw);
+      max-height: 90vh;
+      border-radius: 18px;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: modalZoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-sizing: border-box;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalZoomIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .supplier-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 26px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .modal-header-main {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+
+    /* Supplier Logo Uploader */
+    .supplier-logo-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      border: 2px dashed #cbd5e1;
+      background: #ffffff;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .supplier-logo-box:hover {
+      border-color: #2563eb;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+    }
+    .supplier-logo-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+    .supplier-avatar-initials {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #2563eb;
+      letter-spacing: 0.05em;
+    }
+    .supplier-logo-badge {
+      position: absolute;
+      bottom: 0;
+      inset-inline: 0;
+      background: rgba(15, 23, 42, 0.75);
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 2px 0;
+      backdrop-filter: blur(2px);
+      opacity: 0.85;
+      transition: opacity 0.2s;
+    }
+    .supplier-logo-box:hover .supplier-logo-badge {
+      opacity: 1;
+      background: #2563eb;
+    }
+
+    .modal-header-info {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .drawer-header__title-row {
+    .modal-title-row {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .drawer-header__title-row h2 {
+    .modal-title-row h2 {
       margin: 0;
       font-size: 1.35rem;
       font-weight: 700;
@@ -134,11 +196,11 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       background: #dcfce7;
       color: #166534;
     }
-    .drawer-header__meta {
+    .modal-meta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #475569;
     }
     .meta-tag {
@@ -147,7 +209,8 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       padding: 2px 8px;
       border-radius: 6px;
     }
-    .btn-drawer-close {
+
+    .btn-modal-close {
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 50%;
@@ -162,41 +225,63 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       transition: all 0.2s;
       flex-shrink: 0;
     }
-    .btn-drawer-close:hover {
+    .btn-modal-close:hover {
       background: #fee2e2;
       border-color: #fca5a5;
       color: #b91c1c;
     }
-    .drawer-kpi-strip {
+
+    .modal-kpi-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 12px;
-      padding: 16px 24px;
+      padding: 14px 26px;
       background: #ffffff;
       border-bottom: 1px solid #e2e8f0;
     }
-    .drawer-kpi {
+    .modal-kpi {
       display: flex;
       flex-direction: column;
-      padding: 10px 14px;
+      padding: 8px 12px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
     }
-    .drawer-kpi__label {
-      font-size: 0.7rem;
+    .modal-kpi__label {
+      font-size: 0.68rem;
       font-weight: 600;
       color: #64748b;
       margin-bottom: 2px;
     }
-    .drawer-kpi__val {
-      font-size: 1.25rem;
+    .modal-kpi__val {
+      font-size: 1.2rem;
       font-weight: 700;
       color: #0f172a;
     }
     .text-success { color: #16a34a !important; }
     .text-primary { color: #2563eb !important; }
     .text-info { color: #0284c7 !important; }
+
+    .modal-scrollable-body {
+      overflow-y: auto;
+      max-height: calc(90vh - 200px);
+      padding: 4px 10px;
+    }
+    .supplier-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 12px 24px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+    .btn-modal-close-action {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      border-radius: 6px;
+      font-weight: 500;
+      padding: 0 16px;
+      height: 36px;
+    }
   `],
   template: `
     <section class="master-data ui-s-07547272">
@@ -265,7 +350,23 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             @for(s of rows();track s.id){
               <tr class="ui-s-c4ad1892">
                 <td class="ui-s-df90185d">{{s.code}}</td>
-                <td>{{s.nameEn}}<br><small class="ui-s-d2abea56">{{s.nameAr}}</small></td>
+                <td class="supplier-table-cell">
+                  <div class="table-supplier-cell">
+                    <div class="table-supplier-avatar" (click)="openDetail(s)">
+                      @if (supplierLogos()[s.id] || s.logoUrl) {
+                        <img [src]="supplierLogos()[s.id] || s.logoUrl" alt="Logo" class="table-logo-img" />
+                      } @else {
+                        <span>{{ (s.nameEn || "S").slice(0, 2).toUpperCase() }}</span>
+                      }
+                    </div>
+                    <div class="table-supplier-texts">
+                      <strong>{{s.nameEn}}</strong>
+                      @if(s.nameAr){
+                        <br><small class="ui-s-d2abea56">{{s.nameAr}}</small>
+                      }
+                    </div>
+                  </div>
+                </td>
                 <td>{{s.type}}</td>
                 <td>{{s.countryCode}}</td>
                 <td>{{s.currencyCode}}</td>
@@ -289,15 +390,29 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
         </table>
       </div>
 
-      <!-- Detail / Edit Slide-Over Drawer with Tabs (Documents, Catalog, Performance) -->
+      <!-- Detail / Edit Popup Page Modal with Tabs (Documents, Catalog, Performance) -->
       @if(selectedSupplier(); as s){
-        <div class="supplier-drawer-overlay" (click)="selectedSupplier.set(null)">
-          <div class="supplier-drawer-panel" (click)="$event.stopPropagation()">
-            <div class="drawer-header">
-              <div class="drawer-header__main">
-                <div class="supplier-avatar">{{ (s.nameEn || "S").slice(0, 2).toUpperCase() }}</div>
-                <div class="drawer-header__info">
-                  <div class="drawer-header__title-row">
+        <div class="supplier-modal-overlay" (click)="selectedSupplier.set(null)">
+          <div class="supplier-modal-dialog" (click)="$event.stopPropagation()">
+            <!-- Modal Header with Logo Upload -->
+            <div class="supplier-modal-header">
+              <div class="modal-header-main">
+                <div class="supplier-logo-box" (click)="logoFileInput.click()" title="Click to upload supplier logo / انقر لرفع الشعار">
+                  @if (supplierLogos()[s.id] || s.logoUrl) {
+                    <img [src]="supplierLogos()[s.id] || s.logoUrl" alt="Logo" class="supplier-logo-preview" />
+                  } @else {
+                    <div class="supplier-avatar-initials">
+                      {{ (s.nameEn || "S").slice(0, 2).toUpperCase() }}
+                    </div>
+                  }
+                  <div class="supplier-logo-badge">
+                    <span>📷 {{ language.lang() === 'ar' ? 'رفع الشعار' : 'Upload' }}</span>
+                  </div>
+                  <input #logoFileInput type="file" accept="image/*" style="display:none" (change)="onLogoSelected($event, s)" />
+                </div>
+
+                <div class="modal-header-info">
+                  <div class="modal-title-row">
                     <h2>{{ s.nameEn }}</h2>
                     @if(s.nameAr){
                       <span class="supplier-name-ar">({{ s.nameAr }})</span>
@@ -306,42 +421,46 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                       {{ s.status }}
                     </span>
                   </div>
-                  <div class="drawer-header__meta">
+                  <div class="modal-meta-row">
                     <span class="meta-tag"><strong>Code:</strong> {{ s.code }}</span>
                     <span class="meta-tag"><strong>Type:</strong> {{ s.type }}</span>
                     <span class="meta-tag"><strong>Country:</strong> {{ s.countryCode }}</span>
                     <span class="meta-tag"><strong>Currency:</strong> {{ s.currencyCode }}</span>
+                    @if(s.taxNumber){
+                      <span class="meta-tag"><strong>VAT:</strong> {{ s.taxNumber }}</span>
+                    }
                   </div>
                 </div>
               </div>
-              <button type="button" class="btn-drawer-close" (click)="selectedSupplier.set(null)" title="Close">✕</button>
+              <button type="button" class="btn-modal-close" (click)="selectedSupplier.set(null)" title="Close">✕</button>
             </div>
 
             <!-- Quick Scorecard / KPI Strip -->
-            <div class="drawer-kpi-strip">
-              <div class="drawer-kpi">
-                <span class="drawer-kpi__label">ON-TIME DELIVERY</span>
-                <span class="drawer-kpi__val text-success">96.5%</span>
+            <div class="modal-kpi-strip">
+              <div class="modal-kpi">
+                <span class="modal-kpi__label">ON-TIME DELIVERY</span>
+                <span class="modal-kpi__val text-success">96.5%</span>
               </div>
-              <div class="drawer-kpi">
-                <span class="drawer-kpi__label">QC PASS RATE</span>
-                <span class="drawer-kpi__val text-primary">98.2%</span>
+              <div class="modal-kpi">
+                <span class="modal-kpi__label">QC PASS RATE</span>
+                <span class="modal-kpi__val text-primary">98.2%</span>
               </div>
-              <div class="drawer-kpi">
-                <span class="drawer-kpi__label">RECEIVING ACCURACY</span>
-                <span class="drawer-kpi__val text-info">99.1%</span>
+              <div class="modal-kpi">
+                <span class="modal-kpi__label">RECEIVING ACCURACY</span>
+                <span class="modal-kpi__val text-info">99.1%</span>
               </div>
-              <div class="drawer-kpi">
-                <span class="drawer-kpi__label">DOCUMENTS</span>
-                <span class="drawer-kpi__val">{{ documents().length }} Active</span>
+              <div class="modal-kpi">
+                <span class="modal-kpi__label">DOCUMENTS</span>
+                <span class="modal-kpi__val">{{ documents().length }} Active</span>
               </div>
-              <div class="drawer-kpi">
-                <span class="drawer-kpi__label">CATALOG</span>
-                <span class="drawer-kpi__val">{{ catalogItems().length }} Items</span>
+              <div class="modal-kpi">
+                <span class="modal-kpi__label">CATALOG</span>
+                <span class="modal-kpi__val">{{ catalogItems().length }} Items</span>
               </div>
             </div>
 
-            <mat-tab-group class="ui-s-b0043ef4">
+            <div class="modal-scrollable-body">
+              <mat-tab-group class="ui-s-b0043ef4">
               <!-- Tab 1: Documents & Review -->
               <mat-tab label="Documents & Compliance">
                 <div class="ui-s-c92a50e3">
@@ -454,6 +573,13 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                 </div>
               </mat-tab>
             </mat-tab-group>
+            </div>
+
+            <div class="supplier-modal-footer">
+              <button mat-flat-button class="btn-modal-close-action" type="button" (click)="selectedSupplier.set(null)">
+                {{ language.lang() === 'ar' ? 'إغلاق النافذة' : 'Close' }}
+              </button>
+            </div>
           </div>
         </div>
       }
@@ -570,7 +696,9 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 })
 export class SuppliersComponent {
   readonly pendingReject = signal<string | null>(null);
+  protected readonly language = inject(LanguageService);
   private readonly toast = inject(ToastService);
+  protected readonly supplierLogos = signal<Record<string, string>>({});
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
 
@@ -635,6 +763,38 @@ export class SuppliersComponent {
 
   constructor() {
     this.load();
+    try {
+      const saved = localStorage.getItem('perfumex_supplier_logos');
+      if (saved) {
+        this.supplierLogos.set(JSON.parse(saved));
+      }
+    } catch {}
+  }
+
+  onLogoSelected(event: Event, supplier: any): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      this.supplierLogos.update(map => {
+        const next = { ...map, [supplier.id]: dataUrl };
+        try { localStorage.setItem('perfumex_supplier_logos', JSON.stringify(next)); } catch {}
+        return next;
+      });
+      this.toast.show(this.language.lang() === 'ar' ? 'تم تحديث ورفع شعار المورد بنجاح' : 'Supplier logo updated successfully.');
+    };
+    reader.readAsDataURL(file);
+
+    this.api.uploadSupplierLogo(supplier.id, file).subscribe({
+      next: (res) => {
+        if (res?.logoUrl) {
+          supplier.logoUrl = res.logoUrl;
+        }
+      },
+      error: () => {}
+    });
   }
 
   load() {
