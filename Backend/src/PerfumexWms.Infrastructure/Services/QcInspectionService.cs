@@ -11,11 +11,13 @@ public sealed class QcInspectionService : IQcInspectionService
 {
     private readonly AppDbContext _db;
     private readonly IStockStatusService _statusService;
+    private readonly IStockPostingService _stockPosting;
 
-    public QcInspectionService(AppDbContext db, IStockStatusService statusService)
+    public QcInspectionService(AppDbContext db, IStockStatusService statusService, IStockPostingService stockPosting)
     {
         _db = db;
         _statusService = statusService;
+        _stockPosting = stockPosting;
     }
 
     public async Task<QcInspectionDto> CreateInspectionFromGrnAsync(CreateInspectionFromGrnRequest request, CancellationToken cancellationToken = default)
@@ -143,11 +145,111 @@ public sealed class QcInspectionService : IQcInspectionService
                         "QC Inspection Rejection", inspection.BatchId, null, inspection.Id));
                 }
             }
+
+            // Move the inspected units out of UnderInspection into their result status (Available / Rejected / Quarantined)
+            await ReleaseInspectedStockAsync(inspection, grn.WarehouseId, request, cancellationToken);
         }
 
         await _db.SaveChangesAsync(cancellationToken);
 
         return await GetInspectionByIdAsync(inspection.Id, cancellationToken);
+    }
+
+    private async Task ReleaseInspectedStockAsync(
+        QcInspection inspection,
+        Guid warehouseId,
+        RecordInspectionResultsRequest request,
+        CancellationToken cancellationToken)
+    {
+        var splits = new (string StatusCode, decimal Quantity)[]
+        {
+            ("Available", request.AcceptedQuantity),
+            ("Rejected", request.RejectedQuantity),
+            ("Quarantined", request.QuarantinedQuantity)
+        };
+
+        if (splits.All(s => s.Quantity <= 0))
+        {
+            return;
+        }
+
+        var underInspectionStatus = await _db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "UnderInspection", cancellationToken)
+            ?? throw new AppException("stock_status_missing", "UnderInspection stock status is not configured.", 500);
+
+        var held = await _db.StockBalances
+            .Where(b => b.WarehouseId == warehouseId
+                && b.ItemId == inspection.ItemId
+                && b.StockStatusId == underInspectionStatus.Id
+                && b.Quantity > 0
+                && (!inspection.BatchId.HasValue || b.BatchId == inspection.BatchId))
+            .OrderBy(b => b.Id)
+            .ToListAsync(cancellationToken);
+
+        // Allocate every split against the under-inspection balances first, so nothing is posted unless all of it fits
+        var left = held.Select(b => b.Quantity).ToArray();
+        var items = new List<PostStockItemRequest>();
+
+        foreach (var (statusCode, quantity) in splits)
+        {
+            if (quantity <= 0)
+            {
+                continue;
+            }
+
+            var toStatus = await _db.StockStatuses.FirstOrDefaultAsync(s => s.Code == statusCode, cancellationToken)
+                ?? throw new AppException("stock_status_missing", $"{statusCode} stock status is not configured.", 500);
+
+            decimal need = quantity;
+            for (var i = 0; i < held.Count && need > 0; i++)
+            {
+                if (left[i] <= 0)
+                {
+                    continue;
+                }
+
+                var take = Math.Min(left[i], need);
+                left[i] -= take;
+                need -= take;
+
+                var bal = held[i];
+                items.Add(new PostStockItemRequest(
+                    ItemId: bal.ItemId,
+                    Quantity: take,
+                    UomId: bal.UomId,
+                    ProductVariantId: bal.ProductVariantId,
+                    BatchId: bal.BatchId,
+                    SerialId: bal.SerialId,
+                    FromWarehouseId: bal.WarehouseId,
+                    ToWarehouseId: bal.WarehouseId,
+                    FromLocationId: bal.LocationId,
+                    ToLocationId: bal.LocationId,
+                    FromStockStatusId: underInspectionStatus.Id,
+                    ToStockStatusId: toStatus.Id,
+                    Reason: $"QC result: {statusCode}"));
+            }
+
+            if (need > 0)
+            {
+                throw new AppException(
+                    "qc_stock_not_under_inspection",
+                    $"Only part of the {quantity} units marked '{statusCode}' is still under inspection at the receiving location. Check the stock balances before recording this result.",
+                    409);
+            }
+        }
+
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        // One transaction for the whole split, so it posts completely or not at all. Re-recording the same inspection cannot release stock twice.
+        await _stockPosting.PostTransactionAsync(new PostStockRequest(
+            TransactionNumber: $"QCR-{inspection.Id:N}",
+            TransactionType: "StatusChange",
+            DocumentType: "QCInspection",
+            DocumentRef: inspection.Id.ToString(),
+            Reason: "QC inspection result release",
+            Items: items), cancellationToken);
     }
 
     public async Task<QcInspectionDto> ApproveConditionalReleaseAsync(Guid inspectionId, CancellationToken cancellationToken = default)
