@@ -7,6 +7,11 @@ export const INVENTORY_ROUTES: Routes = [
       import('./stock-overview/stock-overview.component').then((m) => m.StockOverviewComponent),
   },
   {
+    path: 'home',
+    loadComponent: () =>
+      import('./inventory-home/inventory-home.component').then((m) => m.InventoryHomeComponent),
+  },
+  {
     path: 'ledger',
     loadComponent: () =>
       import('./stock-ledger/stock-ledger.component').then((m) => m.StockLedgerComponent),
