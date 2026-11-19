@@ -1,1 +1,15 @@
-<h1>Inventory</h1>
+<section>
+  <header class="page-header">
+    <h1 class="page-title">{{ 'nav.inventory' | t }}</h1>
+  </header>
+
+  <nav class="grid">
+    @for (tile of tiles; track tile.route) {
+      <a class="tile" [routerLink]="tile.route">
+        <span class="material-icons tile-icon" aria-hidden="true">{{ tile.icon }}</span>
+        <span class="tile-label">{{ tile.label | t }}</span>
+        <span class="material-icons tile-arrow" aria-hidden="true">chevron_left</span>
+      </a>
+    }
+  </nav>
+</section>
