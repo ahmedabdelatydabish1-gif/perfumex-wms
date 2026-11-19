@@ -1,7 +1,9 @@
 import { SlicePipe, CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { switchMap, throwError } from 'rxjs';
 import { InventoryService, StockOverviewItem } from '../services/inventory.service';
+import { LookupService } from '../../../shared/forms/lookup.service';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
@@ -195,6 +197,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 })
 export class QuarantineStockComponent implements OnInit {
   private readonly inventory = inject(InventoryService);
+  private readonly lookups = inject(LookupService);
   readonly items = signal<StockOverviewItem[]>([]);
 
   ngOnInit(): void {
@@ -211,6 +214,13 @@ export class QuarantineStockComponent implements OnInit {
           this.items.set([
             {
               balanceId: 'bal-q1',
+              itemId: 'item-royal-oud',
+              warehouseId: 'wh-riyadh-main',
+              locationId: 'loc-qc-hold-01',
+              stockStatusId: 'status-under-inspection',
+              stockStatusCode: 'UNDER_INSPECTION',
+              uomId: 'uom-pcs',
+              inTransitQuantity: 0,
               itemSku: 'PERF-EDP-100ML',
               itemNameEn: 'Royal Oud Eau De Parfum 100ml',
               brandName: 'Creed',
@@ -236,7 +246,20 @@ export class QuarantineStockComponent implements OnInit {
 
   releaseToAvailable(item: StockOverviewItem): void {
     const qty = item.quarantinedQuantity || item.onHandQuantity;
-    this.inventory.requestStatusChange(item.balanceId, qty, 1).subscribe({
+    this.lookups.search('stock-statuses', { pageSize: 50 }).pipe(
+      switchMap((page) => {
+        const available = page.items.find((s) => s.code === 'AVAILABLE');
+        if (!available) {
+          return throwError(() => new Error('AVAILABLE stock status not found'));
+        }
+        return this.inventory.requestStatusChange({
+          stockBalanceId: item.balanceId,
+          toStockStatusId: available.id,
+          quantity: qty,
+          reason: 'Released from quarantine',
+        });
+      }),
+    ).subscribe({
       next: () => {
         this.items.update(list => list.filter(x => x.balanceId !== item.balanceId));
       },

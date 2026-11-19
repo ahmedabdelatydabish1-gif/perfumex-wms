@@ -360,6 +360,7 @@ export class BatchManagementComponent implements OnInit {
           this.batches.set([
             {
               id: 'batch-1',
+              itemId: 'item-royal-oud',
               number: 'LOT-2026-001',
               itemSku: 'PERF-EDP-100ML',
               itemName: 'Royal Oud Eau De Parfum 100ml',
@@ -372,6 +373,7 @@ export class BatchManagementComponent implements OnInit {
             },
             {
               id: 'batch-2',
+              itemId: 'item-velvet-amber',
               number: 'LOT-2026-002',
               itemSku: 'PERF-EXT-50ML',
               itemName: 'Velvet Amber Extrait 50ml',

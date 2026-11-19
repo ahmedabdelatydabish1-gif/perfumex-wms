@@ -782,6 +782,15 @@ export class MasterDataApi {
     return this.http.get<any[]>(`${this.base}/barcodes/print-history`, { params: httpParams });
   }
 
+  // --- Warehouses (list for pickers) ---
+  listWarehouses(params: { search?: string; page?: number; pageSize?: number } = {}): Observable<{ items: Array<{ id: string; code: string; name: string }>; total: number }> {
+    let httpParams = new HttpParams();
+    if (params.search) httpParams = httpParams.set('search', params.search);
+    if (params.page) httpParams = httpParams.set('page', params.page);
+    if (params.pageSize) httpParams = httpParams.set('pageSize', params.pageSize);
+    return this.http.get<{ items: Array<{ id: string; code: string; name: string }>; total: number }>(`${this.base}/warehouses`, { params: httpParams });
+  }
+
   // --- Phase 6: Warehouse Structure & Hierarchy ---
   listZones(warehouseId: string): Observable<any[]> {
     return this.http.get<any[]>(`${this.base}/warehouse-hierarchy/zones?warehouseId=${warehouseId}`);

@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { InventoryService, ReplenishmentTask } from '../services/inventory.service';
+import { InventoryService, ReplenishmentTaskItem } from '../services/inventory.service';
 import { MasterDataApi } from '../../master-data/master-data.api';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -255,6 +255,19 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
     </section>
   `,
 })
+export interface ReplenishmentTask {
+  id: string;
+  taskNumber: string;
+  itemSku: string;
+  itemName: string;
+  fromLocationBarcode: string;
+  toLocationBarcode: string;
+  requestedQuantity: number;
+  uomCode: string;
+  status: string;
+  createdAt: string;
+}
+
 export class ReplenishmentComponent implements OnInit {
   private readonly inventory = inject(InventoryService);
   private readonly masterData = inject(MasterDataApi);
@@ -274,7 +287,7 @@ export class ReplenishmentComponent implements OnInit {
     this.inventory.getReplenishmentTasks({ page: 1, pageSize: 50 }).subscribe({
       next: (res) => {
         if (res && res.items && res.items.length > 0) {
-          this.tasks.set(res.items);
+          this.tasks.set(res.items.map((task) => this.toTask(task)));
         } else {
           this.tasks.set([
             {
@@ -308,6 +321,21 @@ export class ReplenishmentComponent implements OnInit {
     });
   }
 
+  private toTask(t: ReplenishmentTaskItem): ReplenishmentTask {
+    return {
+      id: t.id,
+      taskNumber: t.taskNumber,
+      itemSku: t.itemSku,
+      itemName: t.itemName,
+      fromLocationBarcode: t.sourceLocationBarcode,
+      toLocationBarcode: t.destinationLocationBarcode,
+      requestedQuantity: t.requestedQuantity,
+      uomCode: t.uomCode,
+      status: t.status,
+      createdAt: t.createdAt,
+    };
+  }
+
   evaluateRules(): void {
     if (!this.selectedWarehouseId && this.warehouses().length > 0) {
       this.selectedWarehouseId = this.warehouses()[0].id;
@@ -321,12 +349,12 @@ export class ReplenishmentComponent implements OnInit {
   }
 
   executeTask(task: ReplenishmentTask): void {
-    this.inventory.executeReplenishment({
+    this.inventory.executeReplenishmentTask({
       taskId: task.id,
-      fromLocationBarcode: task.fromLocationBarcode,
-      toLocationBarcode: task.toLocationBarcode,
-      scannedSku: task.itemSku,
-      quantity: task.requestedQuantity,
+      scannedSourceLocation: task.fromLocationBarcode,
+      scannedItemOrBarcode: task.itemSku,
+      scannedDestinationLocation: task.toLocationBarcode,
+      actualQuantity: task.requestedQuantity,
     }).subscribe({
       next: () => {
         this.tasks.update(list => list.map(t => t.id === task.id ? { ...t, status: 'Completed' } : t));

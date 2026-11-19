@@ -374,6 +374,9 @@ export class SupplierReturnsComponent implements OnInit {
           this.returns.set([
             {
               id: 'ret-1',
+              supplierId: 'sup-001',
+              warehouseId: 'wh-riyadh-main',
+              lines: [],
               returnNumber: 'RTV-2026-001',
               supplierName: 'مؤسسة الزيوت العطرية النقية',
               originalGrnNumber: 'GRN-2026-012',
@@ -382,6 +385,9 @@ export class SupplierReturnsComponent implements OnInit {
             },
             {
               id: 'ret-2',
+              supplierId: 'sup-002',
+              warehouseId: 'wh-riyadh-main',
+              lines: [],
               returnNumber: 'RTV-2026-002',
               supplierName: 'شركة عطور الخليج الكبرى',
               originalGrnNumber: 'GRN-2026-015',
@@ -424,6 +430,9 @@ export class SupplierReturnsComponent implements OnInit {
   submitCreate(): void {
     const newItem: SupplierReturnDto = {
       id: 'ret-' + Date.now(),
+      supplierId: '',
+      warehouseId: '',
+      lines: [],
       returnNumber: 'RTV-2026-' + String(this.returns().length + 1).padStart(3, '0'),
       supplierName: this.newSupplierName,
       originalGrnNumber: this.newGrnNumber,

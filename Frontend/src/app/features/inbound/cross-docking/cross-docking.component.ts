@@ -321,6 +321,11 @@ export class CrossDockingComponent implements OnInit {
           this.orders.set([
             {
               id: 'cd-1',
+              grnId: 'grn-042',
+              salesOrderId: 'so-9921',
+              itemId: 'item-royal-oud',
+              requiresQcPass: true,
+              status: 'Staged',
               crossDockNumber: 'XDOCK-2026-0081',
               grnNumber: 'GRN-2026-042',
               itemSku: 'PERF-EDP-100ML',
@@ -332,6 +337,11 @@ export class CrossDockingComponent implements OnInit {
             },
             {
               id: 'cd-2',
+              grnId: 'grn-045',
+              salesOrderId: 'so-9925',
+              itemId: 'item-velvet-amber',
+              requiresQcPass: true,
+              status: 'Staged',
               crossDockNumber: 'XDOCK-2026-0082',
               grnNumber: 'GRN-2026-045',
               itemSku: 'PERF-EXT-50ML',

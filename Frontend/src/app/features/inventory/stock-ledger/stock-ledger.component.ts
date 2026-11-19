@@ -314,6 +314,13 @@ export class StockLedgerComponent implements OnInit {
           this.ledgerEntries.set([
             {
               id: 'led-1',
+              transactionId: 'tx-418',
+              itemId: 'item-royal-oud',
+              warehouseId: 'wh-riyadh-main',
+              locationId: 'loc-a-01-02-b',
+              stockStatusId: 'status-available',
+              stockStatusCode: 'AVAILABLE',
+              uomId: 'uom-pcs',
               timestamp: '2026-11-19 10:15:30',
               userId: 'admin@perfumex.com',
               transactionType: 'Receipt',
@@ -333,6 +340,13 @@ export class StockLedgerComponent implements OnInit {
             },
             {
               id: 'led-2',
+              transactionId: 'tx-419',
+              itemId: 'item-velvet-amber',
+              warehouseId: 'wh-riyadh-main',
+              locationId: 'loc-b-02-01-a',
+              stockStatusId: 'status-available',
+              stockStatusCode: 'AVAILABLE',
+              uomId: 'uom-pcs',
               timestamp: '2026-11-19 11:30:10',
               userId: 'picker@perfumex.com',
               transactionType: 'Issue',
