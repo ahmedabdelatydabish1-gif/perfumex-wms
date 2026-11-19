@@ -29,166 +29,86 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       display: block;
       direction: rtl;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      color: #0f172a;
+      color: #1c1917;
     }
-
-    /* Page Header */
+    .layout { display: flex; flex-direction: column; gap: 20px; }
     .page-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding: 24px 28px;
-      background: #0f172a;
-      border-radius: 12px;
-      border-bottom: 2px solid #d4af37;
-      color: #ffffff;
+      align-items: flex-end;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e7e5e4;
     }
-    .page-title {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-      color: #f8fafc;
-    }
-    .page-subtitle {
-      font-size: 0.88rem;
-      color: #94a3b8;
-      margin: 0;
-      line-height: 1.5;
-    }
-    .btn-create-return {
-      background: #d4af37 !important;
-      color: #0f172a !important;
-      font-weight: 700 !important;
+    .page-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin: 0 0 6px; color: #1c1917; }
+    .page-subtitle { font-size: 0.9rem; color: #57534e; margin: 0; line-height: 1.6; max-width: 62ch; }
+    .header-actions { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+    .btn-primary {
+      background: #8a6d3b !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
       font-size: 0.9rem !important;
       height: 42px !important;
       padding: 0 20px !important;
       border-radius: 8px !important;
     }
-    .btn-create-return:hover {
-      background: #b8860b !important;
-      color: #ffffff !important;
-    }
-
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .kpi-card {
-      background: #ffffff;
-      padding: 18px 20px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .kpi-label {
-      font-size: 0.82rem;
-      color: #64748b;
-      font-weight: 600;
-      display: block;
-      margin-bottom: 6px;
-    }
-    .kpi-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-
-    /* Table Card */
-    .table-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: right;
-    }
+    .btn-primary:hover { background: #735a2f !important; }
+    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; overflow: hidden; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .stat { padding: 18px 22px; border-inline-start: 1px solid #e7e5e4; }
+    .stat:first-child { border-inline-start: none; }
+    .stat-label { display: block; font-size: 0.8rem; color: #78716c; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; color: #1c1917; line-height: 1; }
+    .stat-value.draft { color: #b45309; }
+    .stat-value.approved { color: #1d4ed8; }
+    .stat-value.done { color: #047857; }
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: right; }
     .data-table th {
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 12px 18px;
-      border-bottom: 1px solid #e2e8f0;
-      white-space: nowrap;
+      background: #fafaf9; color: #57534e; font-weight: 600; font-size: 0.8rem;
+      padding: 12px 18px; border-bottom: 1px solid #e7e5e4; white-space: nowrap;
     }
-    .data-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.88rem;
-      vertical-align: middle;
+    .data-table td { padding: 14px 18px; border-bottom: 1px solid #f5f5f4; font-size: 0.88rem; vertical-align: middle; }
+    .data-table tbody tr:hover td { background: #fafaf9; }
+    .code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 3px 8px; border-radius: 6px;
+      direction: ltr; display: inline-block;
     }
-    .data-table tbody tr:hover {
-      background: #f8fafc;
+    .sub { font-size: 0.8rem; color: #78716c; margin-top: 3px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #57534e; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
     }
-
-    .mono-code {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 0.85rem;
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 3px 8px;
-      border-radius: 5px;
-      border: 1px solid #e2e8f0;
-      direction: ltr;
-      display: inline-block;
-    }
-    .reason-pill {
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      padding: 2px 8px;
-      border-radius: 4px;
-    }
-    .status-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 12px;
-      display: inline-block;
-      white-space: nowrap;
-    }
-    .status-badge.draft { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
-    .status-badge.approved { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .status-badge.dispatched { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge.draft { background: #fffbeb; color: #b45309; }
+    .badge.approved { background: #eff6ff; color: #1d4ed8; }
+    .badge.dispatched { background: #ecfdf5; color: #047857; }
     .btn-approve {
-      background: #0f172a !important;
-      color: #d4af37 !important;
-      border: 1px solid #334155 !important;
-      font-weight: 600 !important;
-      font-size: 0.82rem !important;
-      border-radius: 6px !important;
-      padding: 0 12px !important;
-      height: 32px !important;
+      border: 1px solid #d6d3d1 !important; color: #292524 !important; background: #ffffff !important;
+      font-weight: 600 !important; font-size: 0.82rem !important; border-radius: 8px !important;
+      height: 34px !important; padding: 0 14px !important;
     }
+    .btn-approve:hover { background: #fafaf9 !important; }
     .btn-dispatch {
-      background: #be123c !important;
-      color: #ffffff !important;
-      font-weight: 600 !important;
-      font-size: 0.82rem !important;
-      border-radius: 6px !important;
-      padding: 0 12px !important;
-      height: 32px !important;
+      background: #1c1917 !important; color: #ffffff !important; font-weight: 600 !important;
+      font-size: 0.82rem !important; border-radius: 8px !important; height: 34px !important; padding: 0 14px !important;
+    }
+    .done-text { font-size: 0.82rem; font-weight: 600; color: #047857; }
+    .empty { padding: 48px 20px; text-align: center; color: #78716c; }
+    .empty-title { font-weight: 600; font-size: 1rem; color: #44403c; margin-bottom: 4px; }
+    @media (max-width: 800px) {
+      .page-header { flex-direction: column; align-items: flex-start; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(odd) { border-inline-start: none; }
+      .stat:nth-child(n+3) { border-top: 1px solid #e7e5e4; }
     }
 
-    /* Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px);
+      background: rgba(28, 25, 23, 0.45);
       z-index: 1200;
       display: flex;
       align-items: center;
@@ -197,157 +117,168 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
     }
     .modal-dialog {
       background: #ffffff;
-      width: min(600px, 95vw);
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.25);
+      width: min(520px, 95vw);
+      border-radius: 14px;
+      border: 1px solid #e7e5e4;
+      box-shadow: 0 24px 48px -16px rgba(28, 25, 23, 0.3);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
     .modal-header {
-      padding: 18px 24px;
-      background: #0f172a;
-      color: #ffffff;
-      border-bottom: 2px solid #d4af37;
+      padding: 18px 22px;
+      border-bottom: 1px solid #e7e5e4;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .modal-body {
-      padding: 24px;
+    .modal-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #1c1917; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #78716c;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
     }
+    .modal-close:hover { background: #f5f5f4; }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; }
     .modal-footer {
-      padding: 16px 24px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
+      padding: 14px 22px;
+      border-top: 1px solid #e7e5e4;
       display: flex;
       justify-content: flex-end;
       gap: 10px;
+      background: #fafaf9;
     }
+    .field { width: 100%; }
+    .btn-ghost {
+      color: #57534e !important;
+      font-weight: 600 !important;
+      border-radius: 8px !important;
+      height: 40px !important;
+    }
+    .btn-primary {
+      background: #8a6d3b !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      border-radius: 8px !important;
+      height: 40px !important;
+      padding: 0 18px !important;
+    }
+    .btn-primary:hover { background: #735a2f !important; }
   `],
   template: `
-    <section class="supplier-returns-layout">
-      <!-- Header -->
+    <section class="layout">
       <header class="page-header">
         <div>
           <h1 class="page-title">{{ 'pg.supplier-returns.1' | t }}</h1>
-          <p class="page-subtitle">معالجة طلبات إرجاع البضائع للموردين (RTV)، الموافقات الإدارية، وتجهيز الإرجاع وخصم المخزون.</p>
+          <p class="page-subtitle">طلبات إرجاع البضائع للموردين: الموافقة الإدارية، ثم الشحن مع خصم الرصيد من المخزون.</p>
         </div>
-        <div>
-          <button mat-flat-button class="btn-create-return" (click)="openCreateModal()">
-            + طلب إرجاع للمورد
-          </button>
+        <div class="header-actions">
+          <button mat-flat-button class="btn-primary" (click)="openCreateModal()">طلب إرجاع جديد</button>
         </div>
       </header>
 
-      <!-- KPI Grid -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">إجمالي طلبات الإرجاع</span>
-          <div class="kpi-value">{{ returns().length }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">بانتظار الموافقة الإدارية (Draft)</span>
-          <div class="kpi-value" style="color: #b45309;">{{ countByStatus('Draft') }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">تمت الموافقة وبانتظار التجهيز (Approved)</span>
-          <div class="kpi-value" style="color: #1d4ed8;">{{ countByStatus('Approved') }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">تم الشحن والخصم من المخزون (Dispatched)</span>
-          <div class="kpi-value" style="color: #047857;">{{ countByStatus('Dispatched') }}</div>
+      <div class="card">
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">إجمالي طلبات الإرجاع</span>
+            <div class="stat-value">{{ returns().length }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">بانتظار الموافقة</span>
+            <div class="stat-value draft">{{ countByStatus('Draft') }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">معتمدة وجاهزة للشحن</span>
+            <div class="stat-value approved">{{ countByStatus('Approved') }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">تم شحنها وخصمها</span>
+            <div class="stat-value done">{{ countByStatus('Dispatched') }}</div>
+          </div>
         </div>
       </div>
 
-      <!-- Data Table Card -->
-      <div class="table-card">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>رقم طلب الإرجاع (Return #)</th>
-              <th>المورد (Vendor)</th>
-              <th>إذن الاستلام الأصلي (Original GRN)</th>
-              <th>سبب الإرجاع (Reason)</th>
-              <th>الحالة التشغيلية</th>
-              <th style="text-align: center;">الإجراء</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (r of returns(); track r.id) {
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>
-                  <span class="mono-code">{{ r.returnNumber }}</span>
-                </td>
-                <td>
-                  <div style="font-weight: 700; color: #0f172a;">{{ r.supplierName || 'شركة التوزيع المعتمدة' }}</div>
-                </td>
-                <td>
-                  <span style="font-family: monospace; color: #475569;">{{ r.originalGrnNumber || 'GRN-2026-004' }}</span>
-                </td>
-                <td>
-                  <span class="reason-pill">{{ r.reasonCode }}</span>
-                </td>
-                <td>
-                  <span [class]="'status-badge ' + getStatusClass(r.status)">
-                    {{ getStatusLabelAr(r.status) }}
-                  </span>
-                </td>
-                <td style="text-align: center;">
-                  @if (r.status === 'Draft') {
-                    <button mat-button class="btn-approve" (click)="approve(r.id)">
-                      موافقة إدارية
-                    </button>
-                  } @else if (r.status === 'Approved') {
-                    <button mat-flat-button class="btn-dispatch" (click)="confirmDispatch(r.id)">
-                      تأكيد الشحن وخصم المخزون
-                    </button>
-                  } @else {
-                    <span style="font-size: 0.82rem; font-weight: 600; color: #047857;">مكتمل ومخصوم</span>
-                  }
-                </td>
+                <th>رقم الإرجاع</th>
+                <th>المورد</th>
+                <th>إذن الاستلام الأصلي</th>
+                <th>سبب الإرجاع</th>
+                <th>الحالة</th>
+                <th style="text-align: center;">الإجراء</th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="6" style="text-align: center; padding: 48px 20px; color: #64748b;">
-                  <div style="font-weight: 600; font-size: 1rem; color: #334155;">لا توجد طلبات إرجاع موردين مسجلة</div>
-                  <div style="font-size: 0.85rem; margin-top: 4px;">اضغط على "+ طلب إرجاع للمورد" لإنشاء طلب إرجاع جديد.</div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (r of returns(); track r.id) {
+                <tr>
+                  <td><span class="code">{{ r.returnNumber }}</span></td>
+                  <td><div style="font-weight: 700;">{{ r.supplierName || '—' }}</div></td>
+                  <td><span class="mono">{{ r.originalGrnNumber || '—' }}</span></td>
+                  <td><span class="sub" style="margin-top: 0;">{{ r.reasonCode }}</span></td>
+                  <td>
+                    <span [class]="'badge ' + getStatusClass(r.status)">{{ getStatusLabelAr(r.status) }}</span>
+                  </td>
+                  <td style="text-align: center;">
+                    @if (r.status === 'Draft') {
+                      <button mat-flat-button class="btn-approve" (click)="approve(r.id)">موافقة إدارية</button>
+                    } @else if (r.status === 'Approved') {
+                      <button mat-flat-button class="btn-dispatch" (click)="confirmDispatch(r.id)">تأكيد الشحن والخصم</button>
+                    } @else {
+                      <span class="done-text">مكتمل ومخصوم</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6">
+                    <div class="empty">
+                      <div class="empty-title">لا توجد طلبات إرجاع للموردين</div>
+                      <div>ابدأ بإنشاء طلب إرجاع جديد عند وجود بضاعة تحتاج للرد للمورد.</div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Create Return Modal -->
       @if (showCreateModal()) {
         <div class="modal-overlay" (click)="showCreateModal.set(false)">
           <div class="modal-dialog" (click)="$event.stopPropagation()">
             <div class="modal-header">
-              <h3 style="margin: 0; font-size: 1.15rem; font-weight: 700;">إنشاء طلب إرجاع للمورد (RTV)</h3>
-              <button type="button" style="background: none; border: none; color: #94a3b8; font-size: 1.1rem; cursor: pointer;" (click)="showCreateModal.set(false)">✕</button>
+              <h3 class="modal-title">طلب إرجاع جديد للمورد</h3>
+              <button type="button" class="modal-close" (click)="showCreateModal.set(false)">✕</button>
             </div>
             <div class="modal-body">
-              <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 12px;">
-                <mat-label>اسم المورد المعتمد</mat-label>
+              <mat-form-field appearance="outline" class="field">
+                <mat-label>اسم المورد</mat-label>
                 <input matInput [(ngModel)]="newSupplierName" placeholder="مثال: لافندر الشرق للتجارة" />
               </mat-form-field>
-              <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 12px;">
-                <mat-label>رقم إذن الاستلام الأصلي (Original GRN)</mat-label>
+              <mat-form-field appearance="outline" class="field">
+                <mat-label>رقم إذن الاستلام الأصلي</mat-label>
                 <input matInput [(ngModel)]="newGrnNumber" placeholder="مثال: GRN-2026-042" />
               </mat-form-field>
-              <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 12px;">
-                <mat-label>سبب الإرجاع (Return Reason)</mat-label>
+              <mat-form-field appearance="outline" class="field">
+                <mat-label>سبب الإرجاع</mat-label>
                 <mat-select [(ngModel)]="newReasonCode">
-                  <mat-option value="DAMAGED_IN_TRANSIT">تلف العبوات أثناء النقل والشحن</mat-option>
+                  <mat-option value="DAMAGED_IN_TRANSIT">تلف العبوات أثناء النقل</mat-option>
                   <mat-option value="FAILED_QC">فشل في الفحص المخبري والمطابقة</mat-option>
-                  <mat-option value="OVER_DELIVERY">شحنة زائدة عن أمر الشراء</mat-option>
+                  <mat-option value="OVER_DELIVERY">كمية زائدة عن أمر الشراء</mat-option>
                   <mat-option value="SHORT_EXPIRY">قرب انتهاء الصلاحية دون الحد الأدنى</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>
             <div class="modal-footer">
-              <button mat-button (click)="showCreateModal.set(false)">إلغاء</button>
-              <button mat-flat-button color="primary" (click)="submitCreate()">حفظ الطلب</button>
+              <button mat-button class="btn-ghost" (click)="showCreateModal.set(false)">إلغاء</button>
+              <button mat-flat-button class="btn-primary" (click)="submitCreate()">حفظ الطلب</button>
             </div>
           </div>
         </div>
