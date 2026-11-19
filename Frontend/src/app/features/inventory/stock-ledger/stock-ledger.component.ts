@@ -29,260 +29,213 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       display: block;
       direction: rtl;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      color: #0f172a;
+      color: #1c1917;
     }
-
-    /* Page Header */
+    .layout { display: flex; flex-direction: column; gap: 20px; }
     .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding: 24px 28px;
-      background: #0f172a;
-      border-radius: 12px;
-      border-bottom: 2px solid #d4af37;
-      color: #ffffff;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      padding-bottom: 20px; border-bottom: 1px solid #e7e5e4;
     }
-    .page-title {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-      color: #f8fafc;
+    .page-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin: 0 0 6px; color: #1c1917; }
+    .page-subtitle { font-size: 0.9rem; color: #57534e; margin: 0; line-height: 1.6; max-width: 62ch; }
+    .header-actions { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+    .btn-outline {
+      border: 1px solid #d6d3d1 !important; color: #292524 !important; background: #ffffff !important;
+      font-weight: 600 !important; font-size: 0.875rem !important; border-radius: 8px !important;
+      height: 42px !important; padding: 0 16px !important;
     }
-    .page-subtitle {
-      font-size: 0.88rem;
-      color: #94a3b8;
-      margin: 0;
-      line-height: 1.5;
+    .btn-primary {
+      background: #8a6d3b !important; color: #ffffff !important; font-weight: 600 !important;
+      font-size: 0.9rem !important; height: 42px !important; padding: 0 20px !important; border-radius: 8px !important;
     }
-    .btn-secondary-link {
-      background: rgba(255, 255, 255, 0.08) !important;
-      color: #e2e8f0 !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      font-weight: 600 !important;
-      font-size: 0.86rem !important;
-      border-radius: 8px !important;
-      height: 42px !important;
-      padding: 0 16px !important;
+    .btn-primary:hover { background: #735a2f !important; }
+    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; overflow: hidden; }
+    .stats { display: grid; }
+    .stat { padding: 18px 22px; border-inline-start: 1px solid #e7e5e4; }
+    .stat:first-child { border-inline-start: none; }
+    .stat-label { display: block; font-size: 0.8rem; color: #78716c; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; color: #1c1917; line-height: 1; }
+    .toolbar {
+      display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+      border-bottom: 1px solid #e7e5e4; flex-wrap: wrap;
     }
-
-    /* Filters Bar */
-    .filters-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto;
-      gap: 14px;
-      align-items: center;
-      margin-bottom: 20px;
-      background: #ffffff;
-      padding: 16px 20px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-    .filters-bar mat-form-field {
-      width: 100%;
-      margin-bottom: -1.25em;
-    }
-    .btn-apply-filter {
-      height: 52px !important;
-      font-weight: 700 !important;
-      border-radius: 8px !important;
-      padding: 0 24px !important;
-    }
-
-    /* Table Card */
-    .table-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: right;
-    }
+    .toolbar mat-form-field { flex: 1; min-width: 200px; margin-bottom: -1.25em; }
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: right; }
     .data-table th {
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 12px 16px;
-      border-bottom: 1px solid #e2e8f0;
-      white-space: nowrap;
+      background: #fafaf9; color: #57534e; font-weight: 600; font-size: 0.8rem;
+      padding: 12px 18px; border-bottom: 1px solid #e7e5e4; white-space: nowrap;
     }
-    .data-table td {
-      padding: 14px 16px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.88rem;
-      vertical-align: middle;
+    .data-table td { padding: 14px 18px; border-bottom: 1px solid #f5f5f4; font-size: 0.88rem; vertical-align: middle; }
+    .data-table tbody tr:hover td { background: #fafaf9; }
+    .code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 3px 8px; border-radius: 6px;
+      direction: ltr; display: inline-block;
     }
-    .data-table tbody tr:hover {
-      background: #f8fafc;
+    .sub { font-size: 0.8rem; color: #78716c; margin-top: 3px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #57534e; }
+    .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1c1917; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
     }
-
-    .reversal-row {
-      background: #fffbeb !important;
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge.ok { background: #ecfdf5; color: #047857; }
+    .badge.wait { background: #fffbeb; color: #b45309; }
+    .badge.info { background: #eff6ff; color: #1d4ed8; }
+    .badge.neutral { background: #f5f5f4; color: #57534e; }
+    .badge.danger { background: #fff1f2; color: #be123c; }
+    .empty { padding: 48px 20px; text-align: center; color: #78716c; }
+    .empty-title { font-weight: 600; font-size: 1rem; color: #44403c; margin-bottom: 4px; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(28, 25, 23, 0.45); z-index: 1200;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
     }
-    .mono-code {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 0.85rem;
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 3px 8px;
-      border-radius: 5px;
-      border: 1px solid #e2e8f0;
-      direction: ltr;
-      display: inline-block;
+    .modal-dialog {
+      background: #ffffff; width: min(520px, 95vw); border-radius: 14px; border: 1px solid #e7e5e4;
+      box-shadow: 0 24px 48px -16px rgba(28, 25, 23, 0.3); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .modal-header { padding: 18px 22px; border-bottom: 1px solid #e7e5e4; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #1c1917; }
+    .modal-close { background: none; border: none; color: #78716c; font-size: 1.1rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .modal-close:hover { background: #f5f5f4; }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; }
+    .modal-footer { padding: 14px 22px; border-top: 1px solid #e7e5e4; display: flex; justify-content: flex-end; gap: 10px; background: #fafaf9; }
+    .field { width: 100%; }
+    .btn-ghost { color: #57534e !important; font-weight: 600 !important; border-radius: 8px !important; height: 40px !important; }
+    @media (max-width: 800px) {
+      .page-header { flex-direction: column; align-items: flex-start; }
     }
     .type-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      display: inline-block;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; font-size: 0.76rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 6px; white-space: nowrap;
     }
-    .type-badge.receipt { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .type-badge.issue { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .type-badge.transfer { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    .type-badge.adjustment { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-
-    .delta-plus {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      color: #047857;
-      direction: ltr;
-      text-align: left;
+    .type-badge.receipt { background: #ecfdf5; color: #047857; }
+    .type-badge.issue { background: #fff1f2; color: #be123c; }
+    .type-badge.transfer { background: #eff6ff; color: #1d4ed8; }
+    .type-badge.adjustment { background: #fffbeb; color: #b45309; }
+    .doc-ref { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #78716c; margin-top: 4px; direction: ltr; text-align: right; }
+    .delta { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.92rem; direction: ltr; white-space: nowrap; }
+    .delta.plus { color: #047857; }
+    .delta.minus { color: #be123c; }
+    .balance { font-family: 'JetBrains Mono', monospace; font-size: 0.86rem; color: #57534e; text-align: center; font-variant-numeric: tabular-nums; }
+    .balance.after { font-weight: 700; color: #1c1917; }
+    .arrow { color: #a8a29e; margin: 0 6px; }
+    .mono-code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 600; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 2px 7px; border-radius: 6px; direction: ltr; display: inline-block;
     }
-    .delta-minus {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      color: #be123c;
-      direction: ltr;
-      text-align: left;
+    .loc { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #8a6d3b; direction: ltr; display: inline-block; margin-top: 3px; }
+    .reversal-row td { background: #fffbeb; }
+    .reason { font-size: 0.82rem; color: #57534e; line-height: 1.5; max-width: 320px; }
+    .ts { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #1c1917; direction: ltr; text-align: right; }
+    .btn-apply-filter {
+      background: #1c1917 !important; color: #ffffff !important; font-weight: 600 !important;
+      border-radius: 8px !important; height: 42px !important; padding: 0 18px !important;
     }
-    .balance-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88rem;
-      color: #334155;
-    }
+    @media (max-width: 800px) { .toolbar mat-form-field { min-width: 100%; } }
   `],
   template: `
-    <section class="ledger-layout">
-      <!-- Header -->
+    <section class="layout">
       <header class="page-header">
         <div>
           <h1 class="page-title">{{ 'pg.stock-ledger.1' | t }}</h1>
-          <p class="page-subtitle">سجل تدقيق رقابي غير قابل للتعديل لكافة حركات الإدخال، الإخراج، النقل الداخلي والتسويات مع أرصدة ما قبل وبعد الحركة.</p>
+          <p class="page-subtitle">سجل تدقيق لا يُعدَّل لكل حركات الإدخال والإخراج والنقل والتسويات، مع الرصيد قبل وبعد كل حركة.</p>
         </div>
-        <div>
-          <a routerLink="/inventory" mat-button class="btn-secondary-link">
-            العودة للمخزون
-          </a>
+        <div class="header-actions">
+          <a routerLink="/inventory" mat-button class="btn-outline">العودة للمخزون</a>
         </div>
       </header>
 
-      <!-- Filters Bar -->
-      <div class="filters-bar">
-        <mat-form-field appearance="outline">
-          <mat-label>بحث بكود الصنف (SKU)</mat-label>
-          <input matInput [(ngModel)]="sku" (keyup.enter)="loadLedger()" placeholder="مثال: PERF-EDP..." />
-        </mat-form-field>
+      <div class="card">
+        <div class="toolbar">
+          <mat-form-field appearance="outline">
+            <mat-label>كود الصنف (SKU)</mat-label>
+            <input matInput [(ngModel)]="sku" (keyup.enter)="loadLedger()" placeholder="مثال: PERF-EDP..." />
+          </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>نوع الحركة المخزنية</mat-label>
-          <mat-select [(ngModel)]="txType" (selectionChange)="loadLedger()">
-            <mat-option value="">كافة أنواع الحركات</mat-option>
-            <mat-option value="Receipt">استلام وإدخال (Receipt)</mat-option>
-            <mat-option value="Issue">صرف وإخراج (Issue)</mat-option>
-            <mat-option value="Transfer">نقل بين المستودعات (Transfer)</mat-option>
-            <mat-option value="Relocation">نقل موقع داخلي (Relocation)</mat-option>
-            <mat-option value="Adjustment">تسوية جردية (Adjustment)</mat-option>
-            <mat-option value="StatusChange">تغيير حالة مخزنية (Status Change)</mat-option>
-          </mat-select>
-        </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>نوع الحركة</mat-label>
+            <mat-select [(ngModel)]="txType" (selectionChange)="loadLedger()">
+              <mat-option value="">كل الحركات</mat-option>
+              <mat-option value="Receipt">استلام وإدخال</mat-option>
+              <mat-option value="Issue">صرف وإخراج</mat-option>
+              <mat-option value="Transfer">نقل بين المستودعات</mat-option>
+              <mat-option value="Relocation">نقل موقع داخلي</mat-option>
+              <mat-option value="Adjustment">تسوية جردية</mat-option>
+              <mat-option value="StatusChange">تغيير حالة</mat-option>
+            </mat-select>
+          </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>رقم المرجع (Document Ref)</mat-label>
-          <input matInput [(ngModel)]="docRef" (keyup.enter)="loadLedger()" placeholder="PO, GRN, SO..." />
-        </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>رقم المرجع</mat-label>
+            <input matInput [(ngModel)]="docRef" (keyup.enter)="loadLedger()" placeholder="PO, GRN, SO..." />
+          </mat-form-field>
 
-        <div>
-          <button mat-flat-button color="primary" class="btn-apply-filter" (click)="loadLedger()">
-            تطبيق الفلترة
-          </button>
+          <button mat-flat-button class="btn-apply-filter" (click)="loadLedger()">تطبيق</button>
         </div>
-      </div>
 
-      <!-- Table Card -->
-      <div class="table-card">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>التوقيت والمستخدم</th>
-              <th>نوع الحركة والمرجع</th>
-              <th>الصنف والعطر</th>
-              <th>المستودع والموقع</th>
-              <th>رقم الدفعة / السيريال</th>
-              <th style="text-align: left;">فارق الكمية</th>
-              <th style="text-align: center;">الرصيد السابق</th>
-              <th style="text-align: center;">الرصيد اللاحق</th>
-              <th>سبب وتفاصيل الحركة</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (entry of ledgerEntries(); track entry.id) {
-              <tr [class.reversal-row]="entry.isReversal">
-                <td>
-                  <div style="font-weight: 600; color: #0f172a; font-size: 0.84rem;">{{ entry.timestamp | slice:0:19 }}</div>
-                  <div style="font-size: 0.78rem; color: #64748b;">{{ entry.userId || 'النظام التلقائي' }}</div>
-                </td>
-                <td>
-                  <span [class]="'type-badge ' + getTypeClass(entry.transactionType)">
-                    {{ getTypeLabelAr(entry.transactionType) }}
-                  </span>
-                  <div style="font-family: monospace; font-size: 0.78rem; color: #475569; margin-top: 3px;">
-                    {{ entry.documentRef || entry.transactionNumber }}
-                  </div>
-                </td>
-                <td>
-                  <span class="mono-code">{{ entry.itemSku }}</span>
-                  <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">{{ entry.itemName }}</div>
-                </td>
-                <td>
-                  <div style="font-weight: 600; color: #0f172a;">{{ entry.warehouseName }}</div>
-                  <div style="font-family: monospace; font-size: 0.8rem; color: #1d4ed8;">{{ entry.locationBarcode }}</div>
-                </td>
-                <td>
-                  <span style="font-family: monospace; font-size: 0.82rem;">
-                    {{ entry.batchNumber || entry.serialNumber || '—' }}
-                  </span>
-                </td>
-                <td style="text-align: left;">
-                  <span [class]="entry.quantityDelta > 0 ? 'delta-plus' : 'delta-minus'">
-                    {{ entry.quantityDelta > 0 ? '+' : '' }}{{ entry.quantityDelta }} {{ entry.uomCode }}
-                  </span>
-                </td>
-                <td style="text-align: center;"><span class="balance-num">{{ entry.balanceBefore }}</span></td>
-                <td style="text-align: center;"><span class="balance-num" style="font-weight: 700; color: #0f172a;">{{ entry.balanceAfter }}</span></td>
-                <td>
-                  <span style="font-size: 0.82rem; color: #475569;">{{ entry.reason || '—' }}</span>
-                </td>
-              </tr>
-            } @empty {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td colspan="9" style="text-align: center; padding: 48px 20px; color: #64748b;">
-                  <div style="font-weight: 600; font-size: 1rem; color: #334155;">لا توجد قيود حركات مطابقة</div>
-                  <div style="font-size: 0.85rem; margin-top: 4px;">كافة حركات الاستلام والصرف والنقل تسجل آلياً في هذا السجل.</div>
-                </td>
+                <th>التوقيت والمستخدم</th>
+                <th>نوع الحركة والمرجع</th>
+                <th>الصنف</th>
+                <th>المستودع والموقع</th>
+                <th>الدفعة / السيريال</th>
+                <th style="text-align: left;">الكمية</th>
+                <th style="text-align: center;">الرصيد</th>
+                <th>السبب</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (entry of ledgerEntries(); track entry.id) {
+                <tr [class.reversal-row]="entry.isReversal">
+                  <td>
+                    <div class="ts">{{ entry.timestamp | slice:0:19 }}</div>
+                    <div class="sub">{{ entry.userId || 'النظام التلقائي' }}</div>
+                  </td>
+                  <td>
+                    <span [class]="'type-badge ' + getTypeClass(entry.transactionType)">{{ getTypeLabelAr(entry.transactionType) }}</span>
+                    <div class="doc-ref">{{ entry.documentRef || entry.transactionNumber }}</div>
+                  </td>
+                  <td>
+                    <span class="mono-code">{{ entry.itemSku }}</span>
+                    <div class="sub">{{ entry.itemName }}</div>
+                  </td>
+                  <td>
+                    <div style="font-weight: 600;">{{ entry.warehouseName }}</div>
+                    <span class="loc">{{ entry.locationBarcode }}</span>
+                  </td>
+                  <td><span class="mono">{{ entry.batchNumber || entry.serialNumber || '—' }}</span></td>
+                  <td style="text-align: left;">
+                    <span [class]="'delta ' + (entry.quantityDelta > 0 ? 'plus' : 'minus')">
+                      {{ entry.quantityDelta > 0 ? '+' : '' }}{{ entry.quantityDelta }}
+                    </span>
+                    <span class="sub" style="margin-top: 0;">{{ entry.uomCode }}</span>
+                  </td>
+                  <td>
+                    <div class="balance">
+                      {{ entry.balanceBefore }}<span class="arrow">←</span><span class="after">{{ entry.balanceAfter }}</span>
+                    </div>
+                  </td>
+                  <td><div class="reason">{{ entry.reason || '—' }}</div></td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8">
+                    <div class="empty">
+                      <div class="empty-title">لا توجد حركات مطابقة</div>
+                      <div>كل حركات الاستلام والصرف والنقل تُسجَّل تلقائياً في هذا السجل.</div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   `,
