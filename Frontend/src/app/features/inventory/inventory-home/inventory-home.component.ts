@@ -50,5 +50,8 @@ export class InventoryHomeComponent {
     { route: '/inventory/quarantine', label: 'nav.quarantine', icon: 'warning_amber' },
     { route: '/inventory/replenishment', label: 'nav.replenishment', icon: 'sync_alt' },
     { route: '/inventory/counting', label: 'nav.counting', icon: 'fact_check' },
+    { route: '/inventory/expiry', label: 'pg.expiry-aging.1', icon: 'event_busy' },
+    { route: '/inventory/packaging', label: 'pg.packaging-units.1', icon: 'inventory' },
+    { route: '/inventory/brand-rules', label: 'pg.brand-batch-rules.1', icon: 'rule' },
   ];
 }
