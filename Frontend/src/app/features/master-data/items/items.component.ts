@@ -11,6 +11,7 @@ import { translateText, TranslatePipe } from '../../../core/i18n/translate.pipe'
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ImportExportService } from '../../import-export/import-export.service';
 import { BarcodeInputComponent } from '../../../shared/forms/barcode-input.component';
+import { CameraScannerComponent } from '../../../shared/forms/camera-scanner.component';
 import { ItemPackagingTabComponent } from '../packaging/item-packaging-tab.component';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
@@ -55,9 +56,16 @@ function parseCsv(text: string): Record<string, string>[] {
   return filled.slice(1).map((r) => Object.fromEntries(keys.map((k, idx) => [k, (r[idx] ?? '').trim()])));
 }
 
+/** A code scanned on the new-item scan tab and what the catalog said about it. */
+export interface ScannedEntry {
+  code: string;
+  status: 'checking' | 'found' | 'missing' | 'error';
+  item: ItemDto | null;
+}
+
 @Component({
   selector: 'app-items',
-  imports: [ConfirmDialogComponent, BarcodeInputComponent,
+  imports: [ConfirmDialogComponent, BarcodeInputComponent, CameraScannerComponent,
     ReactiveFormsModule,
     FormsModule,
     MatButtonModule,
@@ -267,6 +275,9 @@ function parseCsv(text: string): Record<string, string>[] {
           <!-- Stepper Navigation for Wizard (P3-25) -->
           @if (!editingId()) {
             <nav class="master-data__steps ui-s-5e1b1d3a">
+              <button mat-button type="button" [class.active-step]="activeStep() === -1" (click)="activeStep.set(-1)" [style.font-weight]="activeStep() === -1 ? 'bold' : 'normal'" [style.color]="activeStep() === -1 ? 'var(--color-brand)' : 'var(--color-muted)'">
+                📷 مسح QR / باركود
+              </button>
               @for (step of wizardSteps; track step; let i = $index) {
                 <button mat-button type="button" [class.active-step]="activeStep() === i" (click)="activeStep.set(i)" [style.font-weight]="activeStep() === i ? 'bold' : 'normal'" [style.color]="activeStep() === i ? 'var(--color-brand)' : 'var(--color-muted)'">
                   {{ 'items.wiz.step' | t }} {{ i + 1 }}: {{ step | t }}
@@ -289,17 +300,63 @@ function parseCsv(text: string): Record<string, string>[] {
           }
 
           <form [formGroup]="form" (ngSubmit)="save()">
-            <!-- Step 1: Basic Information -->
-            @if (activeStep() === 0) {
-              @if (!editingId()) {
-                <div class="ui-s-c5ffe379">
+            <!-- Scan tab: first tab of a new item. Scanned codes stay listed here until the user picks one. -->
+            @if (activeStep() === -1 && !editingId()) {
+              <div class="scan-tab" (keydown.enter)="$event.preventDefault()">
+                <div class="scan-tab__intro">
+                  <h3>امسح QR أو الباركود</h3>
+                  <p>امسح بالكاميرا أو بالماسح اليدوي. كل كود بيظهر في القائمة تحت. اختار المنتج عشان تتعبّى بياناته، أو ابدأ صنف جديد بالكود ده.</p>
+                </div>
+                <div class="scan-tab__inputs">
+                  <app-camera-scanner (scanned)="onWizardScan($event)" />
                   <app-barcode-input
                     [label]="'items.wiz.scanLabel' | t"
                     [hint]="'items.wiz.scanHint' | t"
                     [placeholder]="'items.wiz.scanPh' | t"
                     (scanned)="onWizardScan($event.code)" />
                 </div>
-              }
+                <div class="scan-tab__list-head">
+                  <h4>المنتجات اللي اتسكانت ({{ scannedEntries().length }})</h4>
+                  @if (scannedEntries().length) {
+                    <button mat-button type="button" (click)="scannedEntries.set([])">مسح القائمة</button>
+                  }
+                </div>
+                @if (!scannedEntries().length) {
+                  <p class="scan-tab__empty">لسه ما اتسكانش حاجة. أول كود هتسكانه هيظهر هنا.</p>
+                } @else {
+                  <ul class="scan-tab__list">
+                    @for (entry of scannedEntries(); track entry.code) {
+                      <li class="scan-tab__row">
+                        <div class="scan-tab__info">
+                          <code>{{ entry.code }}</code>
+                          @if (entry.status === 'checking') {
+                            <span class="scan-tab__badge">بيتم البحث…</span>
+                          } @else if (entry.status === 'found') {
+                            <strong>{{ entry.item?.nameAr || entry.item?.nameEn }}</strong>
+                            <span class="scan-tab__muted">{{ entry.item?.sku }}</span>
+                            <span class="scan-tab__badge scan-tab__badge--ok">موجود في الكتالوج</span>
+                          } @else if (entry.status === 'missing') {
+                            <span class="scan-tab__badge scan-tab__badge--new">كود جديد</span>
+                          } @else {
+                            <span class="scan-tab__badge scan-tab__badge--err">تعذر البحث، جرّب تاني</span>
+                          }
+                        </div>
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          [disabled]="entry.status === 'checking' || entry.status === 'error'"
+                          (click)="useScannedEntry(entry)">
+                          {{ entry.status === 'found' ? 'تعبئة البيانات' : 'صنف جديد بالكود ده' }}
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+
+            <!-- Step 1: Basic Information -->
+            @if (activeStep() === 0) {
               <div class="form-grid ui-s-c5ffe379">
                 <mat-form-field appearance="outline">
                   <mat-label> {{ 'items.wiz.sku' | t }}</mat-label>
@@ -670,7 +727,7 @@ function parseCsv(text: string): Record<string, string>[] {
             <!-- Footer Pager & Save Actions -->
             <footer class="master-data__pager ui-s-5142ab0c">
               <div>
-                @if (!editingId() && activeStep() > 0) {
+                @if (!editingId() && activeStep() > -1) {
                   <button mat-button type="button" (click)="activeStep.set(activeStep() - 1)">← {{ 'items.wiz.back' | t }}</button>
                 }
               </div>
@@ -696,7 +753,26 @@ function parseCsv(text: string): Record<string, string>[] {
       (confirmed)="confirmDeactivateItem()"
       (cancelled)="pendingDeactivateItem.set(null)"
     />
-  `
+  `,
+  styles: [`
+    .scan-tab { display: flex; flex-direction: column; gap: var(--space-4); }
+    .scan-tab__intro h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .scan-tab__intro p { margin: 0; color: var(--color-muted); font-size: var(--font-size-sm); line-height: 1.6; }
+    .scan-tab__inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+    @media (max-width: 720px) { .scan-tab__inputs { grid-template-columns: 1fr; } }
+    .scan-tab__list-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+    .scan-tab__list-head h4 { margin: 0; font-size: var(--font-size-sm); }
+    .scan-tab__empty { margin: 0; color: var(--color-muted); font-size: var(--font-size-sm); }
+    .scan-tab__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+    .scan-tab__row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+    .scan-tab__info { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+    .scan-tab__info code { font-family: ui-monospace, monospace; letter-spacing: 0.04em; }
+    .scan-tab__muted { color: var(--color-muted); font-size: var(--font-size-sm); }
+    .scan-tab__badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--color-border); color: var(--color-muted); }
+    .scan-tab__badge--ok { background: color-mix(in srgb, #2e7d32 14%, var(--color-surface)); color: #2e7d32; }
+    .scan-tab__badge--new { background: color-mix(in srgb, var(--color-brand) 14%, var(--color-surface)); color: var(--color-brand); }
+    .scan-tab__badge--err { background: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface)); color: var(--color-danger); }
+  `]
 })
 export class ItemsComponent implements OnInit {
   readonly pendingDeactivateItem = signal<ItemDto | null>(null);
@@ -717,6 +793,8 @@ export class ItemsComponent implements OnInit {
   activeStep = signal(0);
   previewItem = signal<ItemDto | null>(null);
   selectedIds = signal<Set<string>>(new Set());
+  /** Codes scanned in this new-item session, newest first, each checked against the catalog. */
+  readonly scannedEntries = signal<ScannedEntry[]>([]);
 
   categories = signal<ItemCategoryDto[]>([]);
   brands = signal<BrandDto[]>([]);
@@ -929,7 +1007,8 @@ export class ItemsComponent implements OnInit {
       reorderPoint: 50,
       safetyStock: 20,
     });
-    this.activeStep.set(0);
+    this.scannedEntries.set([]);
+    this.activeStep.set(-1);
     this.isFormOpen.set(true);
   }
 
@@ -1090,20 +1169,39 @@ export class ItemsComponent implements OnInit {
     this.importFileName = '';
   }
 
-  /** A scanned code that belongs to an existing item fills the new-item form with that item's data. */
+  /** A scanned code is listed on the scan tab and checked against the catalog. Nothing is filled until the user picks it. */
   onWizardScan(code: string) {
     if (this.editingId()) return;
-    this.api.listItems({ search: code, pageSize: 10 }).subscribe({
+    const clean = code.trim();
+    if (!clean) return;
+    this.scannedEntries.update((list) => [
+      { code: clean, status: 'checking', item: null },
+      ...list.filter((e) => e.code !== clean),
+    ]);
+    this.api.listItems({ search: clean, pageSize: 10 }).subscribe({
       next: (res) => {
-        const match = res.items.find((i) => i.barcode === code);
-        if (!match) {
-          this.toast.show(this.t('items.wiz.scanNotFound'));
-          return;
-        }
-        this.api.getItem(match.id).subscribe((item) => this.fillFromItem(item));
+        const match = res.items.find((i) => i.barcode === clean) ?? null;
+        this.updateScanEntry(clean, match ? { status: 'found', item: match } : { status: 'missing', item: null });
       },
-      error: () => this.toast.show(this.t('items.wiz.scanNotFound')),
+      error: () => this.updateScanEntry(clean, { status: 'error', item: null }),
     });
+  }
+
+  /** Fills the new-item form from a scanned product, or starts a new item under a code the catalog does not know yet. */
+  useScannedEntry(entry: ScannedEntry) {
+    if (entry.item) {
+      this.api.getItem(entry.item.id).subscribe((item) => {
+        this.fillFromItem(item);
+        this.activeStep.set(0);
+      });
+      return;
+    }
+    this.form.patchValue({ barcode: entry.code });
+    this.activeStep.set(0);
+  }
+
+  private updateScanEntry(code: string, patch: Partial<ScannedEntry>) {
+    this.scannedEntries.update((list) => list.map((e) => (e.code === code ? { ...e, ...patch } : e)));
   }
 
   private fillFromItem(item: ItemDto) {
