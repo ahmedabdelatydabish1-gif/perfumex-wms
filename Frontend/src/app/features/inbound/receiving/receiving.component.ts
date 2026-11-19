@@ -35,225 +35,260 @@ interface ScannedLine {
       display: block;
       direction: rtl;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      color: #1e293b;
+      color: #0f172a;
     }
 
     /* Page Header */
-    .recv-page-header {
+    .page-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 24px;
-      padding: 24px;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      border-radius: 16px;
+      padding: 24px 28px;
+      background: #0f172a;
+      border-radius: 12px;
+      border-bottom: 2px solid #d4af37;
       color: #ffffff;
-      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
-      border: 1px solid rgba(212, 175, 55, 0.3);
-      position: relative;
-      overflow: hidden;
     }
-    .recv-page-header::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 250px;
-      height: 100%;
-      background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .header-titles {
-      position: relative;
-      z-index: 1;
-    }
-    .header-main-title {
-      font-size: 1.6rem;
-      font-weight: 800;
+    .page-title {
+      font-size: 1.45rem;
+      font-weight: 700;
       margin: 0 0 6px 0;
       color: #f8fafc;
-      display: flex;
-      align-items: center;
-      gap: 12px;
     }
-    .header-icon {
-      font-size: 1.8rem;
-    }
-    .header-sub-title {
-      font-size: 0.92rem;
-      color: #cbd5e1;
+    .page-subtitle {
+      font-size: 0.88rem;
+      color: #94a3b8;
       margin: 0;
-      max-width: 650px;
       line-height: 1.5;
     }
     .header-actions {
       display: flex;
       gap: 12px;
       align-items: center;
-      position: relative;
-      z-index: 1;
     }
-    .btn-grn-history {
-      background: rgba(255, 255, 255, 0.1) !important;
-      color: #f8fafc !important;
-      border: 1px solid rgba(255, 255, 255, 0.25) !important;
-      font-weight: 700 !important;
-      border-radius: 10px !important;
-      height: 46px !important;
+    .btn-secondary-link {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #e2e8f0 !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      font-weight: 600 !important;
+      font-size: 0.86rem !important;
+      border-radius: 8px !important;
+      height: 42px !important;
+      padding: 0 16px !important;
     }
     .btn-post-grn {
-      background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%) !important;
+      background: #d4af37 !important;
       color: #0f172a !important;
-      font-weight: 800 !important;
-      font-size: 0.95rem !important;
-      padding: 0 22px !important;
-      height: 46px !important;
-      border-radius: 10px !important;
-      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4) !important;
-      transition: all 0.2s ease !important;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-weight: 700 !important;
+      font-size: 0.9rem !important;
+      height: 42px !important;
+      padding: 0 20px !important;
+      border-radius: 8px !important;
+      transition: background 0.15s ease !important;
     }
     .btn-post-grn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5) !important;
+      background: #b8860b !important;
+      color: #ffffff !important;
     }
     .btn-post-grn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
-    /* Station Card */
-    .scanner-card {
+    /* Scanner Workstation */
+    .scanner-workstation {
       background: #ffffff;
-      border-radius: 16px;
-      padding: 24px;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+      border-radius: 12px;
+      padding: 20px 24px;
       margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    .scanner-header {
+    .station-heading {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
       border-bottom: 1px solid #f1f5f9;
     }
-    .scanner-title {
-      font-size: 1.2rem;
-      font-weight: 800;
+    .station-title {
+      font-size: 1.05rem;
+      font-weight: 700;
       color: #0f172a;
       margin: 0;
     }
-    .scanner-grid {
+    .station-badge {
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .station-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr 1.5fr 1.5fr;
-      gap: 16px;
+      grid-template-columns: 2fr 1fr 1.5fr 1.5fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .station-grid mat-form-field {
+      width: 100%;
+      margin-bottom: -1.25em;
+    }
+    .btn-add-line {
+      height: 52px !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      padding: 0 20px !important;
+      font-size: 0.88rem !important;
     }
 
-    /* Table Container */
-    .table-container {
+    /* Data Table Card */
+    .table-card {
       background: #ffffff;
-      border-radius: 14px;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-      overflow-x: auto;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    .recv-table {
+    .table-meta-bar {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #475569;
+    }
+    .count-indicator {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .data-table {
       width: 100%;
       border-collapse: collapse;
       text-align: right;
     }
-    .recv-table th {
+    .data-table th {
       background: #f8fafc;
-      color: #334155;
-      font-weight: 700;
-      font-size: 0.88rem;
-      padding: 14px 18px;
-      border-bottom: 2px solid #e2e8f0;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 12px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
     }
-    .recv-table td {
-      padding: 14px 18px;
+    .data-table td {
+      padding: 12px 18px;
       border-bottom: 1px solid #f1f5f9;
+      font-size: 0.88rem;
       vertical-align: middle;
-      font-size: 0.9rem;
+    }
+    .data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+    .sku-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #0f172a;
+      direction: ltr;
+      display: inline-block;
+    }
+    .batch-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+      display: inline-block;
+      direction: ltr;
+    }
+    .qty-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #047857;
+      font-size: 0.96rem;
     }
 
     /* Modal Dialog */
-    .post-modal-overlay {
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
       z-index: 1200;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-    .post-modal-dialog {
+    .modal-dialog {
       background: #ffffff;
-      width: min(600px, 96vw);
-      border-radius: 20px;
-      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.45);
+      width: min(580px, 95vw);
+      border-radius: 12px;
       border: 1px solid #e2e8f0;
+      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.25);
       overflow: hidden;
     }
-    .post-modal-header {
-      padding: 20px 28px;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    .modal-header {
+      padding: 18px 24px;
+      background: #0f172a;
       color: #ffffff;
       border-bottom: 2px solid #d4af37;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .post-modal-body {
-      padding: 24px 28px;
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
     }
-    .post-modal-footer {
-      padding: 16px 28px;
+    .modal-body {
+      padding: 24px;
+    }
+    .modal-footer {
+      padding: 16px 24px;
       background: #f8fafc;
       border-top: 1px solid #e2e8f0;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
     }
   `],
   template: `
-    <section class="receiving-page-wrapper">
+    <section class="receiving-layout">
       <!-- Header -->
-      <header class="recv-page-header">
-        <div class="header-titles">
-          <h1 class="header-main-title">
-            <span class="header-icon">📥</span>
-            {{ 'ops.recv.title' | t }}
-          </h1>
-          <p class="header-sub-title">
-            محطة مسح واستلام الشحنات الواردة، التحقق من الدفعات والتواريخ والباركود الدولي وترحيل أذون الاستلام (GRN) للمخزون الفعلي.
-          </p>
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">{{ 'ops.recv.title' | t }}</h1>
+          <p class="page-subtitle">محطة مسح واستلام الشحنات الواردة، التحقق من الدفعات والتواريخ وترحيل أذون الاستلام المخزني.</p>
         </div>
         <div class="header-actions">
-          <a routerLink="/inbound/grn" mat-button class="btn-grn-history">
-            📑 {{ 'ops.recv.grnHistory' | t }}
+          <a routerLink="/inbound/grn" mat-button class="btn-secondary-link">
+            {{ 'ops.recv.grnHistory' | t }}
           </a>
           <button mat-flat-button class="btn-post-grn" [disabled]="scannedLines().length === 0" (click)="openPostGrnModal()">
-            <span>✓</span>
             {{ 'ops.recv.postGrn' | t }} ({{ scannedLines().length }})
           </button>
         </div>
       </header>
 
-      <!-- Scanner Workstation -->
-      <section class="scanner-card">
-        <div class="scanner-header">
-          <span style="font-size: 1.4rem;">📷</span>
-          <h2 class="scanner-title">{{ 'ops.recv.scannerTitle' | t }}</h2>
+      <!-- Scanner Workstation Card -->
+      <section class="scanner-workstation">
+        <div class="station-heading">
+          <h2 class="station-title">{{ 'ops.recv.scannerTitle' | t }}</h2>
+          <span class="station-badge">المسح الضوئي والإدخال الفوري</span>
         </div>
 
-        <div class="scanner-grid">
+        <div class="station-grid">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'ops.recv.sku' | t }} *</mat-label>
             <input matInput [(ngModel)]="scannedSku" (keyup.enter)="confirmLineScan()" [placeholder]="'ops.recv.skuPlaceholder' | t" />
@@ -272,26 +307,27 @@ interface ScannedLine {
           <mat-form-field appearance="outline">
             <mat-label>{{ 'ops.recv.expiry' | t }}</mat-label>
             <input matInput [(ngModel)]="scannedExpiry" placeholder="YYYY-MM-DD" />
-            <button mat-icon-button matSuffix type="button" (click)="pickerExp.showPicker()" style="color: #d4af37;" title="اختر من التقويم">
-              📅
-            </button>
-            <input #pickerExp type="date" style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none;" (change)="onExpiryPicked($event)">
           </mat-form-field>
-        </div>
 
-        <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-          <button mat-flat-button color="primary" style="height: 46px; font-weight: 700; border-radius: 8px; padding: 0 24px;" (click)="confirmLineScan()">
-            + إضافة السطر المستلم
-          </button>
+          <div>
+            <button mat-flat-button color="primary" class="btn-add-line" (click)="confirmLineScan()">
+              + إضافة السطر
+            </button>
+          </div>
         </div>
       </section>
 
-      <!-- Scanned Lines Table -->
-      <div class="table-container">
-        <table class="recv-table">
+      <!-- Scanned Lines Table Card -->
+      <div class="table-card">
+        <div class="table-meta-bar">
+          <div>الأصناف المدخلة في الجلسة الحالية: <span class="count-indicator">{{ scannedLines().length }}</span></div>
+          <div style="font-size: 0.8rem; color: #64748b;">تأكد من مطابقة أرقام التشغيلات وتواريخ الصلاحية مع الفاتورة المرفقة</div>
+        </div>
+
+        <table class="data-table">
           <thead>
             <tr>
-              <th>كود الصنف المستلم (SKU)</th>
+              <th>كود الصنف (SKU)</th>
               <th>رقم الدفعة (Batch / Lot)</th>
               <th>تاريخ انتهاء الصلاحية</th>
               <th>الرقم التسلسلي (Serial #)</th>
@@ -303,30 +339,27 @@ interface ScannedLine {
             @for (l of scannedLines(); track $index) {
               <tr>
                 <td>
-                  <strong style="color: #0f172a; font-family: monospace; font-size: 1rem;">{{ l.sku }}</strong>
+                  <span class="sku-code">{{ l.sku }}</span>
                 </td>
                 <td>
-                  <span style="background: #f8fafc; padding: 3px 8px; border-radius: 4px; border: 1px solid #e2e8f0; font-family: monospace;">
-                    {{ l.batch || '—' }}
-                  </span>
+                  <span class="batch-tag">{{ l.batch || '—' }}</span>
                 </td>
                 <td>{{ l.expiry || '—' }}</td>
-                <td>{{ l.serial || '—' }}</td>
+                <td><span style="font-family: monospace;">{{ l.serial || '—' }}</span></td>
                 <td style="text-align: center;">
-                  <span style="font-weight: 800; font-size: 1.1rem; color: #047857;">{{ l.qty }}</span>
+                  <span class="qty-display">{{ l.qty }}</span>
                 </td>
                 <td style="text-align: center;">
-                  <button type="button" mat-button style="color: #ef4444; font-weight: 700; font-size: 0.82rem;" (click)="removeScannedLine($index)">
-                    ✕ حذف
+                  <button type="button" mat-button style="color: #be123c; font-size: 0.82rem; font-weight: 600;" (click)="removeScannedLine($index)">
+                    حذف
                   </button>
                 </td>
               </tr>
             } @empty {
               <tr>
                 <td colspan="6" style="text-align: center; padding: 48px 20px; color: #64748b;">
-                  <div style="font-size: 2.5rem; margin-bottom: 12px;">📦</div>
-                  <div style="font-weight: 700; font-size: 1.1rem; color: #334155;">لم يتم مسح أي أصناف بعد</div>
-                  <div style="font-size: 0.9rem; margin-top: 4px;">امسح باركود المنتج أو أدخل كود الـ SKU والكمية لتسجيلها في إذن الاستلام.</div>
+                  <div style="font-weight: 600; font-size: 0.98rem; color: #334155;">لم يتم مسح أي أصناف بعد</div>
+                  <div style="font-size: 0.84rem; margin-top: 4px; color: #64748b;">أدخل أو امسح باركود المنتج والكمية لتسجيلها في إذن الاستلام.</div>
                 </td>
               </tr>
             }
@@ -336,18 +369,15 @@ interface ScannedLine {
 
       <!-- Post GRN Modal Dialog -->
       @if (showPostModal()) {
-        <div class="post-modal-overlay" (click)="showPostModal.set(false)">
-          <div class="post-modal-dialog" (click)="$event.stopPropagation()">
-            <div class="post-modal-header">
-              <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800;">
-                <span>📑</span>
-                ترحيل إذن الاستلام المخزني (Post GRN)
-              </h3>
-              <button type="button" style="background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer;" (click)="showPostModal.set(false)">✕</button>
+        <div class="modal-overlay" (click)="showPostModal.set(false)">
+          <div class="modal-dialog" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h3 class="modal-title">ترحيل إذن الاستلام المخزني (Post GRN)</h3>
+              <button type="button" style="background: none; border: none; color: #94a3b8; font-size: 1.1rem; cursor: pointer;" (click)="showPostModal.set(false)">✕</button>
             </div>
-            <div class="post-modal-body">
-              <p style="color: #475569; font-size: 0.9rem; margin-bottom: 16px;">
-                سيتم ترحيل عدد <strong>{{ scannedLines().length }}</strong> أصناف مستلمة مباشرة إلى المخزون الفعلي وتوليد إذن استلام رسمي.
+            <div class="modal-body">
+              <p style="color: #475569; font-size: 0.88rem; margin-bottom: 18px;">
+                سيتم ترحيل عدد <strong>{{ scannedLines().length }}</strong> أصناف مستلمة مباشرة إلى المخزون وتوليد إذن استلام رسمي.
               </p>
               <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 12px;">
                 <mat-label>رقم مرجع أمر الشراء (PO Reference)</mat-label>
@@ -362,10 +392,10 @@ interface ScannedLine {
                 <textarea matInput [(ngModel)]="grnNotes" rows="2" placeholder="حالة الكراتين والشاحنة..."></textarea>
               </mat-form-field>
             </div>
-            <div class="post-modal-footer">
+            <div class="modal-footer">
               <button mat-button (click)="showPostModal.set(false)">إلغاء</button>
               <button mat-flat-button color="primary" [disabled]="posting()" (click)="executePostGrn()">
-                ✓ تأكيد وترحيل الاستلام
+                تأكيد وترحيل الاستلام
               </button>
             </div>
           </div>
@@ -392,11 +422,6 @@ export class ReceivingComponent {
   grnPoRef = 'PO-2026-0042';
   grnDeliveryNote = 'DN-2026-118';
   grnNotes = '';
-
-  onExpiryPicked(event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
-    if (val) this.scannedExpiry = val;
-  }
 
   confirmLineScan(): void {
     if (!this.scannedSku.trim() || this.scannedQty <= 0) return;
@@ -427,8 +452,7 @@ export class ReceivingComponent {
 
   executePostGrn(): void {
     this.posting.set(true);
-    // Submit post GRN
-    this.toasts.show('تم ترحيل إذن الاستلام بنجاح وتحديث أرصدة المخزون الفعلي!');
+    this.toasts.show('تم ترحيل إذن الاستلام بنجاح وتحديث أرصدة المخزون الفعلي');
     this.posting.set(false);
     this.showPostModal.set(false);
     this.scannedLines.set([]);

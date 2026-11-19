@@ -798,22 +798,8 @@ interface StatusOption {
               </span>
             </td>
             <td>
-              <span [class]="'period-badge ' + (  onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
-    if (val) {
-      this.form.patchValue({ [controlName]: val });
-    }
-  }
-
-  getPeriodInfo(g.assemblyMethod).validFrom ? '' : 'permanent')">
-                {{   onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
-    if (val) {
-      this.form.patchValue({ [controlName]: val });
-    }
-  }
-
-  getPeriodInfo(g.assemblyMethod).periodLabel }}
+              <span [class]="'period-badge ' + (getPeriodInfo(g.assemblyMethod).validFrom ? '' : 'permanent')">
+                {{ getPeriodInfo(g.assemblyMethod).periodLabel }}
               </span>
             </td>
             <td>
@@ -1117,14 +1103,7 @@ interface StatusOption {
                 {{ viewSet.nameEn }}
               </div>
               <div style="margin-top: 10px; font-size: 0.88rem; color: #047857; font-weight: 700;">
-                📅 فترة الصلاحية: {{   onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
-    if (val) {
-      this.form.patchValue({ [controlName]: val });
-    }
-  }
-
-  getPeriodInfo(viewSet.assemblyMethod).periodLabel }}
+                📅 فترة الصلاحية: {{ getPeriodInfo(viewSet.assemblyMethod).periodLabel }}
               </div>
             </div>
 
@@ -1477,14 +1456,7 @@ export class GiftSetsComponent implements OnInit {
     this.id.set(g.id);
     this.skuMode.set('manual');
     this.itemSearchMap.set({});
-    const period = this.  onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
-    if (val) {
-      this.form.patchValue({ [controlName]: val });
-    }
-  }
-
-  getPeriodInfo(g.assemblyMethod);
+    const period = this.getPeriodInfo(g.assemblyMethod);
     const packaging = (g.packagingMaterials || '').split(',').map((s: string) => s.trim()).filter(Boolean);
 
     this.form.patchValue({
@@ -1619,13 +1591,6 @@ export class GiftSetsComponent implements OnInit {
   editFromView(g: any): void {
     this.selectedViewGiftSet.set(null);
     this.edit(g);
-  }
-
-    onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
-    if (val) {
-      this.form.patchValue({ [controlName]: val });
-    }
   }
 
   getPeriodInfo(assemblyMethod: string | null | undefined): { method: string; validFrom: string; validTo: string; periodLabel: string } {
@@ -1857,5 +1822,12 @@ export class GiftSetsComponent implements OnInit {
         <text x="50" y="85" font-size="5" font-weight="600" fill="#475569" text-anchor="middle" font-family="sans-serif">PARFUM</text>
       </svg>
     `;
+  }
+
+  onDatePicked(controlName: 'validFrom' | 'validTo', event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    if (val) {
+      this.form.patchValue({ [controlName]: val });
+    }
   }
 }
