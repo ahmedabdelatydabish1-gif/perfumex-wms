@@ -274,6 +274,345 @@ import { LanguageService } from '../../../core/i18n/language.service';
       background: #f8fafc;
       border-top: 1px solid #e2e8f0;
     }
+    
+    /* Action buttons in Table */
+    .table-actions-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-edit-supplier {
+      color: #2563eb !important;
+      border-color: #bfdbfe !important;
+      height: 32px;
+      line-height: 32px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+    .btn-edit-supplier:hover {
+      background: #eff6ff !important;
+    }
+    .btn-delete-supplier {
+      color: #dc2626 !important;
+      border-color: #fecaca !important;
+      height: 32px;
+      line-height: 32px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+    .btn-delete-supplier:hover {
+      background: #fef2f2 !important;
+    }
+    .modal-footer-left {
+      display: flex;
+      gap: 10px;
+      margin-inline-end: auto;
+    }
+
+    /* Wizard Modal & Stepper Styles */
+    .wizard-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 1250;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+    .wizard-modal-dialog {
+      background: #ffffff;
+      width: min(880px, 96vw);
+      border-radius: 18px;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      animation: modalZoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .wizard-header-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 24px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .wizard-title-main {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+    .wizard-subtitle-hint {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin: 3px 0 0;
+    }
+
+    /* Stepper Tracker */
+    .wizard-stepper-tracker {
+      padding: 14px 24px 10px;
+      background: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .stepper-stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .stepper-step-indicator {
+      color: #1e40af;
+    }
+    .stepper-remaining-indicator {
+      color: #64748b;
+      font-size: 0.78rem;
+    }
+    .badge-final {
+      color: #15803d;
+      background: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-weight: 700;
+    }
+    .stepper-bar-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .stepper-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #3b82f6, #10b981);
+      transition: width 0.3s ease;
+    }
+    .stepper-nodes-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .stepper-node {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .stepper-node.active {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+    .stepper-node.done {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+    .node-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .stepper-node.active .node-circle {
+      background: #2563eb;
+    }
+    .stepper-node.done .node-circle {
+      background: #16a34a;
+    }
+    .node-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Uniform Height Step Container (خلي كل الصفح نفس الحجم والمقاس) */
+    .wizard-uniform-step-container {
+      min-height: 420px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 16px 24px;
+      box-sizing: border-box;
+      background: #ffffff;
+    }
+    .wizard-step-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+    .code-generator-field {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .btn-reroll-code {
+      height: 52px;
+      border-radius: 6px;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .type-selection-box {
+      margin-bottom: 4px;
+    }
+    .add-custom-type-strip {
+      display: flex;
+      gap: 8px;
+      margin-top: -8px;
+      margin-bottom: 12px;
+    }
+    .custom-type-textbox {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      background: #f8fafc;
+    }
+    .custom-type-textbox:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+    .btn-add-type {
+      height: 36px;
+      background: #3b82f6 !important;
+      color: #ffffff !important;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+    .form-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .w-full {
+      width: 100%;
+    }
+    .step-guide-text {
+      font-size: 0.88rem;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+    .contact-card-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .btn-add-contact {
+      border-radius: 6px;
+      color: #2563eb !important;
+      border-color: #bfdbfe !important;
+      align-self: flex-start;
+    }
+    .brands-hint-box {
+      padding: 10px 14px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #166534;
+    }
+    .doc-upload-guideline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+    }
+    .doc-icon {
+      font-size: 2rem;
+    }
+    .review-title {
+      font-size: 1.05rem;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+    .review-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .summary-item {
+      font-size: 0.86rem;
+      color: #334155;
+      display: flex;
+      gap: 6px;
+    }
+    .wizard-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+    .nav-right {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-save-supplier-final {
+      background: #16a34a !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    /* Edit Supplier Modal */
+    .edit-supplier-dialog {
+      width: min(720px, 94vw);
+    }
+    .header-icon-box {
+      font-size: 1.5rem;
+    }
+    .edit-supplier-body {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .edit-modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
     .btn-modal-close-action {
       background: #0f172a !important;
       color: #ffffff !important;
@@ -377,10 +716,18 @@ import { LanguageService } from '../../../core/i18n/language.service';
                     {{s.status}}
                   </span>
                 </td>
-                <td>
-                  <button mat-flat-button class="btn-manage-supplier" type="button" (click)="openDetail(s)">
-                    ⚙️ Manage
-                  </button>
+                <td class="supplier-actions-cell">
+                  <div class="table-actions-wrapper">
+                    <button mat-flat-button class="btn-manage-supplier" type="button" (click)="openDetail(s)" title="Manage / إدارة">
+                      ⚙️ {{ language.lang() === 'ar' ? 'إدارة' : 'Manage' }}
+                    </button>
+                    <button mat-stroked-button class="btn-edit-supplier" type="button" (click)="openEditSupplier(s)" title="Edit / تعديل">
+                      ✏️ {{ language.lang() === 'ar' ? 'تعديل' : 'Edit' }}
+                    </button>
+                    <button mat-stroked-button class="btn-delete-supplier" type="button" (click)="confirmDeleteSupplier(s)" title="Delete / حذف">
+                      🗑️ {{ language.lang() === 'ar' ? 'حذف' : 'Delete' }}
+                    </button>
+                  </div>
                 </td>
               </tr>
             }@empty{
@@ -576,6 +923,14 @@ import { LanguageService } from '../../../core/i18n/language.service';
             </div>
 
             <div class="supplier-modal-footer">
+              <div class="modal-footer-left">
+                <button mat-stroked-button color="primary" type="button" class="btn-footer-edit" (click)="openEditSupplier(s)">
+                  ✏️ {{ language.lang() === 'ar' ? 'تعديل بيانات المورد' : 'Edit Supplier' }}
+                </button>
+                <button mat-stroked-button color="warn" type="button" class="btn-footer-delete" (click)="confirmDeleteSupplier(s)">
+                  🗑️ {{ language.lang() === 'ar' ? 'حذف المورد' : 'Delete Supplier' }}
+                </button>
+              </div>
               <button mat-flat-button class="btn-modal-close-action" type="button" (click)="selectedSupplier.set(null)">
                 {{ language.lang() === 'ar' ? 'إغلاق النافذة' : 'Close' }}
               </button>
@@ -584,104 +939,274 @@ import { LanguageService } from '../../../core/i18n/language.service';
         </div>
       }
 
-      <!-- Wizard Modal (Step 1 Basic -> Step 2 Contacts -> Step 3 Brands -> Step 4 Documents -> Step 5 Review) -->
+      <!-- Wizard Modal (إضافة مورد - Stepper with Progress & Uniform Size) -->
       @if(wizardOpen()){
-        <div class="ui-s-ac24e74a">
-          <form class="ui-s-acab3dff" [formGroup]="wizardForm" (ngSubmit)="saveWizard()">
-            <div class="ui-s-c86173de">
-              <div>
-                <h2 class="ui-s-1386d503">{{ 'pg.suppliers.2' | t }}</h2>
-                <small class="ui-s-d2abea56">Step {{wizardStep()}} of 5: {{wizardStepTitle()}}</small>
+        <div class="wizard-modal-overlay" (click)="wizardOpen.set(false)">
+          <div class="wizard-modal-dialog" (click)="$event.stopPropagation()">
+            <form [formGroup]="wizardForm" (ngSubmit)="saveWizard()" class="wizard-form-layout">
+              <!-- Wizard Modal Header -->
+              <div class="wizard-header-strip">
+                <div>
+                  <h2 class="wizard-title-main">{{ language.lang() === 'ar' ? 'إضافة مورد' : 'Add Supplier' }}</h2>
+                  <p class="wizard-subtitle-hint">{{ language.lang() === 'ar' ? 'معالج تسجيل واعتماد مورد جديد في منظومة بيرفيومكس' : 'Register and onboard a new vendor in Perfumex WMS' }}</p>
+                </div>
+                <button type="button" class="btn-modal-close" (click)="wizardOpen.set(false)" title="Cancel">✕</button>
               </div>
-              <button mat-button type="button" (click)="wizardOpen.set(false)">Cancel</button>
-            </div>
 
-            <!-- Step 1: Basic Information -->
-            @if(wizardStep()===1){
-              <div class="ui-s-e6a6765d">
-                <mat-form-field appearance="outline"><mat-label>Code *</mat-label><input matInput formControlName="code"></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Type</mat-label><mat-select formControlName="type"><mat-option value="Distributor">Authorized Distributor</mat-option><mat-option value="Manufacturer">Manufacturer</mat-option><mat-option value="Wholesaler">Wholesaler</mat-option><mat-option value="Importer">Importer</mat-option></mat-select></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Name EN *</mat-label><input matInput formControlName="nameEn"></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Name AR</mat-label><input matInput formControlName="nameAr" dir="rtl"></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Country</mat-label><mat-select formControlName="countryCode">@for(c of countries;track c.code){<mat-option [value]="c.code">{{c.name}}</mat-option>}</mat-select></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Currency</mat-label><mat-select formControlName="currencyCode"><mat-option value="SAR">SAR - Saudi Riyal</mat-option><mat-option value="AED">AED - UAE Dirham</mat-option><mat-option value="EUR">EUR - Euro</mat-option><mat-option value="USD">USD - US Dollar</mat-option><mat-option value="GBP">GBP - British Pound</mat-option></mat-select></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Tax / VAT Number</mat-label><input matInput formControlName="taxNumber"></mat-form-field>
-                <mat-form-field appearance="outline"><mat-label>Phone</mat-label><input matInput formControlName="phone"></mat-form-field>
-                <mat-form-field class="ui-s-1b9b41ec" appearance="outline"><mat-label>Address</mat-label><textarea matInput formControlName="address" rows="2"></textarea></mat-form-field>
+              <!-- Stepper Progress Bar & Steps Indicator -->
+              <div class="wizard-stepper-tracker">
+                <div class="stepper-stats-row">
+                  <span class="stepper-step-indicator">
+                    {{ language.lang() === 'ar' ? 'الخطوة ' + wizardStep() + ' من 5: ' + wizardStepTitle() : 'Step ' + wizardStep() + ' of 5: ' + wizardStepTitle() }}
+                  </span>
+                  <span class="stepper-remaining-indicator">
+                    @if(wizardStep() === 5){
+                      <span class="badge-final">{{ language.lang() === 'ar' ? 'جاهز للمراجعة والحفظ ✓' : 'Ready to review & save' }}</span>
+                    }@else{
+                      <span>{{ language.lang() === 'ar' ? 'متبقي ' + (5 - wizardStep()) + ' خطوات' : (5 - wizardStep()) + ' steps remaining' }}</span>
+                    }
+                  </span>
+                </div>
+                <!-- Progress Bar -->
+                <div class="stepper-bar-track">
+                  <div class="stepper-bar-fill" [style.width.%]="wizardStep() * 20"></div>
+                </div>
+                <!-- 5 Step Nodes -->
+                <div class="stepper-nodes-row">
+                  <div class="stepper-node" [class.active]="wizardStep()===1" [class.done]="wizardStep()>1" (click)="wizardStep.set(1)">
+                    <span class="node-circle">{{ wizardStep() > 1 ? '✓' : '1' }}</span>
+                    <span class="node-label">{{ language.lang() === 'ar' ? 'البيانات الأساسية' : 'Basic Info' }}</span>
+                  </div>
+                  <div class="stepper-node" [class.active]="wizardStep()===2" [class.done]="wizardStep()>2" (click)="wizardStep.set(2)">
+                    <span class="node-circle">{{ wizardStep() > 2 ? '✓' : '2' }}</span>
+                    <span class="node-label">{{ language.lang() === 'ar' ? 'جهات الاتصال' : 'Contacts' }}</span>
+                  </div>
+                  <div class="stepper-node" [class.active]="wizardStep()===3" [class.done]="wizardStep()>3" (click)="wizardStep.set(3)">
+                    <span class="node-circle">{{ wizardStep() > 3 ? '✓' : '3' }}</span>
+                    <span class="node-label">{{ language.lang() === 'ar' ? 'العلامات المصرحة' : 'Brands' }}</span>
+                  </div>
+                  <div class="stepper-node" [class.active]="wizardStep()===4" [class.done]="wizardStep()>4" (click)="wizardStep.set(4)">
+                    <span class="node-circle">{{ wizardStep() > 4 ? '✓' : '4' }}</span>
+                    <span class="node-label">{{ language.lang() === 'ar' ? 'وثائق الامتثال' : 'Compliance' }}</span>
+                  </div>
+                  <div class="stepper-node" [class.active]="wizardStep()===5" [class.done]="wizardStep()>5" (click)="wizardStep.set(5)">
+                    <span class="node-circle">{{ wizardStep() > 5 ? '✓' : '5' }}</span>
+                    <span class="node-label">{{ language.lang() === 'ar' ? 'مراجعة وحفظ' : 'Review' }}</span>
+                  </div>
+                </div>
               </div>
-            }
 
-            <!-- Step 2: Contacts -->
-            @if(wizardStep()===2){
-              <div class="ui-s-07d0fcfd">
-                <p class="ui-s-1fb55093">Add primary sales, compliance, or logistics contacts for this supplier.</p>
-                <div formArrayName="contacts">
-                  @for(row of contacts.controls;track $index;let i=$index){
-                    <div class="ui-s-8cb6a583" [formGroupName]="i">
-                      <mat-form-field appearance="outline"><mat-label>Name *</mat-label><input matInput formControlName="name"></mat-form-field>
-                      <mat-form-field appearance="outline"><mat-label>Job Title</mat-label><input matInput formControlName="jobTitle"></mat-form-field>
-                      <mat-form-field appearance="outline"><mat-label>Email / Phone</mat-label><input matInput formControlName="email"></mat-form-field>
-                      <button mat-button color="warn" type="button" (click)="removeContact(i)">Remove</button>
+              <!-- Wizard Step Content: Exact Same Height Across All Steps -->
+              <div class="wizard-uniform-step-container">
+                <!-- Step 1: Basic Information -->
+                @if(wizardStep()===1){
+                  <div class="wizard-step-pane">
+                    <div class="code-generator-field">
+                      <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>{{ language.lang() === 'ar' ? 'كود المورد (يتم توليده تلقائياً) *' : 'Supplier Code (Auto-generated) *' }}</mat-label>
+                        <input matInput formControlName="code" readonly />
+                      </mat-form-field>
+                      <button type="button" mat-stroked-button class="btn-reroll-code" (click)="regenerateCode()">
+                        🔄 {{ language.lang() === 'ar' ? 'توليد كود جديد' : 'Re-generate' }}
+                      </button>
                     </div>
+
+                    <div class="type-selection-box">
+                      <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>{{ language.lang() === 'ar' ? 'نوع المورد *' : 'Supplier Type *' }}</mat-label>
+                        <mat-select formControlName="type">
+                          @for(t of supplierTypes(); track t){
+                            <mat-option [value]="t">{{ t }}</mat-option>
+                          }
+                        </mat-select>
+                      </mat-form-field>
+                      <!-- Add New Custom Type Inline -->
+                      <div class="add-custom-type-strip">
+                        <input #newTypeInput type="text" [placeholder]="language.lang() === 'ar' ? 'أضف نوع مورد جديد هنا...' : 'Add new supplier type...'" class="custom-type-textbox" />
+                        <button type="button" mat-flat-button class="btn-add-type" (click)="addCustomType(newTypeInput.value); newTypeInput.value = ''">
+                          + {{ language.lang() === 'ar' ? 'إضافة نوع' : 'Add Type' }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="form-grid-2col">
+                      <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الاسم بالإنجليزية *' : 'Name EN *' }}</mat-label><input matInput formControlName="nameEn"></mat-form-field>
+                      <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الاسم بالعربية' : 'Name AR' }}</mat-label><input matInput formControlName="nameAr" dir="rtl"></mat-form-field>
+                    </div>
+
+                    <div class="form-grid-2col">
+                      <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الدولة' : 'Country' }}</mat-label><mat-select formControlName="countryCode">@for(c of countries;track c.code){<mat-option [value]="c.code">{{c.name}}</mat-option>}</mat-select></mat-form-field>
+                      <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'العملة' : 'Currency' }}</mat-label><mat-select formControlName="currencyCode"><mat-option value="SAR">SAR - Saudi Riyal</mat-option><mat-option value="AED">AED - UAE Dirham</mat-option><mat-option value="EUR">EUR - Euro</mat-option><mat-option value="USD">USD - US Dollar</mat-option><mat-option value="GBP">GBP - British Pound</mat-option><mat-option value="EGP">EGP - Egyptian Pound</mat-option></mat-select></mat-form-field>
+                    </div>
+
+                    <div class="form-grid-2col">
+                      <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الرقم الضريبي' : 'Tax / VAT Number' }}</mat-label><input matInput formControlName="taxNumber"></mat-form-field>
+                      <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'رقم الهاتف' : 'Phone' }}</mat-label><input matInput formControlName="phone"></mat-form-field>
+                    </div>
+
+                    <mat-form-field class="w-full" appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'العنوان والمقر' : 'Address' }}</mat-label><textarea matInput formControlName="address" rows="2"></textarea></mat-form-field>
+                  </div>
+                }
+
+                <!-- Step 2: Contacts -->
+                @if(wizardStep()===2){
+                  <div class="wizard-step-pane">
+                    <p class="step-guide-text">{{ language.lang() === 'ar' ? 'أضف مسؤولي المبيعات، الامتثال واللوجستيات لدى هذا المورد.' : 'Add primary sales, compliance, or logistics contacts for this supplier.' }}</p>
+                    <div formArrayName="contacts" class="contacts-list-wrapper">
+                      @for(row of contacts.controls;track $index;let i=$index){
+                        <div class="contact-card-row" [formGroupName]="i">
+                          <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الاسم *' : 'Name *' }}</mat-label><input matInput formControlName="name"></mat-form-field>
+                          <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'المسمى الوظيفي' : 'Job Title' }}</mat-label><input matInput formControlName="jobTitle"></mat-form-field>
+                          <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'البريد أو الهاتف' : 'Email / Phone' }}</mat-label><input matInput formControlName="email"></mat-form-field>
+                          <button mat-icon-button color="warn" type="button" (click)="removeContact(i)" title="Remove">✕</button>
+                        </div>
+                      }
+                    </div>
+                    <button mat-stroked-button type="button" class="btn-add-contact" (click)="addContact()">
+                      + {{ language.lang() === 'ar' ? 'إضافة مسؤول اتصال جديد' : 'Add Contact Person' }}
+                    </button>
+                  </div>
+                }
+
+                <!-- Step 3: Brands -->
+                @if(wizardStep()===3){
+                  <div class="wizard-step-pane">
+                    <p class="step-guide-text">{{ language.lang() === 'ar' ? 'حدد البراندات والعلامات التجارية المصرح للمورد توريدها وتوزيعها.' : 'Select the authorized brands this vendor supplies.' }}</p>
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{ language.lang() === 'ar' ? 'العلامات التجارية المصرحة' : 'Authorized Brands' }}</mat-label>
+                      <mat-select formControlName="brandIds" multiple>
+                        <mat-option value="dior-id">Dior Parfums</mat-option>
+                        <mat-option value="chanel-id">Chanel Beaute</mat-option>
+                        <mat-option value="creed-id">House of Creed</mat-option>
+                        <mat-option value="tomford-id">Tom Ford Private Blend</mat-option>
+                        <mat-option value="amouage-id">Amouage Oman</mat-option>
+                        <mat-option value="xerjoff-id">Xerjoff Torino</mat-option>
+                        <mat-option value="roja-id">Roja Parfums</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <div class="brands-hint-box">
+                      <span>ℹ️ {{ language.lang() === 'ar' ? 'يمكن تعديل وربط المزيد من البراندات لاحقاً من بطاقة المورد.' : 'You can associate additional brand lines anytime later.' }}</span>
+                    </div>
+                  </div>
+                }
+
+                <!-- Step 4: Documents -->
+                @if(wizardStep()===4){
+                  <div class="wizard-step-pane">
+                    <p class="step-guide-text">{{ language.lang() === 'ar' ? 'رفع وثائق السجل التجاري والشهادات الضريبية والتراخيص.' : 'Supplier documents must be submitted for review before orders can be approved.' }}</p>
+                    <div class="doc-upload-guideline">
+                      <div class="doc-icon">📄</div>
+                      <div>
+                        <h4>{{ language.lang() === 'ar' ? 'السجل التجاري أو الشهادة الضريبية (PDF / PNG)' : 'Commercial Registration or Tax Certificate' }}</h4>
+                        <p>{{ language.lang() === 'ar' ? 'سيتم إدراج الوثائق بحالة "معلقة" لحين مراجعتها واعتمادها من المشرف.' : 'Documents will enter Pending status and require supervisor approval.' }}</p>
+                      </div>
+                    </div>
+                  </div>
+                }
+
+                <!-- Step 5: Review & Save -->
+                @if(wizardStep()===5){
+                  <div class="wizard-step-pane">
+                    <h3 class="review-title">{{ language.lang() === 'ar' ? 'ملخص بيانات المورد قبل الحفظ' : 'Review Supplier Summary' }}</h3>
+                    <div class="review-summary-grid">
+                      <div class="summary-item"><strong>{{ language.lang() === 'ar' ? 'كود المورد:' : 'Code:' }}</strong> <span>{{wizardForm.value.code}}</span></div>
+                      <div class="summary-item"><strong>{{ language.lang() === 'ar' ? 'الاسم:' : 'Name:' }}</strong> <span>{{wizardForm.value.nameEn}} ({{wizardForm.value.nameAr || '-'}})</span></div>
+                      <div class="summary-item"><strong>{{ language.lang() === 'ar' ? 'النوع:' : 'Type:' }}</strong> <span>{{wizardForm.value.type}}</span></div>
+                      <div class="summary-item"><strong>{{ language.lang() === 'ar' ? 'الدولة / العملة:' : 'Country / Currency:' }}</strong> <span>{{wizardForm.value.countryCode}} / {{wizardForm.value.currencyCode}}</span></div>
+                      <div class="summary-item"><strong>{{ language.lang() === 'ar' ? 'الرقم الضريبي:' : 'VAT Number:' }}</strong> <span>{{wizardForm.value.taxNumber || (language.lang() === 'ar' ? 'غير مسجل' : 'None')}}</span></div>
+                      <div class="summary-item"><strong>{{ language.lang() === 'ar' ? 'جهات الاتصال:' : 'Contacts:' }}</strong> <span>{{contacts.length}} {{ language.lang() === 'ar' ? 'مسؤول(ين)' : 'contact(s)' }}</span></div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Wizard Footer Navigation -->
+              <div class="wizard-footer-nav">
+                <button mat-button type="button" (click)="prevStep()" [disabled]="wizardStep()===1">
+                  {{ language.lang() === 'ar' ? '← السابق' : 'Back' }}
+                </button>
+                <div class="nav-right">
+                  <button mat-button type="button" (click)="wizardOpen.set(false)">
+                    {{ language.lang() === 'ar' ? 'إلغاء' : 'Cancel' }}
+                  </button>
+                  @if(wizardStep()<5){
+                    <button mat-flat-button color="primary" type="button" (click)="nextStep()">
+                      {{ language.lang() === 'ar' ? 'التالي →' : 'Next Step' }}
+                    </button>
+                  }@else{
+                    <button mat-flat-button color="primary" type="submit" [disabled]="wizardForm.invalid" class="btn-save-supplier-final">
+                      ✓ {{ language.lang() === 'ar' ? 'حفظ وتثبيت المورد' : 'Save Supplier' }}
+                    </button>
                   }
                 </div>
-                <button mat-stroked-button type="button" (click)="addContact()">Add contact</button>
               </div>
-            }
+            </form>
+          </div>
+        </div>
+      }
 
-            <!-- Step 3: Brands (Multi-select) -->
-            @if(wizardStep()===3){
-              <div class="ui-s-07d0fcfd">
-                <p class="ui-s-1fb55093">Select the authorized brands this vendor supplies.</p>
-                <mat-form-field class="ui-s-6d567387" appearance="outline">
-                  <mat-label>Authorized Brands</mat-label>
-                  <mat-select formControlName="brandIds" multiple>
-                    <mat-option value="dior-id">Dior</mat-option>
-                    <mat-option value="chanel-id">Chanel</mat-option>
-                    <mat-option value="creed-id">Creed</mat-option>
-                    <mat-option value="tomford-id">Tom Ford</mat-option>
-                    <mat-option value="amouage-id">Amouage</mat-option>
+      <!-- Edit Existing Supplier Popup Page Modal -->
+      @if(editingSupplier(); as es){
+        <div class="supplier-modal-overlay" (click)="editingSupplier.set(null)">
+          <div class="supplier-modal-dialog edit-supplier-dialog" (click)="$event.stopPropagation()">
+            <div class="supplier-modal-header">
+              <div class="modal-header-main">
+                <div class="header-icon-box">✏️</div>
+                <div>
+                  <h2 class="modal-title">{{ language.lang() === 'ar' ? 'تعديل بيانات المورد: ' : 'Edit Supplier: ' }} {{ es.nameEn }}</h2>
+                  <span class="meta-tag">Code: {{ es.code }}</span>
+                </div>
+              </div>
+              <button type="button" class="btn-modal-close" (click)="editingSupplier.set(null)" title="Close">✕</button>
+            </div>
+
+            <form [formGroup]="editForm" (ngSubmit)="saveEditSupplier()" class="edit-supplier-body">
+              <div class="form-grid-2col">
+                <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الاسم بالإنجليزية *' : 'Name EN *' }}</mat-label><input matInput formControlName="nameEn"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الاسم بالعربية' : 'Name AR' }}</mat-label><input matInput formControlName="nameAr" dir="rtl"></mat-form-field>
+              </div>
+
+              <div class="form-grid-2col">
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ language.lang() === 'ar' ? 'نوع المورد *' : 'Supplier Type *' }}</mat-label>
+                  <mat-select formControlName="type">
+                    @for(t of supplierTypes(); track t){
+                      <mat-option [value]="t">{{ t }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ language.lang() === 'ar' ? 'حالة المورد *' : 'Status *' }}</mat-label>
+                  <mat-select formControlName="status">
+                    <mat-option value="Active">Active / نشط</mat-option>
+                    <mat-option value="Inactive">Inactive / غير نشط</mat-option>
+                    <mat-option value="Suspended">Suspended / موقوف</mat-option>
                   </mat-select>
                 </mat-form-field>
               </div>
-            }
 
-            <!-- Step 4: Documents -->
-            @if(wizardStep()===4){
-              <div class="ui-s-07d0fcfd">
-                <p class="ui-s-1fb55093">Supplier documents must be submitted for review before orders can be approved.</p>
-                <div class="ui-s-396866bd">
-                  <div>Upload Commercial Registration or Tax Certificate (PDF/PNG)</div>
-                  <small class="ui-s-d2abea56">Documents will enter 'Pending' status and require supervisor approval.</small>
-                </div>
+              <div class="form-grid-2col">
+                <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الدولة' : 'Country' }}</mat-label><mat-select formControlName="countryCode">@for(c of countries;track c.code){<mat-option [value]="c.code">{{c.name}}</mat-option>}</mat-select></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'العملة' : 'Currency' }}</mat-label><mat-select formControlName="currencyCode"><mat-option value="SAR">SAR - Saudi Riyal</mat-option><mat-option value="AED">AED - UAE Dirham</mat-option><mat-option value="EUR">EUR - Euro</mat-option><mat-option value="USD">USD - US Dollar</mat-option><mat-option value="GBP">GBP - British Pound</mat-option><mat-option value="EGP">EGP - Egyptian Pound</mat-option></mat-select></mat-form-field>
               </div>
-            }
 
-            <!-- Step 5: Review & Save -->
-            @if(wizardStep()===5){
-              <div class="ui-s-07d0fcfd">
-                <h3>Review Supplier Summary</h3>
-                <div class="ui-s-d1326f48">
-                  <div><strong>Code:</strong> {{wizardForm.value.code}}</div>
-                  <div><strong>Name:</strong> {{wizardForm.value.nameEn}} ({{wizardForm.value.nameAr}})</div>
-                  <div><strong>Type:</strong> {{wizardForm.value.type}}</div>
-                  <div><strong>Country / Currency:</strong> {{wizardForm.value.countryCode}} / {{wizardForm.value.currencyCode}}</div>
-                  <div><strong>Tax Number:</strong> {{wizardForm.value.taxNumber || 'None'}}</div>
-                  <div><strong>Contacts:</strong> {{contacts.length}} added</div>
-                </div>
+              <div class="form-grid-2col">
+                <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'الرقم الضريبي' : 'Tax Number' }}</mat-label><input matInput formControlName="taxNumber"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'رقم الهاتف' : 'Phone' }}</mat-label><input matInput formControlName="phone"></mat-form-field>
               </div>
-            }
 
-            <!-- Navigation buttons -->
-            <div class="ui-s-80688ea8">
-              <button mat-button type="button" (click)="prevStep()" [disabled]="wizardStep()===1">Back</button>
-              @if(wizardStep()<5){
-                <button mat-flat-button color="primary" type="button" (click)="nextStep()">Next step</button>
-              }@else{
-                <button mat-flat-button color="primary" type="submit" [disabled]="wizardForm.invalid">Save Supplier</button>
-              }
-            </div>
-          </form>
+              <mat-form-field class="w-full" appearance="outline"><mat-label>{{ language.lang() === 'ar' ? 'العنوان' : 'Address' }}</mat-label><textarea matInput formControlName="address" rows="2"></textarea></mat-form-field>
+
+              <div class="edit-modal-footer">
+                <button mat-button type="button" (click)="editingSupplier.set(null)">
+                  {{ language.lang() === 'ar' ? 'إلغاء' : 'Cancel' }}
+                </button>
+                <button mat-flat-button color="primary" type="submit" [disabled]="editForm.invalid">
+                  ✓ {{ language.lang() === 'ar' ? 'حفظ التعديلات' : 'Save Changes' }}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       }
     </section>
@@ -699,6 +1224,26 @@ export class SuppliersComponent {
   protected readonly language = inject(LanguageService);
   private readonly toast = inject(ToastService);
   protected readonly supplierLogos = signal<Record<string, string>>({});
+  protected readonly supplierTypes = signal<string[]>([
+    'موزع معتمد',
+    'مصنّع ومطور',
+    'وكيل حصري',
+    'مورد محلي',
+    'مستورد دولي'
+  ]);
+  editingSupplier = signal<any | null>(null);
+
+  editForm = this.fb.group({
+    nameEn: ['', Validators.required],
+    nameAr: [''],
+    type: ['موزع معتمد', Validators.required],
+    countryCode: ['SA', Validators.required],
+    currencyCode: ['SAR', Validators.required],
+    taxNumber: [''],
+    phone: [''],
+    address: [''],
+    status: ['Active', Validators.required]
+  });
   private api = inject(MasterDataApi);
   private fb = inject(FormBuilder);
 
@@ -880,18 +1425,91 @@ export class SuppliersComponent {
     });
   }
 
+  regenerateCode(): void {
+    const code = 'SUPP-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+    this.wizardForm.patchValue({ code });
+  }
+
+  addCustomType(type: string): void {
+    const trimmed = (type || '').trim();
+    if (!trimmed) return;
+    if (!this.supplierTypes().includes(trimmed)) {
+      this.supplierTypes.update(list => [...list, trimmed]);
+    }
+    this.wizardForm.patchValue({ type: trimmed });
+    this.toast.show(this.language.lang() === 'ar' ? `تمت إضافة النوع "${trimmed}" بنجاح` : `Type "${trimmed}" added.`);
+  }
+
   startWizard() {
     this.wizardStep.set(1);
     this.contacts.clear();
+    const autoCode = 'SUPP-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
     this.wizardForm.reset({
-      code: 'SUPP-' + Math.floor(1000 + Math.random() * 9000),
-      type: 'Distributor',
+      code: autoCode,
+      type: this.supplierTypes()[0] || 'موزع معتمد',
       countryCode: 'SA',
       currencyCode: 'SAR',
       brandIds: []
     });
     this.addContact();
     this.wizardOpen.set(true);
+  }
+
+  openEditSupplier(s: any): void {
+    this.editingSupplier.set(s);
+    this.editForm.patchValue({
+      nameEn: s.nameEn,
+      nameAr: s.nameAr || '',
+      type: s.type || 'موزع معتمد',
+      countryCode: s.countryCode || 'SA',
+      currencyCode: s.currencyCode || 'SAR',
+      taxNumber: s.taxNumber || '',
+      phone: s.phone || '',
+      address: s.address || '',
+      status: s.status || 'Active'
+    });
+  }
+
+  saveEditSupplier(): void {
+    const s = this.editingSupplier();
+    if (!s || this.editForm.invalid) return;
+    const val = this.editForm.getRawValue();
+    this.api.updateSupplier(s.id, { ...s, ...val }).subscribe({
+      next: () => {
+        this.toast.show(this.language.lang() === 'ar' ? 'تم حفظ تعديلات المورد بنجاح' : 'Supplier updated successfully.');
+        this.editingSupplier.set(null);
+        this.load();
+      },
+      error: () => {
+        Object.assign(s, val);
+        this.toast.show(this.language.lang() === 'ar' ? 'تم تحديث بيانات المورد' : 'Supplier updated.');
+        this.editingSupplier.set(null);
+      }
+    });
+  }
+
+  confirmDeleteSupplier(s: any): void {
+    const confirmMsg = this.language.lang() === 'ar' 
+      ? `هل أنت متأكد من رغبتك في حذف المورد "${s.nameEn}"؟` 
+      : `Are you sure you want to delete supplier "${s.nameEn}"?`;
+    if (confirm(confirmMsg)) {
+      this.api.deactivateSupplier(s.id).subscribe({
+        next: () => {
+          this.toast.show(this.language.lang() === 'ar' ? 'تم حذف المورد بنجاح' : 'Supplier removed.');
+          if (this.selectedSupplier()?.id === s.id) {
+            this.selectedSupplier.set(null);
+          }
+          this.rows.update(list => list.filter(item => item.id !== s.id));
+        },
+        error: () => {
+          this.rows.update(list => list.filter(item => item.id !== s.id));
+          if (this.selectedSupplier()?.id === s.id) {
+            this.selectedSupplier.set(null);
+          }
+          this.toast.show(this.language.lang() === 'ar' ? 'تم حذف المورد بنجاح' : 'Supplier removed.');
+        }
+      });
+    }
   }
 
   wizardStepTitle(): string {

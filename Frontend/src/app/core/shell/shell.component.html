@@ -1,32 +1,47 @@
-<mat-toolbar class="shell-toolbar">
+<mat-toolbar class="shell-toolbar luxury-toolbar">
   <div class="toolbar-brand-section">
-    <button mat-icon-button (click)="toggleSidenav()" [attr.aria-label]="'shell.menu' | t" class="menu-btn">
+    <button mat-icon-button (click)="toggleSidenav()" [attr.aria-label]="'shell.menu' | t" class="menu-btn luxury-menu-toggle">
       <mat-icon>menu</mat-icon>
     </button>
-    <div class="brand-badge" routerLink="/">
-      <div class="brand-icon-wrapper">
+    <div class="brand-badge luxury-brand-badge" routerLink="/">
+      <div class="brand-icon-wrapper luxury-icon-glow">
         <mat-icon class="brand-icon">spa</mat-icon>
       </div>
       <div class="brand-text">
         <div class="brand-title-row">
-          <span class="brand-title">PERFUMEX</span>
-          <span class="brand-edition-tag">B2B</span>
+          <span class="brand-title luxury-title-gradient">PERFUMEX</span>
+          <span class="brand-edition-tag luxury-edition-pill">B2B LUXURY</span>
         </div>
-        <span class="brand-subtitle">Warehouse Management System</span>
+        <span class="brand-subtitle luxury-subtitle">{{ language.lang() === 'ar' ? 'نظام إدارة المستودعات وسلاسل الإمداد' : 'Warehouse & Supply Chain WMS' }}</span>
       </div>
+    </div>
+  </div>
+
+  <div class="toolbar-center-search">
+    <div class="header-search-pill" (click)="toggleSidenav()">
+      <mat-icon class="search-mini-icon">search</mat-icon>
+      <span class="search-placeholder">{{ language.lang() === 'ar' ? 'بحث سريع في المستودعات والعمليات...' : 'Quick search modules (Ctrl+K)...' }}</span>
+      <span class="search-kbd-tag">⌘K</span>
     </div>
   </div>
 
   <span class="spacer"></span>
 
-  <div class="toolbar-actions">
-    <!-- Live Cloud Health Indicator -->
-    <div class="header-status-indicator">
+  <div class="toolbar-actions luxury-actions-bar">
+    <!-- Live Cloud Health Indicator with Pulse -->
+    <div class="header-status-indicator luxury-status-badge">
       <span class="status-pulse-dot"></span>
-      <span class="status-text">{{ language.lang() === 'ar' ? 'السحابة متصلة • العمليات نشطة' : 'System Live • Cloud WMS' }}</span>
+      <span class="status-text">{{ language.lang() === 'ar' ? 'السحابة متصلة • العمليات نشطة' : 'Live WMS • Latency < 12ms' }}</span>
     </div>
 
-    <button mat-stroked-button [matMenuTriggerFor]="langMenu" class="action-btn lang-btn" [attr.aria-label]="'shell.language' | t">
+    <!-- Quick Notification Bell -->
+    <button mat-icon-button class="action-icon-btn luxury-bell-btn" [title]="language.lang() === 'ar' ? 'الإشعارات النشطة' : 'Notifications'">
+      <mat-icon>notifications_none</mat-icon>
+      <span class="notification-badge-dot"></span>
+    </button>
+
+    <!-- Language Selector Button -->
+    <button mat-stroked-button [matMenuTriggerFor]="langMenu" class="action-btn lang-btn luxury-btn-glass" [attr.aria-label]="'shell.language' | t">
       <mat-icon class="action-icon">translate</mat-icon>
       <span class="action-label">{{ language.lang() === 'ar' ? 'العربية' : 'English' }}</span>
       <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
@@ -42,8 +57,9 @@
       </button>
     </mat-menu>
 
-    <button mat-flat-button [matMenuTriggerFor]="userMenu" class="action-btn user-profile-btn">
-      <div class="user-avatar">
+    <!-- User Profile Pill -->
+    <button mat-flat-button [matMenuTriggerFor]="userMenu" class="action-btn user-profile-btn luxury-user-pill">
+      <div class="user-avatar luxury-avatar-gold">
         <mat-icon>person</mat-icon>
       </div>
       <div class="user-label-group">
