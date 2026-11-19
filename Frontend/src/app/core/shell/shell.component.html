@@ -28,17 +28,138 @@
   <span class="spacer"></span>
 
   <div class="toolbar-actions luxury-actions-bar">
+    <!-- Live Warehouse Clock & Timezone -->
+    <div class="header-clock-pill luxury-clock-pill">
+      <span class="clock-live-dot"></span>
+      <mat-icon class="clock-icon">schedule</mat-icon>
+      <span class="clock-time">{{ liveTime() }}</span>
+      <span class="clock-zone">{{ language.lang() === 'ar' ? 'الرياض (AST)' : 'Riyadh (AST)' }}</span>
+    </div>
+
     <!-- Live Cloud Health Indicator with Pulse -->
     <div class="header-status-indicator luxury-status-badge">
       <span class="status-pulse-dot"></span>
       <span class="status-text">{{ language.lang() === 'ar' ? 'السحابة متصلة • العمليات نشطة' : 'Live WMS • Latency < 12ms' }}</span>
     </div>
 
-    <!-- Quick Notification Bell -->
-    <button mat-icon-button class="action-icon-btn luxury-bell-btn" [title]="language.lang() === 'ar' ? 'الإشعارات النشطة' : 'Notifications'">
-      <mat-icon>notifications_none</mat-icon>
-      <span class="notification-badge-dot"></span>
+    <!-- Quick Action Hub Button -->
+    <button mat-flat-button [matMenuTriggerFor]="quickActionsMenu" class="action-btn luxury-quick-action-btn">
+      <mat-icon class="qa-icon">bolt</mat-icon>
+      <span class="qa-label">{{ language.lang() === 'ar' ? 'إجراء سريع' : 'Quick Action' }}</span>
+      <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
     </button>
+    <mat-menu #quickActionsMenu="matMenu" class="luxury-menu luxury-qa-menu">
+      <div class="menu-header-bar">
+        <mat-icon class="menu-header-icon">bolt</mat-icon>
+        <span class="menu-header-text">{{ language.lang() === 'ar' ? 'إجراءات تشغيلية سريعة' : 'Quick Operations' }}</span>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item routerLink="/operations/receiving">
+        <mat-icon class="menu-icon-accent">input</mat-icon>
+        <span>{{ language.lang() === 'ar' ? 'استلام شحنة جديدة' : 'Goods Receipt' }}</span>
+      </button>
+      <button mat-menu-item routerLink="/operations/dispatch">
+        <mat-icon class="menu-icon-accent">output</mat-icon>
+        <span>{{ language.lang() === 'ar' ? 'إذن صرف مخزني' : 'Dispatch Order' }}</span>
+      </button>
+      <button mat-menu-item routerLink="/master-data/suppliers">
+        <mat-icon class="menu-icon-accent">local_shipping</mat-icon>
+        <span>{{ language.lang() === 'ar' ? 'إضافة مورد معتمد' : 'Add New Supplier' }}</span>
+      </button>
+      <button mat-menu-item routerLink="/master-data/warehouses">
+        <mat-icon class="menu-icon-accent">warehouse</mat-icon>
+        <span>{{ language.lang() === 'ar' ? 'إدارة المستودعات' : 'Manage Warehouses' }}</span>
+      </button>
+    </mat-menu>
+
+    <!-- Professional Notification Bell with Rich Interactive Menu -->
+    <button mat-icon-button [matMenuTriggerFor]="notificationsMenu" class="action-icon-btn luxury-bell-btn" [title]="language.lang() === 'ar' ? 'مركز التنبيهات والعمليات' : 'Notifications Hub'">
+      <mat-icon>notifications_none</mat-icon>
+      @if (unreadNotificationsCount() > 0) {
+        <span class="notification-badge-count">{{ unreadNotificationsCount() }}</span>
+      }
+    </button>
+    <mat-menu #notificationsMenu="matMenu" class="luxury-menu luxury-notifications-dropdown" xPosition="before">
+      <div class="notifications-panel-wrapper" (click)="$event.stopPropagation()">
+        <!-- Header -->
+        <div class="notif-header">
+          <div class="notif-title-row">
+            <div class="notif-title-group">
+              <mat-icon class="notif-header-icon">notifications_active</mat-icon>
+              <span class="notif-header-title">{{ language.lang() === 'ar' ? 'مركز التنبيهات والعمليات' : 'Notifications & Alerts' }}</span>
+            </div>
+            @if (unreadNotificationsCount() > 0) {
+              <span class="notif-unread-tag">{{ unreadNotificationsCount() }} {{ language.lang() === 'ar' ? 'جديد' : 'New' }}</span>
+            }
+          </div>
+          <div class="notif-header-actions">
+            <button mat-button class="notif-text-btn" (click)="markAllAsRead()">
+              <mat-icon class="btn-mini-icon">done_all</mat-icon>
+              <span>{{ language.lang() === 'ar' ? 'تحديد الكل كمقروء' : 'Mark all read' }}</span>
+            </button>
+            @if (notifications().length > 0) {
+              <button mat-button class="notif-text-btn notif-danger-btn" (click)="clearAllNotifications($event)">
+                <mat-icon class="btn-mini-icon">clear_all</mat-icon>
+                <span>{{ language.lang() === 'ar' ? 'مسح الكل' : 'Clear all' }}</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="notif-filter-chips">
+          <button type="button" class="notif-chip" [class.active]="activeNotificationTab() === 'all'" (click)="setNotificationTab('all', $event)">
+            {{ language.lang() === 'ar' ? 'الكل' : 'All' }} ({{ notifications().length }})
+          </button>
+          <button type="button" class="notif-chip" [class.active]="activeNotificationTab() === 'shipment'" (click)="setNotificationTab('shipment', $event)">
+            {{ language.lang() === 'ar' ? 'شحنات' : 'Shipments' }}
+          </button>
+          <button type="button" class="notif-chip" [class.active]="activeNotificationTab() === 'quality'" (click)="setNotificationTab('quality', $event)">
+            {{ language.lang() === 'ar' ? 'جودة' : 'Quality' }}
+          </button>
+          <button type="button" class="notif-chip" [class.active]="activeNotificationTab() === 'inventory'" (click)="setNotificationTab('inventory', $event)">
+            {{ language.lang() === 'ar' ? 'مخزون' : 'Inventory' }}
+          </button>
+        </div>
+
+        <!-- Notification List -->
+        <div class="notif-list-scroll">
+          @for (notif of filteredNotifications(); track notif.id) {
+            <div class="notif-card-item" [class.unread]="!notif.read" (click)="toggleNotificationRead(notif.id, $event)">
+              <div class="notif-item-icon" [ngClass]="'notif-severity-' + notif.severity">
+                <mat-icon>{{ notif.icon }}</mat-icon>
+              </div>
+              <div class="notif-item-content">
+                <div class="notif-item-top">
+                  <span class="notif-item-title">{{ language.lang() === 'ar' ? notif.titleAr : notif.titleEn }}</span>
+                  <span class="notif-item-tag" [ngClass]="'tag-' + notif.severity">{{ language.lang() === 'ar' ? notif.tagAr : notif.tagEn }}</span>
+                </div>
+                <p class="notif-item-msg">{{ language.lang() === 'ar' ? notif.messageAr : notif.messageEn }}</p>
+                <div class="notif-item-footer">
+                  <span class="notif-item-time">{{ language.lang() === 'ar' ? notif.timeAr : notif.timeEn }}</span>
+                  @if (!notif.read) {
+                    <span class="notif-unread-dot" [title]="language.lang() === 'ar' ? 'غير مقروء' : 'Unread'"></span>
+                  }
+                </div>
+              </div>
+            </div>
+          } @empty {
+            <div class="notif-empty-state">
+              <mat-icon class="empty-icon">notifications_off</mat-icon>
+              <p>{{ language.lang() === 'ar' ? 'لا توجد تنبيهات حالياً في هذا القسم' : 'No notifications in this category' }}</p>
+            </div>
+          }
+        </div>
+
+        <!-- Footer -->
+        <div class="notif-footer">
+          <a routerLink="/operations/receiving" class="notif-footer-link">
+            <span>{{ language.lang() === 'ar' ? 'الانتقال إلى سجل العمليات والتنبيهات' : 'View full operations activity' }}</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </div>
+      </div>
+    </mat-menu>
 
     <!-- Language Selector Button -->
     <button mat-stroked-button [matMenuTriggerFor]="langMenu" class="action-btn lang-btn luxury-btn-glass" [attr.aria-label]="'shell.language' | t">
@@ -57,25 +178,23 @@
       </button>
     </mat-menu>
 
-    <!-- User Profile Pill -->
+    <!-- User Profile Pill (Clean luxury without 'System Admin') -->
     <button mat-flat-button [matMenuTriggerFor]="userMenu" class="action-btn user-profile-btn luxury-user-pill">
       <div class="user-avatar luxury-avatar-gold">
         <mat-icon>person</mat-icon>
       </div>
       <div class="user-label-group">
         <span class="user-name-label">{{ auth.userName() ?? ('shell.guest' | t) }}</span>
-        @if (auth.roles().length) {
-          <span class="user-role-sub">{{ auth.roles()[0] }}</span>
-        }
+        <span class="user-status-online">
+          <span class="online-indicator-dot"></span>
+          {{ language.lang() === 'ar' ? 'متصل' : 'Online' }}
+        </span>
       </div>
       <mat-icon class="dropdown-arrow">arrow_drop_down</mat-icon>
     </button>
     <mat-menu #userMenu="matMenu" class="luxury-menu">
       <div class="user-menu-info">
         <div class="user-name-text">{{ auth.userName() ?? ('shell.guest' | t) }}</div>
-        @for (role of auth.roles(); track role) {
-          <div class="user-role-badge">{{ role }}</div>
-        }
       </div>
       <mat-divider></mat-divider>
       <button mat-menu-item routerLink="/administration/security">
