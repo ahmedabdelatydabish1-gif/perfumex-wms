@@ -27,280 +27,201 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       display: block;
       direction: rtl;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      color: #0f172a;
+      color: #1c1917;
     }
+    .layout { display: flex; flex-direction: column; gap: 20px; }
 
-    /* Page Header */
     .page-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding: 24px 28px;
-      background: #0f172a;
-      border-radius: 12px;
-      border-bottom: 2px solid #d4af37;
-      color: #ffffff;
+      align-items: flex-end;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e7e5e4;
     }
-    .page-title {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-      color: #f8fafc;
-    }
-    .page-subtitle {
-      font-size: 0.88rem;
-      color: #94a3b8;
-      margin: 0;
-      line-height: 1.5;
-    }
-    .btn-secondary-link {
-      background: rgba(255, 255, 255, 0.08) !important;
-      color: #e2e8f0 !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    .page-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin: 0 0 6px; color: #1c1917; }
+    .page-subtitle { font-size: 0.9rem; color: #57534e; margin: 0; line-height: 1.6; max-width: 62ch; }
+    .header-actions { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+    .btn-outline {
+      border: 1px solid #d6d3d1 !important;
+      color: #292524 !important;
+      background: #ffffff !important;
       font-weight: 600 !important;
-      font-size: 0.86rem !important;
+      font-size: 0.875rem !important;
       border-radius: 8px !important;
       height: 42px !important;
       padding: 0 16px !important;
     }
 
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .kpi-card {
-      background: #ffffff;
-      padding: 18px 20px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .kpi-label {
-      font-size: 0.82rem;
-      color: #64748b;
-      font-weight: 600;
-      display: block;
-      margin-bottom: 6px;
-    }
-    .kpi-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .kpi-value.pending { color: #b45309; }
-    .kpi-value.ready { color: #047857; }
+    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; overflow: hidden; }
 
-    /* Filters Bar */
-    .filters-bar {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      margin-bottom: 20px;
-      background: #ffffff;
-      padding: 16px 20px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-    .search-field {
-      flex: 1;
-      margin-bottom: -1.25em;
-    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .stat { padding: 18px 22px; border-inline-start: 1px solid #e7e5e4; }
+    .stat:first-child { border-inline-start: none; }
+    .stat-label { display: block; font-size: 0.8rem; color: #78716c; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; color: #1c1917; line-height: 1; }
+    .stat-value.attention { color: #b45309; }
+    .stat-value.ok { color: #047857; }
 
-    /* Data Table Card */
-    .table-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: right;
-    }
+    .toolbar { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid #e7e5e4; }
+    .search-field { flex: 1; margin-bottom: -1.25em; }
+
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: right; }
     .data-table th {
-      background: #f8fafc;
-      color: #475569;
+      background: #fafaf9;
+      color: #57534e;
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       padding: 12px 18px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e7e5e4;
       white-space: nowrap;
     }
-    .data-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.88rem;
-      vertical-align: middle;
-    }
-    .data-table tbody tr:hover {
-      background: #f8fafc;
-    }
+    .data-table td { padding: 14px 18px; border-bottom: 1px solid #f5f5f4; font-size: 0.88rem; vertical-align: middle; }
+    .data-table tbody tr:hover td { background: #fafaf9; }
 
-    /* Code Pills and Badges */
-    .mono-code {
+    .code {
       font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 0.85rem;
-      background: #f1f5f9;
-      color: #0f172a;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #1c1917;
+      background: #f5f5f4;
+      border: 1px solid #e7e5e4;
       padding: 3px 8px;
-      border-radius: 5px;
-      border: 1px solid #e2e8f0;
+      border-radius: 6px;
       direction: ltr;
       display: inline-block;
     }
-    .stage-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 600;
-      font-size: 0.8rem;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #dbeafe;
-      padding: 3px 8px;
-      border-radius: 4px;
-      display: inline-block;
-    }
-    .status-badge {
+    .sub { font-size: 0.8rem; color: #78716c; margin-top: 3px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #57534e; }
+    .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1c1917; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.78rem;
       font-weight: 600;
       padding: 3px 10px;
-      border-radius: 12px;
-      display: inline-block;
+      border-radius: 999px;
       white-space: nowrap;
     }
-    .status-badge.passed {
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
-    }
-    .status-badge.pending {
-      background: #fffbeb;
-      color: #b45309;
-      border: 1px solid #fde68a;
-    }
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge.ok { background: #ecfdf5; color: #047857; }
+    .badge.wait { background: #fffbeb; color: #b45309; }
 
-    .btn-pass-qc {
-      background: #0f172a !important;
-      color: #d4af37 !important;
-      border: 1px solid #334155 !important;
+    .btn-approve {
+      background: #8a6d3b !important;
+      color: #ffffff !important;
       font-weight: 600 !important;
       font-size: 0.82rem !important;
-      border-radius: 6px !important;
-      padding: 0 14px !important;
+      border-radius: 8px !important;
       height: 34px !important;
-      line-height: 34px !important;
+      padding: 0 14px !important;
     }
-    .btn-pass-qc:hover {
-      background: #1e293b !important;
+    .btn-approve:hover { background: #735a2f !important; }
+    .done-text { font-size: 0.82rem; font-weight: 600; color: #047857; }
+
+    .empty { padding: 48px 20px; text-align: center; color: #78716c; }
+    .empty-title { font-weight: 600; font-size: 1rem; color: #44403c; margin-bottom: 4px; }
+
+    @media (max-width: 720px) {
+      .page-header { flex-direction: column; align-items: flex-start; }
+      .stats { grid-template-columns: 1fr; }
+      .stat { border-inline-start: none; border-top: 1px solid #e7e5e4; }
+      .stat:first-child { border-top: none; }
     }
   `],
   template: `
-    <section class="cross-dock-layout">
-      <!-- Header -->
+    <section class="layout">
       <header class="page-header">
         <div>
           <h1 class="page-title">{{ 'pg.cross-docking.1' | t }}</h1>
-          <p class="page-subtitle">تحويل مباشر وسريع للشحنات من استلام البضائع إلى تجهيز شحنات البيع الصادرة مع إلزامية الفحص المخبري والرقابي.</p>
+          <p class="page-subtitle">تحويل مباشر للشحنات من الاستلام إلى تجهيز شحنات البيع الصادرة، مع اعتماد الفحص المخبري قبل الشحن.</p>
         </div>
-        <div>
-          <a routerLink="/inbound/receiving" mat-button class="btn-secondary-link">
-            العودة لمحطة الاستلام
-          </a>
+        <div class="header-actions">
+          <a routerLink="/inbound/receiving" mat-button class="btn-outline">العودة لمحطة الاستلام</a>
         </div>
       </header>
 
-      <!-- KPI Summary -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">إجمالي أوامر العبور المباشر</span>
-          <div class="kpi-value">{{ filteredOrders().length }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">بانتظار فحص ومطابقة الجودة (Pending QC)</span>
-          <div class="kpi-value pending">{{ countPendingQc() }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">مجتازة للفحص وجاهزة للشحن الصادر</span>
-          <div class="kpi-value ready">{{ countReady() }}</div>
+      <div class="card">
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">إجمالي أوامر العبور المباشر</span>
+            <div class="stat-value">{{ filteredOrders().length }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">بانتظار اعتماد الجودة</span>
+            <div class="stat-value attention">{{ countPendingQc() }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">معتمدة وجاهزة للشحن الصادر</span>
+            <div class="stat-value ok">{{ countReady() }}</div>
+          </div>
         </div>
       </div>
 
-      <!-- Filters -->
-      <div class="filters-bar">
-        <mat-form-field appearance="outline" class="search-field">
-          <mat-label>البحث في أوامر العبور (رقم العبور، إذن الاستلام، أو كود الصنف)...</mat-label>
-          <input matInput [(ngModel)]="searchQuery" placeholder="اكتب للبحث..." />
-        </mat-form-field>
-      </div>
+      <div class="card">
+        <div class="toolbar">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>ابحث برقم العبور أو إذن الاستلام أو كود الصنف</mat-label>
+            <input matInput [(ngModel)]="searchQuery" placeholder="اكتب للبحث..." />
+          </mat-form-field>
+        </div>
 
-      <!-- Table Card -->
-      <div class="table-card">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>رقم أمر العبور (Cross-Dock #)</th>
-              <th>إذن الاستلام (GRN Ref)</th>
-              <th>الصنف والعطر</th>
-              <th style="text-align: center;">الكمية والوحدة</th>
-              <th>منطقة التجهيز الرصيفي</th>
-              <th>حالة الفحص الرقابي (QC)</th>
-              <th style="text-align: center;">الإجراء التشغيلي</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (x of filteredOrders(); track x.id) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>
-                  <span class="mono-code">{{ x.crossDockNumber }}</span>
-                </td>
-                <td>
-                  <span style="font-family: monospace; color: #475569;">{{ x.grnNumber || 'GRN-2026-001' }}</span>
-                </td>
-                <td>
-                  <div style="font-weight: 700; color: #0f172a;">{{ x.itemSku }}</div>
-                  <div style="font-size: 0.8rem; color: #64748b;">{{ x.itemName }}</div>
-                </td>
-                <td style="text-align: center;">
-                  <span style="font-family: monospace; font-weight: 700; font-size: 1rem; color: #0f172a;">
-                    {{ x.quantity }} {{ x.uomCode || 'PCS' }}
-                  </span>
-                </td>
-                <td>
-                  <span class="stage-pill">{{ x.stagingLocationBarcode || 'STAGE-OUT-01' }}</span>
-                </td>
-                <td>
-                  <span [class]="'status-badge ' + (x.qcPassed ? 'passed' : 'pending')">
-                    {{ x.qcPassed ? 'معتمد ومجتاز (QC Passed)' : 'قيد الفحص (Pending QC)' }}
-                  </span>
-                </td>
-                <td style="text-align: center;">
-                  @if (!x.qcPassed) {
-                    <button mat-button class="btn-pass-qc" (click)="passQc(x.id)">
-                      اعتماد الجودة والتجهيز
-                    </button>
-                  } @else {
-                    <span style="font-size: 0.82rem; font-weight: 600; color: #047857;">جاهز للشحن الفوري</span>
-                  }
-                </td>
+                <th>رقم أمر العبور</th>
+                <th>إذن الاستلام</th>
+                <th>الصنف</th>
+                <th style="text-align: center;">الكمية</th>
+                <th>منطقة التجهيز</th>
+                <th>حالة الجودة</th>
+                <th style="text-align: center;">الإجراء</th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="7" style="text-align: center; padding: 48px 20px; color: #64748b;">
-                  <div style="font-weight: 600; font-size: 1rem; color: #334155;">لا توجد أوامر عبور مباشر مسجلة</div>
-                  <div style="font-size: 0.85rem; margin-top: 4px;">تنشأ أوامر العبور تلقائياً عند استلام شحنات مطابقة لطلبات عملاء بانتظار الشحن.</div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (x of filteredOrders(); track x.id) {
+                <tr>
+                  <td><span class="code">{{ x.crossDockNumber }}</span></td>
+                  <td><span class="mono">{{ x.grnNumber || '—' }}</span></td>
+                  <td>
+                    <div style="font-weight: 700;">{{ x.itemSku }}</div>
+                    <div class="sub">{{ x.itemName }}</div>
+                  </td>
+                  <td style="text-align: center;">
+                    <span class="num">{{ x.quantity }}</span>
+                    <span class="sub" style="margin-top: 0;">{{ x.uomCode || 'PCS' }}</span>
+                  </td>
+                  <td><span class="code">{{ x.stagingLocationBarcode || '—' }}</span></td>
+                  <td>
+                    <span [class]="'badge ' + (x.qcPassed ? 'ok' : 'wait')">
+                      {{ x.qcPassed ? 'معتمدة' : 'قيد الفحص' }}
+                    </span>
+                  </td>
+                  <td style="text-align: center;">
+                    @if (!x.qcPassed) {
+                      <button mat-button class="btn-approve" (click)="passQc(x.id)">اعتماد الجودة</button>
+                    } @else {
+                      <span class="done-text">جاهز للشحن</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7">
+                    <div class="empty">
+                      <div class="empty-title">لا توجد أوامر عبور مباشر</div>
+                      <div>تُنشأ الأوامر تلقائياً عند استلام شحنات مطابقة لطلبات عملاء بانتظار الشحن.</div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   `,
