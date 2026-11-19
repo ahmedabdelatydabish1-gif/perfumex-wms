@@ -35,139 +35,135 @@ interface ScannedLine {
       display: block;
       direction: rtl;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      color: #0f172a;
+      color: #1c1917;
     }
 
-    /* Page Header */
+    .receiving-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Page header */
     .page-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding: 24px 28px;
-      background: #0f172a;
-      border-radius: 12px;
-      border-bottom: 2px solid #d4af37;
-      color: #ffffff;
+      align-items: flex-end;
+      gap: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e7e5e4;
     }
     .page-title {
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       font-weight: 700;
+      line-height: 1.3;
       margin: 0 0 6px 0;
-      color: #f8fafc;
+      color: #1c1917;
     }
     .page-subtitle {
-      font-size: 0.88rem;
-      color: #94a3b8;
+      font-size: 0.9rem;
+      color: #57534e;
       margin: 0;
-      line-height: 1.5;
+      line-height: 1.6;
+      max-width: 62ch;
     }
     .header-actions {
       display: flex;
       gap: 12px;
       align-items: center;
+      flex-shrink: 0;
     }
-    .btn-secondary-link {
-      background: rgba(255, 255, 255, 0.08) !important;
-      color: #e2e8f0 !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    .btn-outline {
+      border: 1px solid #d6d3d1 !important;
+      color: #292524 !important;
+      background: #ffffff !important;
       font-weight: 600 !important;
-      font-size: 0.86rem !important;
+      font-size: 0.875rem !important;
       border-radius: 8px !important;
       height: 42px !important;
       padding: 0 16px !important;
     }
-    .btn-post-grn {
-      background: #d4af37 !important;
-      color: #0f172a !important;
-      font-weight: 700 !important;
+    .btn-primary {
+      background: #8a6d3b !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
       font-size: 0.9rem !important;
       height: 42px !important;
       padding: 0 20px !important;
       border-radius: 8px !important;
-      transition: background 0.15s ease !important;
     }
-    .btn-post-grn:hover:not(:disabled) {
-      background: #b8860b !important;
-      color: #ffffff !important;
+    .btn-primary:hover:not(:disabled) {
+      background: #735a2f !important;
     }
-    .btn-post-grn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .btn-primary:disabled {
+      background: #d6d3d1 !important;
+      color: #78716c !important;
     }
 
-    /* Scanner Workstation */
-    .scanner-workstation {
+    /* Cards */
+    .card {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 20px 24px;
-      margin-bottom: 24px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .station-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .station-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0;
-    }
-    .station-badge {
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #dbeafe;
-      padding: 3px 10px;
-      border-radius: 6px;
-    }
-    .station-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1.5fr 1.5fr auto;
-      gap: 14px;
-      align-items: center;
-    }
-    .station-grid mat-form-field {
-      width: 100%;
-      margin-bottom: -1.25em;
-    }
-    .btn-add-line {
-      height: 52px !important;
-      font-weight: 700 !important;
-      border-radius: 8px !important;
-      padding: 0 20px !important;
-      font-size: 0.88rem !important;
-    }
-
-    /* Data Table Card */
-    .table-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e7e5e4;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    .table-meta-bar {
-      padding: 14px 20px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
+    .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
-      color: #475569;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e7e5e4;
     }
-    .count-indicator {
-      font-family: 'JetBrains Mono', monospace;
+    .card-title {
+      font-size: 1rem;
       font-weight: 700;
-      color: #0f172a;
+      color: #1c1917;
+      margin: 0;
+    }
+    .card-hint {
+      font-size: 0.82rem;
+      color: #78716c;
+      margin: 0;
+    }
+
+    /* Scan form */
+    .scan-form {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.4fr 1.4fr 1.6fr auto;
+      gap: 14px;
+      align-items: start;
+    }
+    .scan-form mat-form-field {
+      width: 100%;
+    }
+    .btn-add-line {
+      height: 56px !important;
+      font-weight: 600 !important;
+      border-radius: 8px !important;
+      padding: 0 18px !important;
+      font-size: 0.875rem !important;
+    }
+
+    /* Lines table */
+    .count-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #f5f5f4;
+      color: #1c1917;
+      font-weight: 700;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      margin-inline-start: 8px;
+    }
+    .table-wrap {
+      overflow-x: auto;
     }
     .data-table {
       width: 100%;
@@ -175,54 +171,75 @@ interface ScannedLine {
       text-align: right;
     }
     .data-table th {
-      background: #f8fafc;
-      color: #475569;
+      background: #fafaf9;
+      color: #57534e;
       font-weight: 600;
-      font-size: 0.82rem;
-      padding: 12px 18px;
-      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      padding: 10px 16px;
+      border-bottom: 1px solid #e7e5e4;
       white-space: nowrap;
     }
     .data-table td {
-      padding: 12px 18px;
-      border-bottom: 1px solid #f1f5f9;
+      padding: 14px 16px;
+      border-bottom: 1px solid #f5f5f4;
       font-size: 0.88rem;
+      color: #292524;
       vertical-align: middle;
     }
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
     .data-table tbody tr:hover {
-      background: #f8fafc;
+      background: #fafaf9;
+    }
+    .col-center {
+      text-align: center;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      direction: ltr;
+      display: inline-block;
+      font-size: 0.84rem;
     }
     .sku-code {
-      font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
-      color: #0f172a;
-      direction: ltr;
-      display: inline-block;
+      color: #1c1917;
     }
-    .batch-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      background: #f1f5f9;
-      color: #334155;
-      padding: 3px 8px;
-      border-radius: 4px;
-      border: 1px solid #e2e8f0;
-      display: inline-block;
-      direction: ltr;
+    .muted {
+      color: #a8a29e;
     }
-    .qty-display {
-      font-family: 'JetBrains Mono', monospace;
+    .qty-value {
       font-weight: 700;
-      color: #047857;
-      font-size: 0.96rem;
+      font-variant-numeric: tabular-nums;
+      color: #1c1917;
+    }
+    .btn-remove {
+      color: #9f1239 !important;
+      font-size: 0.82rem !important;
+      font-weight: 600 !important;
     }
 
-    /* Modal Dialog */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+    }
+    .empty-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #292524;
+      margin: 0 0 4px 0;
+    }
+    .empty-text {
+      font-size: 0.84rem;
+      color: #78716c;
+      margin: 0;
+    }
+
+    /* Post GRN modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px);
+      background: rgba(28, 25, 23, 0.45);
       z-index: 1200;
       display: flex;
       align-items: center;
@@ -231,71 +248,105 @@ interface ScannedLine {
     }
     .modal-dialog {
       background: #ffffff;
-      width: min(580px, 95vw);
+      width: min(560px, 95vw);
       border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.25);
+      border: 1px solid #e7e5e4;
+      box-shadow: 0 16px 40px -12px rgba(28, 25, 23, 0.25);
       overflow: hidden;
     }
     .modal-header {
       padding: 18px 24px;
-      background: #0f172a;
-      color: #ffffff;
-      border-bottom: 2px solid #d4af37;
+      border-bottom: 1px solid #e7e5e4;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     .modal-title {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 700;
       margin: 0;
+      color: #1c1917;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #78716c;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px;
     }
     .modal-body {
-      padding: 24px;
+      padding: 20px 24px;
+    }
+    .modal-lead {
+      color: #57534e;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin: 0 0 18px 0;
+    }
+    .modal-field {
+      width: 100%;
+      margin-bottom: 8px;
     }
     .modal-footer {
       padding: 16px 24px;
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
+      background: #fafaf9;
+      border-top: 1px solid #e7e5e4;
       display: flex;
       justify-content: flex-end;
       gap: 10px;
     }
+
+    @media (max-width: 1100px) {
+      .scan-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .btn-add-line {
+        width: 100%;
+      }
+    }
+    @media (max-width: 720px) {
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .header-actions {
+        justify-content: flex-end;
+      }
+    }
   `],
   template: `
     <section class="receiving-layout">
-      <!-- Header -->
       <header class="page-header">
         <div>
           <h1 class="page-title">{{ 'ops.recv.title' | t }}</h1>
-          <p class="page-subtitle">محطة مسح واستلام الشحنات الواردة، التحقق من الدفعات والتواريخ وترحيل أذون الاستلام المخزني.</p>
+          <p class="page-subtitle">تسجيل الأصناف الواردة والتحقق من الدفعات وتواريخ الصلاحية، ثم ترحيل إذن الاستلام إلى المخزون.</p>
         </div>
         <div class="header-actions">
-          <a routerLink="/inbound/grn" mat-button class="btn-secondary-link">
+          <a routerLink="/inbound/grn" mat-button class="btn-outline">
             {{ 'ops.recv.grnHistory' | t }}
           </a>
-          <button mat-flat-button class="btn-post-grn" [disabled]="scannedLines().length === 0" (click)="openPostGrnModal()">
+          <button mat-flat-button class="btn-primary" [disabled]="scannedLines().length === 0" (click)="openPostGrnModal()">
             {{ 'ops.recv.postGrn' | t }} ({{ scannedLines().length }})
           </button>
         </div>
       </header>
 
-      <!-- Scanner Workstation Card -->
-      <section class="scanner-workstation">
-        <div class="station-heading">
-          <h2 class="station-title">{{ 'ops.recv.scannerTitle' | t }}</h2>
-          <span class="station-badge">المسح الضوئي والإدخال الفوري</span>
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">{{ 'ops.recv.scannerTitle' | t }}</h2>
+          <p class="card-hint">امسح الباركود أو اكتب كود الصنف ثم اضغط Enter</p>
         </div>
 
-        <div class="station-grid">
+        <div class="scan-form">
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'ops.recv.sku' | t }} *</mat-label>
+            <mat-label>{{ 'ops.recv.sku' | t }}</mat-label>
             <input matInput [(ngModel)]="scannedSku" (keyup.enter)="confirmLineScan()" [placeholder]="'ops.recv.skuPlaceholder' | t" />
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>{{ 'ops.recv.qty' | t }} *</mat-label>
+            <mat-label>{{ 'ops.recv.qty' | t }}</mat-label>
             <input matInput type="number" min="1" [(ngModel)]="scannedQty" />
           </mat-form-field>
 
@@ -309,93 +360,111 @@ interface ScannedLine {
             <input matInput [(ngModel)]="scannedExpiry" placeholder="YYYY-MM-DD" />
           </mat-form-field>
 
-          <div>
-            <button mat-flat-button color="primary" class="btn-add-line" (click)="confirmLineScan()">
-              + إضافة السطر
-            </button>
-          </div>
+          <mat-form-field appearance="outline">
+            <mat-label>الرقم التسلسلي</mat-label>
+            <input matInput [(ngModel)]="scannedSerial" placeholder="اختياري" />
+          </mat-form-field>
+
+          <button type="button" mat-flat-button class="btn-primary btn-add-line" (click)="confirmLineScan()">
+            إضافة السطر
+          </button>
         </div>
       </section>
 
-      <!-- Scanned Lines Table Card -->
-      <div class="table-card">
-        <div class="table-meta-bar">
-          <div>الأصناف المدخلة في الجلسة الحالية: <span class="count-indicator">{{ scannedLines().length }}</span></div>
-          <div style="font-size: 0.8rem; color: #64748b;">تأكد من مطابقة أرقام التشغيلات وتواريخ الصلاحية مع الفاتورة المرفقة</div>
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            الأصناف في هذه الجلسة
+            <span class="count-indicator">{{ scannedLines().length }}</span>
+          </h2>
+          <p class="card-hint">طابق أرقام الدفعات وتواريخ الصلاحية مع الفاتورة المرفقة</p>
         </div>
 
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>كود الصنف (SKU)</th>
-              <th>رقم الدفعة (Batch / Lot)</th>
-              <th>تاريخ انتهاء الصلاحية</th>
-              <th>الرقم التسلسلي (Serial #)</th>
-              <th style="text-align: center;">الكمية المستلمة</th>
-              <th style="text-align: center;">إجراء</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (l of scannedLines(); track $index) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>
-                  <span class="sku-code">{{ l.sku }}</span>
-                </td>
-                <td>
-                  <span class="batch-tag">{{ l.batch || '—' }}</span>
-                </td>
-                <td>{{ l.expiry || '—' }}</td>
-                <td><span style="font-family: monospace;">{{ l.serial || '—' }}</span></td>
-                <td style="text-align: center;">
-                  <span class="qty-display">{{ l.qty }}</span>
-                </td>
-                <td style="text-align: center;">
-                  <button type="button" mat-button style="color: #be123c; font-size: 0.82rem; font-weight: 600;" (click)="removeScannedLine($index)">
-                    حذف
-                  </button>
-                </td>
+                <th>كود الصنف (SKU)</th>
+                <th>رقم الدفعة</th>
+                <th>تاريخ الصلاحية</th>
+                <th>الرقم التسلسلي</th>
+                <th class="col-center">الكمية</th>
+                <th class="col-center">إجراء</th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="6" style="text-align: center; padding: 48px 20px; color: #64748b;">
-                  <div style="font-weight: 600; font-size: 0.98rem; color: #334155;">لم يتم مسح أي أصناف بعد</div>
-                  <div style="font-size: 0.84rem; margin-top: 4px; color: #64748b;">أدخل أو امسح باركود المنتج والكمية لتسجيلها في إذن الاستلام.</div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              @for (l of scannedLines(); track $index) {
+                <tr>
+                  <td><span class="mono sku-code">{{ l.sku }}</span></td>
+                  <td>
+                    @if (l.batch) {
+                      <span class="mono">{{ l.batch }}</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                  <td>
+                    @if (l.expiry) {
+                      <span class="mono">{{ l.expiry }}</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                  <td>
+                    @if (l.serial) {
+                      <span class="mono">{{ l.serial }}</span>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                  <td class="col-center"><span class="qty-value">{{ l.qty }}</span></td>
+                  <td class="col-center">
+                    <button type="button" mat-button class="btn-remove" (click)="removeScannedLine($index)">حذف</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <p class="empty-title">لم يتم تسجيل أي أصناف بعد</p>
+                      <p class="empty-text">أدخل كود الصنف والكمية من النموذج أعلاه لإضافته إلى إذن الاستلام.</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-      <!-- Post GRN Modal Dialog -->
       @if (showPostModal()) {
         <div class="modal-overlay" (click)="showPostModal.set(false)">
-          <div class="modal-dialog" (click)="$event.stopPropagation()">
+          <div class="modal-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
             <div class="modal-header">
-              <h3 class="modal-title">ترحيل إذن الاستلام المخزني (Post GRN)</h3>
-              <button type="button" style="background: none; border: none; color: #94a3b8; font-size: 1.1rem; cursor: pointer;" (click)="showPostModal.set(false)">✕</button>
+              <h3 class="modal-title">ترحيل إذن الاستلام</h3>
+              <button type="button" class="modal-close" aria-label="إغلاق" (click)="showPostModal.set(false)">×</button>
             </div>
             <div class="modal-body">
-              <p style="color: #475569; font-size: 0.88rem; margin-bottom: 18px;">
-                سيتم ترحيل عدد <strong>{{ scannedLines().length }}</strong> أصناف مستلمة مباشرة إلى المخزون وتوليد إذن استلام رسمي.
+              <p class="modal-lead">
+                سيتم ترحيل <strong>{{ scannedLines().length }}</strong> أصناف إلى المخزون وإصدار إذن استلام رسمي.
               </p>
-              <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 12px;">
-                <mat-label>رقم مرجع أمر الشراء (PO Reference)</mat-label>
+              <mat-form-field appearance="outline" class="modal-field">
+                <mat-label>رقم أمر الشراء (PO)</mat-label>
                 <input matInput [(ngModel)]="grnPoRef" placeholder="مثال: PO-2026-081" />
               </mat-form-field>
-              <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 12px;">
-                <mat-label>رقم إشعار التسليم / البوليصة (Delivery Note #)</mat-label>
+              <mat-form-field appearance="outline" class="modal-field">
+                <mat-label>رقم إشعار التسليم (Delivery Note)</mat-label>
                 <input matInput [(ngModel)]="grnDeliveryNote" placeholder="مثال: DN-99412" />
               </mat-form-field>
-              <mat-form-field appearance="outline" style="width: 100%;">
-                <mat-label>ملاحظات إضافية على الاستلام</mat-label>
-                <textarea matInput [(ngModel)]="grnNotes" rows="2" placeholder="حالة الكراتين والشاحنة..."></textarea>
+              <mat-form-field appearance="outline" class="modal-field">
+                <mat-label>ملاحظات</mat-label>
+                <textarea matInput [(ngModel)]="grnNotes" rows="2" placeholder="حالة الكراتين والشاحنة"></textarea>
               </mat-form-field>
             </div>
             <div class="modal-footer">
               <button mat-button (click)="showPostModal.set(false)">إلغاء</button>
-              <button mat-flat-button color="primary" [disabled]="posting()" (click)="executePostGrn()">
-                تأكيد وترحيل الاستلام
+              <button mat-flat-button class="btn-primary" [disabled]="posting()" (click)="executePostGrn()">
+                تأكيد الترحيل
               </button>
             </div>
           </div>
