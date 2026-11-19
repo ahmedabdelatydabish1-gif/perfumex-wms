@@ -1,3 +1,5 @@
+import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,24 +14,40 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
   standalone: true,
   imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [PAGE_STYLES, PAGE_POLISH],
   template: `
-    <div class="space-y-6">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">{{ 'pg.task-management.1' | t }}</h1>
-          <p class="page-subtitle">Unassigned task pool, workforce assignment, priority re-weighting, and dependency status.</p>
-        </div>
-        <div class="flex gap-2">
-          <a routerLink="/tasks/my-tasks" mat-stroked-button>My Tasks</a>
-          <a routerLink="/tasks/exceptions" mat-flat-button color="warn">Exceptions Board</a>
-        </div>
+    <header class="pp-header">
+      <div>
+        <div class="pp-eyebrow">Warehouse operations</div>
+        <h1 class="pp-title">{{ 'pg.task-management.1' | t }}</h1>
+        <p class="pp-subtitle">Unassigned task pool, workforce assignment, priority re-weighting, and dependency status.</p>
       </div>
+      <div class="pp-actions">
+        <a routerLink="/tasks/my-tasks" class="pp-btn pp-btn--ghost">My Tasks</a>
+        <a routerLink="/tasks/exceptions" class="pp-btn pp-btn--primary">Exceptions Board</a>
+      </div>
+    </header>
 
-      <!-- Supervisor Filters -->
-      <div class="bg-white p-4 rounded-lg shadow-sm border grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div>
-          <label class="field-label">Task Type</label>
-          <select [(ngModel)]="filterType" (change)="loadQueue()" class="ctl">
+    <section class="pp-stats">
+      <div class="pp-stat">
+        <div class="pp-stat__label">Tasks in queue</div>
+        <div class="pp-stat__value">{{ queue().length }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Critical</div>
+        <div class="pp-stat__value pp-stat__value--danger">{{ criticalCount }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Blocked by QC</div>
+        <div class="pp-stat__value pp-stat__value--accent">{{ blockedCount }}</div>
+      </div>
+    </section>
+
+    <section class="pp-panel">
+      <div class="pp-toolbar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end">
+        <div class="pp-field">
+          <label for="tm-type">Task Type</label>
+          <select id="tm-type" class="pp-input" [(ngModel)]="filterType" (change)="loadQueue()">
             <option value="">All Types</option>
             <option value="Putaway">Putaway</option>
             <option value="Replenishment">Replenishment</option>
@@ -37,18 +55,18 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             <option value="Transfer">Transfer</option>
           </select>
         </div>
-        <div>
-          <label class="field-label">Priority</label>
-          <select [(ngModel)]="filterPriority" (change)="loadQueue()" class="ctl">
+        <div class="pp-field">
+          <label for="tm-priority">Priority</label>
+          <select id="tm-priority" class="pp-input" [(ngModel)]="filterPriority" (change)="loadQueue()">
             <option value="">All Priorities</option>
             <option value="Critical">Critical</option>
             <option value="High">High</option>
             <option value="Normal">Normal</option>
           </select>
         </div>
-        <div>
-          <label class="field-label">Status</label>
-          <select [(ngModel)]="filterStatus" (change)="loadQueue()" class="ctl">
+        <div class="pp-field">
+          <label for="tm-status">Status</label>
+          <select id="tm-status" class="pp-input" [(ngModel)]="filterStatus" (change)="loadQueue()">
             <option value="">All Statuses</option>
             <option value="Pending">Pending</option>
             <option value="Assigned">Assigned</option>
@@ -56,55 +74,48 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             <option value="Blocked">Blocked</option>
           </select>
         </div>
-        <div class="flex items-end">
-          <button mat-flat-button color="primary" class="w-full" (click)="loadQueue()">Refresh Queue</button>
+        <div>
+          <button type="button" class="pp-btn pp-btn--primary" style="width:100%" (click)="loadQueue()">Refresh Queue</button>
         </div>
       </div>
 
-      <!-- Table -->
-      <div class="table-card">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-gray-50 border-b text-gray-700">
+      <div class="pp-table-wrap">
+        <table class="pp-table">
+          <thead>
             <tr>
-              <th class="p-3">Task #</th>
-              <th class="p-3">Type</th>
-              <th class="p-3">Priority</th>
-              <th class="p-3">Source → Destination</th>
-              <th class="p-3 text-right">Quantity</th>
-              <th class="p-3">Assigned Operator</th>
-              <th class="p-3">Status</th>
-              <th class="p-3 text-center">Action</th>
+              <th>Task #</th>
+              <th>Type</th>
+              <th>Priority</th>
+              <th>Source → Destination</th>
+              <th class="pp-center">Quantity</th>
+              <th>Assigned Operator</th>
+              <th>Status</th>
+              <th class="pp-center">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y">
+          <tbody>
             @for (t of queue(); track t.id) {
-              <tr class="hover:bg-gray-50">
-                <td class="p-3 font-semibold">{{ t.taskNumber }}</td>
-                <td class="p-3"><span class="px-2 py-0.5 rounded text-xs bg-gray-100 font-bold uppercase">{{ t.type }}</span></td>
-                <td class="p-3">
-                  <span [class]="'px-2 py-0.5 rounded text-xs font-bold ' + (t.priority === 'Critical' ? 'bg-red-100 text-red-800' : 'bg-slate-50 text-slate-800')">
-                    {{ t.priority }}
-                  </span>
-                </td>
-                <td class="p-3 font-mono text-xs">{{ t.sourceLocationBarcode || 'STAGING' }} → {{ t.destinationLocationBarcode || 'STORAGE' }}</td>
-                <td class="p-3 text-right font-bold">{{ t.quantity }}</td>
-                <td class="p-3">{{ t.assignedUserName || 'Unassigned' }}</td>
-                <td class="p-3">
-                  <span [class]="t.isBlocked ? 'px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-800 font-bold' : 'px-2 py-0.5 rounded text-xs bg-green-100 text-green-800'">
-                    {{ t.isBlocked ? 'Blocked (QC)' : t.status }}
-                  </span>
-                </td>
-                <td class="p-3 text-center">
-                  <button mat-stroked-button (click)="assignPrompt(t)">Assign</button>
+              <tr>
+                <td><span class="pp-code">{{ t.taskNumber }}</span></td>
+                <td><span class="pp-badge pp-badge--neutral">{{ t.type }}</span></td>
+                <td><span [class]="'pp-badge ' + (t.priority === 'Critical' ? 'pp-badge--bad' : 'pp-badge--neutral')">{{ t.priority }}</span></td>
+                <td><span class="pp-code">{{ t.sourceLocationBarcode || 'STAGING' }} → {{ t.destinationLocationBarcode || 'STORAGE' }}</span></td>
+                <td class="pp-center pp-num">{{ t.quantity }}</td>
+                <td>{{ t.assignedUserName || 'Unassigned' }}</td>
+                <td><span [class]="t.isBlocked ? 'pp-badge pp-badge--warn' : 'pp-badge pp-badge--ok'">{{ t.isBlocked ? 'Blocked (QC)' : t.status }}</span></td>
+                <td class="pp-center">
+                  <button type="button" class="pp-btn pp-btn--sm" (click)="assignPrompt(t)">Assign</button>
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="8" class="p-6 text-center text-gray-500">No warehouse tasks found matching criteria.</td></tr>
+              <tr>
+                <td colspan="8"><div class="pp-empty">No warehouse tasks found matching criteria.</div></td>
+              </tr>
             }
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   `
 })
 export class TaskManagementComponent implements OnInit {
@@ -127,6 +138,14 @@ export class TaskManagementComponent implements OnInit {
     this.taskService.getSupervisorQueue(warehouseId, this.filterType, this.filterPriority, this.filterStatus).subscribe({
       next: (res) => this.queue.set(res)
     });
+  }
+
+  get criticalCount(): number {
+    return this.queue().filter((t) => t.priority === 'Critical').length;
+  }
+
+  get blockedCount(): number {
+    return this.queue().filter((t) => t.isBlocked).length;
   }
 
   assignPrompt(t: WarehouseTaskDto): void {

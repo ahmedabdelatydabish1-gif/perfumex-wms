@@ -1,3 +1,5 @@
+import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
@@ -10,95 +12,127 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
   standalone: true,
   imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [PAGE_STYLES, PAGE_POLISH],
   template: `
-    <div class="space-y-6">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">{{ 'pg.dispatch.1' | t }}</h1>
-          <p class="page-subtitle">Carrier selection, vehicle/driver assignment, package loading scan verification, and proof of delivery.</p>
+    <header class="pp-header">
+      <div>
+        <div class="pp-eyebrow">Outbound</div>
+        <h1 class="pp-title">{{ 'pg.dispatch.1' | t }}</h1>
+        <p class="pp-subtitle">Carrier selection, vehicle/driver assignment, package loading scan verification, and proof of delivery.</p>
+      </div>
+    </header>
+
+    <section class="pp-stats">
+      <div class="pp-stat">
+        <div class="pp-stat__label">Ready to dispatch</div>
+        <div class="pp-stat__value pp-stat__value--accent">{{ readyCount }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Shipped</div>
+        <div class="pp-stat__value pp-stat__value--ok">{{ shippedCount }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Shipments loaded</div>
+        <div class="pp-stat__value">{{ shipments().length }}</div>
+      </div>
+    </section>
+
+    <section class="pp-panel">
+      <div class="pp-toolbar" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+        <div class="pp-field" style="min-width:280px;flex:1">
+          <label for="ds-wh">Warehouse ID</label>
+          <input id="ds-wh" class="pp-input" type="text" [(ngModel)]="warehouseId" placeholder="Warehouse GUID..." />
         </div>
+        <button type="button" class="pp-btn pp-btn--primary" (click)="loadShipments()">Load Shipments</button>
       </div>
 
-      <div class="bg-white p-4 rounded-lg shadow-sm border flex items-end space-x-4">
-        <div>
-          <label class="field-label">Warehouse ID</label>
-          <input type="text" [(ngModel)]="warehouseId" placeholder="Warehouse GUID..." class="border rounded px-3 py-2 text-sm w-80" />
-        </div>
-        <button mat-flat-button color="primary" (click)="loadShipments()">Load Shipments</button>
-      </div>
-
-      <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-gray-100 text-xs text-gray-700 uppercase">
+      <div class="pp-table-wrap">
+        <table class="pp-table">
+          <thead>
             <tr>
-              <th class="p-3">Shipment #</th>
-              <th class="p-3">Sales Order</th>
-              <th class="p-3">Carrier</th>
-              <th class="p-3">Status</th>
-              <th class="p-3">Packages</th>
-              <th class="p-3">Action</th>
+              <th>Shipment #</th>
+              <th>Sales Order</th>
+              <th>Carrier</th>
+              <th>Status</th>
+              <th>Packages</th>
+              <th class="pp-center">Action</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let s of shipments()" class="border-b hover:bg-gray-50">
-              <td class="p-3 font-semibold">{{ s.shipmentNumber }}</td>
-              <td class="p-3">{{ s.salesOrderNumber }}</td>
-              <td class="p-3">{{ s.carrier || 'Standard' }}</td>
-              <td class="p-3">
-                <span class="px-2 py-0.5 rounded text-xs" [ngClass]="s.status === 'Shipped' ? 'bg-slate-50 text-slate-800' : 'bg-gray-100 text-gray-800'">
-                  {{ s.status }}
-                </span>
+            <tr *ngFor="let s of shipments()">
+              <td><span class="pp-code">{{ s.shipmentNumber }}</span></td>
+              <td>{{ s.salesOrderNumber }}</td>
+              <td>{{ s.carrier || 'Standard' }}</td>
+              <td>
+                <span [class]="'pp-badge ' + (s.status === 'Shipped' ? 'pp-badge--ok' : s.status === 'Ready' ? 'pp-badge--warn' : 'pp-badge--neutral')">{{ s.status }}</span>
               </td>
-              <td class="p-3">{{ s.totalPackages }} pkgs ({{ s.totalWeight }} kg)</td>
-              <td class="p-3 space-x-2">
-                <button *ngIf="s.status === 'Ready'" mat-flat-button color="accent" (click)="openDispatch(s)">Dispatch Vehicle</button>
-                <button *ngIf="s.status === 'Shipped'" mat-stroked-button (click)="openPod(s)">Confirm Delivery (POD)</button>
+              <td>{{ s.totalPackages }} pkgs <span class="pp-sub" style="margin-top:0">· {{ s.totalWeight }} kg</span></td>
+              <td class="pp-center">
+                <button *ngIf="s.status === 'Ready'" type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="openDispatch(s)">Dispatch Vehicle</button>
+                <button *ngIf="s.status === 'Shipped'" type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="openPod(s)">Confirm Delivery (POD)</button>
               </td>
+            </tr>
+            <tr *ngIf="shipments().length === 0">
+              <td colspan="6"><div class="pp-empty">Load a warehouse to see its shipments.</div></td>
             </tr>
           </tbody>
         </table>
       </div>
+    </section>
 
-      <div *ngIf="selectedShipment" class="bg-white border border-slate-200 p-5 rounded-lg space-y-4">
-        <h3 class="font-bold text-sm text-slate-900">Dispatch Shipment: {{ selectedShipment.shipmentNumber }}</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div>
-            <label class="field-label">Vehicle Plate Number</label>
-            <input type="text" [(ngModel)]="vehicleNumber" placeholder="e.g. TRK-9876" class="ctl" />
-          </div>
-          <div>
-            <label class="field-label">Driver Name</label>
-            <input type="text" [(ngModel)]="driverName" placeholder="Driver Full Name" class="ctl" />
-          </div>
-          <div>
-            <label class="field-label">Seal Number</label>
-            <input type="text" [(ngModel)]="sealNumber" placeholder="SEAL-..." class="ctl" />
-          </div>
-        </div>
-        <div class="flex space-x-2">
-          <button mat-flat-button color="primary" (click)="confirmDispatch()">Post Outbound Dispatch</button>
-          <button mat-button (click)="selectedShipment = null">Cancel</button>
+    <section *ngIf="selectedShipment" class="pp-card" style="margin-top:20px">
+      <div class="pp-card__head">
+        <div>
+          <h3 class="pp-card__title">Dispatch shipment</h3>
+          <div class="pp-sub"><span class="pp-code">{{ selectedShipment.shipmentNumber }}</span></div>
         </div>
       </div>
-
-      <div *ngIf="podShipment" class="bg-green-50 border border-green-200 p-5 rounded-lg space-y-4">
-        <h3 class="font-bold text-sm text-green-900">Proof of Delivery (POD) - {{ podShipment.shipmentNumber }}</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label class="field-label">Received By (Name / Signature)</label>
-            <input type="text" [(ngModel)]="receivedBy" placeholder="Customer Receiver Name" class="ctl" />
+      <div class="pp-card__body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+          <div class="pp-field">
+            <label for="ds-vehicle">Vehicle Plate Number</label>
+            <input id="ds-vehicle" class="pp-input" type="text" [(ngModel)]="vehicleNumber" placeholder="e.g. TRK-9876" />
           </div>
-          <div>
-            <label class="field-label">Notes / Proof Reference</label>
-            <input type="text" [(ngModel)]="podNotes" placeholder="POD notes..." class="ctl" />
+          <div class="pp-field">
+            <label for="ds-driver">Driver Name</label>
+            <input id="ds-driver" class="pp-input" type="text" [(ngModel)]="driverName" placeholder="Driver full name" />
           </div>
-        </div>
-        <div class="flex space-x-2">
-          <button mat-flat-button color="accent" (click)="confirmPod()">Confirm Delivery</button>
-          <button mat-button (click)="podShipment = null">Cancel</button>
+          <div class="pp-field">
+            <label for="ds-seal">Seal Number</label>
+            <input id="ds-seal" class="pp-input" type="text" [(ngModel)]="sealNumber" placeholder="SEAL-..." />
+          </div>
         </div>
       </div>
-    </div>
+      <div class="pp-card__foot" style="display:flex;gap:8px">
+        <button type="button" class="pp-btn pp-btn--primary" (click)="confirmDispatch()">Post Outbound Dispatch</button>
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="selectedShipment = null">Cancel</button>
+      </div>
+    </section>
+
+    <section *ngIf="podShipment" class="pp-card" style="margin-top:20px">
+      <div class="pp-card__head">
+        <div>
+          <h3 class="pp-card__title">Proof of delivery</h3>
+          <div class="pp-sub"><span class="pp-code">{{ podShipment.shipmentNumber }}</span></div>
+        </div>
+      </div>
+      <div class="pp-card__body">
+        <div class="pp-field-grid">
+          <div class="pp-field">
+            <label for="pod-by">Received By (Name / Signature)</label>
+            <input id="pod-by" class="pp-input" type="text" [(ngModel)]="receivedBy" placeholder="Customer receiver name" />
+          </div>
+          <div class="pp-field">
+            <label for="pod-notes">Notes / Proof Reference</label>
+            <input id="pod-notes" class="pp-input" type="text" [(ngModel)]="podNotes" placeholder="POD notes..." />
+          </div>
+        </div>
+      </div>
+      <div class="pp-card__foot" style="display:flex;gap:8px">
+        <button type="button" class="pp-btn pp-btn--primary" (click)="confirmPod()">Confirm Delivery</button>
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="podShipment = null">Cancel</button>
+      </div>
+    </section>
   `,
 })
 export class DispatchComponent implements OnInit {
@@ -123,6 +157,14 @@ export class DispatchComponent implements OnInit {
     this.outboundService.getShipments(this.warehouseId).subscribe((list) => {
       this.shipments.set(list);
     });
+  }
+
+  get readyCount(): number {
+    return this.shipments().filter((s) => s.status === 'Ready').length;
+  }
+
+  get shippedCount(): number {
+    return this.shipments().filter((s) => s.status === 'Shipped').length;
   }
 
   openDispatch(s: ShipmentDto): void {
