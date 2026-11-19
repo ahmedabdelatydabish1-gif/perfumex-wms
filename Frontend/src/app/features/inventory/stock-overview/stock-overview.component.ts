@@ -30,308 +30,215 @@ import { InventoryService, StockOverviewItem } from '../services/inventory.servi
       display: block;
       direction: rtl;
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      color: #0f172a;
+      color: #1c1917;
     }
-
-    /* Page Header */
+    .layout { display: flex; flex-direction: column; gap: 20px; }
     .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      padding: 24px 28px;
-      background: #0f172a;
-      border-radius: 12px;
-      border-bottom: 2px solid #d4af37;
-      color: #ffffff;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+      padding-bottom: 20px; border-bottom: 1px solid #e7e5e4;
     }
-    .page-title {
-      font-size: 1.45rem;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-      color: #f8fafc;
+    .page-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin: 0 0 6px; color: #1c1917; }
+    .page-subtitle { font-size: 0.9rem; color: #57534e; margin: 0; line-height: 1.6; max-width: 62ch; }
+    .header-actions { display: flex; gap: 12px; align-items: center; flex-shrink: 0; }
+    .btn-outline {
+      border: 1px solid #d6d3d1 !important; color: #292524 !important; background: #ffffff !important;
+      font-weight: 600 !important; font-size: 0.875rem !important; border-radius: 8px !important;
+      height: 42px !important; padding: 0 16px !important;
     }
-    .page-subtitle {
-      font-size: 0.88rem;
-      color: #94a3b8;
-      margin: 0;
-      line-height: 1.5;
+    .btn-primary {
+      background: #8a6d3b !important; color: #ffffff !important; font-weight: 600 !important;
+      font-size: 0.9rem !important; height: 42px !important; padding: 0 20px !important; border-radius: 8px !important;
     }
-    .header-actions {
-      display: flex;
-      gap: 12px;
+    .btn-primary:hover { background: #735a2f !important; }
+    .card { background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; overflow: hidden; }
+    .stats { display: grid; }
+    .stat { padding: 18px 22px; border-inline-start: 1px solid #e7e5e4; }
+    .stat:first-child { border-inline-start: none; }
+    .stat-label { display: block; font-size: 0.8rem; color: #78716c; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.6rem; font-weight: 700; color: #1c1917; line-height: 1; }
+    .toolbar {
+      display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+      border-bottom: 1px solid #e7e5e4; flex-wrap: wrap;
     }
-    .btn-secondary-link {
-      background: rgba(255, 255, 255, 0.08) !important;
-      color: #e2e8f0 !important;
-      border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      font-weight: 600 !important;
-      font-size: 0.86rem !important;
-      border-radius: 8px !important;
-      height: 42px !important;
-      padding: 0 16px !important;
-    }
-
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .kpi-card {
-      background: #ffffff;
-      padding: 18px 20px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .kpi-label {
-      font-size: 0.82rem;
-      color: #64748b;
-      font-weight: 600;
-      display: block;
-      margin-bottom: 6px;
-    }
-    .kpi-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .kpi-value.available { color: #047857; }
-    .kpi-value.reserved { color: #1d4ed8; }
-    .kpi-value.quarantined { color: #b45309; }
-    .kpi-value.damaged { color: #be123c; }
-
-    /* Filters Bar */
-    .filters-bar {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      margin-bottom: 20px;
-      background: #ffffff;
-      padding: 16px 20px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    }
-    .filter-field {
-      flex: 1;
-      margin-bottom: -1.25em;
-    }
-    .btn-apply-filter {
-      height: 52px !important;
-      font-weight: 700 !important;
-      border-radius: 8px !important;
-      padding: 0 24px !important;
-    }
-
-    /* Table Card */
-    .table-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: right;
-    }
+    .toolbar mat-form-field { flex: 1; min-width: 200px; margin-bottom: -1.25em; }
+    .table-wrap { overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; text-align: right; }
     .data-table th {
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 600;
-      font-size: 0.82rem;
-      padding: 12px 16px;
-      border-bottom: 1px solid #e2e8f0;
-      white-space: nowrap;
+      background: #fafaf9; color: #57534e; font-weight: 600; font-size: 0.8rem;
+      padding: 12px 18px; border-bottom: 1px solid #e7e5e4; white-space: nowrap;
     }
-    .data-table td {
-      padding: 14px 16px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.88rem;
-      vertical-align: middle;
+    .data-table td { padding: 14px 18px; border-bottom: 1px solid #f5f5f4; font-size: 0.88rem; vertical-align: middle; }
+    .data-table tbody tr:hover td { background: #fafaf9; }
+    .code {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 3px 8px; border-radius: 6px;
+      direction: ltr; display: inline-block;
     }
-    .data-table tbody tr:hover {
-      background: #f8fafc;
+    .sub { font-size: 0.8rem; color: #78716c; margin-top: 3px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #57534e; }
+    .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: #1c1917; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
     }
-
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge.ok { background: #ecfdf5; color: #047857; }
+    .badge.wait { background: #fffbeb; color: #b45309; }
+    .badge.info { background: #eff6ff; color: #1d4ed8; }
+    .badge.neutral { background: #f5f5f4; color: #57534e; }
+    .badge.danger { background: #fff1f2; color: #be123c; }
+    .empty { padding: 48px 20px; text-align: center; color: #78716c; }
+    .empty-title { font-weight: 600; font-size: 1rem; color: #44403c; margin-bottom: 4px; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(28, 25, 23, 0.45); z-index: 1200;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-dialog {
+      background: #ffffff; width: min(520px, 95vw); border-radius: 14px; border: 1px solid #e7e5e4;
+      box-shadow: 0 24px 48px -16px rgba(28, 25, 23, 0.3); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .modal-header { padding: 18px 22px; border-bottom: 1px solid #e7e5e4; display: flex; justify-content: space-between; align-items: center; }
+    .modal-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #1c1917; }
+    .modal-close { background: none; border: none; color: #78716c; font-size: 1.1rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .modal-close:hover { background: #f5f5f4; }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 4px; }
+    .modal-footer { padding: 14px 22px; border-top: 1px solid #e7e5e4; display: flex; justify-content: flex-end; gap: 10px; background: #fafaf9; }
+    .field { width: 100%; }
+    .btn-ghost { color: #57534e !important; font-weight: 600 !important; border-radius: 8px !important; height: 40px !important; }
+    @media (max-width: 800px) {
+      .page-header { flex-direction: column; align-items: flex-start; }
+    }
+    .kpi-strip { grid-template-columns: repeat(5, 1fr); }
+    .stat-value.available { color: #047857; }
+    .stat-value.reserved { color: #1d4ed8; }
+    .stat-value.quarantined { color: #b45309; }
+    .stat-value.damaged { color: #be123c; }
     .sku-code {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      color: #0f172a;
-      direction: ltr;
-      display: inline-block;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.86rem; color: #1c1917;
+      background: #f5f5f4; border: 1px solid #e7e5e4; padding: 2px 8px; border-radius: 6px; direction: ltr; display: inline-block;
     }
-    .loc-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #dbeafe;
-      padding: 2px 6px;
-      border-radius: 4px;
-      display: inline-block;
+    .loc-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #8a6d3b; direction: ltr; display: inline-block; margin-top: 3px; }
+    .batch-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; color: #1c1917; direction: ltr; display: inline-block; }
+    .num-val { font-family: 'JetBrains Mono', monospace; text-align: center; font-variant-numeric: tabular-nums; }
+    .avail-val { font-weight: 700; color: #047857; font-size: 1rem; }
+    .toolbar .brand-field { max-width: 260px; }
+    .btn-apply-filter {
+      background: #1c1917 !important; color: #ffffff !important; font-weight: 600 !important;
+      border-radius: 8px !important; height: 42px !important; padding: 0 18px !important;
     }
-    .batch-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      background: #f8fafc;
-      color: #334155;
-      border: 1px solid #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 4px;
-      display: inline-block;
-    }
-    .status-badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 12px;
-      display: inline-block;
-    }
-    .status-badge.available {
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
-    }
-    .status-badge.quarantined {
-      background: #fffbeb;
-      color: #b45309;
-      border: 1px solid #fde68a;
-    }
-    .num-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.95rem;
-      text-align: center;
+    @media (max-width: 900px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(odd) { border-inline-start: none; }
+      .stat:nth-child(n+3) { border-top: 1px solid #e7e5e4; }
     }
   `],
   template: `
-    <section class="stock-overview-layout">
-      <!-- Header -->
+    <section class="layout">
       <header class="page-header">
         <div>
           <h1 class="page-title">{{ 'ops.stock.title' | t }}</h1>
           <p class="page-subtitle">{{ 'ops.stock.subtitle' | t }}</p>
         </div>
         <div class="header-actions">
-          <a routerLink="/inventory/ledger" mat-button class="btn-secondary-link">
-            {{ 'ops.stock.viewLedger' | t }}
-          </a>
-          <a routerLink="/inventory/quarantine" mat-button class="btn-secondary-link">
-            {{ 'nav.quarantine' | t }}
-          </a>
+          <a routerLink="/inventory/ledger" mat-button class="btn-outline">{{ 'ops.stock.viewLedger' | t }}</a>
+          <a routerLink="/inventory/quarantine" mat-button class="btn-outline">{{ 'nav.quarantine' | t }}</a>
         </div>
       </header>
 
-      <!-- KPI Summary -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">{{ 'ops.stock.totalItems' | t }}</span>
-          <div class="kpi-value">{{ totalCount() }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">{{ 'ops.stock.available' | t }}</span>
-          <div class="kpi-value available">{{ totalAvailable() }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">{{ 'ops.stock.reserved' | t }}</span>
-          <div class="kpi-value reserved">{{ totalReserved() }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">{{ 'ops.stock.quarantined' | t }}</span>
-          <div class="kpi-value quarantined">{{ totalQuarantined() }}</div>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">{{ 'ops.stock.damaged' | t }}</span>
-          <div class="kpi-value damaged">{{ totalDamaged() }}</div>
-        </div>
-      </div>
-
-      <!-- Filters Bar -->
-      <div class="filters-bar">
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>{{ 'ops.filter.search' | t }}</mat-label>
-          <input matInput [(ngModel)]="search" (keyup.enter)="loadStock()" [placeholder]="'ops.stock.searchPlaceholder' | t" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>{{ 'ops.filter.brand' | t }}</mat-label>
-          <mat-select [(ngModel)]="selectedBrandId" (selectionChange)="loadStock()">
-            <mat-option [value]="null">{{ 'ops.filter.allBrands' | t }}</mat-option>
-            @for (b of brands(); track b.id) {
-              <mat-option [value]="b.id">{{ b.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        <div>
-          <button mat-flat-button color="primary" class="btn-apply-filter" (click)="loadStock()">
-            {{ 'ops.action.apply' | t }}
-          </button>
+      <div class="card">
+        <div class="stats kpi-strip">
+          <div class="stat">
+            <span class="stat-label">{{ 'ops.stock.totalItems' | t }}</span>
+            <div class="stat-value">{{ totalCount() }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">{{ 'ops.stock.available' | t }}</span>
+            <div class="stat-value available">{{ totalAvailable() }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">{{ 'ops.stock.reserved' | t }}</span>
+            <div class="stat-value reserved">{{ totalReserved() }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">{{ 'ops.stock.quarantined' | t }}</span>
+            <div class="stat-value quarantined">{{ totalQuarantined() }}</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">{{ 'ops.stock.damaged' | t }}</span>
+            <div class="stat-value damaged">{{ totalDamaged() }}</div>
+          </div>
         </div>
       </div>
 
-      <!-- Stock Table Card -->
-      <div class="table-card">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>{{ 'ops.col.sku' | t }}</th>
-              <th>{{ 'ops.col.brand' | t }}</th>
-              <th>{{ 'ops.col.warehouseLocation' | t }}</th>
-              <th>{{ 'ops.col.batchExpiry' | t }}</th>
-              <th>{{ 'ops.col.serial' | t }}</th>
-              <th>{{ 'ops.col.status' | t }}</th>
-              <th style="text-align: center;">{{ 'ops.col.onHand' | t }}</th>
-              <th style="text-align: center;">{{ 'ops.col.reserved' | t }}</th>
-              <th style="text-align: center;">{{ 'ops.col.available' | t }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of items(); track item.balanceId) {
+      <div class="card">
+        <div class="toolbar">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'ops.filter.search' | t }}</mat-label>
+            <input matInput [(ngModel)]="search" (keyup.enter)="loadStock()" [placeholder]="'ops.stock.searchPlaceholder' | t" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="brand-field">
+            <mat-label>{{ 'ops.filter.brand' | t }}</mat-label>
+            <mat-select [(ngModel)]="selectedBrandId" (selectionChange)="loadStock()">
+              <mat-option [value]="null">{{ 'ops.filter.allBrands' | t }}</mat-option>
+              @for (b of brands(); track b.id) {
+                <mat-option [value]="b.id">{{ b.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-flat-button class="btn-apply-filter" (click)="loadStock()">{{ 'ops.action.apply' | t }}</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
               <tr>
-                <td>
-                  <span class="sku-code">{{ item.itemSku }}</span>
-                  <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">{{ item.itemNameEn }}</div>
-                </td>
-                <td>{{ item.brandName || '—' }}</td>
-                <td>
-                  <div style="font-weight: 600; color: #0f172a;">{{ item.warehouseName }}</div>
-                  <span class="loc-tag">{{ item.locationBarcode }}</span>
-                </td>
-                <td>
-                  <span class="batch-tag">{{ item.batchNumber || '—' }}</span>
-                  @if (item.expiryDate) {
-                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
-                      {{ item.expiryDate | slice: 0 : 10 }}
-                    </div>
-                  }
-                </td>
-                <td><span style="font-family: monospace; font-size: 0.82rem;">{{ item.serialNumber || '—' }}</span></td>
-                <td>
-                  <span [class]="'status-badge ' + (item.isAvailableStatus ? 'available' : 'quarantined')">
-                    {{ item.stockStatusName }}
-                  </span>
-                </td>
-                <td class="num-val">{{ item.onHandQuantity }} {{ item.uomCode }}</td>
-                <td class="num-val" style="color: #64748b;">{{ item.reservedQuantity }}</td>
-                <td class="num-val" style="font-weight: 700; color: #047857; font-size: 1.05rem;">
-                  {{ item.availableQuantity }}
-                </td>
+                <th>{{ 'ops.col.sku' | t }}</th>
+                <th>{{ 'ops.col.brand' | t }}</th>
+                <th>{{ 'ops.col.warehouseLocation' | t }}</th>
+                <th>{{ 'ops.col.batchExpiry' | t }}</th>
+                <th>{{ 'ops.col.serial' | t }}</th>
+                <th>{{ 'ops.col.status' | t }}</th>
+                <th style="text-align: center;">{{ 'ops.col.onHand' | t }}</th>
+                <th style="text-align: center;">{{ 'ops.col.reserved' | t }}</th>
+                <th style="text-align: center;">{{ 'ops.col.available' | t }}</th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="9" style="text-align: center; padding: 48px 20px; color: #64748b;">
-                  {{ 'ops.stock.empty' | t }}
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.balanceId) {
+                <tr>
+                  <td>
+                    <span class="sku-code">{{ item.itemSku }}</span>
+                    <div class="sub">{{ item.itemNameEn }}</div>
+                  </td>
+                  <td>{{ item.brandName || '—' }}</td>
+                  <td>
+                    <div style="font-weight: 600;">{{ item.warehouseName }}</div>
+                    <span class="loc-tag">{{ item.locationBarcode }}</span>
+                  </td>
+                  <td>
+                    <span class="batch-tag">{{ item.batchNumber || '—' }}</span>
+                    @if (item.expiryDate) {
+                      <div class="sub">{{ item.expiryDate | slice: 0 : 10 }}</div>
+                    }
+                  </td>
+                  <td><span class="mono">{{ item.serialNumber || '—' }}</span></td>
+                  <td>
+                    <span [class]="'badge ' + (item.isAvailableStatus ? 'ok' : 'wait')">{{ item.stockStatusName }}</span>
+                  </td>
+                  <td class="num-val">{{ item.onHandQuantity }} <span class="sub" style="margin-top: 0;">{{ item.uomCode }}</span></td>
+                  <td class="num-val" style="color: #78716c;">{{ item.reservedQuantity }}</td>
+                  <td class="num-val avail-val">{{ item.availableQuantity }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="9"><div class="empty">{{ 'ops.stock.empty' | t }}</div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   `,
