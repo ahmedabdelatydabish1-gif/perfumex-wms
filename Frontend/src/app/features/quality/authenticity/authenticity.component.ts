@@ -1,99 +1,197 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { QualityService, AuthenticityReviewDto } from '../services/quality.service';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthenticityReviewDto, QualityService } from '../services/quality.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-authenticity',
   standalone: true,
-  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
+  imports: [TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [PAGE_STYLES],
   template: `
-    <div class="space-y-6">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">{{ 'pg.authenticity.1' | t }}</h1>
-          <p class="page-subtitle">Certificate verification, micro-engraving evidence inspection, and automated suspicious stock isolation.</p>
-        </div>
-        <a routerLink="/quality/inspections" mat-stroked-button>Back to QC</a>
+    <header class="pp-header">
+      <div>
+        <div class="pp-eyebrow">{{ 'qc.eyebrow' | t }}</div>
+        <h1 class="pp-title">{{ 'qc.auth.title' | t }}</h1>
+        <p class="pp-subtitle">{{ 'qc.auth.subtitle' | t }}</p>
       </div>
-
-      <!-- Warning Note (P9-16 Rule) -->
-      <div class="bg-white border border-slate-200 p-4 rounded-lg text-xs text-slate-800">
-        ℹ <strong>Golden Rule:</strong> Barcode match alone never marks an item as "Verified". A certified Certificate of Origin or Brand Authorization document is strictly enforced.
+      <div class="pp-actions">
+        <a class="pp-btn pp-btn--ghost" routerLink="/quality/inspections">{{ 'qc.action.inspections' | t }}</a>
       </div>
+    </header>
 
-      <div class="table-card">
-        <table class="w-full text-left text-sm">
-          <thead class="bg-gray-50 border-b text-gray-700">
+    <div class="pp-guard" style="margin-bottom: 20px">
+      <span class="pp-guard__mark" aria-hidden="true">!</span>
+      <span>{{ 'qc.auth.guard' | t }}</span>
+    </div>
+
+    <section class="pp-stats">
+      <div class="pp-stat">
+        <div class="pp-stat__label">{{ 'qc.stat.underReview' | t }}</div>
+        <div class="pp-stat__value pp-stat__value--accent">{{ underReviewCount() }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">{{ 'qc.stat.verified' | t }}</div>
+        <div class="pp-stat__value pp-stat__value--ok">{{ verifiedCount() }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">{{ 'qc.stat.locked' | t }}</div>
+        <div class="pp-stat__value pp-stat__value--danger">{{ lockedCount() }}</div>
+      </div>
+    </section>
+
+    <section class="pp-panel">
+      <div class="pp-table-wrap">
+        <table class="pp-table">
+          <thead>
             <tr>
-              <th class="p-3">Review #</th>
-              <th class="p-3">SKU & Item</th>
-              <th class="p-3">Batch</th>
-              <th class="p-3">Documents</th>
-              <th class="p-3">Workflow Status</th>
-              <th class="p-3">Auto-Quarantine</th>
-              <th class="p-3 text-center">Action</th>
+              <th>{{ 'qc.col.review' | t }}</th>
+              <th>{{ 'qc.col.item' | t }}</th>
+              <th>{{ 'qc.col.batch' | t }}</th>
+              <th>{{ 'qc.col.documents' | t }}</th>
+              <th>{{ 'qc.col.workflow' | t }}</th>
+              <th>{{ 'qc.col.locked' | t }}</th>
+              <th class="pp-center">{{ 'qc.col.action' | t }}</th>
             </tr>
           </thead>
-          <tbody class="divide-y">
+          <tbody>
             @for (r of reviews(); track r.id) {
-              <tr class="hover:bg-gray-50">
-                <td class="p-3 font-semibold">{{ r.reviewNumber }}</td>
-                <td class="p-3">{{ r.itemSku }} — {{ r.itemName }}</td>
-                <td class="p-3">{{ r.batchNumber || '-' }}</td>
-                <td class="p-3">{{ r.documents.length }} attached</td>
-                <td class="p-3">
-                  <span [class]="'px-2 py-0.5 rounded text-xs font-semibold ' + (r.workflowStatus === 'VerifiedDocuments' ? 'bg-green-100 text-green-800' : 'bg-amber-50 text-amber-800')">
-                    {{ r.workflowStatus }}
-                  </span>
+              <tr>
+                <td>
+                  <div class="pp-code">{{ r.reviewNumber }}</div>
+                  <div class="pp-sub">{{ r.supplierName || '—' }}</div>
                 </td>
-                <td class="p-3">
+                <td>
+                  <div class="pp-strong">{{ r.itemSku || '—' }}</div>
+                  <div class="pp-sub">{{ r.itemName }}</div>
+                </td>
+                <td><span class="pp-code">{{ r.batchNumber || '—' }}</span></td>
+                <td>{{ 'qc.auth.docs' | t: { n: r.documents.length } }}</td>
+                <td>
+                  <span [class]="'pp-badge pp-badge--' + workflowTone(r.workflowStatus)">{{ workflowLabel(r.workflowStatus) }}</span>
+                </td>
+                <td>
                   @if (r.autoQuarantined) {
-                    <span class="px-2 py-0.5 rounded text-xs bg-red-100 text-red-800 font-bold">LOCKED</span>
+                    <span class="pp-badge pp-badge--bad">{{ 'qc.auth.locked' | t }}</span>
                   } @else {
-                    <span class="text-slate-500 text-xs">No</span>
+                    <span class="pp-sub" style="margin-top: 0">{{ 'qc.auth.notLocked' | t }}</span>
                   }
                 </td>
-                <td class="p-3 text-center">
+                <td class="pp-center">
                   @if (r.workflowStatus !== 'VerifiedDocuments') {
-                    <button mat-stroked-button color="warn" (click)="flagSuspicious(r.id)">Flag Suspicious</button>
+                    <button type="button" class="pp-btn pp-btn--sm" (click)="openFlag(r)">{{ 'qc.action.flag' | t }}</button>
                   }
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="7" class="p-6 text-center text-gray-500">No authenticity reviews currently flagged.</td></tr>
+              <tr>
+                <td colspan="7"><div class="pp-empty">{{ 'qc.auth.empty' | t }}</div></td>
+              </tr>
             }
           </tbody>
         </table>
       </div>
-    </div>
-  `
+    </section>
+
+    @if (target(); as review) {
+      <div class="pp-overlay" (click)="closeModal()">
+        <div class="pp-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+          <div class="pp-modal__head">
+            <div>
+              <h2 class="pp-modal__title">{{ 'qc.auth.flagTitle' | t }}</h2>
+              <div class="pp-sub"><span class="pp-code">{{ review.reviewNumber }}</span> · {{ review.itemSku }} · {{ review.itemName }}</div>
+            </div>
+            <button type="button" class="pp-icon-btn" (click)="closeModal()" [attr.aria-label]="'qc.action.close' | t">×</button>
+          </div>
+          <div class="pp-modal__body">
+            <div class="pp-hint">{{ 'qc.auth.flagHint' | t }}</div>
+            <div class="pp-field">
+              <label for="auth-reason">{{ 'qc.auth.reason' | t }}</label>
+              <textarea id="auth-reason" class="pp-input" [placeholder]="'qc.auth.reasonPh' | t" [value]="reason()" (input)="reason.set(readValue($event))"></textarea>
+            </div>
+          </div>
+          <div class="pp-modal__foot">
+            <button type="button" class="pp-btn" (click)="closeModal()">{{ 'qc.action.cancel' | t }}</button>
+            <button type="button" class="pp-btn pp-btn--danger" [disabled]="!canFlag()" (click)="submitFlag(review)">
+              {{ 'qc.action.confirmFlag' | t }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  `,
 })
 export class AuthenticityComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly quality = inject(QualityService);
+  private readonly language = inject(LanguageService);
+
   readonly reviews = signal<AuthenticityReviewDto[]>([]);
+  readonly target = signal<AuthenticityReviewDto | null>(null);
+  readonly reason = signal('');
+  readonly saving = signal(false);
+
+  readonly verifiedCount = computed(() => this.reviews().filter((r) => r.workflowStatus === 'VerifiedDocuments').length);
+  readonly underReviewCount = computed(() => this.reviews().filter((r) => r.workflowStatus !== 'VerifiedDocuments').length);
+  readonly lockedCount = computed(() => this.reviews().filter((r) => r.autoQuarantined).length);
+  readonly canFlag = computed(() => this.reason().trim().length > 0 && !this.saving());
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
     this.quality.getAuthenticityReviews().subscribe({
-      next: (res) => this.reviews.set(res)
+      next: (res) => this.reviews.set(res),
     });
   }
 
-  flagSuspicious(id: string): void {
-    this.quality.updateAuthenticityStatus({
-      reviewId: id,
-      newStatus: 'Suspicious',
-      decisionReason: 'Atomizer engraving does not match brand specification. Stock automatically quarantined.'
-    }).subscribe({
-      next: () => {
-        this.toast.show('Item marked Suspicious and automatically quarantined. Stock issuance blocked.');
-        this.ngOnInit();
-      }
-    });
+  workflowTone(status: string): string {
+    if (status === 'VerifiedDocuments') return 'ok';
+    if (status === 'Suspicious' || status === 'Rejected') return 'bad';
+    return 'warn';
+  }
+
+  workflowLabel(status: string): string {
+    const known = ['VerifiedDocuments', 'Suspicious', 'Rejected', 'UnderInvestigation'];
+    return known.includes(status) ? translateText(this.language.lang(), 'qc.auth.status.' + status) : status;
+  }
+
+  readValue(event: Event): string {
+    return (event.target as HTMLTextAreaElement).value;
+  }
+
+  openFlag(review: AuthenticityReviewDto): void {
+    this.reason.set('');
+    this.target.set(review);
+  }
+
+  closeModal(): void {
+    if (this.saving()) return;
+    this.target.set(null);
+  }
+
+  submitFlag(review: AuthenticityReviewDto): void {
+    if (!this.canFlag()) return;
+    this.saving.set(true);
+    this.quality
+      .updateAuthenticityStatus({
+        reviewId: review.id,
+        newStatus: 'Suspicious',
+        decisionReason: this.reason().trim(),
+      })
+      .subscribe({
+        next: () => {
+          this.toast.show(translateText(this.language.lang(), 'qc.auth.toast.flagged'));
+          this.saving.set(false);
+          this.target.set(null);
+          this.load();
+        },
+        error: () => this.saving.set(false),
+      });
   }
 }

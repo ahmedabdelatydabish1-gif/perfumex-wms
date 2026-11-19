@@ -1,8 +1,10 @@
+import { QUALITY_AR, QUALITY_EN } from './quality-pages.i18n';
 export type Lang = 'en' | 'ar';
 
 /** UI texts. Both languages must have the same keys. */
 export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
   en: {
+    ...QUALITY_EN,
     'nav.sections.inventory': 'Inventory & Stock',
     'nav.sections.inbound': 'Inbound & Receiving',
     'nav.sections.quality': 'Quality & Inspection',
@@ -784,6 +786,7 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     'pg.wave-planning.x1': 'Active Waves',
   },
   ar: {
+    ...QUALITY_AR,
     'nav.sections.inventory': 'المخزون والأرصدة',
     'nav.sections.inbound': 'الوارد والاستلام',
     'nav.sections.quality': 'الجودة والفحص',
@@ -1565,3 +1568,4 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     'pg.wave-planning.x1': 'الموجات النشطة',
   },
 };
+
