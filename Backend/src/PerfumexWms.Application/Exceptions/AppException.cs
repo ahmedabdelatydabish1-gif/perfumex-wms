@@ -43,4 +43,8 @@ public sealed class NotFoundException(string entityName, object? key)
 
 /// <summary>Thrown when a row changed since it was loaded (optimistic concurrency).</summary>
 public sealed class ConcurrencyConflictException()
-    : AppException("concurrency_conflict", Localization.MessageKeys.ConcurrencyConflict, 409);
+    : AppException("concurrency_conflict", Localization.MessageKeys.ConcurrencyConflict, 409)
+{
+    /// <summary>Entity types whose rows conflicted, kept for logs. Empty when unknown.</summary>
+    public IReadOnlyList<string> ConflictingEntities { get; init; } = [];
+}

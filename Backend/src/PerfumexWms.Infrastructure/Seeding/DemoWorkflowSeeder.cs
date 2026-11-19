@@ -230,6 +230,13 @@ public sealed class DemoWorkflowSeeder(
                 logger.LogInformation("Demo workflow step {Step} hit a concurrency conflict. Retrying ({Attempt}/{Max}).", step, attempt + 1, MaxAttempts);
                 await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
             }
+            catch (ConcurrencyConflictException ex)
+            {
+                logger.LogWarning(
+                    "Demo workflow step {Step} still conflicts after {Max} attempts. Conflicting entities: {Entities}",
+                    step, MaxAttempts, string.Join(", ", ex.ConflictingEntities));
+                return false;
+            }
             catch (Exception ex)
             {
                 logger.LogWarning(ex, "Demo workflow step failed: {Step}", step);

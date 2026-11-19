@@ -331,9 +331,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         {
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateConcurrencyException ex)
         {
-            throw new ConcurrencyConflictException();
+            throw new ConcurrencyConflictException
+            {
+                ConflictingEntities = ex.Entries.Select(e => e.Metadata.ClrType.Name).Distinct().ToList(),
+            };
         }
     }
 
@@ -345,10 +348,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         {
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
-        catch (DbUpdateConcurrencyException)
+        catch (DbUpdateConcurrencyException ex)
         {
             // The row was changed or deleted by someone else since it was loaded. The user must reload and retry.
-            throw new ConcurrencyConflictException();
+            throw new ConcurrencyConflictException
+            {
+                ConflictingEntities = ex.Entries.Select(e => e.Metadata.ClrType.Name).Distinct().ToList(),
+            };
         }
     }
 
