@@ -1223,6 +1223,8 @@ export class SuppliersComponent {
   readonly pendingReject = signal<string | null>(null);
   protected readonly language = inject(LanguageService);
   private readonly toast = inject(ToastService);
+  private api = inject(MasterDataApi);
+  private fb = inject(FormBuilder);
   protected readonly supplierLogos = signal<Record<string, string>>({});
   protected readonly supplierTypes = signal<string[]>([
     'موزع معتمد',
@@ -1244,8 +1246,6 @@ export class SuppliersComponent {
     address: [''],
     status: ['Active', Validators.required]
   });
-  private api = inject(MasterDataApi);
-  private fb = inject(FormBuilder);
 
   rows = signal<any[]>([]);
   search = signal('');
