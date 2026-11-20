@@ -27,18 +27,18 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
 
     private async Task<string> GenerateSqlAsync(string question, CancellationToken cancellationToken)
     {
-        var system = $"""
+        var system = $$"""
             You write one read-only T-SQL SELECT query for the PERFUMEX warehouse database (SQL Server) and nothing else.
-            Today is {DateTime.UtcNow:yyyy-MM-dd} (UTC).
+            Today is {{DateTime.UtcNow:yyyy-MM-dd}} (UTC).
             Rules:
             - Use only the tables and columns in the schema below, spelled exactly as written.
             - One statement: a SELECT or WITH ... SELECT. No semicolons, comments, INSERT, UPDATE, DELETE, MERGE, DDL, EXEC or SET.
             - Skip soft-deleted rows: add IsDeleted = 0 for every table you read.
-            - Return at most {_options.MaxRows} rows (use TOP when the question asks for a list).
-            - Reply with JSON only, exactly: {{"sql":"<the query>"}}
+            - Return at most {{_options.MaxRows}} rows (use TOP when the question asks for a list).
+            - Reply with JSON only, exactly: {"sql":"<the query>"}
 
             Schema:
-            {SchemaReference.Value}
+            {{SchemaReference.Value}}
             """;
 
         var content = await groq.CompleteAsync(system, question, 600, cancellationToken);
