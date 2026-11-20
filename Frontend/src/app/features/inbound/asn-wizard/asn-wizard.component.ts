@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -30,6 +31,7 @@ interface ManifestLine {
   imports: [
     CommonModule,
     FormsModule,
+    MatAutocompleteModule,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -591,7 +593,7 @@ interface ManifestLine {
                   <button mat-icon-button matSuffix type="button" (click)="openNewSupplierDialog()" style="color: #8a6d3b; font-size: 1.1rem;" title="إضافة مورد جديد">
                     ➕
                   </button>
-                  <mat-autocomplete #autoSupplier="matAutocomplete" (optionSelected)="onSupplierOptionSelected($event.option.value)">
+                  <mat-autocomplete #autoSupplier="matAutocomplete" (optionSelected)="onSupplierOptionSelected($event)">
                     @for (s of filteredSuppliers(); track s.id) {
                       <mat-option [value]="s">
                         <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -659,7 +661,7 @@ interface ManifestLine {
                     <button mat-icon-button matSuffix type="button" (click)="openNewItemDialog()" style="color: #8a6d3b; font-size: 1.1rem;" title="إضافة صنف جديد">
                       ➕
                     </button>
-                    <mat-autocomplete #autoItem="matAutocomplete" (optionSelected)="onItemOptionSelected($event.option.value)">
+                    <mat-autocomplete #autoItem="matAutocomplete" (optionSelected)="onItemOptionSelected($event)">
                       @for (it of filteredItems(); track it.id) {
                         <mat-option [value]="it">
                           <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -961,13 +963,14 @@ export class AsnWizardComponent implements OnInit {
     }
   }
 
-  onSupplierOptionSelected(val: any): void {
+  onSupplierOptionSelected(event: MatAutocompleteSelectedEvent | any): void {
+    const val = event?.option ? event.option.value : event;
     if (val === '__ADD_NEW_SUPPLIER__') {
       this.openNewSupplierDialog();
       return;
     }
-    this.selectedSupplierId = val.id;
-    this.supplierSearchText.set(val.nameAr || val.nameEn || val.name || val.code);
+    this.selectedSupplierId = val?.id || '';
+    this.supplierSearchText.set(val?.nameAr || val?.nameEn || val?.name || val?.code || '');
   }
 
   openNewSupplierDialog(): void {
@@ -1030,14 +1033,15 @@ export class AsnWizardComponent implements OnInit {
     }
   }
 
-  onItemOptionSelected(val: any): void {
+  onItemOptionSelected(event: MatAutocompleteSelectedEvent | any): void {
+    const val = event?.option ? event.option.value : event;
     if (val === '__ADD_NEW_ITEM__') {
       this.openNewItemDialog();
       return;
     }
-    this.selectedItemId = val.id;
-    this.newLineSku = val.sku;
-    this.itemSearchText.set(`[${val.sku}] ${val.nameAr || val.nameEn || ''}`);
+    this.selectedItemId = val?.id || '';
+    this.newLineSku = val?.sku || '';
+    this.itemSearchText.set(`[${val?.sku || ''}] ${val?.nameAr || val?.nameEn || ''}`);
   }
 
   openNewItemDialog(): void {
@@ -1056,10 +1060,14 @@ export class AsnWizardComponent implements OnInit {
       sku,
       nameEn: name,
       nameAr: name,
-      type: 'Standard',
-      status: 'Active',
+      categoryId: 'cat-general',
+      productTypeId: 'pt-standard',
+      productTypeName: 'Standard',
       baseUomId: 'uom-each',
-      baseUomName: 'قطعة'
+      baseUomCode: 'PCS',
+      trackingMethodId: 'tm-batch',
+      status: 'Active',
+      isDraft: false
     };
 
     this.items.update(arr => [newItem, ...arr]);

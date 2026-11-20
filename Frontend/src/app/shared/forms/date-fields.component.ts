@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { LanguageService } from '../../core/i18n/language.service';
-import { translateText, TranslatePipe } from '../../core/i18n/translate.pipe';
+import { translateText } from '../../core/i18n/translate.pipe';
 import { Lang } from '../../core/i18n/translations';
 import { describedByIds, nextFormId, valueAccessor } from './form-control';
 import { FormFieldComponent } from './form-field.component';
@@ -34,7 +34,7 @@ function boundsMessage(
  */
 @Component({
   selector: 'app-date-picker',
-  imports: [FormFieldComponent, TranslatePipe],
+  imports: [FormFieldComponent],
   providers: [valueAccessor(DatePickerComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -126,7 +126,7 @@ export class DatePickerComponent implements ControlValueAccessor {
  */
 @Component({
   selector: 'app-date-range-picker',
-  imports: [FormFieldComponent, TranslatePipe],
+  imports: [FormFieldComponent],
   providers: [valueAccessor(DateRangePickerComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -310,7 +310,7 @@ export class DateRangePickerComponent implements ControlValueAccessor {
 /** Time picker (HH:mm, or with seconds when step is under 60). min and max are enforced and explained inline. */
 @Component({
   selector: 'app-time-picker',
-  imports: [FormFieldComponent, TranslatePipe],
+  imports: [FormFieldComponent],
   providers: [valueAccessor(TimePickerComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
