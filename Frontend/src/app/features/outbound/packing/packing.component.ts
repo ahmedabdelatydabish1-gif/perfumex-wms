@@ -1,155 +1,334 @@
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { OutboundService, PackageDto, PackingOrderDto } from '../services/outbound.service';
+import { SalesOrderDto, SalesOrderService } from '../../sales-orders/services/sales-order.service';
+import { ToastService } from '../../../shared/feedback/toast.service';
+import { ActiveContextService } from '../../../core/context/active-context.service';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { FormsModule } from "@angular/forms";
-import { MatButtonModule } from "@angular/material/button";
-import { OutboundService, PackingOrderDto } from "../services/outbound.service";
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { OPS_STYLES } from '../../../shared/ui/ops-styles';
+
+const PACKABLE = ['Picked', 'PartiallyPicked', 'Packed'];
+const SEALED = ['Sealed', 'Closed', 'Completed'];
+
+const LOCAL_STYLES = `
+.pa-package { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid #e7e5e4; border-radius: 10px; background: #fff; }
+.pa-package--open { border-color: #8a6d3b; box-shadow: 0 0 0 3px rgba(138,109,59,.12); }
+.pa-package__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pa-content { display: flex; flex-wrap: wrap; gap: 6px; }
+.pa-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 8px; background: #f5f5f4; font-size: 12px; color: #292524; }
+.pa-seal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+@media (max-width: 720px) { .pa-seal { grid-template-columns: 1fr; } }
+`;
 
 @Component({
-  selector: "app-packing",
+  selector: 'app-packing',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule],
+  imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH],
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
     <header class="pp-header">
       <div>
-        <div class="pp-eyebrow">Outbound</div>
-        <h1 class="pp-title">{{ 'pg.packing.1' | t }}</h1>
-        <p class="pp-subtitle">Scan picked items, match quantities, suggest package types, verify weight tolerance, and generate labels.</p>
+        <div class="pp-eyebrow">Outbound · Packing</div>
+        <h1 class="pp-title">Packing station</h1>
+        <p class="pp-subtitle">Pack every picked line into a package, scan each item as it goes in, seal the box with its weight, then complete the order.</p>
+      </div>
+      <div class="pp-actions">
+        <div class="pp-field" style="min-width:200px">
+          <label for="pa-station" style="color:#cbd5e1">Packing station</label>
+          <input id="pa-station" class="pp-input" [(ngModel)]="station" placeholder="e.g. Station 2" />
+        </div>
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="loadOrders()">Refresh</button>
       </div>
     </header>
 
-    <section class="pp-panel">
-      <div class="pp-toolbar" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
-        <div class="pp-field" style="min-width:280px;flex:1">
-          <label for="pk-so">Sales Order ID</label>
-          <input id="pk-so" class="pp-input" type="text" [(ngModel)]="salesOrderId" placeholder="Sales Order GUID..." />
-        </div>
-        <button type="button" class="pp-btn pp-btn--primary" (click)="loadPackingOrder()">Open Packing Station</button>
-      </div>
+    <section class="pp-stats">
+      <div class="pp-stat"><div class="pp-stat__label">Ready to pack</div><div class="pp-stat__value pp-stat__value--accent">{{ queue().length }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Packages sealed</div><div class="pp-stat__value pp-stat__value--ok">{{ sealedCount() }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Open package</div><div class="pp-stat__value">{{ openPackage() ? 1 : 0 }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Total weight</div><div class="pp-stat__value">{{ packing()?.totalWeight ?? 0 }} kg</div></div>
     </section>
 
-    <section *ngIf="!packingOrder()" class="pp-panel" style="margin-top:20px">
-      <div class="pp-empty">Enter a sales order ID to open its packing station.</div>
-    </section>
+    <div class="ops-split">
+      <aside class="ops-queue">
+        <div class="ops-queue__head"><h2 class="ops-queue__title">Orders to pack</h2><span class="ops-muted">{{ queue().length }}</span></div>
+        @for (o of queue(); track o.id) {
+          <button type="button" class="ops-item" [class.ops-item--active]="order()?.id === o.id" (click)="open(o)">
+            <span class="ops-item__main">
+              <span class="ops-item__title ops-mono">{{ o.orderNumber }}</span>
+              <span class="ops-item__meta">{{ o.customerName }} · {{ o.pickedQuantity }} / {{ o.totalQuantity }} units</span>
+            </span>
+            <span [class]="o.status === 'Packed' ? 'pp-badge pp-badge--ok' : 'pp-badge pp-badge--warn'">{{ o.status }}</span>
+          </button>
+        } @empty {
+          <div class="ops-empty">No picked orders waiting for packing in this warehouse.</div>
+        }
+      </aside>
 
-    <ng-container *ngIf="packingOrder()">
-      <section class="pp-panel" style="margin-top:20px">
-        <div class="pp-toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-          <div>
-            <div class="pp-eyebrow">Packing order</div>
-            <div class="pp-strong" style="font-size:20px">{{ packingOrder()?.packingOrderNumber }}</div>
-            <div class="pp-sub">Order {{ packingOrder()?.salesOrderNumber }} · Status {{ packingOrder()?.status }}</div>
-          </div>
-          <div class="pp-actions">
-            <button type="button" class="pp-btn pp-btn--ghost" (click)="addPackage()">+ New Carton/Box</button>
-            <button type="button" class="pp-btn pp-btn--primary" (click)="completePacking()">Complete Packing</button>
-          </div>
-        </div>
-      </section>
-
-      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-top:20px">
-        <article *ngFor="let pkg of packingOrder()?.packages" class="pp-card">
-          <div class="pp-card__head">
+      <section class="ops-work">
+        @if (order(); as o) {
+          <div class="ops-work__head">
             <div>
-              <div class="pp-code">{{ pkg.packageBarcode }}</div>
-              <div class="pp-sub" style="margin-top:4px">Status {{ pkg.status }}</div>
+              <div class="pp-eyebrow">Sales order · {{ o.customerName }}</div>
+              <h2 class="ops-work__title ops-mono">{{ o.orderNumber }}</h2>
             </div>
-            <span class="pp-badge pp-badge--neutral">Gross {{ pkg.grossWeight }} kg</span>
+            @if (packing(); as p) {
+              <span class="pp-badge pp-badge--neutral">{{ p.packingOrderNumber }}</span>
+            }
           </div>
 
-          <div class="pp-card__body">
-            <div *ngIf="pkg.status === 'Open'" class="pp-field">
-              <label>Scan item into box</label>
-              <div style="display:flex;gap:8px">
-                <input class="pp-input" type="text" [(ngModel)]="itemBarcodes[pkg.id]" placeholder="Item barcode / SKU..." style="flex:1" />
-                <input class="pp-input" type="number" [(ngModel)]="itemQtys[pkg.id]" placeholder="Qty" style="width:88px" />
-                <button type="button" class="pp-btn pp-btn--primary" (click)="packItem(pkg.id)">Pack</button>
+          <div class="ops-steps" aria-label="Packing steps">
+            <span [class]="stepClass(1)"><span class="ops-step__dot">1</span> Create package</span>
+            <span class="ops-step__sep"></span>
+            <span [class]="stepClass(2)"><span class="ops-step__dot">2</span> Scan items in</span>
+            <span class="ops-step__sep"></span>
+            <span [class]="stepClass(3)"><span class="ops-step__dot">3</span> Seal with weight</span>
+            <span class="ops-step__sep"></span>
+            <span [class]="stepClass(4)"><span class="ops-step__dot">4</span> Complete order</span>
+          </div>
+
+          @if (!packing()) {
+            <div class="ops-banner ops-banner--info">Open the packing order to start packing this sales order.</div>
+          }
+
+          @if (packing(); as p) {
+            @if (openPackage(); as pkg) {
+              <div class="ops-section">
+                <div class="ops-section__title">Open package · {{ pkg.packageBarcode }}</div>
+                <div class="ops-scan">
+                  <div class="pp-field">
+                    <label for="pa-barcode">Item barcode</label>
+                    <input id="pa-barcode" class="pp-input" [(ngModel)]="scanBarcode" autocomplete="off" placeholder="Scan the item" />
+                  </div>
+                  <div class="pp-field">
+                    <label for="pa-batch">Batch (optional)</label>
+                    <input id="pa-batch" class="pp-input" [(ngModel)]="scanBatch" autocomplete="off" placeholder="Batch number" />
+                  </div>
+                  <div class="pp-field">
+                    <label for="pa-qty">Qty</label>
+                    <input id="pa-qty" class="pp-input" type="number" min="0.0001" step="any" [(ngModel)]="scanQty" />
+                  </div>
+                  <button type="button" class="pp-btn pp-btn--primary" [disabled]="busy()" (click)="packItem(pkg)">Pack item</button>
+                </div>
+
+                <div class="pa-seal">
+                  <div class="pp-field">
+                    <label for="pa-weight">Actual weight (kg) to seal</label>
+                    <input id="pa-weight" class="pp-input" type="number" min="0.0001" step="any" [(ngModel)]="sealWeight" />
+                  </div>
+                  <button type="button" class="pp-btn pp-btn--danger" [disabled]="busy() || !pkg.contents.length" (click)="sealPackage(pkg)">Seal package</button>
+                </div>
               </div>
+            } @else {
+              <div class="ops-foot" style="justify-content:flex-start">
+                <button type="button" class="pp-btn pp-btn--primary" [disabled]="busy()" (click)="createPackage(p)">New package</button>
+                <span class="ops-muted">Every package you create is sealed before the order can be completed.</span>
+              </div>
+            }
+
+            <div class="ops-section">
+              <div class="ops-section__title">Packages · {{ p.packages.length }}</div>
+              @for (pkg of p.packages; track pkg.id) {
+                <div class="pa-package" [class.pa-package--open]="openPackage()?.id === pkg.id">
+                  <div class="pa-package__head">
+                    <span class="ops-mono">{{ pkg.packageBarcode }}</span>
+                    <span [class]="isSealed(pkg) ? 'pp-badge pp-badge--ok' : 'pp-badge pp-badge--warn'">{{ isSealed(pkg) ? 'Sealed' : 'Open' }}</span>
+                    <span class="ops-muted">{{ isSealed(pkg) ? (pkg.grossWeight + ' kg') : ('Est. ' + pkg.estimatedWeight + ' kg') }}</span>
+                  </div>
+                  <div class="pa-content">
+                    @for (c of pkg.contents; track c.id) {
+                      <span class="pa-chip"><span class="ops-mono">{{ c.itemSku }}</span> × {{ c.quantity }}{{ c.batchNumber ? ' · ' + c.batchNumber : '' }}</span>
+                    } @empty {
+                      <span class="ops-muted">No items yet</span>
+                    }
+                  </div>
+                </div>
+              } @empty {
+                <div class="ops-empty" style="padding:24px">No packages yet.</div>
+              }
             </div>
 
-            <div class="pp-table-wrap">
-              <table class="pp-table">
-                <thead>
-                  <tr>
-                    <th>Item</th>
-                    <th>Batch</th>
-                    <th class="pp-center">Qty</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let c of pkg.contents">
-                    <td class="pp-strong">{{ c.itemSku }}</td>
-                    <td>{{ c.batchNumber || 'N/A' }}</td>
-                    <td class="pp-center pp-num">{{ c.quantity }}</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="ops-foot">
+              <button type="button" class="pp-btn pp-btn--primary" [disabled]="busy() || !canComplete(p)" (click)="complete(p)">Complete packing order</button>
             </div>
-          </div>
-
-          <div *ngIf="pkg.status === 'Open'" class="pp-card__foot" style="display:flex;gap:8px;align-items:center">
-            <input class="pp-input" type="number" [(ngModel)]="weights[pkg.id]" placeholder="Actual weight (kg)" style="width:170px" />
-            <button type="button" class="pp-btn pp-btn--primary" (click)="sealPackage(pkg.id)">Seal &amp; Verify Weight</button>
-          </div>
-        </article>
+          } @else {
+            <div class="ops-foot">
+              <button type="button" class="pp-btn pp-btn--primary" [disabled]="busy()" (click)="openPacking(o)">Open packing order</button>
+            </div>
+          }
+        } @else {
+          <div class="ops-empty">Select an order from the queue to start packing.</div>
+        }
       </section>
-    </ng-container>
+    </div>
   `,
 })
 export class PackingComponent implements OnInit {
-  private readonly outboundService = inject(OutboundService);
+  private readonly outbound = inject(OutboundService);
+  private readonly salesOrders = inject(SalesOrderService);
+  private readonly toast = inject(ToastService);
+  private readonly context = inject(ActiveContextService);
 
-  salesOrderId = "";
-  packingOrder = signal<PackingOrderDto | null>(null);
+  readonly orders = signal<SalesOrderDto[]>([]);
+  readonly order = signal<SalesOrderDto | null>(null);
+  readonly packing = signal<PackingOrderDto | null>(null);
+  readonly busy = signal(false);
+  readonly queue = computed(() => this.orders().filter((o) => PACKABLE.includes(o.status)));
+  readonly openPackage = computed<PackageDto | null>(() => this.packing()?.packages.find((p) => !this.isSealed(p)) ?? null);
+  readonly sealedCount = computed(() => (this.packing()?.packages ?? []).filter((p) => this.isSealed(p)).length);
 
-  itemBarcodes: Record<string, string> = {};
-  itemQtys: Record<string, number> = {};
-  weights: Record<string, number> = {};
+  station = '';
+  scanBarcode = '';
+  scanBatch = '';
+  scanQty = 1;
+  sealWeight = 0;
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.loadOrders();
+  }
 
-  loadPackingOrder(): void {
-    if (!this.salesOrderId) return;
-    this.outboundService.getOrCreatePackingOrder(this.salesOrderId).subscribe((po) => {
-      this.packingOrder.set(po);
+  loadOrders(): void {
+    const warehouse = this.context.context().warehouseId;
+    if (!warehouse) return;
+    this.salesOrders.getOrders({ warehouseId: warehouse }).subscribe({
+      next: (list) => this.orders.set(list ?? []),
+      error: () => this.toast.show('Could not load orders.'),
     });
   }
 
-  addPackage(): void {
-    const po = this.packingOrder();
-    if (!po) return;
-    this.outboundService.createPackage({ packingOrderId: po.id, estimatedWeight: 5.0 }).subscribe(() => {
-      this.loadPackingOrder();
+  open(o: SalesOrderDto): void {
+    this.order.set(o);
+    this.packing.set(null);
+  }
+
+  openPacking(o: SalesOrderDto): void {
+    this.busy.set(true);
+    this.outbound.getOrCreatePackingOrder(o.id, this.station.trim() || undefined).subscribe({
+      next: (p) => {
+        this.busy.set(false);
+        this.packing.set(p);
+        this.resetScan();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.toast.show(this.errorMessage(err, 'Could not open the packing order.'));
+      },
     });
   }
 
-  packItem(packageId: string): void {
-    const barcode = this.itemBarcodes[packageId];
-    const qty = this.itemQtys[packageId] || 1;
-    if (!barcode) return;
-
-    this.outboundService.packItem({ packageId, scannedBarcode: barcode, quantity: qty }).subscribe(() => {
-      this.itemBarcodes[packageId] = "";
-      this.loadPackingOrder();
+  createPackage(p: PackingOrderDto): void {
+    this.busy.set(true);
+    this.outbound.createPackage({ packingOrderId: p.id, estimatedWeight: 0 }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.refresh(p.id);
+        this.toast.show('New package created.');
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.toast.show(this.errorMessage(err, 'Could not create a package.'));
+      },
     });
   }
 
-  sealPackage(packageId: string): void {
-    const w = this.weights[packageId] || 5.0;
-    this.outboundService.sealPackage({ packageId, actualWeight: w }).subscribe(() => {
-      this.loadPackingOrder();
+  packItem(pkg: PackageDto): void {
+    if (!this.scanBarcode.trim()) return this.toast.show('Scan the item barcode first.');
+    if (!(Number(this.scanQty) > 0)) return this.toast.show('Enter a quantity greater than zero.');
+    const p = this.packing();
+    if (!p) return;
+    this.busy.set(true);
+    this.outbound
+      .packItem({ packageId: pkg.id, scannedBarcode: this.scanBarcode.trim(), quantity: Number(this.scanQty) })
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.toast.show(`Packed ${this.scanQty} unit(s).`);
+          this.scanBarcode = '';
+          this.scanBatch = '';
+          this.refresh(p.id);
+        },
+        error: (err) => {
+          this.busy.set(false);
+          this.toast.show(this.errorMessage(err, 'Item rejected. It is not on this order or the quantity is too high.'));
+        },
+      });
+  }
+
+  sealPackage(pkg: PackageDto): void {
+    const p = this.packing();
+    const weight = Number(this.sealWeight) > 0 ? Number(this.sealWeight) : pkg.estimatedWeight;
+    if (!(weight > 0)) return this.toast.show('Enter the actual weight of the package.');
+    if (!p) return;
+    this.busy.set(true);
+    this.outbound.sealPackage({ packageId: pkg.id, actualWeight: weight }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.sealWeight = 0;
+        this.refresh(p.id);
+        this.toast.show(`Package ${pkg.packageBarcode} sealed at ${weight} kg.`);
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.toast.show(this.errorMessage(err, 'Could not seal the package.'));
+      },
     });
   }
 
-  completePacking(): void {
-    const po = this.packingOrder();
-    if (!po) return;
-    this.outboundService.completePackingOrder(po.id).subscribe(() => {
-      this.loadPackingOrder();
+  complete(p: PackingOrderDto): void {
+    this.busy.set(true);
+    this.outbound.completePackingOrder(p.id).subscribe({
+      next: (done) => {
+        this.busy.set(false);
+        this.packing.set(done);
+        this.toast.show(`Packing order ${done.packingOrderNumber} completed.`);
+        this.loadOrders();
+      },
+      error: (err) => {
+        this.busy.set(false);
+        this.toast.show(this.errorMessage(err, 'Seal every package before completing.'));
+      },
     });
+  }
+
+  canComplete(p: PackingOrderDto): boolean {
+    return p.packages.length > 0 && p.packages.every((pkg) => this.isSealed(pkg) || !pkg.contents.length) && p.packages.some((pkg) => this.isSealed(pkg));
+  }
+
+  isSealed(pkg: PackageDto): boolean {
+    return SEALED.includes(pkg.status);
+  }
+
+  stepClass(step: number): string {
+    const p = this.packing();
+    const packed = (p?.packages ?? []).some((pkg) => pkg.contents.length > 0);
+    const sealed = this.sealedCount() > 0;
+    const done = [!!p, packed, sealed, p?.status === 'Completed'];
+    const active = !p ? 0 : !packed ? 2 : !sealed ? 2 : 3;
+    if (done[step - 1]) return 'ops-step ops-step--done';
+    if (step - 1 === active) return 'ops-step ops-step--active';
+    return 'ops-step';
+  }
+
+  private refresh(_packingOrderId: string): void {
+    const o = this.order();
+    if (!o) return;
+    this.outbound.getOrCreatePackingOrder(o.id, this.station.trim() || undefined).subscribe({
+      next: (p) => this.packing.set(p),
+    });
+  }
+
+  private resetScan(): void {
+    this.scanBarcode = '';
+    this.scanBatch = '';
+    this.scanQty = 1;
+    this.sealWeight = 0;
+  }
+
+  private errorMessage(err: any, fallback: string): string {
+    const body = err?.error;
+    if (typeof body === 'string' && body) return body;
+    if (typeof body?.message === 'string' && body.message) return body.message;
+    return fallback;
   }
 }

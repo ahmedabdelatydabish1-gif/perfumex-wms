@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { InboundService, SupplierReturnDto } from '../services/inbound.service';
+import { GrnDto, GrnLineDto, InboundService, SupplierReturnDto } from '../services/inbound.service';
+import { ActiveContextService } from '../../../core/context/active-context.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
+import { OPS_STYLES } from '../../../shared/ui/ops-styles';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 type ReturnFilter = 'all' | 'Draft' | 'Approved' | 'Dispatched';
@@ -28,6 +30,13 @@ const LOCAL_STYLES = `
 .sr-form { display: grid; gap: 14px; padding: 20px; }
 .sr-foot { display: flex; justify-content: flex-start; gap: 10px; padding: 14px 20px; border-top: 1px solid #e7e5e4; background: #fafaf9; }
 .sr-note { font-size: 12px; color: #78716c; }
+.sr-lines { display: grid; gap: 8px; }
+.sr-line { display: grid; grid-template-columns: minmax(0, 1.4fr) 110px 120px; gap: 10px; align-items: center; padding: 12px 14px; border: 1px solid #e7e5e4; border-radius: 10px; }
+.sr-line--on { border-color: #8a6d3b; background: #faf7f0; }
+.sr-line__check { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.sr-line__check input { width: 16px; height: 16px; accent-color: #8a6d3b; }
+.sr-grn { display: grid; gap: 8px; max-height: 240px; overflow: auto; }
+@media (max-width: 720px) { .sr-line { grid-template-columns: 1fr; } }
 `;
 
 @Component({
@@ -35,7 +44,7 @@ const LOCAL_STYLES = `
   standalone: true,
   imports: [FormsModule, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
     <header class="pp-header">
       <div>
@@ -125,24 +134,50 @@ const LOCAL_STYLES = `
     </section>
 
     @if (showCreate()) {
-      <div class="pp-overlay" (click)="showCreate.set(false)">
-        <div class="pp-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="pp-overlay" (click)="closeCreate()">
+        <div class="pp-modal" role="dialog" aria-modal="true" style="max-width:720px" (click)="$event.stopPropagation()">
           <div class="pp-modal__head">
             <div>
               <div class="pp-eyebrow">طلب جديد</div>
               <h2 class="pp-modal__title">إرجاع بضاعة لمورد</h2>
             </div>
-            <button type="button" class="pp-icon-btn" aria-label="إغلاق" (click)="showCreate.set(false)">×</button>
+            <button type="button" class="pp-icon-btn" aria-label="إغلاق" (click)="closeCreate()">×</button>
           </div>
           <div class="sr-form">
             <div class="pp-field">
-              <label for="sr-supplier">اسم المورد</label>
-              <input id="sr-supplier" class="pp-input" [(ngModel)]="newSupplierName" placeholder="مثال: لافندر الشرق للتجارة" />
+              <label for="sr-grn">إذن الاستلام الأصلي</label>
+              <select id="sr-grn" class="pp-input" [ngModel]="selectedGrnId" (ngModelChange)="pickGrn($event)">
+                <option value="">اختر إذن الاستلام</option>
+                @for (g of grns(); track g.id) {
+                  <option [value]="g.id">{{ g.grnNumber }} · {{ g.supplierName || 'بدون مورد' }}</option>
+                }
+              </select>
+              <div class="sr-note">المورد والأصناف تُؤخذ من إذن الاستلام المختار.</div>
             </div>
-            <div class="pp-field">
-              <label for="sr-grn">رقم إذن الاستلام الأصلي</label>
-              <input id="sr-grn" class="pp-input" [(ngModel)]="newGrnNumber" placeholder="مثال: GRN-2026-042" />
-            </div>
+
+            @if (selectedGrn(); as g) {
+              <div class="pp-field">
+                <label>الأصناف المراد إرجاعها</label>
+                <div class="sr-lines">
+                  @for (l of g.lines; track l.id; let i = $index) {
+                    <div class="sr-line" [class.sr-line--on]="draftLines[l.id]?.selected">
+                      <label class="sr-line__check">
+                        <input type="checkbox" [checked]="!!draftLines[l.id]?.selected" (change)="toggleLine(l)" />
+                        <span>
+                          <span class="ops-mono">{{ l.itemSku || '—' }}</span>
+                          <span class="ops-muted" style="display:block">{{ l.itemName }}{{ l.batchNumber ? ' · ' + l.batchNumber : '' }}</span>
+                        </span>
+                      </label>
+                      <input class="pp-input" type="number" min="0" [max]="l.receivedQuantity" step="any" aria-label="الكمية"
+                        [disabled]="!draftLines[l.id]?.selected"
+                        [ngModel]="draftLines[l.id]?.quantity ?? 0" (ngModelChange)="setQty(l, $event)" />
+                      <span class="ops-muted">من {{ l.receivedQuantity }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
             <div class="pp-field">
               <label for="sr-reason">سبب الإرجاع</label>
               <select id="sr-reason" class="pp-input" [(ngModel)]="newReasonCode">
@@ -151,11 +186,16 @@ const LOCAL_STYLES = `
                 }
               </select>
             </div>
-            <div class="sr-note">اختيار الأصناف والكميات من إذن الاستلام لم يُربط بعد، لذلك لن يُحفظ الطلب من هذه الشاشة حتى يكتمل الربط.</div>
+            <div class="pp-field">
+              <label for="sr-notes">ملاحظات</label>
+              <input id="sr-notes" class="pp-input" [(ngModel)]="newNotes" placeholder="اختياري" />
+            </div>
           </div>
           <div class="sr-foot">
-            <button type="button" class="pp-btn pp-btn--primary" (click)="saveDraft()">حفظ الطلب</button>
-            <button type="button" class="pp-btn pp-btn--ghost" (click)="showCreate.set(false)">إلغاء</button>
+            <button type="button" class="pp-btn pp-btn--primary" [disabled]="busyCreate()" (click)="saveDraft()">
+              {{ busyCreate() ? 'جارٍ الحفظ…' : 'حفظ الطلب' }}
+            </button>
+            <button type="button" class="pp-btn pp-btn--ghost" (click)="closeCreate()">إلغاء</button>
           </div>
         </div>
       </div>
@@ -165,15 +205,20 @@ const LOCAL_STYLES = `
 export class SupplierReturnsComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly inbound = inject(InboundService);
+  private readonly context = inject(ActiveContextService);
 
   readonly returns = signal<SupplierReturnDto[]>([]);
   readonly filter = signal<ReturnFilter>('all');
   readonly showCreate = signal(false);
   readonly busyId = signal<string | null>(null);
+  readonly busyCreate = signal(false);
+  readonly grns = signal<GrnDto[]>([]);
+  readonly selectedGrn = signal<GrnDto | null>(null);
 
-  newSupplierName = '';
-  newGrnNumber = '';
+  selectedGrnId = '';
   newReasonCode = 'FAILED_QC';
+  newNotes = '';
+  draftLines: Record<string, { selected: boolean; quantity: number }> = {};
 
   readonly filters: { value: ReturnFilter; label: string }[] = [
     { value: 'all', label: 'الكل' },
@@ -230,11 +275,85 @@ export class SupplierReturnsComponent implements OnInit {
   }
 
   openCreate(): void {
+    this.selectedGrnId = '';
+    this.selectedGrn.set(null);
+    this.draftLines = {};
+    this.newNotes = '';
+    this.newReasonCode = 'FAILED_QC';
     this.showCreate.set(true);
+    const warehouse = this.context.context().warehouseId;
+    if (!warehouse) {
+      this.grns.set([]);
+      this.toast.show('اختر المستودع أولاً من محدد السياق.');
+      return;
+    }
+    this.inbound.getGrns(warehouse).subscribe({
+      next: (list) => this.grns.set((list ?? []).filter((g) => !!g.supplierId)),
+      error: () => this.toast.show('تعذر تحميل إذونات الاستلام.'),
+    });
+  }
+
+  closeCreate(): void {
+    this.showCreate.set(false);
+  }
+
+  pickGrn(id: string): void {
+    this.selectedGrnId = id;
+    const g = this.grns().find((x) => x.id === id) ?? null;
+    this.selectedGrn.set(g);
+    this.draftLines = {};
+  }
+
+  toggleLine(l: GrnLineDto): void {
+    const cur = this.draftLines[l.id];
+    this.draftLines[l.id] = { selected: !cur?.selected, quantity: cur?.quantity || l.receivedQuantity };
+  }
+
+  setQty(l: GrnLineDto, value: number): void {
+    const cur = this.draftLines[l.id] ?? { selected: true, quantity: 0 };
+    this.draftLines[l.id] = { ...cur, quantity: Math.min(Number(value) || 0, l.receivedQuantity) };
   }
 
   saveDraft(): void {
-    this.toast.show('إنشاء طلب الإرجاع من هذه الشاشة لم يُربط بعد بالسيرفر.');
+    const g = this.selectedGrn();
+    const warehouse = this.context.context().warehouseId;
+    if (!g || !g.supplierId) return this.toast.show('اختر إذن استلام له مورد.');
+    if (!warehouse) return this.toast.show('اختر المستودع أولاً.');
+    const lines = g.lines
+      .filter((l) => this.draftLines[l.id]?.selected)
+      .map((l) => ({
+        itemId: l.itemId,
+        quantity: this.draftLines[l.id].quantity,
+        uomId: l.uomId,
+        batchId: l.batchId ?? null,
+        sourceLocationId: null,
+        reason: REASONS[this.newReasonCode] ?? null,
+      }))
+      .filter((l) => l.quantity > 0);
+    if (!lines.length) return this.toast.show('حدد صنفاً واحداً على الأقل بكمية أكبر من صفر.');
+
+    this.busyCreate.set(true);
+    this.inbound
+      .createSupplierReturn({
+        supplierId: g.supplierId,
+        warehouseId: warehouse,
+        originalGrnId: g.id,
+        reasonCode: this.newReasonCode,
+        notes: this.newNotes.trim() || null,
+        lines,
+      })
+      .subscribe({
+        next: (r) => {
+          this.busyCreate.set(false);
+          this.showCreate.set(false);
+          this.toast.show(`تم إنشاء طلب الإرجاع ${r.returnNumber}.`);
+          this.load();
+        },
+        error: (err) => {
+          this.busyCreate.set(false);
+          this.toast.show(this.errorMessage(err, 'تعذر حفظ طلب الإرجاع، تحقق من الأصناف والكميات.'));
+        },
+      });
   }
 
   approve(r: SupplierReturnDto): void {

@@ -1,122 +1,235 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
-import { CommonModule } from "@angular/common";
-import { FormsModule } from "@angular/forms";
-import { MatButtonModule } from "@angular/material/button";
-import { KittingTemplateDto, OutboundService } from "../services/outbound.service";
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { KittingTemplateDto, OutboundService } from '../services/outbound.service';
+import { LocationOption, TaskService } from '../../tasks/services/task.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { ActiveContextService } from '../../../core/context/active-context.service';
+import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../../shared/ui/page-polish';
+import { OPS_STYLES } from '../../../shared/ui/ops-styles';
+
+interface KitResult {
+  sessionNumber: string;
+  kitBarcode: string;
+  quantityProduced: number;
+  outputSku: string;
+}
+
+const LOCAL_STYLES = `
+.kt-bom { width: 100%; border-collapse: collapse; font-size: 13px; }
+.kt-bom th { padding: 9px 12px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #78716c; background: #fafaf9; border-bottom: 1px solid #e7e5e4; }
+.kt-bom td { padding: 12px; border-bottom: 1px solid #f5f5f4; }
+.kt-bom tr:last-child td { border-bottom: 0; }
+.kt-bom .num { text-align: end; font-variant-numeric: tabular-nums; }
+.kt-wrap { overflow-x: auto; border: 1px solid #e7e5e4; border-radius: 10px; }
+.kt-kit { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.kt-result { display: grid; gap: 6px; padding: 16px; border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; }
+`;
 
 @Component({
-  selector: "app-kitting",
+  selector: 'app-kitting',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, MatButtonModule],
+  imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
-    <div class="space-y-6">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">{{ 'pg.kitting.1' | t }}</h1>
-          <p class="page-subtitle">Assemble perfume gift sets, check component availability, and generate kit barcodes.</p>
-        </div>
+    <header class="pp-header">
+      <div>
+        <div class="pp-eyebrow">Outbound · Gift sets & kitting</div>
+        <h1 class="pp-title">Gift set assembly</h1>
+        <p class="pp-subtitle">Pick a gift set template, check the components it needs, then assemble kits from the source bin into the finished-goods bin. Each kit gets a barcode.</p>
       </div>
+      <div class="pp-actions">
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="loadTemplates()">Refresh</button>
+      </div>
+    </header>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-white p-4 rounded-lg shadow-sm border space-y-3">
-          <h2 class="font-semibold text-sm">{{ 'pg.kitting.2' | t }}</h2>
-          <div *ngFor="let t of templates()" class="p-3 border rounded-lg cursor-pointer hover:bg-white" [ngClass]="{'border-slate-600 bg-white': selectedTemplate()?.id === t.id}" (click)="selectTemplate(t)">
-            <p class="font-bold text-sm">{{ t.name }}</p>
-            <p class="text-xs font-mono text-gray-500">{{ t.templateCode }}</p>
-            <p class="text-xs text-slate-700 mt-1">Produces: {{ t.outputItemSku }}</p>
-          </div>
-        </div>
+    <section class="pp-stats">
+      <div class="pp-stat"><div class="pp-stat__label">Templates</div><div class="pp-stat__value">{{ templates().length }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Components per kit</div><div class="pp-stat__value">{{ selected()?.components?.length ?? 0 }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Kits to assemble</div><div class="pp-stat__value pp-stat__value--accent">{{ quantity }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Kits assembled today</div><div class="pp-stat__value pp-stat__value--ok">{{ producedToday() }}</div></div>
+    </section>
 
-        <div class="bg-white p-4 rounded-lg shadow-sm border md:col-span-2 space-y-4">
-          <div *ngIf="selectedTemplate() as t">
-            <h2 class="font-bold text-base mb-1">{{ t.name }} - BOM Components</h2>
-            <p class="text-xs text-gray-500 mb-4">{{ t.assemblyInstructions || 'Follow standard packaging checklist' }}</p>
+    <div class="ops-split">
+      <aside class="ops-queue">
+        <div class="ops-queue__head"><h2 class="ops-queue__title">Templates</h2><span class="ops-muted">{{ templates().length }}</span></div>
+        @for (t of templates(); track t.id) {
+          <button type="button" class="ops-item" [class.ops-item--active]="selected()?.id === t.id" (click)="choose(t)">
+            <span class="ops-item__main">
+              <span class="ops-item__title">{{ t.name }}</span>
+              <span class="ops-item__meta"><span class="ops-mono">{{ t.templateCode }}</span> · makes {{ t.outputItemSku }}</span>
+            </span>
+            <span class="pp-badge pp-badge--neutral">{{ t.components.length }} parts</span>
+          </button>
+        } @empty {
+          <div class="ops-empty">No gift set templates yet. Create one in Master data → Gift sets.</div>
+        }
+      </aside>
 
-            <table class="w-full text-left text-sm mb-4">
-              <thead class="bg-gray-100 text-xs text-gray-700 uppercase">
-                <tr>
-                  <th class="p-2">Component SKU</th>
-                  <th class="p-2">Name</th>
-                  <th class="p-2">Quantity Per Kit</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let c of t.components" class="border-b">
-                  <td class="p-2 font-mono font-medium">{{ c.componentItemSku }}</td>
-                  <td class="p-2">{{ c.componentItemName }}</td>
-                  <td class="p-2 font-bold">{{ c.quantity }}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 border-t pt-4">
-              <div>
-                <label class="field-label">Warehouse ID</label>
-                <input type="text" [(ngModel)]="warehouseId" placeholder="Warehouse GUID..." class="ctl" />
-              </div>
-              <div>
-                <label class="field-label">Source Location ID</label>
-                <input type="text" [(ngModel)]="sourceLocId" placeholder="Source Location GUID..." class="ctl" />
-              </div>
-              <div>
-                <label class="field-label">Target Location ID</label>
-                <input type="text" [(ngModel)]="targetLocId" placeholder="Target Location GUID..." class="ctl" />
-              </div>
-              <div>
-                <label class="field-label">Quantity to Produce</label>
-                <input type="number" [(ngModel)]="produceQty" class="ctl" />
-              </div>
-            </div>
-
-            <div class="pt-4">
-              <button mat-flat-button color="primary" (click)="executeAssembly()">Execute Kitting Assembly</button>
+      <section class="ops-work">
+        @if (selected(); as t) {
+          <div class="ops-work__head">
+            <div>
+              <div class="pp-eyebrow">{{ t.templateCode }} · Output {{ t.outputItemSku }}</div>
+              <h2 class="ops-work__title">{{ t.name }}</h2>
             </div>
           </div>
-          <div *ngIf="!selectedTemplate()" class="text-center py-12 text-slate-500 text-sm">
-            Select a kitting template on the left to review components and execute assembly.
+          @if (t.assemblyInstructions) {
+            <div class="ops-banner ops-banner--info">{{ t.assemblyInstructions }}</div>
+          }
+
+          <div class="ops-section">
+            <div class="ops-section__title">Bill of materials · per kit</div>
+            <div class="kt-wrap">
+              <table class="kt-bom">
+                <thead><tr><th>Component</th><th>Name</th><th class="num">Per kit</th><th class="num">For {{ quantity || 0 }} kits</th></tr></thead>
+                <tbody>
+                  @for (c of t.components; track c.id) {
+                    <tr>
+                      <td><span class="ops-mono">{{ c.componentItemSku }}</span></td>
+                      <td>{{ c.componentItemName }}</td>
+                      <td class="num">{{ c.quantity }}</td>
+                      <td class="num"><strong>{{ c.quantity * (quantity || 0) }}</strong></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      </div>
+
+          <div class="ops-section">
+            <div class="ops-section__title">Assemble</div>
+            <div class="ops-form">
+              <div class="pp-field">
+                <label for="kt-qty">Kits to assemble</label>
+                <input id="kt-qty" class="pp-input" type="number" min="1" step="1" [(ngModel)]="quantity" />
+              </div>
+              <div class="pp-field">
+                <label for="kt-src">Component bin (source)</label>
+                <select id="kt-src" class="pp-input" [(ngModel)]="sourceLocationId">
+                  <option value="">Choose a bin</option>
+                  @for (l of locations(); track l.id) {
+                    <option [value]="l.id">{{ l.code }} · {{ l.name }}</option>
+                  }
+                </select>
+              </div>
+              <div class="pp-field">
+                <label for="kt-dst">Kit bin (target)</label>
+                <select id="kt-dst" class="pp-input" [(ngModel)]="targetLocationId">
+                  <option value="">Choose a bin</option>
+                  @for (l of locations(); track l.id) {
+                    <option [value]="l.id">{{ l.code }} · {{ l.name }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="ops-foot" style="justify-content:space-between">
+              <span class="ops-muted">Components are taken from the source bin. If a part is short, the assembly is refused and nothing moves.</span>
+              <button type="button" class="pp-btn pp-btn--primary" [disabled]="busy()" (click)="assemble(t)">{{ busy() ? 'Assembling…' : 'Assemble kits' }}</button>
+            </div>
+          </div>
+
+          @if (result(); as r) {
+            <div class="kt-result">
+              <div class="pp-eyebrow" style="color:#047857">Assembled · {{ r.sessionNumber }}</div>
+              <div><strong>{{ r.quantityProduced }} × {{ r.outputSku }}</strong> ready in the kit bin.</div>
+              <div class="ops-muted">Kit barcode <span class="ops-mono">{{ r.kitBarcode }}</span></div>
+            </div>
+          }
+        } @else {
+          <div class="ops-empty">Choose a gift set template to see its components and assemble kits.</div>
+        }
+      </section>
     </div>
   `,
 })
 export class KittingComponent implements OnInit {
+  private readonly outbound = inject(OutboundService);
+  private readonly taskService = inject(TaskService);
   private readonly toast = inject(ToastService);
-  private readonly outboundService = inject(OutboundService);
+  private readonly context = inject(ActiveContextService);
 
-  templates = signal<KittingTemplateDto[]>([]);
-  selectedTemplate = signal<KittingTemplateDto | null>(null);
+  readonly templates = signal<KittingTemplateDto[]>([]);
+  readonly selected = signal<KittingTemplateDto | null>(null);
+  readonly locations = signal<LocationOption[]>([]);
+  readonly result = signal<KitResult | null>(null);
+  readonly busy = signal(false);
+  readonly producedToday = signal(0);
 
-  warehouseId = "";
-  sourceLocId = "";
-  targetLocId = "";
-  produceQty = 10;
+  quantity = 10;
+  sourceLocationId = '';
+  targetLocationId = '';
 
   ngOnInit(): void {
-    this.outboundService.getKittingTemplates().subscribe((list) => {
-      this.templates.set(list);
+    this.loadTemplates();
+    this.loadLocations();
+  }
+
+  loadTemplates(): void {
+    this.outbound.getKittingTemplates().subscribe({
+      next: (list) => {
+        this.templates.set(list ?? []);
+        const current = this.selected();
+        if (!current && list?.length) this.choose(list[0]);
+      },
+      error: () => this.toast.show('Could not load gift set templates.'),
     });
   }
 
-  selectTemplate(t: KittingTemplateDto): void {
-    this.selectedTemplate.set(t);
+  loadLocations(): void {
+    const warehouse = this.context.context().warehouseId;
+    if (!warehouse) return;
+    this.taskService.getWarehouseLocations(warehouse).subscribe({
+      next: (res) => this.locations.set(res?.items ?? []),
+      error: () => this.toast.show('Could not load the bins for this warehouse.'),
+    });
   }
 
-  executeAssembly(): void {
-    const t = this.selectedTemplate();
-    if (!t || !this.warehouseId || !this.sourceLocId || !this.targetLocId) return;
+  choose(t: KittingTemplateDto): void {
+    this.selected.set(t);
+    this.result.set(null);
+  }
 
-    this.outboundService.executeKitting({
-      kittingTemplateId: t.id,
-      warehouseId: this.warehouseId,
-      sourceLocationId: this.sourceLocId,
-      targetLocationId: this.targetLocId,
-      quantityToProduce: Number(this.produceQty)
-    }).subscribe(() => {
-      this.toast.show("Kitting assembly executed successfully! Kit barcode generated.");
-    });
+  assemble(t: KittingTemplateDto): void {
+    const warehouse = this.context.context().warehouseId;
+    const qty = Number(this.quantity);
+    if (!warehouse) return this.toast.show('Choose a warehouse first.');
+    if (!(qty > 0)) return this.toast.show('Enter how many kits to assemble.');
+    if (!this.sourceLocationId || !this.targetLocationId) return this.toast.show('Choose the component bin and the kit bin.');
+    this.busy.set(true);
+    this.outbound
+      .executeKitting({
+        kittingTemplateId: t.id,
+        warehouseId: warehouse,
+        sourceLocationId: this.sourceLocationId,
+        targetLocationId: this.targetLocationId,
+        quantityToProduce: qty,
+      })
+      .subscribe({
+        next: (res) => {
+          this.busy.set(false);
+          const produced = Number(res?.quantityProduced ?? qty);
+          this.result.set({
+            sessionNumber: res?.sessionNumber ?? '—',
+            kitBarcode: res?.kitBarcode ?? '—',
+            quantityProduced: produced,
+            outputSku: t.outputItemSku,
+          });
+          this.producedToday.update((n) => n + produced);
+          this.toast.show(`${produced} kit(s) of ${t.outputItemSku} assembled.`);
+        },
+        error: (err) => {
+          this.busy.set(false);
+          this.toast.show(this.errorMessage(err, 'Assembly refused. Check the component stock in the source bin.'));
+        },
+      });
+  }
+
+  private errorMessage(err: any, fallback: string): string {
+    const body = err?.error;
+    if (typeof body === 'string' && body) return body;
+    if (typeof body?.message === 'string' && body.message) return body.message;
+    return fallback;
   }
 }

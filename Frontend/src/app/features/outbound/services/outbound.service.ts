@@ -48,6 +48,15 @@ export interface WaveDto {
   totalOrders: number;
   totalLines: number;
   releasedAt?: string;
+  orders?: WaveOrderDto[];
+}
+
+export interface WaveOrderDto {
+  id: string;
+  salesOrderId: string;
+  orderNumber: string;
+  sequenceOrder: number;
+  status: string;
 }
 
 export interface PickingTaskDto {
@@ -55,6 +64,7 @@ export interface PickingTaskDto {
   taskNumber: string;
   warehouseId: string;
   pickingMethod: string;
+  zone?: string;
   status: string;
   totalRequestedQuantity: number;
   totalPickedQuantity: number;
@@ -201,9 +211,15 @@ export class OutboundService {
     return this.http.post<any>(`${this.baseUrl}/picking/short-pick`, request);
   }
 
+  completePickingTask(taskId: string): Observable<PickingTaskDto> {
+    return this.http.post<PickingTaskDto>(`${this.baseUrl}/picking/tasks/${taskId}/complete`, {});
+  }
+
   // Packing
-  getOrCreatePackingOrder(salesOrderId: string): Observable<PackingOrderDto> {
-    return this.http.get<PackingOrderDto>(`${this.baseUrl}/packing/order-by-sales-order/${salesOrderId}`);
+  getOrCreatePackingOrder(salesOrderId: string, packingStation?: string): Observable<PackingOrderDto> {
+    let params = new HttpParams();
+    if (packingStation) params = params.set("packingStation", packingStation);
+    return this.http.get<PackingOrderDto>(`${this.baseUrl}/packing/order-by-sales-order/${salesOrderId}`, { params });
   }
 
   createPackage(request: { packingOrderId: string; packageTypeId?: string; estimatedWeight: number }): Observable<PackageDto> {

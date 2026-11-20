@@ -1,116 +1,146 @@
 import { SlicePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { SalesOrderDto, SalesOrderService } from '../services/sales-order.service';
 import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
+import { ToastService } from '../../../shared/feedback/toast.service';
+import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../../shared/ui/page-polish';
+import { OPS_STYLES } from '../../../shared/ui/ops-styles';
 
-const STATUSES = ['Draft', 'Confirmed', 'Allocated', 'PartiallyPicked', 'Picked', 'Packed', 'Shipped', 'Cancelled'];
-const PRIORITIES = ['Critical', 'High', 'Normal', 'Low'];
+type OrderFilter = 'all' | 'Draft' | 'Confirmed' | 'Allocated' | 'PartiallyPicked' | 'Picked' | 'Packed' | 'Shipped' | 'Cancelled';
+
+const FILTERS: { value: OrderFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'Draft', label: 'Draft' },
+  { value: 'Confirmed', label: 'Confirmed' },
+  { value: 'Allocated', label: 'Allocated' },
+  { value: 'PartiallyPicked', label: 'Picking' },
+  { value: 'Picked', label: 'Picked' },
+  { value: 'Packed', label: 'Packed' },
+  { value: 'Shipped', label: 'Shipped' },
+  { value: 'Cancelled', label: 'Cancelled' },
+];
+
+const LOCAL_STYLES = `
+.so-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.so-table th { padding: 10px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #78716c; background: #fafaf9; border-bottom: 1px solid #e7e5e4; white-space: nowrap; }
+.so-table td { padding: 14px 16px; border-bottom: 1px solid #f5f5f4; vertical-align: middle; }
+.so-table tr:last-child td { border-bottom: 0; }
+.so-table tbody tr:hover { background: #fcfcfd; }
+.so-table .num { text-align: end; font-variant-numeric: tabular-nums; }
+.so-progress { width: 120px; }
+.so-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.so-link { color: inherit; text-decoration: none; }
+.so-link:hover { text-decoration: underline; }
+`;
 
 @Component({
   selector: 'app-sales-orders-list',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, RouterLink, SlicePipe, ConfirmDialogComponent, TranslatePipe],
+  imports: [FormsModule, RouterLink, SlicePipe, ConfirmDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
-    <section class="master-data">
-      <header class="master-data__header">
-        <div>
-          <h1>{{ 'ops.so.title' | t }}</h1>
-          <p class="master-data__hint">{{ 'ops.so.subtitle' | t }}</p>
-        </div>
-        <div class="master-data__actions">
-          <a routerLink="/sales-orders/create" mat-flat-button color="primary">{{ 'ops.so.new' | t }}</a>
-        </div>
-      </header>
+    <header class="pp-header">
+      <div>
+        <div class="pp-eyebrow">Outbound · Sales orders</div>
+        <h1 class="pp-title">Sales orders</h1>
+        <p class="pp-subtitle">Every order moves from draft, to confirmed, to allocated stock, to picking, packing and shipping. Each row shows the next step.</p>
+      </div>
+      <div class="pp-actions">
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="loadOrders()">Refresh</button>
+        <a class="pp-btn pp-btn--primary" routerLink="/sales-orders/create">New sales order</a>
+      </div>
+    </header>
 
-      <div class="master-data__filters">
-        <div class="filter-field">
-          <label class="field-label" for="so-search">{{ 'ops.filter.search' | t }}</label>
-          <input
-            id="so-search"
-            class="ctl"
-            type="text"
-            [(ngModel)]="searchTerm"
-            (input)="loadOrders()"
-            [placeholder]="'ops.so.searchPlaceholder' | t"
-          />
+    <section class="pp-stats">
+      <div class="pp-stat"><div class="pp-stat__label">Open orders</div><div class="pp-stat__value">{{ openCount() }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Waiting to confirm</div><div class="pp-stat__value pp-stat__value--accent">{{ countOf('Draft') }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Ready to allocate</div><div class="pp-stat__value">{{ countOf('Confirmed') }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">Shipped</div><div class="pp-stat__value pp-stat__value--ok">{{ countOf('Shipped') }}</div></div>
+    </section>
+
+    <section class="pp-panel">
+      <div class="pp-toolbar">
+        <div class="pp-chips" role="tablist" aria-label="Filter by status">
+          @for (f of filters; track f.value) {
+            <button type="button" class="pp-chip" [class.pp-chip--active]="filter() === f.value" (click)="filter.set(f.value)">
+              {{ f.label }} <span style="opacity:.7">{{ countFor(f.value) }}</span>
+            </button>
+          }
         </div>
-        <div class="filter-field">
-          <label class="field-label" for="so-status">{{ 'ops.filter.status' | t }}</label>
-          <select id="so-status" class="ctl" [(ngModel)]="statusFilter" (change)="loadOrders()">
-            <option value="">{{ 'ops.filter.allStatuses' | t }}</option>
-            @for (s of statuses; track s) {
-              <option [value]="s">{{ statusKey(s) | t }}</option>
-            }
-          </select>
-        </div>
-        <div class="filter-field">
-          <label class="field-label" for="so-priority">{{ 'ops.filter.priority' | t }}</label>
-          <select id="so-priority" class="ctl" [(ngModel)]="priorityFilter" (change)="loadOrders()">
-            <option value="">{{ 'ops.filter.allPriorities' | t }}</option>
-            @for (p of priorities; track p) {
-              <option [value]="p">{{ priorityKey(p) | t }}</option>
-            }
-          </select>
-        </div>
-        <div class="filter-field filter-field--action">
-          <button mat-stroked-button type="button" (click)="loadOrders()">{{ 'ops.action.refresh' | t }}</button>
-        </div>
+        <input class="pp-input" style="max-width:260px" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Search order, customer or reference" aria-label="Search orders" />
       </div>
 
-      <div class="master-data__table-wrap">
-        <div class="table-scroll">
-          <table class="master-data__table">
-            <thead>
+      <div class="pp-table-wrap">
+        <table class="so-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Requested</th>
+              <th class="num">Units</th>
+              <th>Picked / Shipped</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th style="text-align:end">Next step</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (so of filtered(); track so.id) {
               <tr>
-                <th>{{ 'ops.col.orderNo' | t }}</th>
-                <th>{{ 'ops.col.externalRef' | t }}</th>
-                <th>{{ 'ops.col.customer' | t }}</th>
-                <th>{{ 'ops.col.warehouse' | t }}</th>
-                <th>{{ 'ops.col.reqDelivery' | t }}</th>
-                <th class="num">{{ 'ops.col.totalQty' | t }}</th>
-                <th>{{ 'ops.col.priority' | t }}</th>
-                <th>{{ 'ops.col.status' | t }}</th>
-                <th class="actions-cell">{{ 'common.actions' | t }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (so of orders(); track so.id) {
-                <tr>
-                  <td><strong>{{ so.orderNumber }}</strong></td>
-                  <td class="cell-mono">{{ so.externalReference || '—' }}</td>
-                  <td>
-                    {{ so.customerName }}
-                    <span class="cell-sub">{{ so.customerCode }}</span>
-                  </td>
-                  <td>{{ so.warehouseName }}</td>
-                  <td>{{ so.requestedDeliveryDate ? (so.requestedDeliveryDate | slice: 0 : 10) : '—' }}</td>
-                  <td class="num"><strong>{{ so.totalQuantity }}</strong></td>
-                  <td><span [class]="priorityClass(so.priority)">{{ priorityKey(so.priority) | t }}</span></td>
-                  <td><span [class]="statusClass(so.status)">{{ statusKey(so.status) | t }}</span></td>
-                  <td class="actions-cell">
-                    @if (so.status === 'Draft') {
-                      <button mat-stroked-button color="primary" type="button" (click)="confirm(so.id)">
-                        {{ 'ops.action.confirm' | t }}
-                      </button>
-                      <button mat-stroked-button color="warn" type="button" (click)="cancel(so.id)">
-                        {{ 'ops.action.cancel' | t }}
-                      </button>
+                <td>
+                  <div class="ops-mono">{{ so.orderNumber }}</div>
+                  <div class="ops-muted">{{ so.externalReference || 'No external reference' }}</div>
+                </td>
+                <td>
+                  <div style="font-weight:600">{{ so.customerName }}</div>
+                  <div class="ops-muted">{{ so.customerCode }} · {{ so.warehouseName }}</div>
+                </td>
+                <td>{{ so.requestedDeliveryDate ? (so.requestedDeliveryDate | slice: 0 : 10) : '—' }}</td>
+                <td class="num"><strong>{{ so.totalQuantity }}</strong></td>
+                <td>
+                  <div class="ops-muted">{{ so.pickedQuantity }} picked · {{ so.shippedQuantity }} shipped</div>
+                  <div class="ops-progress so-progress" style="margin-top:6px"><span [style.width.%]="progress(so)"></span></div>
+                </td>
+                <td><span [class]="priorityClass(so.priority)">{{ so.priority }}</span></td>
+                <td><span [class]="statusClass(so.status)">{{ statusLabel(so.status) }}</span></td>
+                <td>
+                  <div class="so-actions">
+                    @switch (so.status) {
+                      @case ('Draft') {
+                        <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="confirm(so.id)">Confirm</button>
+                        <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="cancel(so.id)">Cancel</button>
+                      }
+                      @case ('Confirmed') {
+                        <a class="pp-btn pp-btn--primary pp-btn--sm" [routerLink]="['/outbound/reservation']" [queryParams]="{ orderId: so.id }">Allocate stock</a>
+                      }
+                      @case ('Allocated') {
+                        <a class="pp-btn pp-btn--ghost pp-btn--sm" routerLink="/outbound/waves">Plan wave</a>
+                      }
+                      @case ('PartiallyPicked') {
+                        <a class="pp-btn pp-btn--ghost pp-btn--sm" routerLink="/outbound/picking">Continue picking</a>
+                      }
+                      @case ('Picked') {
+                        <a class="pp-btn pp-btn--primary pp-btn--sm" routerLink="/outbound/packing">Pack order</a>
+                      }
+                      @case ('Packed') {
+                        <a class="pp-btn pp-btn--primary pp-btn--sm" routerLink="/outbound/dispatch">Ship</a>
+                      }
+                      @default {
+                        <span class="ops-muted">{{ so.status === 'Shipped' ? 'Complete' : 'Closed' }}</span>
+                      }
                     }
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="9" class="empty-cell">{{ 'ops.so.empty' | t }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="8"><div class="pp-empty">No sales orders match this view.</div></td></tr>
+            }
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -123,70 +153,82 @@ const PRIORITIES = ['Critical', 'High', 'Normal', 'Low'];
   `,
 })
 export class SalesOrdersListComponent implements OnInit {
-  readonly pendingCancel = signal<string | null>(null);
   private readonly soService = inject(SalesOrderService);
+  private readonly toast = inject(ToastService);
+
   readonly orders = signal<SalesOrderDto[]>([]);
+  readonly filter = signal<OrderFilter>('all');
+  readonly search = signal('');
+  readonly pendingCancel = signal<string | null>(null);
+  readonly filters = FILTERS;
 
-  readonly statuses = STATUSES;
-  readonly priorities = PRIORITIES;
+  readonly filtered = computed(() => {
+    const f = this.filter();
+    const q = this.search().trim().toLowerCase();
+    return this.orders().filter((o) => {
+      if (f !== 'all' && o.status !== f) return false;
+      if (!q) return true;
+      return [o.orderNumber, o.customerName, o.customerCode, o.externalReference].some((v) => (v ?? '').toLowerCase().includes(q));
+    });
+  });
 
-  searchTerm = '';
-  statusFilter = '';
-  priorityFilter = '';
+  readonly openCount = computed(() => this.orders().filter((o) => o.status !== 'Shipped' && o.status !== 'Cancelled').length);
 
   ngOnInit(): void {
     this.loadOrders();
   }
 
-  statusKey(status: string): string {
-    return 'ops.status.' + status;
+  loadOrders(): void {
+    this.soService.getOrders().subscribe({
+      next: (res) => this.orders.set(res ?? []),
+      error: () => this.toast.show('Could not load sales orders.'),
+    });
   }
 
-  priorityKey(priority: string): string {
-    return 'ops.priority.' + priority;
+  countOf(status: string): number {
+    return this.orders().filter((o) => o.status === status).length;
+  }
+
+  countFor(value: OrderFilter): number {
+    return value === 'all' ? this.orders().length : this.countOf(value);
+  }
+
+  progress(so: SalesOrderDto): number {
+    if (!so.totalQuantity) return 0;
+    return Math.min(100, Math.round((so.shippedQuantity / so.totalQuantity) * 100));
+  }
+
+  statusLabel(status: string): string {
+    const found = FILTERS.find((f) => f.value === status);
+    return found ? found.label : status;
   }
 
   statusClass(status: string): string {
     switch (status) {
       case 'Shipped':
       case 'Packed':
-      case 'Picked':
-        return 'badge badge--success';
-      case 'Cancelled':
-        return 'badge badge--danger';
-      case 'Draft':
-        return 'badge badge--info';
-      default:
-        return 'badge badge--gold';
+      case 'Picked': return 'pp-badge pp-badge--ok';
+      case 'Cancelled': return 'pp-badge pp-badge--bad';
+      case 'Draft': return 'pp-badge pp-badge--neutral';
+      default: return 'pp-badge pp-badge--warn';
     }
   }
 
   priorityClass(priority: string): string {
     switch (priority) {
-      case 'Critical':
-        return 'badge badge--danger';
-      case 'High':
-        return 'badge badge--warning';
-      default:
-        return 'badge badge--info';
+      case 'Critical': return 'pp-badge pp-badge--bad';
+      case 'High': return 'pp-badge pp-badge--warn';
+      default: return 'pp-badge pp-badge--neutral';
     }
-  }
-
-  loadOrders(): void {
-    this.soService
-      .getOrders({
-        searchTerm: this.searchTerm,
-        status: this.statusFilter,
-        priority: this.priorityFilter,
-      })
-      .subscribe({
-        next: (res) => this.orders.set(res),
-      });
   }
 
   confirm(id: string): void {
     this.soService.confirmOrder(id).subscribe({
-      next: () => this.loadOrders(),
+      next: () => {
+        this.toast.show('Order confirmed. Ready to allocate stock.');
+        this.loadOrders();
+      },
+      error: () => this.toast.show('Could not confirm the order.'),
     });
   }
 
@@ -199,7 +241,11 @@ export class SalesOrdersListComponent implements OnInit {
     this.pendingCancel.set(null);
     if (!id || !reason) return;
     this.soService.cancelOrder(id, reason).subscribe({
-      next: () => this.loadOrders(),
+      next: () => {
+        this.toast.show('Order cancelled.');
+        this.loadOrders();
+      },
+      error: () => this.toast.show('Could not cancel the order.'),
     });
   }
 }
