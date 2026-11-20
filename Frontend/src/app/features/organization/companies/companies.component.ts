@@ -1,10 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { debounceTime, distinctUntilChanged, finalize, Subject } from 'rxjs';
 import { applyServerErrors } from '../../../core/http/apply-server-errors';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -12,148 +8,259 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 import { HasPermissionDirective } from '../../../shared/auth/has-permission.directive';
 import { SearchableSelectComponent } from '../../../shared/forms';
 import { CompanyDto, OrganizationApi } from '../organization.api';
+import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../../shared/ui/page-polish';
+import { OPS_STYLES } from '../../../shared/ui/ops-styles';
 
-/** Companies: a grid with search and paging, and a form to create or edit one. Country and currency come from the lookup API. */
+const LOCAL_STYLES = `
+.comp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.comp-table th { padding: 11px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #78716c; background: #fafaf9; border-bottom: 1px solid #e7e5e4; white-space: nowrap; }
+.comp-table td { padding: 13px 16px; border-bottom: 1px solid #f5f5f4; vertical-align: middle; }
+.comp-table tbody tr:hover { background: #fcfcfd; }
+.comp-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.comp-badge--active { background: #ecfdf5; color: #047857; }
+.comp-badge--inactive { background: #f3f4f6; color: #6b7280; }
+.comp-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+`;
+
 @Component({
   selector: 'app-companies',
-  imports: [ReactiveFormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, SearchableSelectComponent, HasPermissionDirective, TranslatePipe],
+  standalone: true,
+  imports: [ReactiveFormsModule, SearchableSelectComponent, HasPermissionDirective, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
-    <section class="org">
-      <header class="org__header">
-        <h1>{{ 'org.companies.title' | t }}</h1>
-        <button mat-flat-button type="button" *hasPermission="'Company.Create'" (click)="startCreate()">{{ 'org.new' | t }}</button>
-      </header>
+    <header class="pp-header">
+      <div>
+        <div class="pp-eyebrow">Enterprise Hierarchy · الهيكل المؤسسي والشركات</div>
+        <h1 class="pp-title">{{ 'org.companies.title' | t }}</h1>
+        <p class="pp-subtitle">
+          Manage legal entities, international tax registrations, base accounting currencies, and multi-branch company holdings.
+        </p>
+      </div>
+      <div class="pp-actions">
+        <button type="button" class="pp-btn pp-btn--primary" *hasPermission="'Company.Create'" (click)="startCreate()">
+          + {{ 'org.new' | t }}
+        </button>
+      </div>
+    </header>
 
-      <mat-form-field appearance="outline" class="org__search">
-        <mat-label>{{ 'form.searchPlaceholder' | t }}</mat-label>
-        <input matInput (input)="searchInput$.next($any($event.target).value)" />
-      </mat-form-field>
-
-      @if (loading()) {
-        <p class="org__hint">{{ 'form.loading' | t }}</p>
-      } @else if (rows().length === 0) {
-        <p class="org__hint">{{ 'form.noResults' | t }}</p>
-      } @else {
-        <table class="org__table">
-          <thead>
-            <tr>
-              <th scope="col">{{ 'org.code' | t }}</th>
-              <th scope="col">{{ 'org.name' | t }}</th>
-              <th scope="col">{{ 'org.country' | t }}</th>
-              <th scope="col">{{ 'org.currency' | t }}</th>
-              <th scope="col">{{ 'org.status' | t }}</th>
-              <th scope="col"><span class="visually-hidden">{{ 'org.actions' | t }}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of rows(); track row.id) {
-              <tr [class.org__inactive]="!row.isActive">
-                <td>{{ row.code }}</td>
-                <td>{{ row.name }}</td>
-                <td>{{ row.countryCode ?? '—' }}</td>
-                <td>{{ row.baseCurrencyCode ?? '—' }}</td>
-                <td>{{ (row.isActive ? 'form.active' : 'form.inactive') | t }}</td>
-                <td>
-                  <button mat-button type="button" *hasPermission="'Company.Edit'" (click)="edit(row)">{{ 'org.edit' | t }}</button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        <div class="org__pager">
-          <button mat-button type="button" [disabled]="page() <= 1" (click)="goTo(page() - 1)">{{ 'org.previous' | t }}</button>
-          <span>{{ page() }} / {{ pageCount() }}</span>
-          <button mat-button type="button" [disabled]="page() >= pageCount()" (click)="goTo(page() + 1)">{{ 'org.next' | t }}</button>
-        </div>
-      }
-
-      @if (editing()) {
-        <form class="org__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
-          <h2>{{ (editingId() ? 'org.companies.edit' : 'org.companies.new') | t }}</h2>
-          @if (formError()) { <p class="org__error" role="alert">{{ formError() }}</p> }
-
-          <div class="org__two">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'org.code' | t }}</mat-label>
-              <input matInput formControlName="code" required maxlength="50" />
-              @if (form.controls.code.hasError('required') && form.controls.code.touched) { <mat-error>{{ 'validation.required' | t }}</mat-error> }
-              @if (form.controls.code.hasError('server')) { <mat-error>{{ form.controls.code.getError('server') }}</mat-error> }
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'org.name' | t }}</mat-label>
-              <input matInput formControlName="name" required maxlength="200" />
-              @if (form.controls.name.hasError('required') && form.controls.name.touched) { <mat-error>{{ 'validation.required' | t }}</mat-error> }
-            </mat-form-field>
-          </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'org.legalName' | t }}</mat-label>
-            <input matInput formControlName="legalName" maxlength="300" />
-          </mat-form-field>
-
-          <div class="org__two">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'org.taxNumber' | t }}</mat-label>
-              <input matInput formControlName="taxRegistrationNumber" maxlength="100" />
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'org.vatNumber' | t }}</mat-label>
-              <input matInput formControlName="vatNumber" maxlength="100" />
-            </mat-form-field>
-          </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'org.address' | t }}</mat-label>
-            <input matInput formControlName="address" maxlength="1000" />
-          </mat-form-field>
-
-          <div class="org__two">
-            <app-searchable-select formControlName="countryId" lookup="countries" [label]="'org.country' | t" />
-            <app-searchable-select formControlName="baseCurrencyId" lookup="currencies" [label]="'org.currency' | t" />
-          </div>
-
-          <div class="org__two">
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'org.contactName' | t }}</mat-label>
-              <input matInput formControlName="contactName" maxlength="200" />
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>{{ 'org.contactEmail' | t }}</mat-label>
-              <input matInput formControlName="contactEmail" type="email" maxlength="320" />
-            </mat-form-field>
-          </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>{{ 'org.contactPhone' | t }}</mat-label>
-            <input matInput formControlName="contactPhone" maxlength="50" />
-          </mat-form-field>
-
-          <mat-checkbox formControlName="isActive">{{ 'form.active' | t }}</mat-checkbox>
-
-          <div class="org__actions">
-            <button mat-button type="button" (click)="cancel()">{{ 'form.cancel' | t }}</button>
-            <button mat-flat-button type="submit" [disabled]="saving()">{{ 'form.save' | t }}</button>
-          </div>
-        </form>
-      }
+    <section class="pp-stats">
+      <div class="pp-stat">
+        <div class="pp-stat__label">Companies on This Page</div>
+        <div class="pp-stat__value">{{ totalCount() }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Active on This Page</div>
+        <div class="pp-stat__value pp-stat__value--ok">{{ activeCount() }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Currencies Represented on Page</div>
+        <div class="pp-stat__value pp-stat__value--accent">{{ currencyCount() }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Current Page Scope</div>
+        <div class="pp-stat__value">{{ page() }} / {{ pageCount() }}</div>
+      </div>
     </section>
+
+    <section class="pp-panel">
+      <div class="pp-toolbar">
+        <input
+          class="pp-input"
+          style="max-width:340px"
+          [placeholder]="'form.searchPlaceholder' | t"
+          (input)="searchInput$.next($any($event.target).value)"
+          aria-label="Filter companies"
+        />
+        <div class="ops-muted" style="font-size:12px">
+          Showing page {{ page() }} of {{ pageCount() }} ({{ rows().length }} items)
+        </div>
+      </div>
+
+      <div class="pp-table-wrap">
+        @if (loading()) {
+          <div class="pp-empty">{{ 'form.loading' | t }}</div>
+        } @else if (rows().length === 0) {
+          <div class="pp-empty">{{ 'form.noResults' | t }}</div>
+        } @else {
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>{{ 'org.code' | t }}</th>
+                <th>{{ 'org.name' | t }}</th>
+                <th>Legal Name & Tax Reg</th>
+                <th>{{ 'org.country' | t }}</th>
+                <th>{{ 'org.currency' | t }}</th>
+                <th>{{ 'org.status' | t }}</th>
+                <th style="text-align:end">{{ 'org.actions' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.id) {
+                <tr [style.opacity]="row.isActive ? '1' : '0.6'">
+                  <td>
+                    <span class="ops-mono" style="font-weight:700">{{ row.code }}</span>
+                  </td>
+                  <td>
+                    <div style="font-weight:600; color:#1c1917">{{ row.name }}</div>
+                    @if (row.contactEmail) {
+                      <div class="ops-muted" style="font-size:12px">{{ row.contactEmail }}</div>
+                    }
+                  </td>
+                  <td>
+                    <div style="font-size:12.5px; color:#444">{{ row.legalName || '—' }}</div>
+                    @if (row.taxRegistrationNumber || row.vatNumber) {
+                      <div class="ops-mono ops-muted" style="font-size:11.5px">
+                        Tax: {{ row.taxRegistrationNumber || 'N/A' }} · VAT: {{ row.vatNumber || 'N/A' }}
+                      </div>
+                    }
+                  </td>
+                  <td>{{ row.countryCode ?? '—' }}</td>
+                  <td>
+                    <span class="ops-mono" style="font-weight:600">{{ row.baseCurrencyCode ?? '—' }}</span>
+                  </td>
+                  <td>
+                    <span [class]="row.isActive ? 'comp-badge comp-badge--active' : 'comp-badge comp-badge--inactive'">
+                      {{ (row.isActive ? 'form.active' : 'form.inactive') | t }}
+                    </span>
+                  </td>
+                  <td style="text-align:end">
+                    <button
+                      type="button"
+                      class="pp-btn pp-btn--ghost pp-btn--sm"
+                      *hasPermission="'Company.Edit'"
+                      (click)="edit(row)"
+                    >
+                      {{ 'org.edit' | t }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="pp-foot" style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px">
+            <button
+              type="button"
+              class="pp-btn pp-btn--ghost pp-btn--sm"
+              [disabled]="page() <= 1"
+              (click)="goTo(page() - 1)"
+            >
+              {{ 'org.previous' | t }}
+            </button>
+            <span class="ops-mono ops-muted">{{ page() }} / {{ pageCount() }}</span>
+            <button
+              type="button"
+              class="pp-btn pp-btn--ghost pp-btn--sm"
+              [disabled]="page() >= pageCount()"
+              (click)="goTo(page() + 1)"
+            >
+              {{ 'org.next' | t }}
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Company Create / Edit Modal -->
+    @if (editing()) {
+      <div class="pp-overlay" (click)="cancel()">
+        <div class="pp-modal" style="max-width:740px" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+          <div class="pp-modal__head">
+            <div>
+              <h2 class="pp-modal__title">{{ (editingId() ? 'org.companies.edit' : 'org.companies.new') | t }}</h2>
+              <div class="pp-sub">Enterprise Legal Entity Definition & Banking Defaults</div>
+            </div>
+            <button type="button" class="pp-icon-btn" (click)="cancel()">×</button>
+          </div>
+
+          <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+            <div class="pp-modal__body">
+              @if (formError()) {
+                <div class="pp-guard" style="margin-bottom:12px">
+                  <span class="pp-guard__mark">!</span>
+                  <div>{{ formError() }}</div>
+                </div>
+              }
+
+              <div class="comp-grid-2">
+                <div class="pp-field">
+                  <label>{{ 'org.code' | t }} *</label>
+                  <input class="pp-input" formControlName="code" required maxlength="50" placeholder="e.g. PERF-CORP-01" />
+                </div>
+                <div class="pp-field">
+                  <label>{{ 'org.name' | t }} *</label>
+                  <input class="pp-input" formControlName="name" required maxlength="200" placeholder="Commercial Name" />
+                </div>
+              </div>
+
+              <div class="pp-field">
+                <label>{{ 'org.legalName' | t }}</label>
+                <input class="pp-input" formControlName="legalName" maxlength="300" placeholder="Official Registered Legal Title" />
+              </div>
+
+              <div class="comp-grid-2">
+                <div class="pp-field">
+                  <label>{{ 'org.taxNumber' | t }}</label>
+                  <input class="pp-input" formControlName="taxRegistrationNumber" maxlength="100" placeholder="Tax Registration Number" />
+                </div>
+                <div class="pp-field">
+                  <label>{{ 'org.vatNumber' | t }}</label>
+                  <input class="pp-input" formControlName="vatNumber" maxlength="100" placeholder="VAT Certificate ID" />
+                </div>
+              </div>
+
+              <div class="pp-field">
+                <label>{{ 'org.address' | t }}</label>
+                <input class="pp-input" formControlName="address" maxlength="1000" placeholder="Headquarters Street Address & P.O. Box" />
+              </div>
+
+              <div class="comp-grid-2">
+                <div class="pp-field">
+                  <app-searchable-select formControlName="countryId" lookup="countries" [label]="'org.country' | t" />
+                </div>
+                <div class="pp-field">
+                  <app-searchable-select formControlName="baseCurrencyId" lookup="currencies" [label]="'org.currency' | t" />
+                </div>
+              </div>
+
+              <div class="comp-grid-2">
+                <div class="pp-field">
+                  <label>{{ 'org.contactName' | t }}</label>
+                  <input class="pp-input" formControlName="contactName" maxlength="200" placeholder="Primary Contact Person" />
+                </div>
+                <div class="pp-field">
+                  <label>{{ 'org.contactEmail' | t }}</label>
+                  <input class="pp-input" formControlName="contactEmail" type="email" maxlength="320" placeholder="corporate@perfumex.com" />
+                </div>
+              </div>
+
+              <div class="comp-grid-2">
+                <div class="pp-field">
+                  <label>{{ 'org.contactPhone' | t }}</label>
+                  <input class="pp-input" formControlName="contactPhone" maxlength="50" placeholder="+966 11 000 0000" />
+                </div>
+                <div class="pp-field" style="display:flex; align-items:center; margin-top:22px">
+                  <label style="display:flex; align-items:center; gap:8px; cursor:pointer">
+                    <input type="checkbox" formControlName="isActive" />
+                    <span>{{ 'form.active' | t }} Entity</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="pp-modal__foot">
+              <button type="button" class="pp-btn" (click)="cancel()">{{ 'form.cancel' | t }}</button>
+              <button type="submit" class="pp-btn pp-btn--primary" [disabled]="saving()">
+                {{ saving() ? 'Saving...' : ('form.save' | t) }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
   `,
-  styles: [
-    `
-      .org { display: grid; gap: 16px; }
-      .org__header, .org__actions, .org__pager { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-      .org__search { max-width: 360px; }
-      .org__table { width: 100%; border-collapse: collapse; }
-      .org__table th, .org__table td { padding: 10px 8px; border-bottom: 1px solid rgb(0 0 0 / 0.08); text-align: start; }
-      .org__inactive { opacity: 0.55; }
-      .org__form { display: grid; gap: 8px; max-width: 760px; padding: 16px; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 12px; }
-      .org__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-      .org__hint { opacity: 0.7; }
-      .org__error { color: #b3261e; margin: 0; }
-      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    `,
-  ],
 })
 export class CompaniesComponent {
   private readonly api = inject(OrganizationApi);
@@ -170,6 +277,10 @@ export class CompaniesComponent {
   protected readonly saving = signal(false);
   protected readonly formError = signal<string | null>(null);
   protected readonly searchInput$ = new Subject<string>();
+
+  protected readonly totalCount = computed(() => this.rows().length);
+  protected readonly activeCount = computed(() => this.rows().filter((r) => r.isActive).length);
+  protected readonly currencyCount = computed(() => new Set(this.rows().map((r) => r.baseCurrencyCode).filter(Boolean)).size || 1);
 
   protected readonly form = this.fb.group({
     code: ['', [Validators.required, Validators.maxLength(50)]],

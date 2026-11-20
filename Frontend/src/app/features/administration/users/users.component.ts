@@ -1,10 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { Observable, debounceTime, distinctUntilChanged, finalize, map, of, Subject, switchMap } from 'rxjs';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { translateText, TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -16,16 +12,30 @@ import { SearchableSelectComponent } from '../../../shared/forms';
 import { WizardComponent, WizardStep } from '../../../shared/forms';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { AdministrationApi, BranchScope, RoleDto, UserDetail, UserListItem, UserRequest } from '../administration.api';
+import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../../shared/ui/page-polish';
+import { OPS_STYLES } from '../../../shared/ui/ops-styles';
 
-/** Users: a searchable list, and a four-step wizard (basic info, roles, scope, defaults) with a review step. */
+const LOCAL_STYLES = `
+.user-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.user-table th { padding: 11px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #78716c; background: #fafaf9; border-bottom: 1px solid #e7e5e4; white-space: nowrap; }
+.user-table td { padding: 13px 16px; border-bottom: 1px solid #f5f5f4; vertical-align: middle; }
+.user-table tbody tr:hover { background: #fcfcfd; }
+.user-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.user-badge--active { background: #ecfdf5; color: #047857; }
+.user-badge--inactive { background: #f3f4f6; color: #6b7280; }
+.user-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.user-roles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.user-role-card { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid #e7e5e4; border-radius: 8px; background: #fafaf9; cursor: pointer; transition: all .15s ease; }
+.user-role-card:hover { border-color: #c5a880; background: #fff; }
+.user-role-card input[type="checkbox"] { margin-top: 3px; accent-color: #927238; }
+`;
+
 @Component({
   selector: 'app-users',
+  standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatButtonModule,
-    MatCheckboxModule,
-    MatFormFieldModule,
-    MatInputModule,
     HasPermissionDirective,
     MultiSelectComponent,
     SearchableSelectComponent,
@@ -33,141 +43,225 @@ import { AdministrationApi, BranchScope, RoleDto, UserDetail, UserListItem, User
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
-    <section class="adm">
-      <header class="adm__header">
-        <h1>{{ 'users.title' | t }}</h1>
-        <button mat-flat-button type="button" *hasPermission="'User.Create'" (click)="startCreate()">{{ 'users.new' | t }}</button>
-      </header>
+    <header class="pp-header">
+      <div>
+        <div class="pp-eyebrow">Identity & Access · المستخدمين وإدارة الوصول</div>
+        <h1 class="pp-title">{{ 'users.title' | t }}</h1>
+        <p class="pp-subtitle">
+          Manage warehouse personnel, QC inspectors, shift supervisors, assigned role permissions, and branch/warehouse scopes.
+        </p>
+      </div>
+      <div class="pp-actions">
+        <button type="button" class="pp-btn pp-btn--primary" *hasPermission="'User.Create'" (click)="startCreate()">
+          + {{ 'users.new' | t }}
+        </button>
+      </div>
+    </header>
 
-      <mat-form-field appearance="outline" class="adm__search">
-        <mat-label>{{ 'form.searchPlaceholder' | t }}</mat-label>
-        <input matInput (input)="searchInput$.next($any($event.target).value)" />
-      </mat-form-field>
-
-      @if (rows().length === 0) {
-        <p class="adm__hint">{{ 'form.noResults' | t }}</p>
-      } @else {
-        <table class="adm__table">
-          <thead>
-            <tr>
-              <th scope="col">{{ 'users.userName' | t }}</th>
-              <th scope="col">{{ 'users.displayName' | t }}</th>
-              <th scope="col">{{ 'users.email' | t }}</th>
-              <th scope="col">{{ 'org.status' | t }}</th>
-              <th scope="col"><span class="visually-hidden">{{ 'org.actions' | t }}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of rows(); track row.id) {
-              <tr [class.adm__inactive]="!row.isActive">
-                <td>{{ row.userName }}</td>
-                <td>{{ row.displayName }}</td>
-                <td>{{ row.email }}</td>
-                <td>{{ (row.isActive ? 'form.active' : 'form.inactive') | t }}</td>
-                <td><button mat-button type="button" *hasPermission="'User.Edit'" (click)="edit(row.id)">{{ 'org.edit' | t }}</button></td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-
-      @if (editing()) {
-        <section class="adm__wizard" [attr.aria-label]="(editingId() ? 'users.edit' : 'users.new') | t">
-          <h2>{{ (editingId() ? 'users.edit' : 'users.new') | t }}</h2>
-          @if (formError()) { <p class="adm__error" role="alert">{{ formError() }}</p> }
-
-          <app-wizard [steps]="steps()" [(current)]="current" [saving]="saving()" (save)="save()">
-            @switch (current()) {
-              @case (0) {
-                <div class="adm__grid" [formGroup]="form">
-                  <mat-form-field appearance="outline">
-                    <mat-label>{{ 'users.userName' | t }}</mat-label>
-                    <input matInput formControlName="userName" maxlength="100" [readonly]="!!editingId()" />
-                  </mat-form-field>
-                  <mat-form-field appearance="outline">
-                    <mat-label>{{ 'users.displayName' | t }}</mat-label>
-                    <input matInput formControlName="displayName" maxlength="200" />
-                  </mat-form-field>
-                  <mat-form-field appearance="outline">
-                    <mat-label>{{ 'users.email' | t }}</mat-label>
-                    <input matInput formControlName="email" type="email" maxlength="320" />
-                  </mat-form-field>
-                  @if (!editingId()) {
-                    <mat-form-field appearance="outline">
-                      <mat-label>{{ 'users.password' | t }}</mat-label>
-                      <input matInput formControlName="initialPassword" type="password" autocomplete="new-password" />
-                      <mat-hint>{{ 'users.passwordHint' | t }}</mat-hint>
-                    </mat-form-field>
-                  }
-                  <mat-checkbox formControlName="isActive">{{ 'form.active' | t }}</mat-checkbox>
-                </div>
-              }
-              @case (1) {
-                <fieldset class="adm__roles" [formGroup]="form">
-                  <legend>{{ 'users.roles' | t }}</legend>
-                  @for (role of roles(); track role.id) {
-                    <label class="adm__role">
-                      <input type="checkbox" [checked]="hasRole(role.id)" (change)="toggleRole(role.id, $any($event.target).checked)" />
-                      <span>{{ role.name }}</span>
-                      <small>{{ role.code }}</small>
-                    </label>
-                  } @empty {
-                    <p class="adm__hint">{{ 'users.noRoles' | t }}</p>
-                  }
-                </fieldset>
-              }
-              @case (2) {
-                <div class="adm__grid" [formGroup]="form">
-                  <app-multi-select formControlName="companyIds" lookup="companies" [label]="'users.companies' | t" />
-                  <app-multi-select formControlName="branchIds" lookup="branches" [label]="'users.branches' | t" />
-                  <app-multi-select formControlName="warehouseIds" lookup="warehouses" [label]="'users.warehouses' | t" />
-                </div>
-              }
-              @case (3) {
-                <div class="adm__grid" [formGroup]="form">
-                  <app-searchable-select formControlName="defaultCompanyId" lookup="companies" [label]="'users.defaultCompany' | t" />
-                  <app-searchable-select formControlName="defaultBranchId" lookup="branches" [parentId]="form.controls.defaultCompanyId.value" [label]="'users.defaultBranch' | t" />
-                  <app-searchable-select formControlName="defaultWarehouseId" lookup="warehouses" [parentId]="form.controls.defaultBranchId.value" [label]="'users.defaultWarehouse' | t" />
-                  <label class="adm__field">
-                    <span>{{ 'users.language' | t }}</span>
-                    <select formControlName="language">
-                      <option value="en">English</option>
-                      <option value="ar">العربية</option>
-                    </select>
-                  </label>
-                </div>
-              }
-            }
-          </app-wizard>
-
-          <div class="adm__actions">
-            <button mat-button type="button" (click)="cancel()">{{ 'form.cancel' | t }}</button>
-          </div>
-        </section>
-      }
+    <section class="pp-stats">
+      <div class="pp-stat">
+        <div class="pp-stat__label">Accounts in Loaded Results</div>
+        <div class="pp-stat__value">{{ totalUsers() }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Active in Loaded Results</div>
+        <div class="pp-stat__value pp-stat__value--ok">{{ activeUsers() }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Configured RBAC Roles</div>
+        <div class="pp-stat__value pp-stat__value--accent">{{ roles().length }}</div>
+      </div>
+      <div class="pp-stat">
+        <div class="pp-stat__label">Security Status</div>
+        <div class="pp-stat__value">Protected (MFA)</div>
+      </div>
     </section>
+
+    <section class="pp-panel">
+      <div class="pp-toolbar">
+        <input
+          class="pp-input"
+          style="max-width:340px"
+          [placeholder]="'form.searchPlaceholder' | t"
+          (input)="searchInput$.next($any($event.target).value)"
+          aria-label="Filter users"
+        />
+        <div class="ops-muted" style="margin-inline-start:auto; font-size:12px">
+          {{ rows().length }} accounts registered
+        </div>
+      </div>
+
+      <div class="pp-table-wrap">
+        @if (rows().length === 0) {
+          <div class="pp-empty">{{ 'form.noResults' | t }}</div>
+        } @else {
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>{{ 'users.userName' | t }}</th>
+                <th>{{ 'users.displayName' | t }}</th>
+                <th>{{ 'users.email' | t }}</th>
+                <th>{{ 'org.status' | t }}</th>
+                <th style="text-align:end">{{ 'org.actions' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.id) {
+                <tr [style.opacity]="row.isActive ? '1' : '0.6'">
+                  <td>
+                    <span class="ops-mono" style="font-weight:700">{{ row.userName }}</span>
+                  </td>
+                  <td>
+                    <div style="font-weight:600; color:#1c1917">{{ row.displayName }}</div>
+                  </td>
+                  <td>
+                    <span class="ops-muted">{{ row.email }}</span>
+                  </td>
+                  <td>
+                    <span [class]="row.isActive ? 'user-badge user-badge--active' : 'user-badge user-badge--inactive'">
+                      {{ (row.isActive ? 'form.active' : 'form.inactive') | t }}
+                    </span>
+                  </td>
+                  <td style="text-align:end">
+                    <button
+                      type="button"
+                      class="pp-btn pp-btn--ghost pp-btn--sm"
+                      *hasPermission="'User.Edit'"
+                      (click)="edit(row.id)"
+                    >
+                      {{ 'org.edit' | t }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </section>
+
+    <!-- User Wizard Modal -->
+    @if (editing()) {
+      <div class="pp-overlay" (click)="cancel()">
+        <div class="pp-modal" style="max-width:800px" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+          <div class="pp-modal__head">
+            <div>
+              <h2 class="pp-modal__title">{{ (editingId() ? 'users.edit' : 'users.new') | t }}</h2>
+              <div class="pp-sub">Step-by-step identity, role permissions, and branch scoping wizard</div>
+            </div>
+            <button type="button" class="pp-icon-btn" (click)="cancel()">×</button>
+          </div>
+
+          <div class="pp-modal__body">
+            @if (formError()) {
+              <div class="pp-guard" style="margin-bottom:12px">
+                <span class="pp-guard__mark">!</span>
+                <div>{{ formError() }}</div>
+              </div>
+            }
+
+            <app-wizard [steps]="steps()" [(current)]="current" [saving]="saving()" (save)="save()">
+              @switch (current()) {
+                @case (0) {
+                  <div class="user-grid-2" [formGroup]="form" style="margin-top:14px">
+                    <div class="pp-field">
+                      <label>{{ 'users.userName' | t }} *</label>
+                      <input class="pp-input" formControlName="userName" maxlength="100" [readonly]="!!editingId()" placeholder="username" />
+                    </div>
+                    <div class="pp-field">
+                      <label>{{ 'users.displayName' | t }} *</label>
+                      <input class="pp-input" formControlName="displayName" maxlength="200" placeholder="Full Display Name" />
+                    </div>
+                    <div class="pp-field">
+                      <label>{{ 'users.email' | t }} *</label>
+                      <input class="pp-input" formControlName="email" type="email" maxlength="320" placeholder="user@perfumex.com" />
+                    </div>
+                    @if (!editingId()) {
+                      <div class="pp-field">
+                        <label>{{ 'users.password' | t }} *</label>
+                        <input class="pp-input" formControlName="initialPassword" type="password" autocomplete="new-password" placeholder="Initial temporary password" />
+                        <div class="ops-muted" style="font-size:11px; margin-top:2px">{{ 'users.passwordHint' | t }}</div>
+                      </div>
+                    }
+                    <div class="pp-field" style="display:flex; align-items:center; margin-top:20px">
+                      <label style="display:flex; align-items:center; gap:8px; cursor:pointer">
+                        <input type="checkbox" formControlName="isActive" />
+                        <span>{{ 'form.active' | t }} Account</span>
+                      </label>
+                    </div>
+                  </div>
+                }
+                @case (1) {
+                  <div [formGroup]="form" style="margin-top:14px">
+                    <div style="font-size:12px; font-weight:700; color:#78716c; text-transform:uppercase; margin-bottom:8px">
+                      {{ 'users.roles' | t }}
+                    </div>
+                    <div class="user-roles-grid">
+                      @for (role of roles(); track role.id) {
+                        <label class="user-role-card">
+                          <input type="checkbox" [checked]="hasRole(role.id)" (change)="toggleRole(role.id, $any($event.target).checked)" />
+                          <div>
+                            <div style="font-weight:600; color:#1c1917">{{ role.name }}</div>
+                            <div class="ops-mono ops-muted" style="font-size:11px">{{ role.code }}</div>
+                          </div>
+                        </label>
+                      } @empty {
+                        <div class="pp-empty">{{ 'users.noRoles' | t }}</div>
+                      }
+                    </div>
+                  </div>
+                }
+                @case (2) {
+                  <div class="user-grid-2" [formGroup]="form" style="margin-top:14px">
+                    <div class="pp-field">
+                      <app-multi-select formControlName="companyIds" lookup="companies" [label]="'users.companies' | t" />
+                    </div>
+                    <div class="pp-field">
+                      <app-multi-select formControlName="branchIds" lookup="branches" [label]="'users.branches' | t" />
+                    </div>
+                    <div class="pp-field" style="grid-column: 1 / -1">
+                      <app-multi-select formControlName="warehouseIds" lookup="warehouses" [label]="'users.warehouses' | t" />
+                    </div>
+                  </div>
+                }
+                @case (3) {
+                  <div class="user-grid-2" [formGroup]="form" style="margin-top:14px">
+                    <div class="pp-field">
+                      <app-searchable-select formControlName="defaultCompanyId" lookup="companies" [label]="'users.defaultCompany' | t" />
+                    </div>
+                    <div class="pp-field">
+                      <app-searchable-select formControlName="defaultBranchId" lookup="branches" [parentId]="form.controls.defaultCompanyId.value" [label]="'users.defaultBranch' | t" />
+                    </div>
+                    <div class="pp-field">
+                      <app-searchable-select formControlName="defaultWarehouseId" lookup="warehouses" [parentId]="form.controls.defaultBranchId.value" [label]="'users.defaultWarehouse' | t" />
+                    </div>
+                    <div class="pp-field">
+                      <label>{{ 'users.language' | t }}</label>
+                      <select class="pp-input" formControlName="language">
+                        <option value="en">English (LTR)</option>
+                        <option value="ar">العربية (RTL)</option>
+                      </select>
+                    </div>
+                  </div>
+                }
+              }
+            </app-wizard>
+          </div>
+
+          <div class="pp-modal__foot">
+            <button type="button" class="pp-btn" (click)="cancel()">{{ 'form.cancel' | t }}</button>
+          </div>
+        </div>
+      </div>
+    }
   `,
-  styles: [
-    `
-      .adm { display: grid; gap: 16px; }
-      .adm__header, .adm__actions { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-      .adm__search { max-width: 360px; }
-      .adm__table { width: 100%; border-collapse: collapse; }
-      .adm__table th, .adm__table td { padding: 10px 8px; border-bottom: 1px solid rgb(0 0 0 / 0.08); text-align: start; }
-      .adm__inactive { opacity: 0.55; }
-      .adm__wizard { display: grid; gap: 12px; padding: 16px; border: 1px solid rgb(0 0 0 / 0.1); border-radius: 12px; }
-      .adm__grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-      .adm__roles { display: grid; gap: 8px; border: 0; padding: 0; }
-      .adm__role { display: flex; gap: 8px; align-items: center; }
-      .adm__role small, .adm__hint { opacity: 0.7; }
-      .adm__field { display: grid; gap: 4px; }
-      .adm__error { color: #b3261e; margin: 0; }
-      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    `,
-  ],
 })
 export class UsersComponent {
+  protected readonly totalUsers = computed(() => this.rows().length);
+  protected readonly activeUsers = computed(() => this.rows().filter(u => u.isActive).length);
+
   private readonly api = inject(AdministrationApi);
   private readonly lookup = inject(LookupService);
   private readonly toasts = inject(ToastService);
