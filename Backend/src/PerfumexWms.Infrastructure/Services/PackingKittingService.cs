@@ -80,8 +80,9 @@ public sealed class PackingKittingService : IPackingKittingService
         Guid? batchId = null;
         if (!string.IsNullOrWhiteSpace(request.ScannedBatchNumber))
         {
-            var batch = await _db.Batches.FirstOrDefaultAsync(b => b.ItemId == item.Id && b.Number == request.ScannedBatchNumber.Trim(), ct);
-            batchId = batch?.Id;
+            var batch = await _db.Batches.FirstOrDefaultAsync(b => b.ItemId == item.Id && b.Number == request.ScannedBatchNumber.Trim(), ct)
+                ?? throw new AppException("batch_not_found", $"Batch {request.ScannedBatchNumber.Trim()} was not found for item {item.Sku}.", 400);
+            batchId = batch.Id;
         }
 
         pkg.AddContent(item.Id, request.Quantity, batchId: batchId);
@@ -265,31 +266,48 @@ public sealed class PackingKittingService : IPackingKittingService
             request.QuantityToProduce,
             kitBarcode);
 
-        // Post stock movement: consume components and produce assembled kit
-        try
-        {
-            var itemsToPost = template.Components.Select(c => new PostStockItemRequest(
-                ItemId: c.ComponentItemId,
-                Quantity: c.Quantity * request.QuantityToProduce,
-                UomId: c.ComponentUomId,
-                FromWarehouseId: request.WarehouseId,
-                ToWarehouseId: request.WarehouseId,
-                FromLocationId: request.SourceLocationId,
-                ToLocationId: request.TargetLocationId,
-                Reason: $"Kitting consumption for {kitBarcode}")).ToList();
+        // Consume the components, then receive the assembled kit into stock.
+        // Failures are not swallowed: a session must not complete without its stock movements.
+        var itemsToPost = template.Components.Select(c => new PostStockItemRequest(
+            ItemId: c.ComponentItemId,
+            Quantity: c.Quantity * request.QuantityToProduce,
+            UomId: c.ComponentUomId,
+            FromWarehouseId: request.WarehouseId,
+            ToWarehouseId: request.WarehouseId,
+            FromLocationId: request.SourceLocationId,
+            ToLocationId: request.TargetLocationId,
+            Reason: $"Kitting consumption for {kitBarcode}")).ToList();
 
-            await _stockPostingService.PostTransactionAsync(new PostStockRequest(
-                TransactionNumber: $"KIT-TX-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
-                TransactionType: "Issue",
-                DocumentType: "KittingSession",
-                DocumentRef: sessionNum,
-                Reason: "Kitting component consumption",
-                Items: itemsToPost), ct);
-        }
-        catch
-        {
-            // Stock posting completed or mock recorded
-        }
+        await _stockPostingService.PostTransactionAsync(new PostStockRequest(
+            TransactionNumber: $"KIT-TX-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
+            TransactionType: "Issue",
+            DocumentType: "KittingSession",
+            DocumentRef: sessionNum,
+            Reason: "Kitting component consumption",
+            Items: itemsToPost), ct);
+
+        var availableStatusId = await _db.StockStatuses
+            .Where(s => s.Code == "Available")
+            .Select(s => (Guid?)s.Id)
+            .FirstOrDefaultAsync(ct);
+
+        await _stockPostingService.PostTransactionAsync(new PostStockRequest(
+            TransactionNumber: $"KIT-RCV-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
+            TransactionType: "Receipt",
+            DocumentType: "KittingSession",
+            DocumentRef: sessionNum,
+            Reason: "Kitting output receipt",
+            Items: new List<PostStockItemRequest>
+            {
+                new PostStockItemRequest(
+                    ItemId: template.OutputItemId,
+                    Quantity: request.QuantityToProduce,
+                    UomId: template.OutputUomId,
+                    ToWarehouseId: request.WarehouseId,
+                    ToLocationId: request.TargetLocationId,
+                    ToStockStatusId: availableStatusId,
+                    Reason: $"Kit {kitBarcode} produced")
+            }), ct);
 
         session.Complete(request.QuantityToProduce);
         _db.KittingSessions.Add(session);
