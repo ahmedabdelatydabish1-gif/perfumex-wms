@@ -3,6 +3,7 @@ using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inbound;
 using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.Quality;
+using PerfumexWms.Application.Notifications;
 using PerfumexWms.Domain.Inbound;
 using PerfumexWms.Domain.Inventory;
 using PerfumexWms.Domain.Warehouses;
@@ -15,12 +16,18 @@ public sealed class ReceivingService : IReceivingService
     private readonly AppDbContext _db;
     private readonly IStockPostingService _postingService;
     private readonly IQcInspectionService _qcService;
+    private readonly INotificationService _notificationService;
 
-    public ReceivingService(AppDbContext db, IStockPostingService postingService, IQcInspectionService qcService)
+    public ReceivingService(
+        AppDbContext db,
+        IStockPostingService postingService,
+        IQcInspectionService qcService,
+        INotificationService notificationService)
     {
         _db = db;
         _postingService = postingService;
         _qcService = qcService;
+        _notificationService = notificationService;
     }
 
     public async Task<ReceivingSessionDto> StartSessionAsync(StartReceivingSessionRequest request, CancellationToken cancellationToken = default)
@@ -378,6 +385,21 @@ public sealed class ReceivingService : IReceivingService
         }
 
         await _db.SaveChangesAsync(cancellationToken);
+
+        // Send Inbound Notification for posted GRN
+        try
+        {
+            await _notificationService.SendNotificationAsync(new SendNotificationDto(
+                Guid.Empty,
+                $"GRN Posted: {grn.GrnNumber}",
+                $"GRN {grn.GrnNumber} for shipment receipt has been posted with {grn.Lines.Count} line(s) and routed to Quality Inspection.",
+                "InboundReceipt",
+                PerfumexWms.Domain.Notifications.NotificationSeverity.Info), cancellationToken);
+        }
+        catch
+        {
+            // Non-blocking notification
+        }
 
         return await GetGrnByIdAsync(grn.Id, cancellationToken);
     }

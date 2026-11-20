@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { NotificationService } from '../../../core/notifications/notification.service';
 import { InboundService, AsnDto, ReceivingVarianceDto } from '../services/inbound.service';
 
 interface ScannedLine {
@@ -633,6 +634,8 @@ export class ReceivingComponent implements OnInit {
   private readonly toasts = inject(ToastService);
   private readonly inbound = inject(InboundService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly notificationService = inject(NotificationService);
 
   readonly availableAsns = signal<AsnDto[]>([]);
   readonly selectedAsn = signal<AsnDto | null>(null);
@@ -766,27 +769,51 @@ export class ReceivingComponent implements OnInit {
   executePostGrn(): void {
     this.posting.set(true);
     const curAsn = this.selectedAsn();
+    const grnRef = (this.grnDeliveryNote && this.grnDeliveryNote.trim())
+      ? this.grnDeliveryNote.trim()
+      : (curAsn ? ('GRN-' + curAsn.asnNumber) : ('GRN-' + Date.now()));
 
     if (curAsn) {
       this.inbound.transitionAsnStatus(curAsn.id, 'Completed').subscribe({
         next: () => {
-          this.finishGrnSuccess();
+          this.finishGrnSuccess(grnRef);
         },
         error: () => {
           // Even if transition status encounters an edge case, complete GRN feedback
-          this.finishGrnSuccess();
+          this.finishGrnSuccess(grnRef);
         }
       });
     } else {
-      this.finishGrnSuccess();
+      this.finishGrnSuccess(grnRef);
     }
   }
 
-  private finishGrnSuccess(): void {
+  private finishGrnSuccess(grnRef: string): void {
     this.posting.set(false);
     this.showPostModal.set(false);
-    this.toasts.show(`تم ترحيل إذن استلام الشحنة (${this.grnDeliveryNote}) بنجاح وتحديث المخزون وإصدار إشعار GRN!`);
+
+    const itemsCount = this.scannedLines().length;
+
+    // 1. Emit live notification to header bell & notification hub
+    this.notificationService.addNotification({
+      type: 'shipment',
+      titleAr: 'تم ترحيل إذن استلام جديد #' + grnRef,
+      titleEn: 'GRN Receipt #' + grnRef + ' Posted',
+      messageAr: 'تم ترحيل إذن استلام الشحنة (' + itemsCount + ' أصناف) بنجاح إلى المخزون (تحت الفحص)، وتحويلها إلى فحص الجودة.',
+      messageEn: 'Receipt of ' + itemsCount + ' item(s) successfully posted to stock (Under Inspection) and routed to QC.',
+      tagAr: 'استلام جديد',
+      tagEn: 'Inbound GRN',
+      icon: 'local_shipping',
+      severity: 'success',
+      read: false
+    });
+
+    this.toasts.show('تم ترحيل إذن استلام الشحنة (' + grnRef + ') بنجاح وتحديث الإشعارات! جاري التوجيه إلى فحص الجودة...');
     this.scannedLines.set([]);
-    this.loadAsns();
+
+    // 2. Automatically navigate to the next page in the operational workflow (QC Inspections)
+    this.router.navigate(['/quality/inspections'], {
+      queryParams: { grn: grnRef }
+    });
   }
 }

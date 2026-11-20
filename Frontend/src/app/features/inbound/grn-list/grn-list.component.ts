@@ -1,7 +1,7 @@
 import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { InboundService, GrnDto } from '../services/inbound.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
@@ -355,6 +355,7 @@ const LOCAL_STYLES = `
 })
 export class GrnListComponent implements OnInit {
   private readonly inbound = inject(InboundService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly grns = signal<GrnDto[]>([]);
   readonly isLoading = signal<boolean>(false);
@@ -406,6 +407,12 @@ export class GrnListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      const q = params['search'] || params['grn'] || params['grnNumber'];
+      if (q) {
+        this.searchQuery.set(q);
+      }
+    });
     this.loadGrns();
   }
 
