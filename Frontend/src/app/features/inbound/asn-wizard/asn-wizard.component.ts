@@ -17,11 +17,11 @@ import { ActiveContextService } from '../../../core/context/active-context.servi
 interface ManifestLine {
   itemId?: string;
   sku: string;
-  name?: string;
+  name?: string | null;
   qty: number;
-  uomId?: string;
-  batch?: string;
-  notes?: string;
+  uomId?: string | null;
+  batch?: string | null;
+  notes?: string | null;
 }
 
 @Component({
@@ -760,7 +760,7 @@ export class AsnWizardComponent implements OnInit {
         {
           itemId: availItems[0].id,
           sku: availItems[0].sku,
-          name: availItems[0].nameEn || availItems[0].nameAr || availItems[0].sku,
+          name: (availItems[0].nameEn || availItems[0].nameAr || availItems[0].sku) ?? undefined,
           qty: 150,
           uomId: availItems[0].baseUomId,
           batch: 'LOT-2026-A'
@@ -792,7 +792,7 @@ export class AsnWizardComponent implements OnInit {
     const sku = foundItem ? foundItem.sku : (this.newLineSku || 'SKU-ITEM').trim().toUpperCase();
     const itemId = foundItem?.id;
     const uomId = foundItem?.baseUomId;
-    const name = foundItem ? (foundItem.nameEn || foundItem.nameAr) : sku;
+    const name = (foundItem ? (foundItem.nameEn || foundItem.nameAr || sku) : sku) ?? undefined;
 
     if (this.newLineQty <= 0) return;
     this.lines.update((arr) => [
