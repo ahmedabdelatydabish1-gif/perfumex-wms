@@ -5,6 +5,7 @@ using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.Quality;
 using PerfumexWms.Domain.Inbound;
 using PerfumexWms.Domain.Inventory;
+using PerfumexWms.Domain.Warehouses;
 using PerfumexWms.Infrastructure.Persistence;
 
 namespace PerfumexWms.Infrastructure.Services;
@@ -202,6 +203,8 @@ public sealed class ReceivingService : IReceivingService
 
                 var isStagingOrReceiving = loc.Type == LocationType.Receiving ||
                                            loc.Type == LocationType.Staging ||
+                                           string.Equals(loc.StorageType, "Staging", StringComparison.OrdinalIgnoreCase) ||
+                                           string.Equals(loc.StorageType, "Receiving", StringComparison.OrdinalIgnoreCase) ||
                                            (loc.Zone != null && (string.Equals(loc.Zone.Type, "Receiving", StringComparison.OrdinalIgnoreCase) ||
                                                                  string.Equals(loc.Zone.Type, "Staging", StringComparison.OrdinalIgnoreCase) ||
                                                                  string.Equals(loc.Zone.Code, "Z-RCV", StringComparison.OrdinalIgnoreCase) ||
