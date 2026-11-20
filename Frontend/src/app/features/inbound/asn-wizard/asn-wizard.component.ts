@@ -375,6 +375,65 @@ interface ManifestLine {
       from { opacity: 0; transform: scale(0.95); }
       to { opacity: 1; transform: scale(1); }
     }
+
+    .quick-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 1300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: asnFadeIn 0.2s ease;
+    }
+    .quick-modal-card {
+      background: #ffffff;
+      width: min(480px, 95vw);
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.3);
+      overflow: hidden;
+      animation: asnZoomIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .quick-modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+    }
+    .quick-modal-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quick-modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .quick-modal-footer {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .opt-add-new {
+      border-top: 1px dashed #cbd5e1 !important;
+      color: #8a6d3b !important;
+      font-weight: 700 !important;
+      background: #fafaf9 !important;
+    }
   `],
   template: `
     <section class="asn-page-wrapper">
@@ -522,17 +581,29 @@ interface ManifestLine {
             <!-- Body -->
             <div class="asn-modal-body">
               <div class="form-grid-2">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="outline" style="width: 100%;">
                   <mat-label>اسم المورد (Supplier) *</mat-label>
-                  @if (suppliers().length > 0) {
-                    <mat-select [(ngModel)]="selectedSupplierId">
-                      @for (s of suppliers(); track s.id) {
-                        <mat-option [value]="s.id">{{ s.nameEn || s.nameAr || s.name || s.code }}</mat-option>
-                      }
-                    </mat-select>
-                  } @else {
-                    <input matInput [(ngModel)]="supplierName" placeholder="مثال: شركة العطور العالمية" />
-                  }
+                  <input matInput
+                         [ngModel]="supplierSearchText()"
+                         (ngModelChange)="onSupplierSearchChange($event)"
+                         [matAutocomplete]="autoSupplier"
+                         placeholder="اكتب للبحث عن المورد أو اختياره..." />
+                  <button mat-icon-button matSuffix type="button" (click)="openNewSupplierDialog()" style="color: #8a6d3b; font-size: 1.1rem;" title="إضافة مورد جديد">
+                    ➕
+                  </button>
+                  <mat-autocomplete #autoSupplier="matAutocomplete" (optionSelected)="onSupplierOptionSelected($event.option.value)">
+                    @for (s of filteredSuppliers(); track s.id) {
+                      <mat-option [value]="s">
+                        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                          <span style="font-weight: 700;">{{ s.nameAr || s.nameEn || s.name || s.code }}</span>
+                          <span style="font-size: 0.78rem; color: #64748b; font-family: monospace; margin-inline-start: 12px;">{{ s.code }}</span>
+                        </div>
+                      </mat-option>
+                    }
+                    <mat-option [value]="'__ADD_NEW_SUPPLIER__'" class="opt-add-new">
+                      ➕ إضافة مورد جديد...
+                    </mat-option>
+                  </mat-autocomplete>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
@@ -580,15 +651,27 @@ interface ManifestLine {
                 <div class="lines-inputs-row">
                   <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
                     <mat-label>الصنف المطلوب (Item / SKU) *</mat-label>
-                    @if (items().length > 0) {
-                      <mat-select [(ngModel)]="selectedItemId" (selectionChange)="onItemSelect($event.value)">
-                        @for (it of items(); track it.id) {
-                          <mat-option [value]="it.id">[{{ it.sku }}] {{ it.nameEn || it.nameAr }}</mat-option>
-                        }
-                      </mat-select>
-                    } @else {
-                      <input matInput [(ngModel)]="newLineSku" placeholder="مثال: PERF-CHANEL-50" />
-                    }
+                    <input matInput
+                           [ngModel]="itemSearchText()"
+                           (ngModelChange)="onItemSearchChange($event)"
+                           [matAutocomplete]="autoItem"
+                           placeholder="اكتب كود الصنف أو اسمه للبحث..." />
+                    <button mat-icon-button matSuffix type="button" (click)="openNewItemDialog()" style="color: #8a6d3b; font-size: 1.1rem;" title="إضافة صنف جديد">
+                      ➕
+                    </button>
+                    <mat-autocomplete #autoItem="matAutocomplete" (optionSelected)="onItemOptionSelected($event.option.value)">
+                      @for (it of filteredItems(); track it.id) {
+                        <mat-option [value]="it">
+                          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                            <span style="font-weight: 700; font-family: monospace; color: #0f172a;">[{{ it.sku }}]</span>
+                            <span style="margin-inline-start: 8px; color: #475569;">{{ it.nameAr || it.nameEn }}</span>
+                          </div>
+                        </mat-option>
+                      }
+                      <mat-option [value]="'__ADD_NEW_ITEM__'" class="opt-add-new">
+                        ➕ إضافة صنف جديد / كود مخصص...
+                      </mat-option>
+                    </mat-autocomplete>
                   </mat-form-field>
 
                   <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
@@ -652,6 +735,66 @@ interface ManifestLine {
           </div>
         </div>
       }
+
+      <!-- Quick Add Supplier Dialog -->
+      @if (showAddSupplierModal()) {
+        <div class="quick-modal-overlay" (click)="showAddSupplierModal.set(false)">
+          <div class="quick-modal-card" (click)="$event.stopPropagation()">
+            <div class="quick-modal-header">
+              <h3><span>🏢</span> إضافة مورد جديد</h3>
+              <button type="button" class="btn-modal-close" (click)="showAddSupplierModal.set(false)">✕</button>
+            </div>
+            <div class="quick-modal-body">
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>اسم المورد بالعربي أو الإنجليزي *</mat-label>
+                <input matInput [(ngModel)]="newSupplierName" placeholder="مثال: شركة العطور الملكية المحدودة" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>كود المورد (Supplier Code) *</mat-label>
+                <input matInput [(ngModel)]="newSupplierCode" placeholder="مثال: SUP-2026-088" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>رقم الهاتف أو البريد (اختياري)</mat-label>
+                <input matInput [(ngModel)]="newSupplierContact" placeholder="هاتف أو بريد للتواصل" />
+              </mat-form-field>
+            </div>
+            <div class="quick-modal-footer">
+              <button type="button" mat-button (click)="showAddSupplierModal.set(false)">إلغاء</button>
+              <button type="button" mat-flat-button color="primary" [disabled]="!newSupplierName.trim()" (click)="saveNewSupplier()">
+                حفظ واختيار المورد
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Quick Add Item Dialog -->
+      @if (showAddItemModal()) {
+        <div class="quick-modal-overlay" (click)="showAddItemModal.set(false)">
+          <div class="quick-modal-card" (click)="$event.stopPropagation()">
+            <div class="quick-modal-header">
+              <h3><span>🧴</span> إضافة صنف جديد / كود مخصص</h3>
+              <button type="button" class="btn-modal-close" (click)="showAddItemModal.set(false)">✕</button>
+            </div>
+            <div class="quick-modal-body">
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>كود الصنف (SKU) *</mat-label>
+                <input matInput [(ngModel)]="newItemSku" placeholder="مثال: PERF-ROSE-100" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>اسم الصنف (Item Name) *</mat-label>
+                <input matInput [(ngModel)]="newItemName" placeholder="مثال: عطر الورد الدمشقي 100 مل" />
+              </mat-form-field>
+            </div>
+            <div class="quick-modal-footer">
+              <button type="button" mat-button (click)="showAddItemModal.set(false)">إلغاء</button>
+              <button type="button" mat-flat-button color="primary" [disabled]="!newItemSku.trim()" (click)="saveNewItem()">
+                حفظ واختيار الصنف
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     </section>
   `
 })
@@ -672,8 +815,40 @@ export class AsnWizardComponent implements OnInit {
   readonly items = signal<ItemDto[]>([]);
 
   selectedSupplierId = '';
+  readonly supplierSearchText = signal('');
+  readonly filteredSuppliers = computed(() => {
+    const q = this.supplierSearchText().trim().toLowerCase();
+    const list = this.suppliers();
+    if (!q) return list;
+    return list.filter((s: any) =>
+      (s.nameEn || '').toLowerCase().includes(q) ||
+      (s.nameAr || '').toLowerCase().includes(q) ||
+      (s.name || '').toLowerCase().includes(q) ||
+      (s.code || '').toLowerCase().includes(q)
+    );
+  });
+  readonly showAddSupplierModal = signal(false);
+  newSupplierName = '';
+  newSupplierCode = '';
+  newSupplierContact = '';
+
   selectedWarehouseId = '';
+
   selectedItemId = '';
+  readonly itemSearchText = signal('');
+  readonly filteredItems = computed(() => {
+    const q = this.itemSearchText().trim().toLowerCase();
+    const list = this.items();
+    if (!q) return list;
+    return list.filter((i) =>
+      (i.sku || '').toLowerCase().includes(q) ||
+      (i.nameEn || '').toLowerCase().includes(q) ||
+      (i.nameAr || '').toLowerCase().includes(q)
+    );
+  });
+  readonly showAddItemModal = signal(false);
+  newItemSku = '';
+  newItemName = '';
 
   supplierName = 'Fragrance Global Ltd';
   poRef = 'PO-2026-0042';
@@ -695,6 +870,7 @@ export class AsnWizardComponent implements OnInit {
         this.suppliers.set(list);
         if (!this.selectedSupplierId && list.length > 0) {
           this.selectedSupplierId = list[0].id;
+          this.supplierSearchText.set(list[0].nameAr || list[0].nameEn || list[0].name || list[0].code);
         }
       }
     });
@@ -752,27 +928,146 @@ export class AsnWizardComponent implements OnInit {
     this.expectedArrival = today.toISOString().slice(0, 10);
     this.poRef = `PO-${today.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    const availItems = this.items();
-    if (availItems.length > 0) {
-      this.selectedItemId = availItems[0].id;
-      this.newLineSku = availItems[0].sku;
-      this.lines.set([
-        {
-          itemId: availItems[0].id,
-          sku: availItems[0].sku,
-          name: (availItems[0].nameEn || availItems[0].nameAr || availItems[0].sku) ?? undefined,
-          qty: 150,
-          uomId: availItems[0].baseUomId,
-          batch: 'LOT-2026-A'
-        }
-      ]);
+    // Clear manifest lines completely - no default items!
+    this.lines.set([]);
+    this.itemSearchText.set('');
+    this.selectedItemId = '';
+    this.newLineSku = '';
+    this.newLineQty = 100;
+    this.newLineBatch = '';
+
+    const sups = this.suppliers();
+    if (sups.length > 0) {
+      const cur = sups.find((s: any) => s.id === this.selectedSupplierId) || sups[0];
+      this.selectedSupplierId = cur.id;
+      this.supplierSearchText.set(cur.nameAr || cur.nameEn || cur.name || cur.code);
     } else {
-      this.lines.set([
-        { sku: 'PERF-EDP-100ML', qty: 250, batch: 'LOT-2026-A' },
-        { sku: 'PERF-TESTER-50ML', qty: 50, batch: 'LOT-2026-T' }
-      ]);
+      this.supplierSearchText.set('');
     }
+
     this.showWizard.set(true);
+  }
+
+  onSupplierSearchChange(text: string): void {
+    this.supplierSearchText.set(text);
+    const match = this.suppliers().find((s: any) =>
+      (s.nameEn || '').toLowerCase() === text.trim().toLowerCase() ||
+      (s.nameAr || '').toLowerCase() === text.trim().toLowerCase() ||
+      (s.name || '').toLowerCase() === text.trim().toLowerCase() ||
+      (s.code || '').toLowerCase() === text.trim().toLowerCase()
+    );
+    if (match) {
+      this.selectedSupplierId = match.id;
+    }
+  }
+
+  onSupplierOptionSelected(val: any): void {
+    if (val === '__ADD_NEW_SUPPLIER__') {
+      this.openNewSupplierDialog();
+      return;
+    }
+    this.selectedSupplierId = val.id;
+    this.supplierSearchText.set(val.nameAr || val.nameEn || val.name || val.code);
+  }
+
+  openNewSupplierDialog(): void {
+    this.newSupplierName = this.supplierSearchText().trim();
+    this.newSupplierCode = `SUP-${Math.floor(1000 + Math.random() * 9000)}`;
+    this.newSupplierContact = '';
+    this.showAddSupplierModal.set(true);
+  }
+
+  saveNewSupplier(): void {
+    const name = this.newSupplierName.trim();
+    const code = this.newSupplierCode.trim().toUpperCase() || `SUP-${Date.now().toString().slice(-4)}`;
+    if (!name) return;
+
+    const localSup = {
+      id: 'sup-' + Date.now(),
+      code,
+      nameEn: name,
+      nameAr: name,
+      status: 'Active'
+    };
+
+    this.http.post<any>(`${environment.apiBaseUrl}/suppliers`, {
+      code,
+      nameEn: name,
+      nameAr: name,
+      status: 'Active',
+      phone: this.newSupplierContact.trim() || undefined
+    }).subscribe({
+      next: (res) => {
+        const added = res || localSup;
+        this.suppliers.update(arr => [added, ...arr]);
+        this.selectedSupplierId = added.id;
+        this.supplierSearchText.set(added.nameAr || added.nameEn || added.name);
+        this.showAddSupplierModal.set(false);
+        this.toast.success(`تمت إضافة المورد "${name}" بنجاح وتحديده.`);
+      },
+      error: () => {
+        this.suppliers.update(arr => [localSup, ...arr]);
+        this.selectedSupplierId = localSup.id;
+        this.supplierSearchText.set(localSup.nameAr);
+        this.showAddSupplierModal.set(false);
+        this.toast.success(`تم اختيار المورد "${name}".`);
+      }
+    });
+  }
+
+  onItemSearchChange(text: string): void {
+    this.itemSearchText.set(text);
+    const match = this.items().find((i) =>
+      i.sku.toLowerCase() === text.trim().toLowerCase() ||
+      (i.nameEn || '').toLowerCase() === text.trim().toLowerCase() ||
+      (i.nameAr || '').toLowerCase() === text.trim().toLowerCase()
+    );
+    if (match) {
+      this.selectedItemId = match.id;
+      this.newLineSku = match.sku;
+    } else {
+      this.newLineSku = text.trim();
+    }
+  }
+
+  onItemOptionSelected(val: any): void {
+    if (val === '__ADD_NEW_ITEM__') {
+      this.openNewItemDialog();
+      return;
+    }
+    this.selectedItemId = val.id;
+    this.newLineSku = val.sku;
+    this.itemSearchText.set(`[${val.sku}] ${val.nameAr || val.nameEn || ''}`);
+  }
+
+  openNewItemDialog(): void {
+    this.newItemSku = this.itemSearchText().trim().toUpperCase() || `SKU-${Math.floor(1000 + Math.random() * 9000)}`;
+    this.newItemName = '';
+    this.showAddItemModal.set(true);
+  }
+
+  saveNewItem(): void {
+    const sku = this.newItemSku.trim().toUpperCase();
+    const name = this.newItemName.trim() || sku;
+    if (!sku) return;
+
+    const newItem: ItemDto = {
+      id: 'item-' + Date.now(),
+      sku,
+      nameEn: name,
+      nameAr: name,
+      type: 'Standard',
+      status: 'Active',
+      baseUomId: 'uom-each',
+      baseUomName: 'قطعة'
+    };
+
+    this.items.update(arr => [newItem, ...arr]);
+    this.selectedItemId = newItem.id;
+    this.newLineSku = newItem.sku;
+    this.itemSearchText.set(`[${sku}] ${name}`);
+    this.showAddItemModal.set(false);
+    this.toast.success(`تم اختيار الصنف "${sku}" بنجاح.`);
   }
 
   onArrivalPicked(event: Event): void {
@@ -780,19 +1075,18 @@ export class AsnWizardComponent implements OnInit {
     if (val) this.expectedArrival = val;
   }
 
-  onItemSelect(itemId: string): void {
-    const it = this.items().find(x => x.id === itemId);
-    if (it) {
-      this.newLineSku = it.sku;
-    }
-  }
-
   addLine(): void {
-    const foundItem = this.items().find(x => x.id === this.selectedItemId || x.sku === this.newLineSku);
-    const sku = foundItem ? foundItem.sku : (this.newLineSku || 'SKU-ITEM').trim().toUpperCase();
+    const typed = this.itemSearchText().trim();
+    const foundItem = this.items().find(x =>
+      x.id === this.selectedItemId ||
+      x.sku.toLowerCase() === this.newLineSku.toLowerCase() ||
+      x.sku.toLowerCase() === typed.toLowerCase() ||
+      (typed.includes('[') && typed.includes(x.sku))
+    );
+    const sku = foundItem ? foundItem.sku : (this.newLineSku || typed || 'SKU-ITEM').trim().toUpperCase();
     const itemId = foundItem?.id;
     const uomId = foundItem?.baseUomId;
-    const name = (foundItem ? (foundItem.nameEn || foundItem.nameAr || sku) : sku) ?? undefined;
+    const name = (foundItem ? (foundItem.nameEn || foundItem.nameAr || sku) : (typed || sku)) ?? undefined;
 
     if (this.newLineQty <= 0) return;
     this.lines.update((arr) => [
@@ -807,6 +1101,8 @@ export class AsnWizardComponent implements OnInit {
       }
     ]);
     this.newLineBatch = '';
+    this.itemSearchText.set('');
+    this.newLineSku = '';
   }
 
   removeLine(index: number): void {
