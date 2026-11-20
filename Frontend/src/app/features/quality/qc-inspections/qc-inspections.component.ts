@@ -554,7 +554,7 @@ export class QcInspectionsComponent implements OnInit {
       batchNumber: batch || 'LOT-2026-INB',
       totalReceivedQuantity: qty > 0 ? qty : 100,
       sampleSize: Math.max(1, Math.min(10, qty > 0 ? Math.ceil(qty * 0.1) : 10)),
-      acceptedQuantity: 0,
+      acceptedQuantity: qty > 0 ? qty : 100,
       rejectedQuantity: 0,
       quarantinedQuantity: 0,
       outcome: 'Pending',
@@ -611,9 +611,27 @@ export class QcInspectionsComponent implements OnInit {
       initAnswers[l.id] = l.passed;
     }
     this.results.set(initAnswers);
-    this.accepted.set(insp.acceptedQuantity || insp.totalReceivedQuantity);
-    this.rejected.set(insp.rejectedQuantity || 0);
-    this.held.set(insp.quarantinedQuantity || 0);
+
+    const total = Number(insp.totalReceivedQuantity) || 0;
+    const existingRej = Number(insp.rejectedQuantity) || 0;
+    const existingHeld = Number(insp.quarantinedQuantity) || 0;
+    const existingAcc = Number(insp.acceptedQuantity) || 0;
+
+    // Check if inspection already had a valid non-default distribution
+    const hasExistingDistribution = (existingRej > 0 || existingHeld > 0) &&
+      (existingAcc + existingRej + existingHeld === total);
+
+    if (hasExistingDistribution) {
+      this.rejected.set(existingRej);
+      this.held.set(existingHeld);
+      this.accepted.set(existingAcc);
+    } else {
+      // By default: all units match received quantity (accepted = total, rejected = 0, held = 0)
+      this.rejected.set(0);
+      this.held.set(0);
+      this.accepted.set(total);
+    }
+
     this.notes.set(insp.notes || '');
     this.active.set(insp);
   }
@@ -628,10 +646,21 @@ export class QcInspectionsComponent implements OnInit {
   }
 
   setQty(field: 'accepted' | 'rejected' | 'held', event: Event): void {
-    const value = Number(this.readValue(event)) || 0;
-    if (field === 'accepted') this.accepted.set(value);
-    if (field === 'rejected') this.rejected.set(value);
-    if (field === 'held') this.held.set(value);
+    const raw = this.readValue(event);
+    const value = raw === '' ? 0 : Math.max(0, Number(raw) || 0);
+    const total = Number(this.active()?.totalReceivedQuantity) || 0;
+
+    if (field === 'rejected') {
+      this.rejected.set(value);
+      const remaining = Math.max(0, total - value - this.held());
+      this.accepted.set(remaining);
+    } else if (field === 'held') {
+      this.held.set(value);
+      const remaining = Math.max(0, total - this.rejected() - value);
+      this.accepted.set(remaining);
+    } else if (field === 'accepted') {
+      this.accepted.set(value);
+    }
   }
 
   share(value: number, total: number): number {
@@ -653,7 +682,13 @@ export class QcInspectionsComponent implements OnInit {
     this.saveError.set('');
     this.saving.set(true);
     const rejected = this.rejected();
-    const outcome = rejected > 0 ? 'PartiallyAccepted' : 'Accepted';
+    const held = this.held();
+    const accepted = this.accepted();
+    const outcome = (accepted === 0 && rejected > 0 && held === 0)
+      ? 'Rejected'
+      : (rejected > 0 || held > 0)
+        ? 'PartiallyAccepted'
+        : 'Accepted';
     const updatedInsp: QcInspectionDto = {
       ...insp,
       acceptedQuantity: this.accepted(),
