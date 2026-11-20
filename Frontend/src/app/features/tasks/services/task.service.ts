@@ -220,6 +220,18 @@ export class TaskService {
     return this.http.post<InterWarehouseTransferDto>(`${this.base}/transfers/inter-warehouse/receive-scan`, req);
   }
 
+  createInterWarehouseTransfer(req: any): Observable<InterWarehouseTransferDto> {
+    return this.http.post<InterWarehouseTransferDto>(`${this.base}/transfers/inter-warehouse`, req);
+  }
+
+  reconcileTransferVariance(req: any): Observable<InterWarehouseTransferDto> {
+    return this.http.post<InterWarehouseTransferDto>(`${this.base}/transfers/inter-warehouse/reconcile-variance`, req);
+  }
+
+  getWarehouses(): Observable<any> {
+    return this.http.get<any>(`${this.base}/warehouses`);
+  }
+
   closeTransfer(id: string): Observable<InterWarehouseTransferDto> {
     return this.http.post<InterWarehouseTransferDto>(`${this.base}/transfers/inter-warehouse/${id}/close`, null);
   }
