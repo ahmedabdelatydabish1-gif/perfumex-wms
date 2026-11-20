@@ -191,6 +191,11 @@ export class InboundService {
     return this.http.get<AsnDto>(`${this.base}/asns/${id}`);
   }
 
+  transitionAsnStatus(id: string, status: string): Observable<AsnDto> {
+    let params = new HttpParams().set('status', status);
+    return this.http.patch<AsnDto>(`${this.base}/asns/${id}/status`, null, { params });
+  }
+
   // Appointments
   scheduleAppointment(req: any): Observable<InboundAppointmentDto> {
     return this.http.post<InboundAppointmentDto>(`${this.base}/inbound-appointments`, req);

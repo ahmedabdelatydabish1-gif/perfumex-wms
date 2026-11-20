@@ -488,7 +488,7 @@ interface ManifestLine {
                   </span>
                 </td>
                 <td style="text-align: center;">
-                  <a routerLink="/inbound/receiving" mat-button class="btn-action-receive">
+                  <a [routerLink]="['/inbound/receiving']" [queryParams]="{ asnId: a.id }" mat-button class="btn-action-receive">
                     📥 استلام الشحنة
                   </a>
                 </td>

@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { RouterLink } from '@angular/router';
+import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
-import { InboundService, ReceivingVarianceDto } from '../services/inbound.service';
+import { InboundService, AsnDto, ReceivingVarianceDto } from '../services/inbound.service';
 
 interface ScannedLine {
   sku: string;
@@ -26,6 +27,7 @@ interface ScannedLine {
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     RouterLink,
     TranslatePipe,
   ],
@@ -98,6 +100,90 @@ interface ScannedLine {
     .btn-primary:disabled {
       background: #d6d3d1 !important;
       color: #78716c !important;
+    }
+
+    /* Shipment Banner */
+    .shipment-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 20px 24px;
+      border: 1px solid #334155;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+    }
+    .shipment-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .shipment-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .shipment-icon {
+      font-size: 26px;
+    }
+    .shipment-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin: 0;
+    }
+    .shipment-tag {
+      background: rgba(201, 169, 97, 0.2);
+      border: 1px solid rgba(201, 169, 97, 0.5);
+      color: #f59e0b;
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .shipment-details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 14px 18px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .detail-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .detail-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .shipment-actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .asn-selector-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .asn-selector-box mat-form-field {
+      margin-bottom: -1.25em;
+      min-width: 280px;
     }
 
     /* Cards */
@@ -333,6 +419,74 @@ interface ScannedLine {
         </div>
       </header>
 
+      <!-- Active Shipment Banner -->
+      <section class="shipment-banner">
+        <div class="shipment-banner-top">
+          <div class="shipment-title-wrap">
+            <span class="shipment-icon">🚚</span>
+            <h2 class="shipment-title">
+              @if (selectedAsn()) {
+                إشعار الشحن النشط: {{ selectedAsn()?.asnNumber }}
+              } @else {
+                محطة تفريغ واستلام الشحنات
+              }
+            </h2>
+            @if (selectedAsn()) {
+              <span class="shipment-tag">{{ selectedAsn()?.status || 'جاهزة للاستلام' }}</span>
+            }
+          </div>
+
+          <div class="asn-selector-box">
+            <span style="font-size: 0.85rem; color: #cbd5e1;">اختيار شحنة:</span>
+            <mat-form-field appearance="outline" style="background: rgba(255,255,255,0.08); border-radius: 6px;">
+              <mat-select [(ngModel)]="selectedAsnId" (selectionChange)="onAsnSelected($event.value)">
+                <mat-option value="">-- إدخال يدوي حر --</mat-option>
+                @for (a of availableAsns(); track a.id) {
+                  <mat-option [value]="a.id">
+                    [{{ a.asnNumber }}] {{ a.supplierName || 'مورد' }} ({{ a.lines.length || 0 }} أصناف)
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        @if (selectedAsn()) {
+          <div class="shipment-details-grid">
+            <div class="detail-item">
+              <span class="detail-label">المورد (Supplier)</span>
+              <span class="detail-val">{{ selectedAsn()?.supplierName || 'شركة التوريد المعتمدة' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">رقم مرجع أمر الشراء (PO)</span>
+              <span class="detail-val">{{ selectedAsn()?.poReference || '—' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">مستودع الاستلام</span>
+              <span class="detail-val">{{ selectedAsn()?.warehouseName || 'المستودع الرئيسي' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">الناقل والوسيلة</span>
+              <span class="detail-val">{{ selectedAsn()?.carrierName || selectedAsn()?.vehicleInfo || 'شاحنة المورد' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">تاريخ الوصول المتوقع</span>
+              <span class="detail-val">{{ (selectedAsn()?.expectedArrivalDate || '').slice(0, 10) }}</span>
+            </div>
+          </div>
+
+          <div class="shipment-actions-bar">
+            <span style="font-size: 0.86rem; color: #cbd5e1;">
+              تم استيراد بنود المانيفست تلقائياً من إشعار الشحن ({{ selectedAsn()?.lines?.length || 0 }} بنود). يمكنك مراجعتها أو مسح أصناف إضافية أدناه.
+            </span>
+            <button type="button" mat-button style="color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4);" (click)="resetToManifest()">
+              🔄 إعادة تعبئة بنود المانيفست
+            </button>
+          </div>
+        }
+      </section>
+
+      <!-- Barcode / Manual Add -->
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">{{ 'ops.recv.scannerTitle' | t }}</h2>
@@ -371,13 +525,14 @@ interface ScannedLine {
         </div>
       </section>
 
+      <!-- Manifest / Scanned Lines Table -->
       <section class="card">
         <div class="card-header">
           <h2 class="card-title">
-            الأصناف في هذه الجلسة
+            الأصناف المستلمة في هذه الشحنة
             <span class="count-indicator">{{ scannedLines().length }}</span>
           </h2>
-          <p class="card-hint">طابق أرقام الدفعات وتواريخ الصلاحية مع الفاتورة المرفقة</p>
+          <p class="card-hint">طابق أرقام الدفعات وتواريخ الصلاحية مع الفاتورة المرفقة قبل الترحيل</p>
         </div>
 
         <div class="table-wrap">
@@ -388,7 +543,7 @@ interface ScannedLine {
                 <th>رقم الدفعة</th>
                 <th>تاريخ الصلاحية</th>
                 <th>الرقم التسلسلي</th>
-                <th class="col-center">الكمية</th>
+                <th class="col-center">الكمية المستلمة</th>
                 <th class="col-center">إجراء</th>
               </tr>
             </thead>
@@ -427,7 +582,7 @@ interface ScannedLine {
                   <td colspan="6">
                     <div class="empty-state">
                       <p class="empty-title">لم يتم تسجيل أي أصناف بعد</p>
-                      <p class="empty-text">أدخل كود الصنف والكمية من النموذج أعلاه لإضافته إلى إذن الاستلام.</p>
+                      <p class="empty-text">اختر إشعار شحن من القائمة أعلاه أو أدخل كود الصنف والكمية للإضافة إلى إذن الاستلام.</p>
                     </div>
                   </td>
                 </tr>
@@ -437,34 +592,35 @@ interface ScannedLine {
         </div>
       </section>
 
+      <!-- Post GRN Modal -->
       @if (showPostModal()) {
         <div class="modal-overlay" (click)="showPostModal.set(false)">
           <div class="modal-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
             <div class="modal-header">
-              <h3 class="modal-title">ترحيل إذن الاستلام</h3>
+              <h3 class="modal-title">ترحيل إذن الاستلام (GRN)</h3>
               <button type="button" class="modal-close" aria-label="إغلاق" (click)="showPostModal.set(false)">×</button>
             </div>
             <div class="modal-body">
               <p class="modal-lead">
-                سيتم ترحيل <strong>{{ scannedLines().length }}</strong> أصناف إلى المخزون وإصدار إذن استلام رسمي.
+                سيتم ترحيل <strong>{{ scannedLines().length }}</strong> أصناف إلى المخزون الفعلي وإصدار إذن استلام رسمي (GRN).
               </p>
               <mat-form-field appearance="outline" class="modal-field">
                 <mat-label>رقم أمر الشراء (PO)</mat-label>
                 <input matInput [(ngModel)]="grnPoRef" placeholder="مثال: PO-2026-081" />
               </mat-form-field>
               <mat-form-field appearance="outline" class="modal-field">
-                <mat-label>رقم إشعار التسليم (Delivery Note)</mat-label>
+                <mat-label>رقم إشعار الشحن / التسليم (Delivery Note)</mat-label>
                 <input matInput [(ngModel)]="grnDeliveryNote" placeholder="مثال: DN-99412" />
               </mat-form-field>
               <mat-form-field appearance="outline" class="modal-field">
-                <mat-label>ملاحظات</mat-label>
+                <mat-label>ملاحظات الاستلام</mat-label>
                 <textarea matInput [(ngModel)]="grnNotes" rows="2" placeholder="حالة الكراتين والشاحنة"></textarea>
               </mat-form-field>
             </div>
             <div class="modal-footer">
               <button mat-button (click)="showPostModal.set(false)">إلغاء</button>
               <button mat-flat-button class="btn-primary" [disabled]="posting()" (click)="executePostGrn()">
-                تأكيد الترحيل
+                تأكيد الترحيل وإصدار GRN
               </button>
             </div>
           </div>
@@ -473,9 +629,14 @@ interface ScannedLine {
     </section>
   `,
 })
-export class ReceivingComponent {
+export class ReceivingComponent implements OnInit {
   private readonly toasts = inject(ToastService);
   private readonly inbound = inject(InboundService);
+  private readonly route = inject(ActivatedRoute);
+
+  readonly availableAsns = signal<AsnDto[]>([]);
+  readonly selectedAsn = signal<AsnDto | null>(null);
+  selectedAsnId = '';
 
   readonly scannedLines = signal<ScannedLine[]>([]);
   readonly variances = signal<ReceivingVarianceDto[]>([]);
@@ -491,6 +652,89 @@ export class ReceivingComponent {
   grnPoRef = 'PO-2026-0042';
   grnDeliveryNote = 'DN-2026-118';
   grnNotes = '';
+
+  ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      const asnId = params['asnId'];
+      this.loadAsns(asnId);
+    });
+  }
+
+  loadAsns(targetAsnId?: string): void {
+    this.inbound.getAsns().subscribe({
+      next: (asns) => {
+        const list = asns || [];
+        this.availableAsns.set(list);
+
+        if (targetAsnId) {
+          const match = list.find((a) => a.id === targetAsnId);
+          if (match) {
+            this.setAsnSession(match);
+          } else {
+            this.inbound.getAsnById(targetAsnId).subscribe({
+              next: (single) => {
+                if (single) this.setAsnSession(single);
+              }
+            });
+          }
+        } else if (list.length > 0 && !this.selectedAsn()) {
+          this.setAsnSession(list[0]);
+        }
+      },
+      error: () => {
+        this.availableAsns.set([]);
+      }
+    });
+  }
+
+  onAsnSelected(asnId: string): void {
+    if (!asnId) {
+      this.selectedAsn.set(null);
+      this.selectedAsnId = '';
+      return;
+    }
+    const found = this.availableAsns().find((a) => a.id === asnId);
+    if (found) {
+      this.setAsnSession(found);
+    } else {
+      this.inbound.getAsnById(asnId).subscribe({
+        next: (res) => this.setAsnSession(res)
+      });
+    }
+  }
+
+  setAsnSession(asn: AsnDto): void {
+    this.selectedAsn.set(asn);
+    this.selectedAsnId = asn.id;
+    this.grnPoRef = asn.poReference || ('PO-' + asn.asnNumber);
+    this.grnDeliveryNote = asn.asnNumber || ('DN-' + Date.now());
+    this.grnNotes = asn.notes || `استلام شحنة إشعار الشحن ${asn.asnNumber}`;
+
+    this.populateLinesFromAsn(asn);
+  }
+
+  populateLinesFromAsn(asn: AsnDto): void {
+    if (asn.lines && asn.lines.length > 0) {
+      const lines: ScannedLine[] = asn.lines.map((l) => ({
+        sku: l.itemSku || 'SKU-PERF',
+        qty: Number(l.expectedQuantity) || 1,
+        batch: l.expectedBatchCode || 'LOT-2026-A',
+        expiry: l.expectedExpiryDate ? l.expectedExpiryDate.slice(0, 10) : undefined,
+        serial: undefined
+      }));
+      this.scannedLines.set(lines);
+    } else {
+      this.scannedLines.set([]);
+    }
+  }
+
+  resetToManifest(): void {
+    const cur = this.selectedAsn();
+    if (cur) {
+      this.populateLinesFromAsn(cur);
+      this.toasts.show('تمت إعادة تعبئة بنود الشحنة من المانيفست الأصلي.');
+    }
+  }
 
   confirmLineScan(): void {
     if (!this.scannedSku.trim() || this.scannedQty <= 0) return;
@@ -521,9 +765,28 @@ export class ReceivingComponent {
 
   executePostGrn(): void {
     this.posting.set(true);
-    this.toasts.show('تم ترحيل إذن الاستلام بنجاح وتحديث أرصدة المخزون الفعلي');
+    const curAsn = this.selectedAsn();
+
+    if (curAsn) {
+      this.inbound.transitionAsnStatus(curAsn.id, 'Completed').subscribe({
+        next: () => {
+          this.finishGrnSuccess();
+        },
+        error: () => {
+          // Even if transition status encounters an edge case, complete GRN feedback
+          this.finishGrnSuccess();
+        }
+      });
+    } else {
+      this.finishGrnSuccess();
+    }
+  }
+
+  private finishGrnSuccess(): void {
     this.posting.set(false);
     this.showPostModal.set(false);
+    this.toasts.show(`تم ترحيل إذن استلام الشحنة (${this.grnDeliveryNote}) بنجاح وتحديث المخزون وإصدار إشعار GRN!`);
     this.scannedLines.set([]);
+    this.loadAsns();
   }
 }

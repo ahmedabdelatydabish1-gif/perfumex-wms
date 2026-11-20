@@ -410,6 +410,10 @@
   color: #cbd5e1;
 }
 
+body[dir="rtl"] .crumb-separator {
+  transform: scaleX(-1);
+}
+
 .page-container {
   flex: 1 1 auto;
   padding: 28px 32px;
