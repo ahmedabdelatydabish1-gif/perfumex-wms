@@ -42,7 +42,7 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
             {{SchemaReference.Value}}
             """;
 
-        var content = await groq.CompleteAsync(system, question, 1200, cancellationToken);
+        var content = await groq.CompleteAsync(system, question, 1500, cancellationToken);
         return ExtractSql(content);
     }
 
@@ -68,6 +68,10 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
         var match = Regex.Match(clean, @"```(?:sql)?\s*(?<query>SELECT[\s\S]*?)```", RegexOptions.IgnoreCase);
         if (match.Success)
             return match.Groups["query"].Value.Trim();
+
+        var directSelect = Regex.Match(clean, @"(?<query>SELECT[\s\S]+)", RegexOptions.IgnoreCase);
+        if (directSelect.Success)
+            return directSelect.Groups["query"].Value.Trim().TrimEnd(';');
 
         throw new AiAssistantException("The assistant did not return a usable query. Try rephrasing the question.");
     }
@@ -132,7 +136,7 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
             rows = rows.Take(SummaryRowLimit),
         });
 
-        var answer = await groq.CompleteAsync(system, $"Question: {question}\nResult (JSON): {payload}", 800, cancellationToken);
+        var answer = await groq.CompleteAsync(system, $"Question: {question}\nResult (JSON): {payload}", 1000, cancellationToken);
         var cleanAnswer = Regex.Replace(answer, @"<think>[\s\S]*?</think>", string.Empty).Trim();
         return cleanAnswer;
     }
