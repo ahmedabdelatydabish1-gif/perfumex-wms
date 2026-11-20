@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,10 +10,16 @@ import { RouterLink } from '@angular/router';
 import { InboundService, AsnDto } from '../services/inbound.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { MasterDataApi, ItemDto } from '../../master-data/master-data.api';
+import { environment } from '../../../../environments/environment';
+import { ActiveContextService } from '../../../core/context/active-context.service';
 
 interface ManifestLine {
+  itemId?: string;
   sku: string;
+  name?: string;
   qty: number;
+  uomId?: string;
   batch?: string;
   notes?: string;
 }
@@ -517,16 +524,37 @@ interface ManifestLine {
               <div class="form-grid-2">
                 <mat-form-field appearance="outline">
                   <mat-label>اسم المورد (Supplier) *</mat-label>
-                  <input matInput [(ngModel)]="supplierName" placeholder="مثال: شركة العطور العالمية" />
+                  @if (suppliers().length > 0) {
+                    <mat-select [(ngModel)]="selectedSupplierId">
+                      @for (s of suppliers(); track s.id) {
+                        <mat-option [value]="s.id">{{ s.nameEn || s.nameAr || s.name || s.code }}</mat-option>
+                      }
+                    </mat-select>
+                  } @else {
+                    <input matInput [(ngModel)]="supplierName" placeholder="مثال: شركة العطور العالمية" />
+                  }
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>رقم مرجع أمر الشراء (PO Reference #)</mat-label>
-                  <input matInput [(ngModel)]="poRef" placeholder="مثال: PO-2026-0042" />
+                  <mat-label>مستودع الاستلام (Warehouse) *</mat-label>
+                  @if (warehouses().length > 0) {
+                    <mat-select [(ngModel)]="selectedWarehouseId">
+                      @for (w of warehouses(); track w.id) {
+                        <mat-option [value]="w.id">{{ w.name || w.code }}</mat-option>
+                      }
+                    </mat-select>
+                  } @else {
+                    <input matInput [(ngModel)]="selectedWarehouseId" placeholder="المستودع الرئيسي" />
+                  }
                 </mat-form-field>
               </div>
 
               <div class="form-grid-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>رقم مرجع أمر الشراء (PO Reference #)</mat-label>
+                  <input matInput [(ngModel)]="poRef" placeholder="مثال: PO-2026-0042" />
+                </mat-form-field>
+
                 <mat-form-field appearance="outline">
                   <mat-label>تاريخ وتوقيت الوصول المتوقع *</mat-label>
                   <input matInput [(ngModel)]="expectedArrival" placeholder="YYYY-MM-DD" />
@@ -535,12 +563,12 @@ interface ManifestLine {
                   </button>
                   <input #pickerArrival type="date" style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none;" (change)="onArrivalPicked($event)">
                 </mat-form-field>
-
-                <mat-form-field appearance="outline">
-                  <mat-label>الناقل ووسيلة الشحن (Carrier / Vehicle)</mat-label>
-                  <input matInput [(ngModel)]="carrier" placeholder="مثال: شاحنة مبردة رقم 14 / أرامكس" />
-                </mat-form-field>
               </div>
+
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>الناقل ووسيلة الشحن (Carrier / Vehicle)</mat-label>
+                <input matInput [(ngModel)]="carrier" placeholder="مثال: شاحنة مبردة رقم 14 / أرامكس" />
+              </mat-form-field>
 
               <!-- Lines Builder -->
               <div class="lines-builder-box">
@@ -551,8 +579,16 @@ interface ManifestLine {
 
                 <div class="lines-inputs-row">
                   <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
-                    <mat-label>كود الصنف أو الباركود (SKU / Barcode) *</mat-label>
-                    <input matInput [(ngModel)]="newLineSku" placeholder="مثال: PERF-CHANEL-50" />
+                    <mat-label>الصنف المطلوب (Item / SKU) *</mat-label>
+                    @if (items().length > 0) {
+                      <mat-select [(ngModel)]="selectedItemId" (selectionChange)="onItemSelect($event.value)">
+                        @for (it of items(); track it.id) {
+                          <mat-option [value]="it.id">[{{ it.sku }}] {{ it.nameEn || it.nameAr }}</mat-option>
+                        }
+                      </mat-select>
+                    } @else {
+                      <input matInput [(ngModel)]="newLineSku" placeholder="مثال: PERF-CHANEL-50" />
+                    }
                   </mat-form-field>
 
                   <mat-form-field appearance="outline" style="margin-bottom: -1.25em;">
@@ -622,11 +658,22 @@ interface ManifestLine {
 export class AsnWizardComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly inbound = inject(InboundService);
+  private readonly masterData = inject(MasterDataApi);
+  private readonly http = inject(HttpClient);
+  private readonly activeContext = inject(ActiveContextService);
 
   readonly asns = signal<AsnDto[]>([]);
   readonly searchQuery = signal('');
   readonly showWizard = signal(false);
   readonly lines = signal<ManifestLine[]>([]);
+
+  readonly suppliers = signal<any[]>([]);
+  readonly warehouses = signal<any[]>([]);
+  readonly items = signal<ItemDto[]>([]);
+
+  selectedSupplierId = '';
+  selectedWarehouseId = '';
+  selectedItemId = '';
 
   supplierName = 'Fragrance Global Ltd';
   poRef = 'PO-2026-0042';
@@ -638,6 +685,43 @@ export class AsnWizardComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadAsns();
+    this.loadReferenceData();
+  }
+
+  loadReferenceData(): void {
+    this.masterData.listSuppliers({ pageSize: 100 }).subscribe({
+      next: (res) => {
+        const list = res.items || [];
+        this.suppliers.set(list);
+        if (!this.selectedSupplierId && list.length > 0) {
+          this.selectedSupplierId = list[0].id;
+        }
+      }
+    });
+
+    this.http.get<any>(`${environment.apiBaseUrl}/warehouses`, { params: { pageSize: 100 } }).subscribe({
+      next: (res) => {
+        const list = res.items || [];
+        this.warehouses.set(list);
+        const ctxWh = this.activeContext.context().warehouseId;
+        if (ctxWh && list.some((w: any) => w.id === ctxWh)) {
+          this.selectedWarehouseId = ctxWh;
+        } else if (!this.selectedWarehouseId && list.length > 0) {
+          this.selectedWarehouseId = list[0].id;
+        }
+      }
+    });
+
+    this.masterData.listItems({ pageSize: 100 }).subscribe({
+      next: (res) => {
+        const list = res.items || [];
+        this.items.set(list);
+        if (list.length > 0 && !this.selectedItemId) {
+          this.selectedItemId = list[0].id;
+          this.newLineSku = list[0].sku;
+        }
+      }
+    });
   }
 
   loadAsns(): void {
@@ -663,10 +747,31 @@ export class AsnWizardComponent implements OnInit {
   }
 
   openCreateModal(): void {
-    this.lines.set([
-      { sku: 'PERF-EDP-100ML', qty: 250, batch: 'LOT-2026-A' },
-      { sku: 'PERF-TESTER-50ML', qty: 50, batch: 'LOT-2026-T' }
-    ]);
+    const today = new Date();
+    today.setDate(today.getDate() + 1);
+    this.expectedArrival = today.toISOString().slice(0, 10);
+    this.poRef = `PO-${today.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const availItems = this.items();
+    if (availItems.length > 0) {
+      this.selectedItemId = availItems[0].id;
+      this.newLineSku = availItems[0].sku;
+      this.lines.set([
+        {
+          itemId: availItems[0].id,
+          sku: availItems[0].sku,
+          name: availItems[0].nameEn || availItems[0].nameAr || availItems[0].sku,
+          qty: 150,
+          uomId: availItems[0].baseUomId,
+          batch: 'LOT-2026-A'
+        }
+      ]);
+    } else {
+      this.lines.set([
+        { sku: 'PERF-EDP-100ML', qty: 250, batch: 'LOT-2026-A' },
+        { sku: 'PERF-TESTER-50ML', qty: 50, batch: 'LOT-2026-T' }
+      ]);
+    }
     this.showWizard.set(true);
   }
 
@@ -675,13 +780,32 @@ export class AsnWizardComponent implements OnInit {
     if (val) this.expectedArrival = val;
   }
 
+  onItemSelect(itemId: string): void {
+    const it = this.items().find(x => x.id === itemId);
+    if (it) {
+      this.newLineSku = it.sku;
+    }
+  }
+
   addLine(): void {
-    if (!this.newLineSku || this.newLineQty <= 0) return;
+    const foundItem = this.items().find(x => x.id === this.selectedItemId || x.sku === this.newLineSku);
+    const sku = foundItem ? foundItem.sku : (this.newLineSku || 'SKU-ITEM').trim().toUpperCase();
+    const itemId = foundItem?.id;
+    const uomId = foundItem?.baseUomId;
+    const name = foundItem ? (foundItem.nameEn || foundItem.nameAr) : sku;
+
+    if (this.newLineQty <= 0) return;
     this.lines.update((arr) => [
       ...arr,
-      { sku: this.newLineSku.trim().toUpperCase(), qty: this.newLineQty, batch: this.newLineBatch.trim() || undefined }
+      {
+        itemId,
+        sku,
+        name,
+        qty: this.newLineQty,
+        uomId,
+        batch: this.newLineBatch.trim() || undefined
+      }
     ]);
-    this.newLineSku = '';
     this.newLineBatch = '';
   }
 
@@ -690,9 +814,44 @@ export class AsnWizardComponent implements OnInit {
   }
 
   submitAsn(): void {
-    this.toast.show('تم حفظ إشعار الشحن المسبق بنجاح وجدولته للاستلام المستودعي!');
-    this.showWizard.set(false);
-    this.loadAsns();
+    if (this.lines().length === 0) {
+      this.toast.error('يرجى إضافة بند واحد على الأقل للمانيفست.');
+      return;
+    }
+
+    const defaultSup = this.suppliers()[0];
+    const defaultWh = this.warehouses()[0];
+
+    const supId = this.selectedSupplierId || defaultSup?.id || '00000000-0000-0000-0000-000000000000';
+    const whId = this.selectedWarehouseId || defaultWh?.id || '00000000-0000-0000-0000-000000000000';
+
+    const req = {
+      supplierId: supId,
+      warehouseId: whId,
+      poReference: this.poRef || undefined,
+      expectedArrivalDate: new Date(this.expectedArrival).toISOString(),
+      carrierName: this.carrier || 'أرامكس لخدمات الشحن',
+      vehicleInfo: this.carrier || 'شاحنة نقل بري',
+      notes: 'إشعار شحن مسبق مسجل عبر النظام',
+      lines: this.lines().map((l) => ({
+        itemId: l.itemId || this.items().find(i => i.sku === l.sku)?.id || '00000000-0000-0000-0000-000000000000',
+        expectedQuantity: Number(l.qty) || 1,
+        uomId: l.uomId || '00000000-0000-0000-0000-000000000000',
+        expectedBatchCode: l.batch || undefined,
+        notes: l.notes || undefined
+      }))
+    };
+
+    this.inbound.createAsn(req).subscribe({
+      next: (created) => {
+        this.toast.show(`تم حفظ إشعار الشحن (${created.asnNumber}) بنجاح في قاعدة البيانات وجدولته تلقائياً على الرصيف!`);
+        this.showWizard.set(false);
+        this.loadAsns();
+      },
+      error: (err) => {
+        this.toast.error('حدث خطأ أثناء حفظ إشعار الشحن: ' + (err?.error?.detail || err?.message || 'تعذر الحفظ'));
+      }
+    });
   }
 
   getStatusClass(status: string): string {

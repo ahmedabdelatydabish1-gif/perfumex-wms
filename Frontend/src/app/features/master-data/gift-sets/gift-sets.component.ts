@@ -900,39 +900,7 @@ interface StatusOption {
             </mat-form-field>
           </div>
 
-          <!-- Assembly & Packaging Selections in Arabic -->
-          <div class="form-section-title">
-            <span>🎀</span>
-            خيارات التجميع والتغليف
-          </div>
-          <div class="form-grid-3">
-            <mat-form-field appearance="outline">
-              <mat-label>طريقة التجميع (Assembly Method)</mat-label>
-              <mat-select formControlName="type">
-                @for(opt of assemblyOptions; track opt.value) {
-                  <mat-option [value]="opt.value">{{ opt.labelAr }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>مواد التغليف الفاخرة</mat-label>
-              <mat-select formControlName="packagingMaterials" multiple>
-                @for(pkg of packagingOptions; track pkg.id) {
-                  <mat-option [value]="pkg.id">{{ pkg.icon }} {{ pkg.nameAr }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>حالة الطقم</mat-label>
-              <mat-select formControlName="status">
-                @for(st of statusOptions; track st.value) {
-                  <mat-option [value]="st.value">{{ st.labelAr }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
 
           <!-- Validity Period Dates -->
           <div class="form-section-title">

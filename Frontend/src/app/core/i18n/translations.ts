@@ -829,7 +829,7 @@ export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     'nav.bulkOils': 'الزيوت العطرية بالجملة',
     'nav.suppliers': 'الموردون',
     'nav.warehouses': 'المستودعات',
-    'nav.locations': 'مواقع المستودع',
+    'nav.locations': 'تقسيمات المستودع',
     'nav.barcodes': 'الباركود وطباعة الملصقات',
     'nav.reports': 'مركز التقارير',
     'nav.kpiDashboard': 'لوحة مؤشرات الأداء',

@@ -30,6 +30,15 @@ public sealed class AppointmentService : IAppointmentService
                 "The selected dock has an existing scheduled appointment during this time window. Please select a different dock or time.", 409);
         }
 
+        var dockLocationId = request.DockLocationId;
+        if (dockLocationId == Guid.Empty)
+        {
+            var dockLoc = await _db.Locations
+                .FirstOrDefaultAsync(l => l.WarehouseId == request.WarehouseId && (l.Code == "R-01-01" || l.Type == Domain.Warehouses.LocationType.Receiving), cancellationToken)
+                ?? await _db.Locations.FirstOrDefaultAsync(l => l.WarehouseId == request.WarehouseId, cancellationToken);
+            if (dockLoc != null) dockLocationId = dockLoc.Id;
+        }
+
         var count = await _db.InboundAppointments.CountAsync(cancellationToken);
         var number = $"APP-{DateTime.UtcNow:yyyyMMdd}-{count + 1:D4}";
 
@@ -37,7 +46,7 @@ public sealed class AppointmentService : IAppointmentService
             number,
             request.AsnId,
             request.WarehouseId,
-            request.DockLocationId,
+            dockLocationId,
             request.ScheduledStartTime,
             request.ScheduledEndTime,
             request.VehicleInfo,
@@ -54,9 +63,13 @@ public sealed class AppointmentService : IAppointmentService
         return await MapDto(appointment, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<InboundAppointmentDto>> GetAppointmentsAsync(Guid warehouseId, DateTime? startDate = null, DateTime? endDate = null, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<InboundAppointmentDto>> GetAppointmentsAsync(Guid? warehouseId = null, DateTime? startDate = null, DateTime? endDate = null, CancellationToken cancellationToken = default)
     {
-        var query = _db.InboundAppointments.Where(a => a.WarehouseId == warehouseId);
+        var query = _db.InboundAppointments.AsQueryable();
+        if (warehouseId.HasValue && warehouseId.Value != Guid.Empty)
+        {
+            query = query.Where(a => a.WarehouseId == warehouseId.Value);
+        }
         if (startDate.HasValue) query = query.Where(a => a.ScheduledStartTime >= startDate.Value);
         if (endDate.HasValue) query = query.Where(a => a.ScheduledStartTime <= endDate.Value);
 

@@ -196,8 +196,11 @@ export class InboundService {
     return this.http.post<InboundAppointmentDto>(`${this.base}/inbound-appointments`, req);
   }
 
-  getAppointments(warehouseId: string, startDate?: string, endDate?: string): Observable<InboundAppointmentDto[]> {
-    let params = new HttpParams().set('warehouseId', warehouseId);
+  getAppointments(warehouseId?: string, startDate?: string, endDate?: string): Observable<InboundAppointmentDto[]> {
+    let params = new HttpParams();
+    if (warehouseId && warehouseId !== '00000000-0000-0000-0000-000000000001') {
+      params = params.set('warehouseId', warehouseId);
+    }
     if (startDate) params = params.set('startDate', startDate);
     if (endDate) params = params.set('endDate', endDate);
     return this.http.get<InboundAppointmentDto[]>(`${this.base}/inbound-appointments`, { params });

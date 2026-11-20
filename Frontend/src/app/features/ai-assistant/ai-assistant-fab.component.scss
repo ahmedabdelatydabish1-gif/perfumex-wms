@@ -16,7 +16,7 @@ $emerald: #10b981;
   position: fixed !important;
   left: 24px !important;
   right: auto !important;
-  bottom: 28px !important;
+  bottom: 95px !important;
   z-index: 1200 !important;
   pointer-events: none;
 }
@@ -58,11 +58,11 @@ body[dir="rtl"] :host {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(201, 169, 97, 0.6);
+  border: 2px solid #e7ce92;
   background: radial-gradient(circle at 35% 30%, #2f3b4a 0%, #17202b 65%, #0b0f14 100%);
   color: $gold-bright;
   box-shadow:
@@ -76,9 +76,9 @@ body[dir="rtl"] :host {
               background 220ms ease;
 
   .ai-fab-icon {
-    font-size: 28px;
-    width: 28px;
-    height: 28px;
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
     color: $gold-bright;
     filter: drop-shadow(0 2px 8px rgba(201, 169, 97, 0.5));
     transition: color 180ms ease;
@@ -290,7 +290,7 @@ body[dir="rtl"] :host {
   position: absolute;
   left: 0 !important;
   right: auto !important;
-  bottom: 74px !important;
+  bottom: 84px !important;
   display: flex;
   flex-direction: column;
   width: min(440px, calc(100vw - 48px));

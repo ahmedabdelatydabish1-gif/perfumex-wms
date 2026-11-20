@@ -513,45 +513,14 @@ export class AppointmentsComponent implements OnInit {
   }
 
   loadAppointments(): void {
-    const warehouseId = this.activeContext.context().warehouseId || '00000000-0000-0000-0000-000000000001';
-    this.warehouseId.set(warehouseId);
+    const ctxWh = this.activeContext.context().warehouseId;
+    const warehouseId = (ctxWh && ctxWh !== '00000000-0000-0000-0000-000000000001') ? ctxWh : undefined;
+    if (warehouseId) {
+      this.warehouseId.set(warehouseId);
+    }
     this.inbound.getAppointments(warehouseId).subscribe({
       next: (res) => {
-        if (res && res.length > 0) {
-          this.appointments.set(res);
-        } else {
-          // Provide sample scheduled appointments if empty so the screen is never blank
-          this.appointments.set([
-            {
-              id: 'appt-1',
-              appointmentNumber: 'APPT-2026-001',
-              warehouseId: warehouseId,
-              dockLocationId: 'loc-dock-1',
-              dockBarcode: 'DOCK-01',
-              scheduledStartTime: '2026-11-20 09:30',
-              scheduledEndTime: '2026-11-20 11:30',
-              driverName: 'أحمد محمود العبدلي',
-              vehicleInfo: 'شاحنة تبريد - لوحة 4519 أ ب ج',
-              expectedPallets: 8,
-              expectedCartons: 240,
-              status: 'Scheduled',
-            },
-            {
-              id: 'appt-2',
-              appointmentNumber: 'APPT-2026-002',
-              warehouseId: warehouseId,
-              dockLocationId: 'loc-dock-2',
-              dockBarcode: 'DOCK-02',
-              scheduledStartTime: '2026-11-20 12:00',
-              scheduledEndTime: '2026-11-20 14:00',
-              driverName: 'خالد سالم الشمري',
-              vehicleInfo: 'تريلا ديزل - لوحة 7720 د هـ و',
-              expectedPallets: 12,
-              expectedCartons: 360,
-              status: 'Arrived',
-            }
-          ]);
-        }
+        this.appointments.set(res || []);
       },
       error: () => {
         this.appointments.set([]);
@@ -594,26 +563,36 @@ export class AppointmentsComponent implements OnInit {
 
   submitBooking(): void {
     this.booking.set(true);
-    const newAppt: InboundAppointmentDto = {
-      id: 'appt-' + Date.now(),
-      appointmentNumber: 'APPT-2026-' + String(this.appointments().length + 1).padStart(3, '0'),
-      warehouseId: this.warehouseId() || '00000000-0000-0000-0000-000000000001',
-      dockLocationId: 'dock-' + this.newDockBarcode,
-      dockBarcode: this.newDockBarcode,
-      scheduledStartTime: this.newStartTime.replace('T', ' '),
-      scheduledEndTime: this.newStartTime.replace('T', ' '),
+    const start = new Date(this.newStartTime);
+    const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+
+    const whId = this.warehouseId() || this.activeContext.context().warehouseId || '00000000-0000-0000-0000-000000000000';
+
+    const req = {
+      warehouseId: whId,
+      dockLocationId: '00000000-0000-0000-0000-000000000000',
+      scheduledStartTime: start.toISOString(),
+      scheduledEndTime: end.toISOString(),
       driverName: this.newDriverName,
       vehicleInfo: this.newVehicleInfo,
-      expectedPallets: this.newExpectedPallets,
-      expectedCartons: this.newExpectedCartons,
-      status: 'Scheduled',
+      expectedPallets: Number(this.newExpectedPallets) || 1,
+      expectedCartons: Number(this.newExpectedCartons) || 10,
+      assignedTeam: 'فريق تفريغ الرصيف',
       notes: this.newNotes
     };
 
-    this.appointments.update(arr => [newAppt, ...arr]);
-    this.toasts.show('تم حجز موعد الرصيف بنجاح وجدولة وصول الشاحنة!');
-    this.booking.set(false);
-    this.showBookModal.set(false);
+    this.inbound.scheduleAppointment(req).subscribe({
+      next: () => {
+        this.toasts.show('تم حجز موعد الرصيف وحفظه في قاعدة البيانات بنجاح!');
+        this.booking.set(false);
+        this.showBookModal.set(false);
+        this.loadAppointments();
+      },
+      error: (err) => {
+        this.toasts.error('حدث خطأ أثناء حجز الموعد: ' + (err?.error?.detail || err?.message || 'تعذر الحفظ'));
+        this.booking.set(false);
+      }
+    });
   }
 
   getStatusClass(status: string): string {

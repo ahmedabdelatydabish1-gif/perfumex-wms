@@ -17,7 +17,7 @@ public sealed class InboundAppointmentsController(IAppointmentService appointmen
     }
 
     [HttpGet, HasPermission("Inbound.Appointments.View")]
-    public async Task<ActionResult<IReadOnlyList<InboundAppointmentDto>>> GetAppointments([FromQuery] Guid warehouseId, [FromQuery] DateTime? startDate, [FromQuery] DateTime? endDate, CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<InboundAppointmentDto>>> GetAppointments([FromQuery] Guid? warehouseId, [FromQuery] DateTime? startDate, [FromQuery] DateTime? endDate, CancellationToken ct)
     {
         var result = await appointmentService.GetAppointmentsAsync(warehouseId, startDate, endDate, ct);
         return Ok(result);
