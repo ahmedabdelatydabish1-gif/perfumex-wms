@@ -10,13 +10,13 @@ import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe'
 type InspectionFilter = 'all' | 'Pending' | 'Accepted' | 'PartiallyAccepted';
 
 const LOCAL_STYLES = `
-.qc-facts-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--color-muted); }
+.qc-facts-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #959ba2; }
 .qc-quantity { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.qc-quantity .pp-field label { font-size: 11px; }
-.qc-quantity .pp-input { font-variant-numeric: tabular-nums; font-weight: 700; }
-.qc-quantity .qc-q--ok { color: #047857; }
-.qc-quantity .qc-q--bad { color: #b91c1c; }
-.qc-quantity .qc-q--hold { color: #b45309; }
+.qc-quantity .pp-field label { font-size: 11px; color: #dfc282; }
+.qc-quantity .pp-input { font-variant-numeric: tabular-nums; font-weight: 700; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(201, 169, 97, 0.28); color: #f0ece1; }
+.qc-quantity .qc-q--ok { color: #34d399; }
+.qc-quantity .qc-q--bad { color: #f87171; }
+.qc-quantity .qc-q--hold { color: #fbbf24; }
 `;
 
 @Component({

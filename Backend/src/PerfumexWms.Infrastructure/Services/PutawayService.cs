@@ -136,9 +136,20 @@ public class PutawayService(
 
     public async Task<Guid> SuggestOptimalDestinationLocationAsync(Guid warehouseId, Guid itemId, decimal quantity, CancellationToken ct = default)
     {
-        // P10-08: Suggested destination based on storage location compatibility and active status
-        var candidate = await db.Locations
-            .Where(l => l.WarehouseId == warehouseId && l.Type == LocationType.Storage && l.IsActive && !l.IsLocked)
+        // P10-08: Suggested destination based on storage location compatibility, temperature rules, and active status
+        var item = await db.Items.FirstOrDefaultAsync(i => i.Id == itemId, ct);
+        var query = db.Locations
+            .Where(l => l.WarehouseId == warehouseId && l.Type == LocationType.Storage && l.IsActive && !l.IsLocked);
+
+        if (item != null)
+        {
+            if (item.TemperatureMin.HasValue)
+                query = query.Where(l => !l.MaxTemperature.HasValue || l.MaxTemperature.Value >= item.TemperatureMin.Value);
+            if (item.TemperatureMax.HasValue)
+                query = query.Where(l => !l.MinTemperature.HasValue || l.MinTemperature.Value <= item.TemperatureMax.Value);
+        }
+
+        var candidate = await query
             .OrderBy(l => l.Aisle)
             .ThenBy(l => l.Rack)
             .ThenBy(l => l.Shelf)
@@ -167,6 +178,33 @@ public class PutawayService(
         if (destLoc.IsLocked)
         {
             throw new AppException("location_locked", $"Scanned destination location '{destLoc.Barcode}' is currently locked.", 409);
+        }
+
+        // Validate product condition, temperature, and storage capacity limits
+        var putawayItem = await db.Items.FirstOrDefaultAsync(i => i.Id == putaway.ItemId, ct)
+            ?? throw new AppException("item_not_found", "Item not found.", 404);
+
+        if (putawayItem.TemperatureMin.HasValue && destLoc.MaxTemperature.HasValue && putawayItem.TemperatureMin.Value > destLoc.MaxTemperature.Value)
+        {
+            throw new AppException("temp_incompatible", $"Location '{destLoc.Barcode}' temperature ({destLoc.MaxTemperature}°C max) is below item minimum required ({putawayItem.TemperatureMin}°C).", 400);
+        }
+        if (putawayItem.TemperatureMax.HasValue && destLoc.MinTemperature.HasValue && putawayItem.TemperatureMax.Value < destLoc.MinTemperature.Value)
+        {
+            throw new AppException("temp_incompatible", $"Location '{destLoc.Barcode}' temperature ({destLoc.MinTemperature}°C min) exceeds item maximum required ({putawayItem.TemperatureMax}°C).", 400);
+        }
+        if (destLoc.Capacity.HasValue && (destLoc.UsedCapacity + request.ScannedQuantity > destLoc.Capacity.Value))
+        {
+            throw new AppException("location_capacity_exceeded", $"Destination location '{destLoc.Barcode}' capacity limit ({destLoc.Capacity.Value}) would be exceeded.", 400);
+        }
+        if (destLoc.MaxWeight.HasValue && putawayItem.WeightKg.HasValue && (destLoc.UsedWeight + (request.ScannedQuantity * putawayItem.WeightKg.Value) > destLoc.MaxWeight.Value))
+        {
+            throw new AppException("location_weight_exceeded", $"Destination location '{destLoc.Barcode}' weight limit ({destLoc.MaxWeight.Value}kg) would be exceeded.", 400);
+        }
+        if (!string.IsNullOrWhiteSpace(putawayItem.StorageType) && !string.IsNullOrWhiteSpace(destLoc.StorageType) &&
+            !string.Equals(destLoc.StorageType, "Ambient", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(putawayItem.StorageType, destLoc.StorageType, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new AppException("storage_type_incompatible", $"Location '{destLoc.Barcode}' storage type '{destLoc.StorageType}' is incompatible with item requirement '{putawayItem.StorageType}'.", 400);
         }
 
         // P10-10: Putaway exceptions validation

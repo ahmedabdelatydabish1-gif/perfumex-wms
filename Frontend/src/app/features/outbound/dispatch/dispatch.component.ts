@@ -150,7 +150,13 @@ export class DispatchComponent implements OnInit {
   receivedBy = "";
   podNotes = "";
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    if (!this.warehouseId) {
+      // Auto-load default demo warehouse WH-MAIN
+      this.warehouseId = "00000000-0000-0000-0000-000000000001";
+      this.loadShipments();
+    }
+  }
 
   loadShipments(): void {
     if (!this.warehouseId) return;

@@ -27,19 +27,19 @@ interface KpiCard {
 
 const LOCAL_STYLES = `
 .kpi-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.kpi-card { padding: 20px 22px; background: #ffffff; border: 1px solid #e7e5e4; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.kpi-card { padding: 20px 22px; background: var(--color-surface, #131920); border: 1px solid rgba(201, 169, 97, 0.22); border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
 .kpi-card__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
-.kpi-card__label { font-size: 13px; font-weight: 700; color: #44403c; }
-.kpi-card__val { font-size: 32px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: #1c1917; }
-.kpi-card__unit { font-size: 16px; font-weight: 600; color: #8a6d3b; margin-left: 2px; }
-.kpi-card__meter { height: 6px; width: 100%; background: #f0efed; border-radius: 9999px; overflow: hidden; margin: 14px 0 8px; }
-.kpi-card__meter-bar { height: 100%; border-radius: 9999px; background: #8a6d3b; transition: width .3s ease; }
-.kpi-card__meter-bar--ok { background: #047857; }
-.kpi-card__meter-bar--warn { background: #b45309; }
-.kpi-card__benchmark { font-size: 12px; color: #78716c; display: flex; justify-content: space-between; align-items: center; }
+.kpi-card__label { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #959ba2; }
+.kpi-card__val { font-size: 32px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: #f0ece1; }
+.kpi-card__unit { font-size: 16px; font-weight: 700; color: #dfc282; margin-left: 2px; }
+.kpi-card__meter { height: 6px; width: 100%; background: rgba(255, 255, 255, 0.08); border-radius: 9999px; overflow: hidden; margin: 14px 0 8px; }
+.kpi-card__meter-bar { height: 100%; border-radius: 9999px; background: linear-gradient(90deg, #c9a961, #dfc282); transition: width .3s ease; }
+.kpi-card__meter-bar--ok { background: linear-gradient(90deg, #059669, #34d399); }
+.kpi-card__meter-bar--warn { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.kpi-card__benchmark { font-size: 12px; color: #959ba2; display: flex; justify-content: space-between; align-items: center; }
 .kpi-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.kpi-table th { padding: 12px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #78716c; background: #fafaf9; border-bottom: 1px solid #e7e5e4; }
-.kpi-table td { padding: 12px 16px; border-bottom: 1px solid #f5f5f4; vertical-align: middle; }
+.kpi-table th { padding: 12px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #dfc282; background: rgba(0, 0, 0, 0.35); border-bottom: 1px solid rgba(201, 169, 97, 0.22); }
+.kpi-table td { padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; color: #f0ece1; }
 `;
 
 @Component({

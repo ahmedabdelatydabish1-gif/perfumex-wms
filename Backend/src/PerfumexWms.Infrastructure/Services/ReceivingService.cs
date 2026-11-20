@@ -184,21 +184,40 @@ public sealed class ReceivingService : IReceivingService
             }
         }
 
-        // Validate location product condition rules (temperature, storage type, hazards)
+        // Validate location product condition rules (temperature, storage type, capacity, hazards)
         var targetLocId = request.DestinationLocationId ?? session.ReceivingLocationId;
         if (targetLocId.HasValue)
         {
             var loc = await _db.Locations.FirstOrDefaultAsync(l => l.Id == targetLocId.Value, cancellationToken);
             if (loc != null)
             {
-                if (item.TempMin.HasValue && loc.MaxTemperature.HasValue && item.TempMin.Value > loc.MaxTemperature.Value)
+                if (item.TemperatureMin.HasValue && loc.MaxTemperature.HasValue && item.TemperatureMin.Value > loc.MaxTemperature.Value)
                 {
-                    throw new AppException("temp_incompatible", $"Location '{loc.Code}' temperature ({loc.MaxTemperature}°C max) is below item minimum required ({item.TempMin}°C).", 400);
+                    throw new AppException("temp_incompatible", $"Location '{loc.Code}' temperature ({loc.MaxTemperature}°C max) is below item minimum required ({item.TemperatureMin}°C).", 400);
                 }
-                if (item.TempMax.HasValue && loc.MinTemperature.HasValue && item.TempMax.Value < loc.MinTemperature.Value)
+                if (item.TemperatureMax.HasValue && loc.MinTemperature.HasValue && item.TemperatureMax.Value < loc.MinTemperature.Value)
                 {
-                    throw new AppException("temp_incompatible", $"Location '{loc.Code}' temperature ({loc.MinTemperature}°C min) exceeds item maximum required ({item.TempMax}°C).", 400);
+                    throw new AppException("temp_incompatible", $"Location '{loc.Code}' temperature ({loc.MinTemperature}°C min) exceeds item maximum required ({item.TemperatureMax}°C).", 400);
                 }
+                if (loc.Capacity.HasValue && (loc.UsedCapacity + request.Quantity > loc.Capacity.Value))
+                {
+                    throw new AppException("location_capacity_exceeded", $"Destination location '{loc.Code}' capacity limit ({loc.Capacity.Value}) would be exceeded.", 400);
+                }
+                if (!string.IsNullOrWhiteSpace(item.StorageType) && !string.IsNullOrWhiteSpace(loc.StorageType) &&
+                    !string.Equals(loc.StorageType, "Ambient", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(item.StorageType, loc.StorageType, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new AppException("storage_type_incompatible", $"Location '{loc.Code}' storage type '{loc.StorageType}' is incompatible with item requirement '{item.StorageType}'.", 400);
+                }
+            }
+        }
+
+        if (request.ProductConditionId.HasValue)
+        {
+            var cond = await _db.ProductConditions.FirstOrDefaultAsync(c => c.Id == request.ProductConditionId.Value, cancellationToken);
+            if (cond != null && !string.IsNullOrWhiteSpace(cond.AllowedOperations) && !cond.AllowedOperations.Contains("Receive", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new AppException("product_condition_operation_not_allowed", $"Product condition '{cond.NameEn}' does not allow receiving operation.", 400);
             }
         }
 
@@ -220,6 +239,7 @@ public sealed class ReceivingService : IReceivingService
 
         grn.AddLine(grnLine);
         _db.GrnLines.Add(grnLine);
+        _db.Entry(grnLine).State = Microsoft.EntityFrameworkCore.EntityState.Added;
 
         // P8-10: Variance comparison & tolerance
         if (expectedQty > 0 && request.Quantity != expectedQty)
@@ -253,6 +273,7 @@ public sealed class ReceivingService : IReceivingService
 
             grn.AddVariance(variance);
             _db.ReceivingVariances.Add(variance);
+            _db.Entry(variance).State = Microsoft.EntityFrameworkCore.EntityState.Added;
         }
 
         await _db.SaveChangesAsync(cancellationToken);

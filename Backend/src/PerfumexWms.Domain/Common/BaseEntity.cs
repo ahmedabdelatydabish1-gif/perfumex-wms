@@ -19,7 +19,7 @@ public abstract class BaseEntity
     public bool IsDeleted { get; private set; }
 
     /// <summary>Concurrency token (SQL Server rowversion), managed by EF Core.</summary>
-    public byte[] RowVersion { get; private set; } = [];
+    public byte[] RowVersion { get; private set; } = null!;
 
     public void MarkDeleted() => IsDeleted = true;
 

@@ -297,9 +297,20 @@ public sealed class WavePickingService : IWavePickingService
             soLine.Pick(request.Quantity);
         }
 
+        // Validate product condition & staging rules
+        if (line.Item != null && line.Batch != null && line.Batch.QcStatus is "Quarantined" or "Rejected")
+        {
+            throw new AppException("stock_quarantined_for_pick", $"Batch '{line.Batch.Number}' is currently {line.Batch.QcStatus} and cannot be picked.", 400);
+        }
+
         // Move stock to staging location if configured
         if (task.StagingLocationId.HasValue && line.Item != null)
         {
+            var stagingLoc = await _db.Locations.FirstOrDefaultAsync(l => l.Id == task.StagingLocationId.Value, ct);
+            if (stagingLoc != null && line.Item.TemperatureMin.HasValue && stagingLoc.MaxTemperature.HasValue && line.Item.TemperatureMin.Value > stagingLoc.MaxTemperature.Value)
+            {
+                throw new AppException("staging_temp_incompatible", $"Staging location '{stagingLoc.Code}' temperature is below item required minimum.", 400);
+            }
             // A failed move must fail the pick: otherwise dispatch would later look for the stock in staging and not find it
             await _stockPostingService.PostTransactionAsync(new PostStockRequest(
                 TransactionNumber: $"PICK-MV-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",

@@ -57,14 +57,14 @@ const LOCAL_STYLES = `
 .rpt-controls { display: grid; grid-template-columns: minmax(220px, 1.2fr) 180px 180px 140px; gap: 14px; align-items: end; }
 @media (max-width: 900px) { .rpt-controls { grid-template-columns: 1fr; } }
 .rpt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.rpt-table th { padding: 10px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #78716c; background: #fafaf9; border-bottom: 1px solid #e7e5e4; white-space: nowrap; }
-.rpt-table td { padding: 13px 16px; border-bottom: 1px solid #f5f5f4; vertical-align: middle; }
-.rpt-table tbody tr:hover { background: #fcfcfd; }
-.rpt-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.rpt-badge--gold { background: rgba(197, 160, 89, 0.12); color: #8a6a2b; border: 1px solid rgba(197, 160, 89, 0.35); }
-.rpt-badge--ok { background: #ecfdf5; color: #047857; }
-.rpt-badge--warn { background: #fffbeb; color: #b45309; }
-.rpt-badge--bad { background: #fef2f2; color: #b91c1c; }
+.rpt-table th { padding: 12px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #dfc282; background: rgba(0, 0, 0, 0.35); border-bottom: 1px solid rgba(201, 169, 97, 0.22); white-space: nowrap; }
+.rpt-table td { padding: 13px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; color: #f0ece1; }
+.rpt-table tbody tr:hover { background: rgba(201, 169, 97, 0.04); }
+.rpt-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.rpt-badge--gold { background: rgba(201, 169, 97, 0.15); color: #dfc282; border: 1px solid rgba(201, 169, 97, 0.35); }
+.rpt-badge--ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+.rpt-badge--warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+.rpt-badge--bad { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
 `;
 
 @Component({
