@@ -71,6 +71,10 @@ public sealed class GroqClient(HttpClient http, IOptions<GroqOptions> options, I
             if (!response.IsSuccessStatusCode)
             {
                 logger.LogWarning("AI provider rejected the request with HTTP status {StatusCode}. Details: {Body}", (int)response.StatusCode, body);
+                if ((int)response.StatusCode == 413 || body.Contains("rate_limit_exceeded"))
+                {
+                    throw new AiAssistantException("The AI assistant request exceeded rate limits. Please retry in a few seconds.", 503);
+                }
                 throw new AiAssistantException($"The AI provider rejected the request ({(int)response.StatusCode}): {body}", 502);
             }
 

@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -13,10 +14,34 @@ public sealed record AiQueryResult(string Answer, string Sql, IReadOnlyList<stri
 /// <summary>Turns a question into one read-only query with Groq, runs it against the warehouse database and summarises the rows.</summary>
 public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOptions<GroqOptions> options)
 {
-    private const int SummaryRowLimit = 30;
+    private const int SummaryRowLimit = 15;
     private const int CommandTimeoutSeconds = 15;
-    private static readonly Lazy<string> SchemaReference = new(LoadSchema);
+    private static readonly Lazy<Dictionary<string, string>> SchemaTables = new(LoadSchemaTables);
     private readonly GroqOptions _options = options.Value;
+
+    private static readonly string[] AlwaysIncludeTables =
+    [
+        "Items", "StockBalances", "Locations", "Warehouses", "Brands", "Batches",
+        "ASNs", "ASNLines", "GRNs", "GRNLines", "SalesOrders", "SalesOrderLines",
+        "Customers", "Suppliers", "Uoms", "StockStatuses"
+    ];
+
+    private static readonly (string[] Keywords, string[] Tables)[] KeywordMappings =
+    [
+        (["qc", "inspection", "فحص", "جودة", "معاينة"], ["QCInspections", "QCInspectionLines", "NonConformanceReports", "QCChecklists"]),
+        (["ncr", "مطابقة", "عدم مطابقة"], ["NonConformanceReports", "CorrectiveActions"]),
+        (["return", "مرتجع", "إرجاع"], ["CustomerReturns", "CustomerReturnLine", "SupplierReturns", "SupplierReturnLines"]),
+        (["pick", "التقاط", "wave", "موجة"], ["PickingTasks", "PickingLines", "Waves", "WaveOrders", "Allocations"]),
+        (["pack", "شحن", "تعبئة", "طرد", "ship", "dispatch"], ["Packages", "PackingOrders", "Shipments", "Dispatches"]),
+        (["putaway", "تسكين", "تخزين", "zone", "منطقة"], ["PutawayTasks", "Zones", "Aisles", "Bins"]),
+        (["user", "مستخدم", "دور", "صلاحية", "role", "audit", "تدقيق"], ["Users", "Roles", "AuditTrail"]),
+        (["company", "شركة", "فرع", "branch"], ["Companies", "Branches"]),
+        (["category", "تصنيف", "قسم"], ["ItemCategories"]),
+        (["variant", "نوع", "سعة", "حجم"], ["ProductVariants"]),
+        (["movement", "حركة", "تحويل", "transfer"], ["StockMovements", "InternalTransfers"]),
+        (["authenticity", "تقليد", "أصالة", "مكافحة"], ["AuthenticityReviews"]),
+        (["serial", "سيريال", "تسلسلي"], ["Serials"])
+    ];
 
     public async Task<AiQueryResult> AskAsync(string question, CancellationToken cancellationToken)
     {
@@ -28,6 +53,7 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
 
     private async Task<string> GenerateSqlAsync(string question, CancellationToken cancellationToken)
     {
+        var schema = GetRelevantSchema(question);
         var system = $$"""
             You write one read-only T-SQL SELECT query for the PERFUMEX warehouse database (SQL Server) and nothing else.
             Today is {{DateTime.UtcNow:yyyy-MM-dd}} (UTC).
@@ -39,10 +65,10 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
             - Reply with JSON only, exactly: {"sql":"<the query>"}
 
             Schema:
-            {{SchemaReference.Value}}
+            {{schema}}
             """;
 
-        var content = await groq.CompleteAsync(system, question, 1500, cancellationToken);
+        var content = await groq.CompleteAsync(system, question, 600, cancellationToken);
         return ExtractSql(content);
     }
 
@@ -65,11 +91,11 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
             }
         }
 
-        var match = Regex.Match(clean, @"```(?:sql)?\s*(?<query>SELECT\b[\s\S]*?)```", RegexOptions.IgnoreCase);
+        var match = Regex.Match(clean, @"```(?:sql)?\s*(?<query>SELECT[\s\S]*?)```", RegexOptions.IgnoreCase);
         if (match.Success)
             return match.Groups["query"].Value.Trim();
 
-        var directSelect = Regex.Match(clean, @"(?<query>\bSELECT\b[\s\S]+)", RegexOptions.IgnoreCase);
+        var directSelect = Regex.Match(clean, @"(?<query>SELECT[\s\S]+)", RegexOptions.IgnoreCase);
         if (directSelect.Success)
             return directSelect.Groups["query"].Value.Trim().TrimEnd(';');
 
@@ -136,17 +162,63 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
             rows = rows.Take(SummaryRowLimit),
         });
 
-        var answer = await groq.CompleteAsync(system, $"Question: {question}\nResult (JSON): {payload}", 1000, cancellationToken);
+        var answer = await groq.CompleteAsync(system, $"Question: {question}\nResult (JSON): {payload}", 500, cancellationToken);
         var cleanAnswer = Regex.Replace(answer, @"<think>[\s\S]*?</think>", string.Empty).Trim();
         return cleanAnswer;
     }
 
-    private static string LoadSchema()
+    private static string GetRelevantSchema(string question)
+    {
+        var allTables = SchemaTables.Value;
+        var selected = new HashSet<string>(AlwaysIncludeTables, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (keywords, tables) in KeywordMappings)
+        {
+            if (keywords.Any(k => question.Contains(k, StringComparison.OrdinalIgnoreCase)))
+            {
+                foreach (var table in tables)
+                    selected.Add(table);
+            }
+        }
+
+        foreach (var (tableName, _) in allTables)
+        {
+            if (question.Contains(tableName, StringComparison.OrdinalIgnoreCase))
+                selected.Add(tableName);
+        }
+
+        var sb = new StringBuilder();
+        foreach (var table in selected)
+        {
+            if (allTables.TryGetValue(table, out var line))
+                sb.AppendLine(line);
+        }
+
+        return sb.ToString();
+    }
+
+    private static Dictionary<string, string> LoadSchemaTables()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "database-schema.md");
         if (!File.Exists(path))
             throw new AiAssistantException("The database schema reference is missing from the build output.", 500);
 
-        return File.ReadAllText(path);
+        var lines = File.ReadAllLines(path);
+        var tables = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var line in lines)
+        {
+            if (line.StartsWith("## ", StringComparison.Ordinal))
+            {
+                var colonIndex = line.IndexOf(':');
+                if (colonIndex > 3)
+                {
+                    var tableName = line[3..colonIndex].Trim();
+                    tables[tableName] = line;
+                }
+            }
+        }
+
+        return tables;
     }
 }
