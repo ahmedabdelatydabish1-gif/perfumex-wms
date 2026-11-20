@@ -335,7 +335,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         {
             throw new ConcurrencyConflictException
             {
-                ConflictingEntities = ex.Entries.Select(e => e.Metadata.ClrType.Name).Distinct().ToList(),
+                ConflictingEntities = ex.Entries.Select(e => $"{e.Metadata.ClrType.Name}({e.State})").Distinct().ToList(),
             };
         }
     }
@@ -353,7 +353,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
             // The row was changed or deleted by someone else since it was loaded. The user must reload and retry.
             throw new ConcurrencyConflictException
             {
-                ConflictingEntities = ex.Entries.Select(e => e.Metadata.ClrType.Name).Distinct().ToList(),
+                ConflictingEntities = ex.Entries.Select(e => $"{e.Metadata.ClrType.Name}({e.State})").Distinct().ToList(),
             };
         }
     }
