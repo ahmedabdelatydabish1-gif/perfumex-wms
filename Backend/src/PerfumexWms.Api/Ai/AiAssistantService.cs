@@ -65,11 +65,11 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
             }
         }
 
-        var match = Regex.Match(clean, @"```(?:sql)?\s*(?<query>SELECT[\s\S]*?)```", RegexOptions.IgnoreCase);
+        var match = Regex.Match(clean, @"```(?:sql)?\s*(?<query>SELECT\b[\s\S]*?)```", RegexOptions.IgnoreCase);
         if (match.Success)
             return match.Groups["query"].Value.Trim();
 
-        var directSelect = Regex.Match(clean, @"(?<query>SELECT[\s\S]+)", RegexOptions.IgnoreCase);
+        var directSelect = Regex.Match(clean, @"(?<query>\bSELECT\b[\s\S]+)", RegexOptions.IgnoreCase);
         if (directSelect.Success)
             return directSelect.Groups["query"].Value.Trim().TrimEnd(';');
 
