@@ -55,8 +55,8 @@ public sealed class GroqClient(HttpClient http, IOptions<GroqOptions> options, I
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                logger.LogWarning("AI provider rejected the request with HTTP status {StatusCode}.", (int)response.StatusCode);
-                throw new AiAssistantException($"The AI provider rejected the request ({(int)response.StatusCode}).", 502);
+                logger.LogWarning("AI provider rejected the request with HTTP status {StatusCode}. Details: {Body}", (int)response.StatusCode, body);
+                throw new AiAssistantException($"The AI provider rejected the request ({(int)response.StatusCode}): {body}", 502);
             }
 
             using var document = JsonDocument.Parse(body);
