@@ -565,21 +565,18 @@ export class QcInspectionsComponent implements OnInit {
           id: 'chk-1',
           checklistItemId: 'chk-1',
           checkpointName: 'سلامة العبوة الخارجية والباركود وعدم وجود تسريب',
-          criticality: 'Critical',
           passed: true
         },
         {
           id: 'chk-2',
           checklistItemId: 'chk-2',
           checkpointName: 'مطابقة رقم التشغيلة وتاريخ الصلاحية لمانيفست الشحنة',
-          criticality: 'Major',
           passed: true
         },
         {
           id: 'chk-3',
           checklistItemId: 'chk-3',
           checkpointName: 'فحص الرائحة والنقاء والمظهر الخارجي للعطر',
-          criticality: 'Critical',
           passed: true
         }
       ]

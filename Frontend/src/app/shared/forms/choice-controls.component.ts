@@ -44,6 +44,7 @@ const CHOICE_STYLES = `
 /** On/off switch. The value is a boolean. */
 @Component({
   selector: 'app-toggle-switch',
+  standalone: true,
   imports: [TranslatePipe],
   providers: [valueAccessor(ToggleSwitchComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,6 +132,7 @@ export class ToggleSwitchComponent implements ControlValueAccessor {
 /** A single checkbox. The value is a boolean. */
 @Component({
   selector: 'app-checkbox',
+  standalone: true,
   imports: [TranslatePipe],
   providers: [valueAccessor(CheckboxComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -208,6 +210,7 @@ export class CheckboxComponent implements ControlValueAccessor {
  */
 @Component({
   selector: 'app-checkbox-group',
+  standalone: true,
   imports: [TranslatePipe],
   providers: [valueAccessor(CheckboxGroupComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -319,6 +322,7 @@ export class CheckboxGroupComponent implements ControlValueAccessor {
  */
 @Component({
   selector: 'app-radio-group',
+  standalone: true,
   imports: [TranslatePipe],
   providers: [valueAccessor(RadioGroupComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
