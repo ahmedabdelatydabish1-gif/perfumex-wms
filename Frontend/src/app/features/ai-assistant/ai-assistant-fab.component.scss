@@ -8,40 +8,27 @@ $muted: #8d9399;
 
 .ai-fab {
   position: fixed;
-  inset-inline-start: 18px;
+  left: 18px;
   bottom: 96px;
   z-index: 1100;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 16px 6px 6px;
-  border: 1px solid rgba(201, 169, 97, 0.38);
-  border-radius: 999px;
-  background: linear-gradient(135deg, #1a222c, $ink);
-  color: $text;
-  font: inherit;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid rgba(201, 169, 97, 0.45);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #26303c, $ink 70%);
+  color: $gold;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   cursor: pointer;
   transform-origin: 50% 0;
   animation: ai-pendulum 3.2s ease-in-out infinite;
 
-  &:hover { border-color: $gold; }
+  mat-icon { font-size: 24px; width: 24px; height: 24px; }
+  &:hover { border-color: $gold; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(201, 169, 97, 0.10); }
   &:focus-visible { outline: 2px solid $gold; outline-offset: 3px; }
-  &.open { animation: none; }
-}
-
-.ai-fab-orb {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(201, 169, 97, 0.14);
-  color: $gold;
-
-  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  &.open { animation: none; border-color: $gold; }
 }
 
 @keyframes ai-pendulum {
@@ -57,8 +44,8 @@ $muted: #8d9399;
 
 .ai-panel {
   position: fixed;
-  inset-inline-start: 18px;
-  bottom: 160px;
+  left: 18px;
+  bottom: 168px;
   z-index: 1100;
   display: flex;
   flex-direction: column;

@@ -4,9 +4,9 @@
   [class.open]="open()"
   [attr.aria-expanded]="open()"
   [attr.aria-label]="labels().fabAria"
+  [attr.title]="labels().fab"
   (click)="toggle()">
-  <span class="ai-fab-orb"><mat-icon>auto_awesome</mat-icon></span>
-  <span class="ai-fab-label">{{ labels().fab }}</span>
+  <mat-icon>auto_awesome</mat-icon>
 </button>
 
 @if (open()) {
