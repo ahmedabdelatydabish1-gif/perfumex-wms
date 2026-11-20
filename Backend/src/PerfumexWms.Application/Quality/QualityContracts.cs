@@ -89,7 +89,7 @@ public record RecordInspectionResultsRequest(
     string? Notes = null);
 
 public record RecordChecklistLineResult(
-    Guid ChecklistItemId,
+    string ChecklistItemId,
     bool Passed,
     string? Notes = null,
     string? PhotoUrl = null);

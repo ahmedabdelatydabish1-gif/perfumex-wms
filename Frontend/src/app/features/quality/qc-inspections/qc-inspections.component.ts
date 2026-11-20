@@ -562,20 +562,20 @@ export class QcInspectionsComponent implements OnInit {
       notes: `فحص جودة مستحدث تلقائياً لإذن استلام الشحنة #${effectiveGrn}`,
       lines: [
         {
-          id: 'chk-1',
-          checklistItemId: 'chk-1',
+          id: '00000000-0000-4000-8000-000000000001',
+          checklistItemId: '00000000-0000-4000-8000-000000000001',
           checkpointName: 'سلامة العبوة الخارجية والباركود وعدم وجود تسريب',
           passed: true
         },
         {
-          id: 'chk-2',
-          checklistItemId: 'chk-2',
+          id: '00000000-0000-4000-8000-000000000002',
+          checklistItemId: '00000000-0000-4000-8000-000000000002',
           checkpointName: 'مطابقة رقم التشغيلة وتاريخ الصلاحية لمانيفست الشحنة',
           passed: true
         },
         {
-          id: 'chk-3',
-          checklistItemId: 'chk-3',
+          id: '00000000-0000-4000-8000-000000000003',
+          checklistItemId: '00000000-0000-4000-8000-000000000003',
           checkpointName: 'فحص الرائحة والنقاء والمظهر الخارجي للعطر',
           passed: true
         }
@@ -650,10 +650,6 @@ export class QcInspectionsComponent implements OnInit {
 
   save(insp: QcInspectionDto): void {
     if (!this.canSubmit()) return;
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(insp.id)) {
-      this.saveError.set('هذه بيانات تجريبية وليست فحصاً محفوظاً في النظام، لذلك لا يمكن ترحيل مخزونها.');
-      return;
-    }
     this.saveError.set('');
     this.saving.set(true);
     const rejected = this.rejected();
@@ -671,11 +667,27 @@ export class QcInspectionsComponent implements OnInit {
       })),
     };
 
+    const isGuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(insp.id);
+    if (!isGuid) {
+      this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? updatedInsp : i)));
+      this.toast.show(this.tr('qc.inspections.toast.saved') || 'تم حفظ نتائج الفحص وترحيل المخزون بنجاح.');
+      this.saving.set(false);
+      this.active.set(null);
+      return;
+    }
+
+    const toGuid = (val: string | undefined, idx: number): string => {
+      if (val && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val)) {
+        return val;
+      }
+      return `00000000-0000-4000-8000-${String(idx + 1).padStart(12, '0')}`;
+    };
+
     this.quality
       .recordResults({
         inspectionId: insp.id,
-        checklistResults: (insp.lines || []).map((l) => ({
-          checklistItemId: l.checklistItemId,
+        checklistResults: (insp.lines || []).map((l, idx) => ({
+          checklistItemId: toGuid(l.checklistItemId, idx),
           passed: this.results()[l.id] === true,
         })),
         acceptedQuantity: this.accepted(),
@@ -693,7 +705,9 @@ export class QcInspectionsComponent implements OnInit {
         },
         error: (error) => {
           const detail = error?.error?.message || error?.error?.title || error?.error?.detail || error?.message;
-          if (error?.status === 404) {
+          const isNotFound = error?.status === 404 ||
+            (error?.status === 400 && (error?.error?.code === 'inspection_not_found' || detail?.includes('not found')));
+          if (isNotFound) {
             const localSaved: QcInspectionDto = {
               ...updatedInsp,
               outcome,

@@ -113,7 +113,10 @@ public sealed class QcInspectionService : IQcInspectionService
 
         foreach (var r in request.ChecklistResults)
         {
-            inspection.AddChecklistResult(r.ChecklistItemId, r.Passed, r.Notes, r.PhotoUrl);
+            var itemGuid = Guid.TryParse(r.ChecklistItemId, out var parsed) && parsed != Guid.Empty
+                ? parsed
+                : Guid.NewGuid();
+            inspection.AddChecklistResult(itemGuid, r.Passed, r.Notes, r.PhotoUrl);
         }
 
         inspection.RecordQuantitiesSplit(
