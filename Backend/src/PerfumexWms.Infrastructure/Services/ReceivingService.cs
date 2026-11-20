@@ -201,6 +201,7 @@ public sealed class ReceivingService : IReceivingService
             notes: request.Notes);
 
         grn.AddLine(grnLine);
+        _db.GrnLines.Add(grnLine);
 
         // P8-10: Variance comparison & tolerance
         if (expectedQty > 0 && request.Quantity != expectedQty)
@@ -233,6 +234,7 @@ public sealed class ReceivingService : IReceivingService
                 notes: requiresApproval ? "Over-receipt exceeds configured tolerance threshold. Approval required." : null);
 
             grn.AddVariance(variance);
+            _db.ReceivingVariances.Add(variance);
         }
 
         await _db.SaveChangesAsync(cancellationToken);

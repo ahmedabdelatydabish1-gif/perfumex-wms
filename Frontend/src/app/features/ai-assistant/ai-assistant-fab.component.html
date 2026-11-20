@@ -6,7 +6,9 @@
   [attr.aria-label]="labels().fabAria"
   [attr.title]="labels().fab"
   (click)="toggle()">
-  <mat-icon>auto_awesome</mat-icon>
+  <span class="ai-fab-ring" aria-hidden="true"></span>
+  <mat-icon class="ai-fab-icon">auto_awesome</mat-icon>
+  <span class="ai-fab-badge" aria-hidden="true"></span>
 </button>
 
 @if (open()) {
