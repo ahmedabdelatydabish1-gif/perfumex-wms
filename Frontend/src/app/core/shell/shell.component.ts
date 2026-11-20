@@ -21,8 +21,8 @@ import { LoadingService } from '../loading/loading.service';
 import { NAV_ITEMS, visibleNavItems } from '../navigation/navigation';
 import { AiAssistantFabComponent } from '../../features/ai-assistant/ai-assistant-fab.component';
 
-import { NotificationService, WmsNotification } from '../notifications/notification.service';
-export { WmsNotification } from '../notifications/notification.service';
+import { NotificationService, type WmsNotification } from '../notifications/notification.service';
+export type { WmsNotification } from '../notifications/notification.service';
 
 /** Application frame: header with language and user menu, sidebar from permissions, breadcrumbs and progress bar. */
 @Component({
