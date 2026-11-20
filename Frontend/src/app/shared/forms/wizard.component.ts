@@ -16,7 +16,7 @@ export interface WizardStep {
  */
 @Component({
   selector: 'app-wizard',
-  imports: [TranslatePipe],
+  imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="wz">

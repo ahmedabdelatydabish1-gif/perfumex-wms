@@ -8,7 +8,7 @@ import { FormFieldComponent } from './form-field.component';
 /** Multi-line text with a character counter and optional auto-resize. The value is a string. */
 @Component({
   selector: 'app-text-area',
-  imports: [FormFieldComponent, TranslatePipe],
+  imports: [FormFieldComponent],
   providers: [valueAccessor(TextAreaComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

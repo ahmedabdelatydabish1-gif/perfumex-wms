@@ -124,7 +124,7 @@ export const WAREHOUSE_QUICK_ADD: QuickAddConfig = {
                   [attr.id]="inputId(field.key)"
                   [attr.aria-invalid]="fieldErrors()[field.key] ? 'true' : null"
                   [attr.aria-required]="field.required ? 'true' : null"
-                  [value]="values()[field.key] ?? ''"
+                  [value]="fieldValue(field.key)"
                   (input)="setValue(field.key, $event)"
                   (blur)="checkDuplicates()"
                 />
@@ -260,6 +260,10 @@ export class QuickAddComponent {
   readonly addLabel = computed(() => this.tr('quickAdd.button', { entity: this.tr(this.config().entityKey) }));
   readonly title = computed(() => this.tr('quickAdd.title', { entity: this.tr(this.config().entityKey) }));
   readonly guardEnter = guardEnterWhileChoosing;
+
+  fieldValue(key: string): string {
+    return this.values()[key] ?? '';
+  }
 
   tr(key: string, params?: Record<string, string | number>): string {
     return translateText(this.language.lang(), key, params);

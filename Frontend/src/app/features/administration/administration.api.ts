@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Page } from '../organization/organization.api';
 
@@ -88,6 +88,10 @@ export interface AuditEntryDto {
   entityName: string | null;
   recordId: string | null;
   operation: string;
+  timestampUtc?: string;
+  userName?: string | null;
+  action?: string;
+  entityId?: string | null;
 }
 
 export interface AuditQuery {
@@ -148,6 +152,17 @@ export class AdministrationApi {
     for (const [key, value] of Object.entries(query)) {
       if (value) params = params.set(key, value);
     }
-    return this.http.get<AuditEntryDto[]>(`${this.base}/audit-trail`, { params });
+    return this.http.get<{ items: AuditEntryDto[] } | AuditEntryDto[]>(`${this.base}/audit-trail`, { params }).pipe(
+      map((res) => Array.isArray(res) ? res : (res?.items ?? []))
+    );
+  }
+
+  listAuditEntries(query: { from?: string; to?: string; userId?: string | null; module?: string | null }): Observable<AuditEntryDto[]> {
+    return this.queryAudit({
+      fromUtc: query.from,
+      toUtc: query.to,
+      userId: query.userId,
+      module: query.module,
+    });
   }
 }

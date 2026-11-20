@@ -126,11 +126,11 @@ import { PAGE_POLISH } from '../../../shared/ui/page-polish';
             <tbody>
               @for (entry of audit(); track entry.id) {
                 <tr>
-                  <td style="white-space: nowrap; font-size: 12px; color: #959ba2;">{{ entry.timestampUtc | date:'medium' }}</td>
-                  <td style="font-weight: 600; color: #fff;">{{ entry.userName || ('security.system' | t) }}</td>
+                  <td style="white-space: nowrap; font-size: 12px; color: #959ba2;">{{ (entry.occurredAtUtc || entry.timestampUtc) | date:'medium' }}</td>
+                  <td style="font-weight: 600; color: #fff;">{{ entry.userName || entry.actorUserId || ('security.system' | t) }}</td>
                   <td><span class="pp-badge" style="background: rgba(201, 169, 97, 0.12); color: #dfc282;">{{ entry.module }}</span></td>
-                  <td>{{ entry.action }}</td>
-                  <td style="font-family: ui-monospace, monospace; font-size: 12px;">{{ entry.entityName }} #{{ entry.entityId }}</td>
+                  <td>{{ entry.operation || entry.action }}</td>
+                  <td style="font-family: ui-monospace, monospace; font-size: 12px;">{{ entry.entityName }} #{{ entry.recordId || entry.entityId }}</td>
                 </tr>
               }
             </tbody>
@@ -187,10 +187,15 @@ export class SecurityComponent {
 
   applyAuditFilter(): void {
     const v = this.filterForm.value;
-    const from = v.dateRange?.from?.toISOString();
-    const to = v.dateRange?.to?.toISOString();
+    const from = v.dateRange?.from ? new Date(v.dateRange.from).toISOString() : undefined;
+    let to: string | undefined = undefined;
+    if (v.dateRange?.to) {
+      const toDate = new Date(v.dateRange.to);
+      toDate.setUTCHours(23, 59, 59, 999);
+      to = toDate.toISOString();
+    }
     this.api.listAuditEntries({ from, to, userId: v.userId ?? undefined, module: v.module ?? undefined }).subscribe({
-      next: (data) => this.audit.set(data),
+      next: (data: AuditEntryDto[]) => this.audit.set(data),
       error: () => this.toast.error('errors.loadAuditFailed'),
     });
   }
