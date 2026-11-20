@@ -168,7 +168,6 @@ export class TaskService {
     if (warehouseId) params = params.set('warehouseId', warehouseId);
     if (status) params = params.set('status', status);
     return this.http.get<PutawayTaskDto[]>(`${this.base}/putaway`, { params });
-  }/putaway`, { params });
   }
 
   executePutawayScan(req: any): Observable<PutawayTaskDto> {
