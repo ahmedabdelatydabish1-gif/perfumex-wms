@@ -1,12 +1,15 @@
 // Luxury Dark Gold palette: obsidian background, brushed gold accents
-$ink: #0d1217;
-$panel: #131920;
-$line: rgba(201, 169, 97, 0.24);
+$ink: #0b0f14;
+$ink-card: #131922;
+$panel: #161e29;
+$line: rgba(201, 169, 97, 0.22);
+$line-subtle: rgba(255, 255, 255, 0.07);
 $gold: #c9a961;
-$gold-bright: #dfc282;
-$gold-glow: rgba(201, 169, 97, 0.35);
-$text: #f0ece1;
-$muted: #959ba2;
+$gold-bright: #e7ce92;
+$gold-glow: rgba(201, 169, 97, 0.45);
+$text: #f3efe6;
+$muted: #9ba3af;
+$emerald: #10b981;
 
 // Strict physical left anchoring across both LTR and RTL
 :host {
@@ -26,79 +29,110 @@ body[dir="rtl"] :host {
   right: auto !important;
 }
 
+.ai-fab-container {
+  pointer-events: auto;
+  position: relative;
+  display: inline-block;
+
+  // Key animation: Continuous pendulum vertical float + periodic high jump & 15 lightning spins!
+  &:not(.open) {
+    animation: ai-fab-pendulum-jump 7.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+    .ai-fab-icon {
+      animation: ai-icon-15-spins 7.5s cubic-bezier(0.2, 0.8, 0.25, 1) infinite;
+    }
+
+    .ai-fab-glow {
+      animation: ai-glow-burst 7.5s ease-in-out infinite;
+    }
+  }
+
+  &.open {
+    animation: none;
+  }
+}
+
 .ai-fab {
   pointer-events: auto;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
+  width: 60px;
+  height: 60px;
   padding: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(201, 169, 97, 0.52);
-  background: radial-gradient(circle at 32% 28%, #28323e 0%, #131921 68%, #0b0f14 100%);
+  border: 1.5px solid rgba(201, 169, 97, 0.6);
+  background: radial-gradient(circle at 35% 30%, #2f3b4a 0%, #17202b 65%, #0b0f14 100%);
   color: $gold-bright;
   box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.6),
+    0 10px 28px rgba(0, 0, 0, 0.65),
     0 2px 8px rgba(0, 0, 0, 0.4),
-    0 0 16px rgba(201, 169, 97, 0.2),
-    inset 0 1px 1px rgba(255, 255, 255, 0.12);
+    0 0 18px rgba(201, 169, 97, 0.25),
+    inset 0 1px 2px rgba(255, 255, 255, 0.16);
   cursor: pointer;
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 180ms ease,
-              box-shadow 180ms ease,
-              background 180ms ease;
+  transition: border-color 220ms ease,
+              box-shadow 220ms ease,
+              background 220ms ease;
 
   .ai-fab-icon {
-    font-size: 26px;
-    width: 26px;
-    height: 26px;
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
     color: $gold-bright;
-    filter: drop-shadow(0 2px 6px rgba(201, 169, 97, 0.4));
-    transition: transform 220ms ease, color 180ms ease;
+    filter: drop-shadow(0 2px 8px rgba(201, 169, 97, 0.5));
+    transition: color 180ms ease;
+    transform-origin: center center;
   }
 
   // Animated breathing luxury gold ring
   .ai-fab-ring {
     position: absolute;
-    inset: -4px;
+    inset: -5px;
     border-radius: 50%;
-    border: 1px solid rgba(201, 169, 97, 0.35);
-    animation: ai-fab-pulse 3s ease-in-out infinite;
+    border: 1.5px solid rgba(201, 169, 97, 0.4);
+    animation: ai-fab-pulse 2.8s ease-in-out infinite;
     pointer-events: none;
   }
 
-  // Live status emerald dot
+  // Intense gold aura glow during jump
+  .ai-fab-glow {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(223, 194, 130, 0.4) 0%, rgba(201, 169, 97, 0) 70%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  // Live status emerald dot with glow
   .ai-fab-badge {
     position: absolute;
     top: 2px;
     right: 2px;
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    background: #10b981;
-    border: 1.5px solid #0d1217;
-    box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+    background: $emerald;
+    border: 2px solid #0b0f14;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
   }
 
   &:hover {
-    transform: translateY(-2px) scale(1.04);
     border-color: $gold-bright;
-    background: radial-gradient(circle at 32% 28%, #313d4b 0%, #171e27 68%, #0d1116 100%);
+    background: radial-gradient(circle at 35% 30%, #3a485a 0%, #1c2734 65%, #0e141b 100%);
     box-shadow:
-      0 14px 34px rgba(0, 0, 0, 0.65),
-      0 0 22px rgba(201, 169, 97, 0.38),
-      inset 0 1px 1px rgba(255, 255, 255, 0.18);
+      0 16px 36px rgba(0, 0, 0, 0.7),
+      0 0 28px rgba(201, 169, 97, 0.5),
+      inset 0 1px 2px rgba(255, 255, 255, 0.22);
 
     .ai-fab-icon {
-      transform: scale(1.08) rotate(6deg);
-      color: #fff1cc;
+      color: #fff4d6;
     }
   }
 
   &:active {
-    transform: translateY(0) scale(0.96);
+    transform: scale(0.95);
   }
 
   &:focus-visible {
@@ -108,12 +142,124 @@ body[dir="rtl"] :host {
 
   &.open {
     border-color: $gold-bright;
-    background: radial-gradient(circle at 32% 28%, #364353 0%, #1a222c 70%, #0d1116 100%);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(201, 169, 97, 0.35);
+    background: radial-gradient(circle at 35% 30%, #3e4c5f 0%, #1e2938 70%, #0d1218 100%);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(201, 169, 97, 0.4);
 
     .ai-fab-icon {
       transform: rotate(45deg);
+      animation: none !important;
     }
+  }
+}
+
+// 1) Pendulum float + Windup + Jump High + Land with Spring Bounce!
+@keyframes ai-fab-pendulum-jump {
+  // Harmonic pendulum movement up and down
+  0% {
+    transform: translateY(0);
+  }
+  8% {
+    transform: translateY(-10px);
+  }
+  16% {
+    transform: translateY(0);
+  }
+  24% {
+    transform: translateY(9px);
+  }
+  32% {
+    transform: translateY(0);
+  }
+  38% {
+    transform: translateY(-8px);
+  }
+  44% {
+    transform: translateY(0);
+  }
+
+  // Windup / Crouch for the jump (spring compression)
+  48% {
+    transform: translateY(6px) scale(1.14, 0.86);
+  }
+
+  // Rocket launch upward into the air!
+  52% {
+    transform: translateY(-46px) scale(0.94, 1.1);
+  }
+  55% {
+    transform: translateY(-56px) scale(1, 1);
+  }
+
+  // Hovering at peak while 15 spins occur
+  70% {
+    transform: translateY(-56px) scale(1, 1);
+  }
+
+  // Rapid descent
+  74% {
+    transform: translateY(0) scale(0.96, 1.05);
+  }
+
+  // Impact landing (squash)
+  77% {
+    transform: translateY(7px) scale(1.15, 0.85);
+  }
+
+  // Elastic rebound bounce
+  82% {
+    transform: translateY(-6px) scale(0.97, 1.03);
+  }
+  88% {
+    transform: translateY(2px) scale(1.02, 0.98);
+  }
+  94% {
+    transform: translateY(0) scale(1, 1);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+// 2) 15 Complete Spins (15 * 360° = 5400°) in mid-air!
+@keyframes ai-icon-15-spins {
+  0%, 46% {
+    transform: rotate(0deg) scale(1);
+  }
+  49% {
+    transform: rotate(180deg) scale(1.1);
+  }
+  // Turbo spin: spins 15 times smoothly during the jump apex
+  70% {
+    transform: rotate(5400deg) scale(1.25);
+  }
+  73% {
+    transform: rotate(5400deg) scale(1);
+  }
+  100% {
+    transform: rotate(5400deg) scale(1);
+  }
+}
+
+// 3) Glowing aura burst during mid-air spin
+@keyframes ai-glow-burst {
+  0%, 46% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  52% {
+    opacity: 0.9;
+    transform: scale(1.3);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+  76% {
+    opacity: 0.1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -123,45 +269,50 @@ body[dir="rtl"] :host {
     opacity: 0.35;
   }
   50% {
-    transform: scale(1.12);
+    transform: scale(1.14);
     opacity: 0.85;
-    border-color: rgba(223, 194, 130, 0.65);
+    border-color: rgba(223, 194, 130, 0.7);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ai-fab, .ai-fab-ring {
-    animation: none;
-    transition: none;
+  .ai-fab-container, .ai-fab, .ai-fab-ring, .ai-fab-icon, .ai-fab-glow {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
+// ============================================
+// CHAT PANEL: Luxury Obsidian & Gold Aesthetics
+// ============================================
 .ai-panel {
   pointer-events: auto;
   position: absolute;
   left: 0 !important;
   right: auto !important;
-  bottom: 70px !important;
+  bottom: 74px !important;
   display: flex;
   flex-direction: column;
-  width: min(420px, calc(100vw - 48px));
-  height: min(600px, 72vh);
-  border: 1px solid $line;
-  border-radius: 20px;
-  background: rgba(19, 25, 32, 0.98);
-  backdrop-filter: blur(16px);
+  width: min(440px, calc(100vw - 48px));
+  height: min(620px, 76vh);
+  border: 1px solid rgba(201, 169, 97, 0.32);
+  border-radius: 22px;
+  background: rgba(17, 24, 33, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   color: $text;
   box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.7),
-    0 0 24px rgba(201, 169, 97, 0.15);
+    0 28px 70px rgba(0, 0, 0, 0.75),
+    0 0 32px rgba(201, 169, 97, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1);
   overflow: hidden;
-  animation: ai-panel-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: ai-panel-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes ai-panel-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(14px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -176,7 +327,44 @@ body[dir="rtl"] :host {
   gap: 12px;
   padding: 14px 18px;
   border-bottom: 1px solid $line;
-  background: $ink;
+  background: linear-gradient(180deg, #121822 0%, #0d121a 100%);
+}
+
+.ai-panel-branding {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-panel-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 30% 30%, #303d4c 0%, #19222c 100%);
+  border: 1px solid rgba(201, 169, 97, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: $gold-bright;
+  }
+
+  .ai-pulse-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $emerald;
+    box-shadow: 0 0 6px $emerald;
+    border: 1.5px solid #0d121a;
+  }
 }
 
 .ai-panel-title {
@@ -184,8 +372,50 @@ body[dir="rtl"] :host {
   flex-direction: column;
   gap: 2px;
 
-  strong { font-size: 15px; font-weight: 600; color: $gold-bright; letter-spacing: 0.01em; }
-  small { color: $muted; font-size: 12px; }
+  .ai-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    strong {
+      font-size: 15px;
+      font-weight: 600;
+      color: $gold-bright;
+      letter-spacing: 0.02em;
+    }
+
+    .ai-online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 10px;
+      font-weight: 500;
+
+      .ai-dot-indicator {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 4px #10b981;
+      }
+    }
+  }
+
+  small {
+    color: $muted;
+    font-size: 11.5px;
+  }
+}
+
+.ai-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .ai-icon-btn {
@@ -198,8 +428,17 @@ body[dir="rtl"] :host {
   background: transparent;
   color: $muted;
   cursor: pointer;
+  transition: all 160ms ease;
 
-  &:hover { color: $text; background: rgba(255, 255, 255, 0.05); }
+  &:hover {
+    color: $text;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  &.ai-clear-btn:hover {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.12);
+  }
 }
 
 .ai-thread {
@@ -208,157 +447,398 @@ body[dir="rtl"] :host {
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+
+  // Custom golden scrollbar
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(201, 169, 97, 0.25);
+    border-radius: 999px;
+    &:hover {
+      background: rgba(201, 169, 97, 0.45);
+    }
+  }
 }
 
-.ai-empty { margin: 4px 0 0; color: $muted; font-size: 13px; line-height: 1.6; }
+// Welcome Empty State
+.ai-welcome-card {
+  text-align: center;
+  padding: 18px 14px 10px;
+  background: radial-gradient(circle at 50% 0%, rgba(201, 169, 97, 0.1) 0%, transparent 75%);
+  border-radius: 16px;
+  border: 1px dashed rgba(201, 169, 97, 0.25);
+
+  .ai-welcome-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(201, 169, 97, 0.15);
+    border: 1px solid rgba(201, 169, 97, 0.4);
+    margin-bottom: 8px;
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+      color: $gold-bright;
+    }
+  }
+
+  .ai-welcome-heading {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $gold-bright;
+  }
+
+  .ai-empty {
+    margin: 0;
+    color: $muted;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+}
+
+.ai-suggestions-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+
+  .ai-suggestions-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgba(201, 169, 97, 0.8);
+    font-weight: 600;
+  }
+}
 
 .ai-suggestions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .ai-chip {
-  padding: 8px 14px;
-  border: 1px solid $line;
-  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+  padding: 9px 12px;
+  border: 1px solid rgba(201, 169, 97, 0.22);
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.02);
   color: $text;
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   cursor: pointer;
-  transition: all 140ms ease;
+  transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  .ai-chip-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: $gold;
+    flex-shrink: 0;
+  }
 
   &:hover {
-    border-color: $gold;
+    border-color: $gold-bright;
+    color: #fff;
+    background: rgba(201, 169, 97, 0.12);
+    transform: translateX(3px);
+  }
+}
+
+:host-context([dir="rtl"]) .ai-chip:hover,
+html[dir="rtl"] .ai-chip:hover {
+  transform: translateX(-3px);
+}
+
+// Conversation Rows & Bubbles
+.ai-turn-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+
+  &.user {
+    justify-content: flex-end;
+  }
+
+  &.assistant {
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+}
+
+.ai-avatar-mini {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: radial-gradient(circle, #2d3846 0%, #141b24 100%);
+  border: 1px solid rgba(201, 169, 97, 0.35);
+  flex-shrink: 0;
+  margin-top: 2px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
     color: $gold-bright;
-    background: rgba(201, 169, 97, 0.08);
   }
 }
 
 .ai-bubble {
-  max-width: 92%;
-  padding: 11px 14px;
-  border-radius: 14px;
+  max-width: 86%;
+  padding: 12px 15px;
+  border-radius: 16px;
   font-size: 13px;
   line-height: 1.6;
+  position: relative;
 
   &.user {
     align-self: flex-end;
-    background: rgba(201, 169, 97, 0.16);
-    border: 1px solid rgba(201, 169, 97, 0.35);
+    background: linear-gradient(135deg, rgba(201, 169, 97, 0.26) 0%, rgba(201, 169, 97, 0.12) 100%);
+    border: 1px solid rgba(201, 169, 97, 0.45);
     color: #fff;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   }
 
   &.assistant {
-    align-self: flex-start;
-    background: #1a222c;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: #18202c;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     width: 100%;
-    max-width: 100%;
+    max-width: calc(100% - 38px);
   }
 
-  &.error { color: #f2a299; border-color: rgba(242, 162, 153, 0.35); background: #281a1a; }
+  &.error {
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.4);
+    background: #251618;
+  }
 }
 
-.ai-answer { margin: 0 0 6px; white-space: pre-wrap; }
+:host-context([dir="rtl"]) .ai-bubble.user,
+html[dir="rtl"] .ai-bubble.user {
+  border-bottom-right-radius: 16px;
+  border-bottom-left-radius: 4px;
+}
+
+:host-context([dir="rtl"]) .ai-bubble.assistant,
+html[dir="rtl"] .ai-bubble.assistant {
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 4px;
+}
+
+.ai-answer {
+  margin: 0 0 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 
 .ai-sql {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 12px;
-  color: $muted;
+  border-radius: 10px;
+  background: rgba(11, 15, 20, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
 
-  summary { cursor: pointer; color: $gold; }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: $gold-bright;
+    font-weight: 500;
+    user-select: none;
+    transition: background 140ms ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .ai-sql-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      color: $gold;
+    }
+  }
 
   pre {
-    margin: 6px 0 0;
-    padding: 8px;
+    margin: 0;
+    padding: 10px 12px;
     overflow-x: auto;
-    border-radius: 8px;
-    background: $ink;
-    color: $text;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #090c10;
+    color: #e2e8f0;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
+    font-size: 11.5px;
     white-space: pre-wrap;
+    line-height: 1.5;
   }
 }
 
 .ai-table-wrap {
-  margin-top: 8px;
-  max-height: 220px;
+  margin-top: 10px;
+  max-height: 240px;
   overflow: auto;
   border: 1px solid $line;
-  border-radius: 10px;
+  border-radius: 12px;
+  background: #0d121a;
 
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); text-align: start; white-space: nowrap; }
-  th { position: sticky; top: 0; background: $ink; color: $gold-bright; font-weight: 600; }
-  td { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: #141b24;
+    color: $gold-bright;
+    font-weight: 600;
+    z-index: 1;
+    border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+  }
+
+  tr:hover td {
+    background: rgba(201, 169, 97, 0.06);
+  }
+
+  td {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    color: #e5e7eb;
+  }
 }
 
-.ai-note { display: block; margin-top: 6px; color: $muted; }
+.ai-note {
+  display: block;
+  margin-top: 6px;
+  color: $muted;
+  font-size: 11px;
+}
 
 .ai-typing {
   display: inline-flex;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
   width: auto;
-  padding: 12px 14px;
+  padding: 14px 18px;
 
   span {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: $gold;
+    background: $gold-bright;
+    box-shadow: 0 0 6px rgba(223, 194, 130, 0.6);
     animation: ai-dot 1.2s ease-in-out infinite;
-    &:nth-child(2) { animation-delay: 0.15s; }
-    &:nth-child(3) { animation-delay: 0.3s; }
+
+    &:nth-child(2) { animation-delay: 0.18s; }
+    &:nth-child(3) { animation-delay: 0.36s; }
   }
 }
 
 @keyframes ai-dot {
-  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
-  40% { opacity: 1; transform: translateY(-3px); }
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
 }
 
 .ai-composer {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 10px;
   padding: 12px 14px;
   border-top: 1px solid $line;
-  background: $ink;
+  background: linear-gradient(180deg, #0e131b 0%, #090d13 100%);
 
   textarea {
     flex: 1;
     resize: none;
-    padding: 9px 12px;
-    border: 1px solid $line;
-    border-radius: 12px;
-    background: $panel;
+    padding: 10px 14px;
+    border: 1.5px solid rgba(201, 169, 97, 0.28);
+    border-radius: 14px;
+    background: rgba(22, 30, 41, 0.7);
     color: $text;
     font: inherit;
     font-size: 13px;
     line-height: 1.5;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
 
-    &:focus { outline: none; border-color: $gold; }
-    &::placeholder { color: $muted; }
+    &:focus {
+      outline: none;
+      border-color: $gold-bright;
+      box-shadow: 0 0 12px rgba(201, 169, 97, 0.3);
+    }
+
+    &::placeholder {
+      color: rgba(155, 163, 175, 0.75);
+    }
   }
 }
 
 .ai-send {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border: 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg, $gold-bright, $gold);
-  color: $ink;
+  border-radius: 14px;
+  background: linear-gradient(135deg, $gold-bright 0%, $gold 100%);
+  color: #0b0f14;
   cursor: pointer;
-  transition: transform 120ms ease, opacity 120ms ease;
+  box-shadow: 0 4px 14px rgba(201, 169, 97, 0.35);
+  transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
 
-  &:hover:not(:disabled) { transform: scale(1.05); }
-  &:disabled { opacity: 0.4; cursor: default; }
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover:not(:disabled) {
+    transform: scale(1.06);
+    box-shadow: 0 6px 18px rgba(201, 169, 97, 0.5);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+    box-shadow: none;
+  }
 }

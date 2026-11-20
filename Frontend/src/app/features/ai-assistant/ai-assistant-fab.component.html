@@ -1,90 +1,144 @@
-<button
-  type="button"
-  class="ai-fab"
-  [class.open]="open()"
-  [attr.aria-expanded]="open()"
-  [attr.aria-label]="labels().fabAria"
-  [attr.title]="labels().fab"
-  (click)="toggle()">
-  <span class="ai-fab-ring" aria-hidden="true"></span>
-  <mat-icon class="ai-fab-icon">auto_awesome</mat-icon>
-  <span class="ai-fab-badge" aria-hidden="true"></span>
-</button>
+<div class="ai-fab-container" [class.open]="open()">
+  <button
+    type="button"
+    class="ai-fab"
+    [class.open]="open()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="labels().fabAria"
+    [attr.title]="labels().fab"
+    (click)="toggle()">
+    <span class="ai-fab-ring" aria-hidden="true"></span>
+    <span class="ai-fab-glow" aria-hidden="true"></span>
+    <mat-icon class="ai-fab-icon">auto_awesome</mat-icon>
+    <span class="ai-fab-badge" aria-hidden="true"></span>
+  </button>
+</div>
 
 @if (open()) {
   <section class="ai-panel" role="dialog" [attr.aria-label]="labels().title">
     <header class="ai-panel-head">
-      <div class="ai-panel-title">
-        <strong>{{ labels().title }}</strong>
-        <small>{{ labels().subtitle }}</small>
+      <div class="ai-panel-branding">
+        <div class="ai-panel-avatar">
+          <mat-icon>auto_awesome</mat-icon>
+          <span class="ai-pulse-dot" aria-hidden="true"></span>
+        </div>
+        <div class="ai-panel-title">
+          <div class="ai-title-row">
+            <strong>{{ labels().title }}</strong>
+            <span class="ai-online-badge">
+              <span class="ai-dot-indicator"></span>
+              {{ labels().onlineBadge }}
+            </span>
+          </div>
+          <small>{{ labels().subtitle }}</small>
+        </div>
       </div>
-      <button type="button" class="ai-icon-btn" (click)="close()" [attr.aria-label]="labels().close">
-        <mat-icon>close</mat-icon>
-      </button>
+      <div class="ai-head-actions">
+        @if (turns().length > 0) {
+          <button type="button" class="ai-icon-btn ai-clear-btn" (click)="clearHistory()" [attr.title]="labels().clear">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        }
+        <button type="button" class="ai-icon-btn" (click)="close()" [attr.aria-label]="labels().close">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
     </header>
 
     <div class="ai-thread" #thread>
       @if (turns().length === 0) {
-        <p class="ai-empty">{{ labels().empty }}</p>
-        <div class="ai-suggestions">
-          @for (suggestion of labels().suggestions; track suggestion) {
-            <button type="button" class="ai-chip" (click)="useSuggestion(suggestion)">{{ suggestion }}</button>
-          }
+        <div class="ai-welcome-card">
+          <div class="ai-welcome-icon">
+            <mat-icon>auto_awesome</mat-icon>
+          </div>
+          <h4 class="ai-welcome-heading">{{ labels().welcomeTitle }}</h4>
+          <p class="ai-empty">{{ labels().empty }}</p>
+        </div>
+
+        <div class="ai-suggestions-section">
+          <span class="ai-suggestions-label">{{ labels().suggestionsLabel }}</span>
+          <div class="ai-suggestions">
+            @for (suggestion of labels().suggestions; track suggestion) {
+              <button type="button" class="ai-chip" (click)="useSuggestion(suggestion)">
+                <mat-icon class="ai-chip-icon">bolt</mat-icon>
+                <span>{{ suggestion }}</span>
+              </button>
+            }
+          </div>
         </div>
       }
 
-      @for (turn of turns(); track $index) {
+      @for (turn of turns(); track ) {
         @if (turn.role === 'user') {
-          <div class="ai-bubble user">{{ turn.text }}</div>
+          <div class="ai-turn-row user">
+            <div class="ai-bubble user">
+              <span class="ai-bubble-text">{{ turn.text }}</span>
+            </div>
+          </div>
         } @else {
-          <div class="ai-bubble assistant" [class.error]="turn.error">
-            <p class="ai-answer">{{ turn.text }}</p>
-            @if (turn.sql) {
-              <details class="ai-sql">
-                <summary>{{ labels().sql }}</summary>
-                <pre dir="ltr">{{ turn.sql }}</pre>
-              </details>
-            }
-            @if (turn.columns && turn.columns.length) {
-              <div class="ai-table-wrap">
-                <table dir="ltr">
-                  <thead>
-                    <tr>
-                      @for (column of turn.columns; track $index) {
-                        <th>{{ column }}</th>
-                      }
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (row of turn.rows ?? []; track $index) {
+          <div class="ai-turn-row assistant">
+            <div class="ai-avatar-mini">
+              <mat-icon>auto_awesome</mat-icon>
+            </div>
+            <div class="ai-bubble assistant" [class.error]="turn.error">
+              <p class="ai-answer">{{ turn.text }}</p>
+              @if (turn.sql) {
+                <details class="ai-sql">
+                  <summary>
+                    <mat-icon class="ai-sql-icon">terminal</mat-icon>
+                    <span>{{ labels().sql }}</span>
+                  </summary>
+                  <pre dir="ltr">{{ turn.sql }}</pre>
+                </details>
+              }
+              @if (turn.columns && turn.columns.length) {
+                <div class="ai-table-wrap">
+                  <table dir="ltr">
+                    <thead>
                       <tr>
-                        @for (cell of row; track $index) {
-                          <td>{{ formatCell(cell) }}</td>
+                        @for (column of turn.columns; track ) {
+                          <th>{{ column }}</th>
                         }
                       </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-              @if (turn.truncated) {
-                <small class="ai-note">{{ labels().truncated }}</small>
+                    </thead>
+                    <tbody>
+                      @for (row of turn.rows ?? []; track ) {
+                        <tr>
+                          @for (cell of row; track ) {
+                            <td>{{ formatCell(cell) }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                @if (turn.truncated) {
+                  <small class="ai-note">{{ labels().truncated }}</small>
+                }
               }
-            }
+            </div>
           </div>
         }
       }
 
       @if (busy()) {
-        <div class="ai-bubble assistant ai-typing" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="ai-turn-row assistant">
+          <div class="ai-avatar-mini">
+            <mat-icon>auto_awesome</mat-icon>
+          </div>
+          <div class="ai-bubble assistant ai-typing" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
       }
     </div>
 
-    <form class="ai-composer" (submit)="$event.preventDefault(); send()">
+    <form class="ai-composer" (submit)=".preventDefault(); send()">
       <textarea
         rows="2"
         [value]="draft()"
-        (input)="draft.set(readValue($event))"
-        (keydown)="onKey($event)"
+        (input)="draft.set(readValue())"
+        (keydown)="onKey()"
         [placeholder]="labels().placeholder"
         [disabled]="busy()"></textarea>
       <button type="submit" class="ai-send" [disabled]="busy() || !draft().trim()" [attr.aria-label]="labels().send">

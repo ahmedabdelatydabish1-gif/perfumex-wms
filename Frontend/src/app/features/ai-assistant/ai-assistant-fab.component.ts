@@ -31,31 +31,41 @@ interface AssistantLabels {
   fabAria: string;
   title: string;
   subtitle: string;
+  welcomeTitle: string;
   empty: string;
+  suggestionsLabel: string;
   placeholder: string;
   sql: string;
   truncated: string;
   generic: string;
   denied: string;
+  unavailable: string;
   close: string;
   send: string;
+  clear: string;
+  onlineBadge: string;
   suggestions: string[];
 }
 
 const LABELS: Record<'ar' | 'en', AssistantLabels> = {
   ar: {
-    fab: 'مساعد ذكي',
+    fab: 'مساعد Perfumex الذكي',
     fabAria: 'فتح المساعد الذكي',
-    title: 'المساعد الذكي',
-    subtitle: 'اسأل عن بيانات المستودع بالعربي أو الإنجليزي',
-    empty: 'اكتب سؤالك عن المخزون أو الطلبات أو الاستلام.',
-    placeholder: 'مثال: كم رصيد PF-ARM-001 في كل موقع؟',
-    sql: 'عرض الاستعلام',
-    truncated: 'تم عرض أول 200 صف فقط.',
-    generic: 'تعذر الحصول على إجابة، حاول مرة أخرى.',
-    denied: 'ليست لديك صلاحية استخدام المساعد الذكي.',
+    title: 'المساعد الذكي الفاخر',
+    subtitle: 'اسأل عن بيانات ومخزون المستودع باللغة العربية أو الإنجليزية',
+    welcomeTitle: 'مرحباً بك في مساعد Perfumex WMS',
+    empty: 'يمكنك الاستعلام عن مستويات المخزون، أوامر التوريد والاستلام، الدفعات، وتفاصيل العمليات.',
+    suggestionsLabel: 'استفسارات سريعة مقترحة:',
+    placeholder: 'اكتب سؤالك هنا... (مثال: كم رصيد PF-ARM-001 في كل موقع؟)',
+    sql: 'عرض استعلام SQL المنفذ',
+    truncated: 'تم عرض أول 200 صف فقط من النتائج.',
+    generic: 'تعذر الحصول على إجابة، يرجى إعادة المحاولة.',
+    denied: 'ليست لديك صلاحية استخدام المساعد الذكي (صلاحية Report.View مطلوبة).',
+    unavailable: 'خدمة المساعد الذكي غير متاحة حالياً (503). يرجى التأكد من ضبط مفتاح Groq__ApiKey أو الاتصال بالإنترنت.',
     close: 'إغلاق',
     send: 'إرسال',
+    clear: 'مسح المحادثة',
+    onlineBadge: 'متصل',
     suggestions: [
       'الأصناف التي تنتهي صلاحيتها خلال 30 يوم',
       'عدد طلبات البيع حسب الحالة',
@@ -63,18 +73,23 @@ const LABELS: Record<'ar' | 'en', AssistantLabels> = {
     ],
   },
   en: {
-    fab: 'AI assistant',
-    fabAria: 'Open the AI assistant',
-    title: 'AI assistant',
-    subtitle: 'Ask about warehouse data in Arabic or English',
-    empty: 'Ask about stock, orders or receiving.',
-    placeholder: 'e.g. stock of PF-ARM-001 by location?',
-    sql: 'Show query',
+    fab: 'Perfumex AI Assistant',
+    fabAria: 'Open AI Assistant',
+    title: 'Luxury AI Assistant',
+    subtitle: 'Ask about warehouse inventory and operations in English or Arabic',
+    welcomeTitle: 'Welcome to Perfumex WMS Assistant',
+    empty: 'Query real-time stock balances, inbound receipts, batches, and operations.',
+    suggestionsLabel: 'Quick Suggestions:',
+    placeholder: 'Ask a question... (e.g. stock of PF-ARM-001 by location?)',
+    sql: 'Show SQL Query',
     truncated: 'Showing the first 200 rows only.',
-    generic: 'Could not get an answer. Try again.',
-    denied: 'You do not have permission to use the AI assistant.',
+    generic: 'Could not get an answer. Please try again.',
+    denied: 'You do not have permission to use the AI assistant (Report.View required).',
+    unavailable: 'The AI assistant is temporarily unavailable (503). Ensure Groq__ApiKey is configured or check connectivity.',
     close: 'Close',
     send: 'Send',
+    clear: 'Clear Chat',
+    onlineBadge: 'Online',
     suggestions: [
       'Items expiring in the next 30 days',
       'Sales orders by status',
@@ -83,7 +98,7 @@ const LABELS: Record<'ar' | 'en', AssistantLabels> = {
   },
 };
 
-/** Floating assistant: a pendulum-swinging button on the left that opens a chat over the warehouse data. */
+/** Floating assistant: pendulum swinging and high-spinning FAB that opens a luxury dark-gold chat thread. */
 @Component({
   selector: 'app-ai-assistant-fab',
   standalone: true,
@@ -114,6 +129,10 @@ export class AiAssistantFabComponent {
 
   protected close(): void {
     this.open.set(false);
+  }
+
+  protected clearHistory(): void {
+    this.turns.set([]);
   }
 
   protected readValue(event: Event): string {
@@ -186,6 +205,10 @@ export class AiAssistantFabComponent {
   private errorText(err: HttpErrorResponse): string {
     if (err.status === 403) {
       return this.labels().denied;
+    }
+    if (err.status === 503) {
+      const serverMsg = (err.error as { message?: string } | null)?.message;
+      return serverMsg ? serverMsg : this.labels().unavailable;
     }
     const message = (err.error as { message?: string } | null)?.message;
     return message ? message : this.labels().generic;
