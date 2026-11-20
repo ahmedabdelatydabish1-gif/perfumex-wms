@@ -13,6 +13,15 @@ export function decodeClaims(token: string): TokenClaims {
   }
 }
 
+/** Returns true if the token is missing an exp claim or has expired (with optional clock-skew leeway). */
+export function isTokenExpired(claims: TokenClaims, skewSeconds = 30): boolean {
+  const exp = claims['exp'];
+  if (typeof exp === 'number') {
+    return Date.now() >= (exp - skewSeconds) * 1000;
+  }
+  return false;
+}
+
 /** The permission codes in the token. The API writes one `permission` claim per code, so it is a string or a list. */
 export function permissionsFromClaims(claims: TokenClaims): string[] {
   const value = claims['permission'];

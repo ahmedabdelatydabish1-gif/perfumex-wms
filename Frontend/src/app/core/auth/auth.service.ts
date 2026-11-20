@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { finalize, map, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { skipAuth } from '../http/http-context';
-import { decodeClaims, permissionsFromClaims, rolesFromClaims, userIdFromClaims, userNameFromClaims } from './token';
+import { decodeClaims, isTokenExpired, permissionsFromClaims, rolesFromClaims, userIdFromClaims, userNameFromClaims } from './token';
 
 export interface TokenPair {
   accessToken: string;
@@ -28,7 +28,13 @@ export class AuthService {
   private readonly challenge = signal<string | null>(null);
   private inflightRefresh: Observable<string> | null = null;
 
-  readonly isAuthenticated = computed(() => this.tokens() !== null);
+  readonly isAuthenticated = computed(() => {
+    const t = this.tokens();
+    if (!t?.accessToken) return false;
+    const claims = decodeClaims(t.accessToken);
+    return !isTokenExpired(claims);
+  });
+
   readonly mfaPending = computed(() => this.challenge() !== null);
   readonly userName = signal<string | null>(null);
   readonly permissions = signal<string[]>([]);
@@ -53,9 +59,20 @@ export class AuthService {
     if (stored?.accessToken) {
       try {
         const claims = decodeClaims(stored.accessToken);
-        this.userName.set(userNameFromClaims(claims));
-        this.permissions.set(permissionsFromClaims(claims));
-        this.roles.set(rolesFromClaims(claims));
+        if (isTokenExpired(claims)) {
+          if (stored.refreshToken) {
+            // Proactively refresh before subsequent page requests fail
+            this.refresh().subscribe({
+              error: () => this.clearSessionState(),
+            });
+          } else {
+            this.clearSessionState();
+          }
+        } else {
+          this.userName.set(userNameFromClaims(claims));
+          this.permissions.set(permissionsFromClaims(claims));
+          this.roles.set(rolesFromClaims(claims));
+        }
       } catch {
         this.clearSessionState();
       }

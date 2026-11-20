@@ -1,6 +1,5 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../../auth/auth.service';
 import { SKIP_AUTH } from '../http-context';
@@ -11,13 +10,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   const auth = inject(AuthService);
-  const router = inject(Router);
   const token = auth.accessToken;
   const authorized = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 
   return next(authorized).pipe(
     catchError((error: unknown) => {
-      if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+      const status = error instanceof HttpErrorResponse
+        ? error.status
+        : (error as { status?: number })?.status;
+
+      if (status !== 401) {
         return throwError(() => error);
       }
 

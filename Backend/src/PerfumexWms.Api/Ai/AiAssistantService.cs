@@ -199,8 +199,17 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
 
     private static Dictionary<string, string> LoadSchemaTables()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "database-schema.md");
-        if (!File.Exists(path))
+        var candidates = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "database-schema.md"),
+            Path.Combine(Directory.GetCurrentDirectory(), "database-schema.md"),
+            Path.Combine(Directory.GetCurrentDirectory(), "docs", "database-schema.md"),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "docs", "database-schema.md")),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "docs", "database-schema.md"))
+        };
+
+        var path = candidates.FirstOrDefault(File.Exists);
+        if (path is null)
             throw new AiAssistantException("The database schema reference is missing from the build output.", 500);
 
         var lines = File.ReadAllLines(path);

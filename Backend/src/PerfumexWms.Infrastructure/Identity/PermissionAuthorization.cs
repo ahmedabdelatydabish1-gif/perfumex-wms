@@ -1,8 +1,6 @@
 using System.Collections.Concurrent;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -26,8 +24,38 @@ public sealed class PermissionAuthorizationHandler(IPermissionAuthorizer authori
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, PermissionRequirement requirement)
     {
-        if (!Guid.TryParse(context.User.FindFirst("sub")?.Value, out var userId)) return;
-        if (await authorizer.HasPermissionAsync(userId, requirement.Code)) context.Succeed(requirement);
+        // 1. System and Company Administrators bypass all permission checks directly from token claims
+        if (context.User.IsInRole("SYSTEM_ADMIN") ||
+            context.User.IsInRole("COMPANY_ADMIN") ||
+            context.User.HasClaim(c => (c.Type == "role" || c.Type == ClaimTypes.Role || c.Type == JwtClaimNames.Role) &&
+                                       (string.Equals(c.Value, "SYSTEM_ADMIN", StringComparison.OrdinalIgnoreCase) ||
+                                        string.Equals(c.Value, "COMPANY_ADMIN", StringComparison.OrdinalIgnoreCase))))
+        {
+            context.Succeed(requirement);
+            return;
+        }
+
+        // 2. Direct claim check: check if token carries the permission code or an equivalent hierarchy
+        var claimPerms = context.User.FindAll(c => c.Type == "permission" || c.Type == JwtClaimNames.Permission)
+            .Select(c => c.Value);
+        if (claimPerms.Any(code => CachedPermissionAuthorizer.MatchesPermission(code, requirement.Code)))
+        {
+            context.Succeed(requirement);
+            return;
+        }
+
+        // 3. Fallback to cached DB authorizer with robust sub / NameIdentifier resolution
+        var subValue = context.User.FindFirst("sub")?.Value
+            ?? context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? context.User.FindFirst(System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames.Sub)?.Value;
+
+        if (Guid.TryParse(subValue, out var userId))
+        {
+            if (await authorizer.HasPermissionAsync(userId, requirement.Code))
+            {
+                context.Succeed(requirement);
+            }
+        }
     }
 }
 
@@ -62,7 +90,8 @@ public sealed class CachedPermissionAuthorizer(AppDbContext db, IMemoryCache cac
 
         // 1. System and Company Administrators bypass all permission checks
         var isSysAdmin = await db.UserRoles.AsNoTracking()
-            .AnyAsync(ur => ur.UserId == userId && ur.Role.IsActive && (ur.Role.Code == "SYSTEM_ADMIN" || ur.Role.Code == "COMPANY_ADMIN") && ur.User.IsActive, cancellationToken);
+            .AnyAsync(ur => ur.UserId == userId && ur.Role.IsActive && ur.User.IsActive &&
+                           (ur.Role.Code == "SYSTEM_ADMIN" || ur.Role.Code == "COMPANY_ADMIN"), cancellationToken);
 
         if (isSysAdmin)
         {
@@ -74,22 +103,81 @@ public sealed class CachedPermissionAuthorizer(AppDbContext db, IMemoryCache cac
         var userPerms = await db.UserRoles.AsNoTracking()
             .Where(ur => ur.UserId == userId && ur.Role.IsActive && ur.User.IsActive)
             .SelectMany(ur => ur.Role.Permissions)
-            .Where(rp => rp.Permission.IsActive)
-            .Select(rp => new { rp.Permission.Code, rp.Permission.Module, rp.Permission.Operation })
+            .Where(rp => rp.Permission.IsActive && !rp.IsDeleted)
+            .Select(rp => rp.Permission.Code)
             .ToListAsync(cancellationToken);
 
-        // 3. Match exact code or module hierarchy
-        var allowed = userPerms.Any(p =>
-            p.Code.Equals(permissionCode, StringComparison.OrdinalIgnoreCase) ||
-            (permissionCode.StartsWith(p.Module + ".", StringComparison.OrdinalIgnoreCase) && (
-                (p.Operation == "View" && permissionCode.EndsWith(".View", StringComparison.OrdinalIgnoreCase)) ||
-                (p.Operation == "Create" && (permissionCode.EndsWith(".Create", StringComparison.OrdinalIgnoreCase) || permissionCode.EndsWith(".Start", StringComparison.OrdinalIgnoreCase) || permissionCode.EndsWith(".Schedule", StringComparison.OrdinalIgnoreCase))) ||
-                (p.Operation == "Edit" && (permissionCode.EndsWith(".Update", StringComparison.OrdinalIgnoreCase) || permissionCode.EndsWith(".Execute", StringComparison.OrdinalIgnoreCase) || permissionCode.EndsWith(".Post", StringComparison.OrdinalIgnoreCase))) ||
-                (p.Operation == "Approve" && permissionCode.EndsWith(".Approve", StringComparison.OrdinalIgnoreCase))
-            ))
-        );
+        // 3. Match exact code or module hierarchy / equivalence
+        var allowed = userPerms.Any(code => MatchesPermission(code, permissionCode));
 
         cache.Set(key, allowed, new MemoryCacheEntryOptions().SetAbsoluteExpiration(CacheDuration));
         return allowed;
+    }
+
+    public static bool MatchesPermission(string userPermCode, string requiredCode)
+    {
+        if (string.Equals(userPermCode, requiredCode, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var userParts = userPermCode.Split('.');
+        var reqParts = requiredCode.Split('.');
+        if (userParts.Length == 0 || reqParts.Length == 0)
+            return false;
+
+        var userModule = NormalizeModule(userParts[0]);
+        var reqModule = NormalizeModule(reqParts[0]);
+
+        if (!userModule.Equals(reqModule, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        // If user has full module access (e.g. "Inbound.*", "Inbound.All")
+        if (userParts.Length > 1 && (userParts[1].Equals("*", StringComparison.OrdinalIgnoreCase) || userParts[1].Equals("All", StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        var userOp = userParts[^1];
+        var reqOp = reqParts[^1];
+
+        // Operation equivalence
+        if (string.Equals(userOp, reqOp, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (userOp.Equals("View", StringComparison.OrdinalIgnoreCase) &&
+            (reqOp.EndsWith("View", StringComparison.OrdinalIgnoreCase) || reqOp.Equals("List", StringComparison.OrdinalIgnoreCase) || reqOp.Equals("Get", StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        if (userOp.Equals("Create", StringComparison.OrdinalIgnoreCase) &&
+            (reqOp.EndsWith("Create", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Start", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Schedule", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Import", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Generate", StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        if (userOp.Equals("Edit", StringComparison.OrdinalIgnoreCase) &&
+            (reqOp.EndsWith("Edit", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Update", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Execute", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Post", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Manage", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Close", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Resolve", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Scan", StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        if (userOp.Equals("Approve", StringComparison.OrdinalIgnoreCase) &&
+            (reqOp.EndsWith("Approve", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Confirm", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Review", StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        if (userOp.Equals("Delete", StringComparison.OrdinalIgnoreCase) &&
+            (reqOp.EndsWith("Delete", StringComparison.OrdinalIgnoreCase) || reqOp.EndsWith("Cancel", StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        return false;
+    }
+
+    private static string NormalizeModule(string module)
+    {
+        return module.ToLowerInvariant() switch
+        {
+            "inbound" or "receiving" => "inbound",
+            "quality" or "qc" or "authenticity" => "quality",
+            "inventory" or "stock" => "inventory",
+            "salesorders" or "salesorder" => "salesorders",
+            "transfers" or "transfer" => "transfers",
+            "shipments" or "shipping" => "shipping",
+            "exceptions" or "exception" => "exceptions",
+            "tasks" or "task" => "tasks",
+            "serials" or "serial" => "serial",
+            _ => module.ToLowerInvariant()
+        };
     }
 }
