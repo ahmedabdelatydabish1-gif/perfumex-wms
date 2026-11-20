@@ -819,7 +819,7 @@ export class AsnWizardComponent implements OnInit {
   selectedSupplierId = '';
   readonly supplierSearchText = signal('');
   readonly filteredSuppliers = computed(() => {
-    const q = this.supplierSearchText().trim().toLowerCase();
+    const q = (this.supplierSearchText() || '').toString().trim().toLowerCase();
     const list = this.suppliers();
     if (!q) return list;
     return list.filter((s: any) =>
@@ -839,7 +839,7 @@ export class AsnWizardComponent implements OnInit {
   selectedItemId = '';
   readonly itemSearchText = signal('');
   readonly filteredItems = computed(() => {
-    const q = this.itemSearchText().trim().toLowerCase();
+    const q = (this.itemSearchText() || '').toString().trim().toLowerCase();
     const list = this.items();
     if (!q) return list;
     return list.filter((i) =>
@@ -950,13 +950,25 @@ export class AsnWizardComponent implements OnInit {
     this.showWizard.set(true);
   }
 
-  onSupplierSearchChange(text: string): void {
+  onSupplierSearchChange(val: any): void {
+    if (!val) {
+      this.supplierSearchText.set('');
+      return;
+    }
+    if (typeof val === 'object') {
+      const label = val.nameAr || val.nameEn || val.name || val.code || '';
+      this.supplierSearchText.set(label);
+      this.selectedSupplierId = val.id || '';
+      return;
+    }
+    const text = String(val);
     this.supplierSearchText.set(text);
+    const clean = text.trim().toLowerCase();
     const match = this.suppliers().find((s: any) =>
-      (s.nameEn || '').toLowerCase() === text.trim().toLowerCase() ||
-      (s.nameAr || '').toLowerCase() === text.trim().toLowerCase() ||
-      (s.name || '').toLowerCase() === text.trim().toLowerCase() ||
-      (s.code || '').toLowerCase() === text.trim().toLowerCase()
+      (s.nameEn || '').toLowerCase() === clean ||
+      (s.nameAr || '').toLowerCase() === clean ||
+      (s.name || '').toLowerCase() === clean ||
+      (s.code || '').toLowerCase() === clean
     );
     if (match) {
       this.selectedSupplierId = match.id;
@@ -1018,12 +1030,25 @@ export class AsnWizardComponent implements OnInit {
     });
   }
 
-  onItemSearchChange(text: string): void {
+  onItemSearchChange(val: any): void {
+    if (!val) {
+      this.itemSearchText.set('');
+      return;
+    }
+    if (typeof val === 'object') {
+      const label = `[${val.sku || ''}] ${val.nameAr || val.nameEn || ''}`.trim();
+      this.itemSearchText.set(label);
+      this.selectedItemId = val.id || '';
+      this.newLineSku = val.sku || '';
+      return;
+    }
+    const text = String(val);
     this.itemSearchText.set(text);
+    const clean = text.trim().toLowerCase();
     const match = this.items().find((i) =>
-      i.sku.toLowerCase() === text.trim().toLowerCase() ||
-      (i.nameEn || '').toLowerCase() === text.trim().toLowerCase() ||
-      (i.nameAr || '').toLowerCase() === text.trim().toLowerCase()
+      (i.sku || '').toLowerCase() === clean ||
+      (i.nameEn || '').toLowerCase() === clean ||
+      (i.nameAr || '').toLowerCase() === clean
     );
     if (match) {
       this.selectedItemId = match.id;

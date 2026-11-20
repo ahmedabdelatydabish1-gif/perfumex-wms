@@ -769,30 +769,44 @@ export class ReceivingComponent implements OnInit {
   executePostGrn(): void {
     this.posting.set(true);
     const curAsn = this.selectedAsn();
+    const lines = this.scannedLines();
+    const firstLine = lines.length > 0 ? lines[0] : (curAsn?.lines?.length ? curAsn.lines[0] : null);
+    const totalQty = lines.length > 0
+      ? lines.reduce((sum, l) => sum + (l.qty || 1), 0)
+      : (curAsn?.lines?.length ? curAsn.lines.reduce((sum, l) => sum + (Number(l.expectedQuantity) || 1), 0) : 100);
+
     const grnRef = (this.grnDeliveryNote && this.grnDeliveryNote.trim())
       ? this.grnDeliveryNote.trim()
       : (curAsn ? ('GRN-' + curAsn.asnNumber) : ('GRN-' + Date.now()));
 
+    const queryParams: any = {
+      grn: grnRef,
+      asn: curAsn?.asnNumber || '',
+      sku: (firstLine as any)?.sku || (firstLine as any)?.itemSku || '',
+      batch: (firstLine as any)?.batch || (firstLine as any)?.expectedBatchCode || '',
+      qty: totalQty,
+      autoOpen: 'true'
+    };
+
     if (curAsn) {
       this.inbound.transitionAsnStatus(curAsn.id, 'Completed').subscribe({
         next: () => {
-          this.finishGrnSuccess(grnRef);
+          this.finishGrnSuccess(grnRef, queryParams);
         },
         error: () => {
-          // Even if transition status encounters an edge case, complete GRN feedback
-          this.finishGrnSuccess(grnRef);
+          this.finishGrnSuccess(grnRef, queryParams);
         }
       });
     } else {
-      this.finishGrnSuccess(grnRef);
+      this.finishGrnSuccess(grnRef, queryParams);
     }
   }
 
-  private finishGrnSuccess(grnRef: string): void {
+  private finishGrnSuccess(grnRef: string, queryParams: any): void {
     this.posting.set(false);
     this.showPostModal.set(false);
 
-    const itemsCount = this.scannedLines().length;
+    const itemsCount = this.scannedLines().length || 1;
 
     // 1. Emit live notification to header bell & notification hub
     this.notificationService.addNotification({
@@ -808,12 +822,12 @@ export class ReceivingComponent implements OnInit {
       read: false
     });
 
-    this.toasts.show('تم ترحيل إذن استلام الشحنة (' + grnRef + ') بنجاح وتحديث الإشعارات! جاري التوجيه إلى فحص الجودة...');
+    this.toasts.show('تم ترحيل إذن استلام الشحنة (' + grnRef + ') بنجاح! جاري فتح فحص الجودة للطلب...');
     this.scannedLines.set([]);
 
-    // 2. Automatically navigate to the next page in the operational workflow (QC Inspections)
+    // 2. Automatically navigate to the QC Inspections page and auto-open this inspection
     this.router.navigate(['/quality/inspections'], {
-      queryParams: { grn: grnRef }
+      queryParams
     });
   }
 }
