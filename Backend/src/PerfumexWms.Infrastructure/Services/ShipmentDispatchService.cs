@@ -210,20 +210,40 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
             }
         }
 
-        // Post Outbound inventory ledger movement (Issue)
-        try
-        {
-            if (shipment.SalesOrder != null)
-            {
-                var items = shipment.SalesOrder.Lines.Where(l => l.ShippedQuantity > 0).Select(l => new PostStockItemRequest(
-                    ItemId: l.ItemId,
-                    Quantity: l.ShippedQuantity,
-                    UomId: l.Item.BaseUomId,
-                    FromWarehouseId: shipment.WarehouseId,
-                    Reason: $"Dispatch for Sales Order {shipment.SalesOrder.OrderNumber}")).ToList();
+        _db.Dispatches.Add(dispatch);
 
+        // Issue the shipped stock from where it was actually picked: staging if the pick moved it there, otherwise the pick location.
+        // Dispatch and the stock issue are saved together, and a failed issue fails the dispatch.
+        if (shipment.SalesOrder != null)
+        {
+            var lineById = shipment.SalesOrder.Lines.ToDictionary(l => l.Id);
+            var lineIds = lineById.Keys.ToList();
+
+            var pickedLines = await _db.PickingLines
+                .Include(l => l.PickingTask)
+                .Where(l => lineIds.Contains(l.SalesOrderLineId) && l.PickedQuantity > 0)
+                .ToListAsync(ct);
+
+            if (pickedLines.Count == 0 && lineById.Values.Any(l => l.PickedQuantity > 0))
+            {
+                throw new AppException("picked_stock_not_found",
+                    "Picked quantities exist on the order but no picking lines were found, so the stock location is unknown. Dispatch was not recorded.", 409);
+            }
+
+            var items = pickedLines.Select(l => new PostStockItemRequest(
+                ItemId: l.ItemId,
+                Quantity: l.PickedQuantity,
+                UomId: lineById[l.SalesOrderLineId].Item.BaseUomId,
+                ProductVariantId: l.ProductVariantId,
+                BatchId: l.BatchId,
+                FromWarehouseId: shipment.WarehouseId,
+                FromLocationId: l.PickingTask?.StagingLocationId ?? l.FromLocationId,
+                Reason: $"Dispatch for Sales Order {shipment.SalesOrder.OrderNumber}")).ToList();
+
+            if (items.Count > 0)
+            {
                 await _stockPostingService.PostTransactionAsync(new PostStockRequest(
-                    TransactionNumber: $"DSP-TX-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
+                    TransactionNumber: $"DSP-TX-{dispNum}",
                     TransactionType: "Issue",
                     DocumentType: "Dispatch",
                     DocumentRef: dispNum,
@@ -231,12 +251,7 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
                     Items: items), ct);
             }
         }
-        catch
-        {
-            // Posting logged
-        }
 
-        _db.Dispatches.Add(dispatch);
         await _db.SaveChangesAsync(ct);
 
         return new DispatchDto(

@@ -300,30 +300,24 @@ public sealed class WavePickingService : IWavePickingService
         // Move stock to staging location if configured
         if (task.StagingLocationId.HasValue && line.Item != null)
         {
-            try
-            {
-                await _stockPostingService.PostTransactionAsync(new PostStockRequest(
-                    TransactionNumber: $"PICK-MV-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
-                    TransactionType: "Relocation",
-                    DocumentType: "PickingTask",
-                    DocumentRef: task.TaskNumber,
-                    Reason: "Picked to staging",
-                    Items: [
-                        new PostStockItemRequest(
-                            ItemId: line.ItemId,
-                            Quantity: request.Quantity,
-                            UomId: line.Item.BaseUomId,
-                            FromWarehouseId: task.WarehouseId,
-                            ToWarehouseId: task.WarehouseId,
-                            FromLocationId: line.FromLocationId,
-                            ToLocationId: task.StagingLocationId.Value,
-                            BatchId: line.BatchId)
-                    ]), ct);
-            }
-            catch
-            {
-                // Stock posting logged
-            }
+            // A failed move must fail the pick: otherwise dispatch would later look for the stock in staging and not find it
+            await _stockPostingService.PostTransactionAsync(new PostStockRequest(
+                TransactionNumber: $"PICK-MV-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
+                TransactionType: "Relocation",
+                DocumentType: "PickingTask",
+                DocumentRef: task.TaskNumber,
+                Reason: "Picked to staging",
+                Items: [
+                    new PostStockItemRequest(
+                        ItemId: line.ItemId,
+                        Quantity: request.Quantity,
+                        UomId: line.Item.BaseUomId,
+                        FromWarehouseId: task.WarehouseId,
+                        ToWarehouseId: task.WarehouseId,
+                        FromLocationId: line.FromLocationId,
+                        ToLocationId: task.StagingLocationId.Value,
+                        BatchId: line.BatchId)
+                ]), ct);
         }
 
         // Check if task is completed
