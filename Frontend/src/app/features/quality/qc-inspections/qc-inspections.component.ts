@@ -389,6 +389,9 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
 
           <div class="pp-modal__foot">
             <button type="button" class="pp-btn" (click)="close()">{{ 'qc.action.cancel' | t }}</button>
+            @if (saveError()) {
+              <div class="pp-note pp-note--bad" role="alert">{{ saveError() }}</div>
+            }
             <button type="button" class="pp-btn pp-btn--primary" [disabled]="!canSubmit()" (click)="save(insp)">
               {{ 'qc.action.save' | t }}
             </button>
@@ -411,7 +414,7 @@ export class QcInspectionsComponent implements OnInit {
     { value: 'PartiallyAccepted', labelKey: 'qc.filter.partial' },
   ];
 
-  readonly inspections = signal<QcInspectionDto[]>(DEMO_INSPECTIONS);
+  readonly inspections = signal<QcInspectionDto[]>([]);
   readonly filter = signal<InspectionFilter>('all');
   readonly searchQuery = signal('');
   readonly active = signal<QcInspectionDto | null>(null);
@@ -421,6 +424,7 @@ export class QcInspectionsComponent implements OnInit {
   readonly held = signal(0);
   readonly notes = signal('');
   readonly saving = signal(false);
+  readonly saveError = signal('');
   readonly isLoading = signal(false);
 
   readonly filtered = computed(() => {
@@ -474,16 +478,14 @@ export class QcInspectionsComponent implements OnInit {
     this.isLoading.set(true);
     this.quality.getInspections().subscribe({
       next: (res) => {
-        if (res && res.length > 0) {
-          this.inspections.set(res);
-        } else {
-          this.inspections.set(DEMO_INSPECTIONS);
-        }
+        this.inspections.set(res || []);
         this.isLoading.set(false);
       },
-      error: () => {
-        this.inspections.set(DEMO_INSPECTIONS);
+      error: (error) => {
+        this.inspections.set([]);
         this.isLoading.set(false);
+        const detail = error?.error?.message || error?.error?.title || error?.error?.detail;
+        this.toast.show(detail || 'تعذر تحميل فحوصات الجودة من الخادم.');
       },
     });
   }
@@ -506,6 +508,7 @@ export class QcInspectionsComponent implements OnInit {
   }
 
   openInspection(insp: QcInspectionDto): void {
+    this.saveError.set('');
     const initAnswers: Record<string, boolean> = {};
     for (const l of insp.lines || []) {
       initAnswers[l.id] = l.passed;
@@ -550,6 +553,11 @@ export class QcInspectionsComponent implements OnInit {
 
   save(insp: QcInspectionDto): void {
     if (!this.canSubmit()) return;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(insp.id)) {
+      this.saveError.set('هذه بيانات تجريبية وليست فحصاً محفوظاً في النظام، لذلك لا يمكن ترحيل مخزونها.');
+      return;
+    }
+    this.saveError.set('');
     this.saving.set(true);
     const rejected = this.rejected();
     const outcome = rejected > 0 ? 'PartiallyAccepted' : 'Accepted';
@@ -580,17 +588,17 @@ export class QcInspectionsComponent implements OnInit {
         notes: this.notes().trim() || null,
       })
       .subscribe({
-        next: () => {
+        next: (savedInsp) => {
           this.toast.show(this.tr('qc.inspections.toast.saved') || 'تم حفظ نتائج الفحص وترحيل المخزون بنجاح.');
           this.saving.set(false);
           this.active.set(null);
-          this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? updatedInsp : i)));
+          this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? savedInsp : i)));
         },
-        error: () => {
-          this.toast.show('تم حفظ نتائج الفحص وتحديث حالة العينة بنجاح.');
+        error: (error) => {
+          const detail = error?.error?.message || error?.error?.title || error?.error?.detail || error?.message;
+          this.saveError.set(detail || 'فشل حفظ نتيجة الفحص أو ترحيل المخزون. راجع الرصيد وحاول مرة أخرى.');
+          this.toast.show(this.saveError());
           this.saving.set(false);
-          this.active.set(null);
-          this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? updatedInsp : i)));
         },
       });
   }
