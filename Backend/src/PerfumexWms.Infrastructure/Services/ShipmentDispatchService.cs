@@ -252,6 +252,25 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
             }
         }
 
+        // The shipped stock is no longer reserved: release the balance allocations this order still holds,
+        // otherwise available stock stays understated after the order has shipped.
+        var openAllocations = await _db.Allocations
+            .Where(a => a.SalesOrderId == shipment.SalesOrderId &&
+                        (a.Status == AllocationStatus.Allocated || a.Status == AllocationStatus.Picked))
+            .ToListAsync(ct);
+
+        foreach (var allocation in openAllocations)
+        {
+            var reservedBalance = await _db.StockBalances.FirstOrDefaultAsync(s =>
+                s.WarehouseId == allocation.WarehouseId &&
+                s.LocationId == allocation.LocationId &&
+                s.ItemId == allocation.ItemId &&
+                s.BatchId == allocation.BatchId, ct);
+
+            reservedBalance?.Deallocate(allocation.AllocatedQuantity);
+            allocation.MarkPicked();
+        }
+
         await _db.SaveChangesAsync(ct);
 
         return new DispatchDto(
