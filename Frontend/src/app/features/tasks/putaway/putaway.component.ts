@@ -129,6 +129,70 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       margin-top: 4px;
     }
 
+    /* Completed Banner */
+    .completed-banner {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .banner-icon {
+      font-size: 1.5rem;
+      color: #16a34a;
+    }
+    .banner-text strong {
+      display: block;
+      color: #166534;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+    .banner-text span {
+      color: #15803d;
+      font-size: 0.84rem;
+    }
+    .btn-banner-close {
+      background: transparent;
+      border: none;
+      color: #166534;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+    }
+
+    /* Station Ready Notice */
+    .station-ready-notice {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #475569;
+    }
+    .station-ready-notice .notice-icon {
+      font-size: 1.2rem;
+      color: #0284c7;
+    }
+
     /* Guided Scan Station Card */
     .scan-station-card {
       background: #ffffff;
@@ -459,7 +523,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       transform: translateY(-1px);
     }
     .btn-confirm-putaway:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
       border-color: #cbd5e1;
     }
@@ -504,9 +568,38 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       align-items: center;
       gap: 8px;
     }
+    .table-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-tabs {
+      display: flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+    .btn-filter-tab {
+      background: transparent;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-filter-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
     .search-input-box {
       position: relative;
-      width: 280px;
+      width: 260px;
     }
     .search-input-box input {
       width: 100%;
@@ -555,6 +648,12 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
     .putaway-table tbody tr:hover {
       background: #f8fafc;
     }
+    .putaway-table tbody tr.row-active {
+      background: #fffbeb;
+    }
+    .putaway-table tbody tr.row-completed {
+      background: #fafdfb;
+    }
     .sku-pill {
       font-family: monospace;
       font-weight: 700;
@@ -583,6 +682,11 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
       border-radius: 4px;
       border: 1px solid #bae6fd;
     }
+    .dest-pill.final-ok {
+      color: #15803d;
+      background: #dcfce7;
+      border-color: #86efac;
+    }
     .status-badge {
       display: inline-block;
       padding: 3px 10px;
@@ -593,21 +697,51 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
     .status-badge.pending { background: #fef3c7; color: #92400e; }
     .status-badge.completed { background: #dcfce7; color: #15803d; }
     .status-badge.assigned { background: #e0e7ff; color: #3730a3; }
+
+    /* Action Buttons in Table */
     .btn-load-task {
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      padding: 5px 12px;
+      background: #0284c7;
+      color: #ffffff;
+      border: 1px solid #0284c7;
+      padding: 6px 14px;
       border-radius: 6px;
       font-weight: 700;
       font-size: 0.82rem;
       cursor: pointer;
       transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .btn-load-task:hover {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
+      background: #0369a1;
+      border-color: #0369a1;
+    }
+    .btn-active-task {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: default;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-completed-task {
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: not-allowed;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Empty state */
@@ -654,7 +788,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             <span>🔄</span>
             <span>تحديث المهام</span>
           </button>
-          <button type="button" class="btn-header-action" (click)="seedDemoTasks()">
+          <button type="button" class="btn-header-action" (click)="seedDemoTasks(false)">
             <span>➕</span>
             <span>توليد مهام نموذجية</span>
           </button>
@@ -703,6 +837,20 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
       <!-- Guided Scan Station Panel -->
       <section class="scan-station-card">
+        <!-- Banner on Completion -->
+        @if (lastCompletedTask()) {
+          <div class="completed-banner">
+            <div class="banner-left">
+              <span class="banner-icon">✅</span>
+              <div class="banner-text">
+                <strong>تم تأكيد التسكين بنجاح للمهمة [{{ lastCompletedTask()?.taskNumber }}]</strong>
+                <span>تم نقل {{ lastCompletedTask()?.qty }} وحدة من الصنف [{{ lastCompletedTask()?.sku }}] إلى الرف {{ lastCompletedTask()?.dest }} وترحيل القيد المستودعي.</span>
+              </div>
+            </div>
+            <button type="button" class="btn-banner-close" (click)="lastCompletedTask.set(null)" title="إغلاق الإشعار">✕</button>
+          </div>
+        }
+
         <div class="station-top-bar">
           <div class="station-title-box">
             <span class="station-badge">الوضع الموجّه</span>
@@ -716,6 +864,13 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             </div>
           }
         </div>
+
+        @if (!activeTaskId) {
+          <div class="station-ready-notice">
+            <span class="notice-icon">💡</span>
+            <span>المحطة جاهزة: اختر مهمة من الجدول أدناه بالضغط على <strong>«تحميل للمحطة»</strong>، أو ابدأ بمسح باركود رصيف الاستلام.</span>
+          </div>
+        }
 
         <!-- 4-Step Stepper -->
         <div class="stepper-progress">
@@ -805,7 +960,9 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             <span class="compat-icon">🛡️</span>
             <div>
               <h4 class="compat-title">توافق شروط حفظ وتخزين العطور (Compatibility Validation)</h4>
-              <div class="compat-desc">الموقع المقترح {{ scannedDest }} يتطابق مع تصنيف الحفظ، ونطاق الحرارة (18°C - 22°C)، وحدود سعة الرف.</div>
+              <div class="compat-desc">
+                {{ scannedDest ? 'الموقع ' + scannedDest + ' يتطابق مع تصنيف الحفظ، ونطاق الحرارة (18°C - 22°C)، وحدود سعة الرف.' : 'سيتم فحص توافق شروط التخزين فور تحديد موقع الرف.' }}
+              </div>
             </div>
           </div>
           <div class="compat-pills">
@@ -857,9 +1014,25 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
               <span>قائمة مهام التسكين المجدولة (Putaway Tasks)</span>
             </h3>
           </div>
-          <div class="search-input-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="بحث برقم المهمة، الصنف، أو الموقع..." />
+          <div class="table-controls">
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+              <button type="button" class="btn-filter-tab" [class.active]="statusFilter() === 'ALL'" (click)="statusFilter.set('ALL')">
+                الكل ({{ putawayTasks().length }})
+              </button>
+              <button type="button" class="btn-filter-tab" [class.active]="statusFilter() === 'Pending'" (click)="statusFilter.set('Pending')">
+                بانتظار التسكين ({{ pendingCount() }})
+              </button>
+              <button type="button" class="btn-filter-tab" [class.active]="statusFilter() === 'Completed'" (click)="statusFilter.set('Completed')">
+                المكتملة ({{ completedCount() }})
+              </button>
+            </div>
+
+            <!-- Search Box -->
+            <div class="search-input-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="بحث برقم المهمة، الصنف، أو الموقع..." />
+            </div>
           </div>
         </div>
 
@@ -870,7 +1043,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                 <th>رقم المهمة (Task #)</th>
                 <th>كود واسم الصنف (SKU & Item)</th>
                 <th>موقع المصدر (Source Location)</th>
-                <th>الوجهة المقترحة (Suggested Destination)</th>
+                <th>الوجهة المقترحة / الفعلية</th>
                 <th style="text-align: center;">الكمية</th>
                 <th>الحالة</th>
                 <th style="text-align: center;">الإجراء</th>
@@ -878,7 +1051,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             </thead>
             <tbody>
               @for (p of filteredTasks(); track p.id) {
-                <tr>
+                <tr [class.row-active]="p.id === activeTaskId" [class.row-completed]="p.status === 'Completed' || p.status === 'مكتمل'">
                   <td>
                     <span class="sku-pill" style="color: #0284c7;">{{ p.taskNumber }}</span>
                   </td>
@@ -890,7 +1063,15 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                     <span class="loc-pill">{{ p.sourceLocationBarcode }}</span>
                   </td>
                   <td>
-                    <span class="dest-pill">{{ p.actualDestinationLocationBarcode || p.suggestedDestinationLocationBarcode }}</span>
+                    @if (p.actualDestinationLocationBarcode) {
+                      <span class="dest-pill final-ok" title="الموقع الفعلي المنفذ">
+                        ✓ {{ p.actualDestinationLocationBarcode }}
+                      </span>
+                    } @else {
+                      <span class="dest-pill" title="الوجهة المقترحة">
+                        {{ p.suggestedDestinationLocationBarcode }}
+                      </span>
+                    }
                   </td>
                   <td style="text-align: center; font-weight: 800; color: #0f172a;">
                     {{ p.quantity }}
@@ -901,9 +1082,22 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                     </span>
                   </td>
                   <td style="text-align: center;">
-                    <button type="button" class="btn-load-task" (click)="loadIntoStation(p)">
-                      📥 تحميل للمحطة
-                    </button>
+                    @if (p.status === 'Completed' || p.status === 'مكتمل') {
+                      <span class="btn-completed-task">
+                        <span>✓</span>
+                        <span>تم التسكين</span>
+                      </span>
+                    } @else if (p.id === activeTaskId) {
+                      <span class="btn-active-task">
+                        <span>🎯</span>
+                        <span>بالمحطة الآن</span>
+                      </span>
+                    } @else {
+                      <button type="button" class="btn-load-task" (click)="loadIntoStation(p)">
+                        <span>📥</span>
+                        <span>تحميل للمحطة</span>
+                      </button>
+                    }
                   </td>
                 </tr>
               } @empty {
@@ -911,9 +1105,9 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                   <td colspan="7">
                     <div class="empty-state-box">
                       <div class="empty-icon">📦</div>
-                      <div style="font-weight: 700; font-size: 1.05rem; color: #334155;">لا توجد مهام تسكين معلقة حالياً</div>
+                      <div style="font-weight: 700; font-size: 1.05rem; color: #334155;">لا توجد مهام مطابقة للمحددات حالياً</div>
                       <div style="font-size: 0.88rem; margin-top: 4px;">يمكنك توليد مهام نموذجية فوراً لتجربة محطة المسح والتسكين.</div>
-                      <button type="button" class="btn-seed-tasks" (click)="seedDemoTasks()">
+                      <button type="button" class="btn-seed-tasks" (click)="seedDemoTasks(false)">
                         <span>➕</span>
                         <span>توليد مهام نموذجية الآن</span>
                       </button>
@@ -935,15 +1129,18 @@ export class PutawayComponent implements OnInit {
 
   readonly putawayTasks = signal<PutawayTaskDto[]>([]);
   readonly searchQuery = signal<string>('');
+  readonly statusFilter = signal<'ALL' | 'Pending' | 'Completed'>('ALL');
   readonly currentStep = signal<number>(1);
-  readonly activeTaskNumber = signal<string>('TSK-DEMO-001');
-  activeTaskId: string | null = '00000000-0000-0000-0000-000000000001';
+  readonly activeTaskNumber = signal<string>('');
+  readonly lastCompletedTask = signal<{ taskNumber: string; dest: string; qty: number; sku: string } | null>(null);
 
-  scannedSource = 'R-01-01';
-  scannedItem = 'PF-ARM-001';
-  scannedItemName = 'عطر جورجيو أرماني كود - أو دو برفيوم 100 مل';
-  scannedQty = 24;
-  scannedDest = 'A-01-03';
+  activeTaskId: string | null = null;
+
+  scannedSource = '';
+  scannedItem = '';
+  scannedItemName = '';
+  scannedQty = 0;
+  scannedDest = '';
   isOverride = false;
   overrideReason = '';
 
@@ -957,13 +1154,23 @@ export class PutawayComponent implements OnInit {
 
   readonly filteredTasks = computed(() => {
     const q = this.searchQuery().trim().toLowerCase();
-    if (!q) return this.putawayTasks();
-    return this.putawayTasks().filter(t =>
+    const filter = this.statusFilter();
+    let tasks = this.putawayTasks();
+
+    if (filter === 'Pending') {
+      tasks = tasks.filter(t => t.status === 'Pending' || t.status === 'قيد الانتظار');
+    } else if (filter === 'Completed') {
+      tasks = tasks.filter(t => t.status === 'Completed' || t.status === 'مكتمل');
+    }
+
+    if (!q) return tasks;
+    return tasks.filter(t =>
       t.taskNumber?.toLowerCase().includes(q) ||
       t.itemSku?.toLowerCase().includes(q) ||
       t.itemName?.toLowerCase().includes(q) ||
       t.sourceLocationBarcode?.toLowerCase().includes(q) ||
-      t.suggestedDestinationLocationBarcode?.toLowerCase().includes(q)
+      t.suggestedDestinationLocationBarcode?.toLowerCase().includes(q) ||
+      t.actualDestinationLocationBarcode?.toLowerCase().includes(q)
     );
   });
 
@@ -993,10 +1200,10 @@ export class PutawayComponent implements OnInit {
 
   ensureDemoTasks(): void {
     if (this.putawayTasks().length > 0) return;
-    this.seedDemoTasks();
+    this.seedDemoTasks(true); // Silent on initial load
   }
 
-  seedDemoTasks(): void {
+  seedDemoTasks(silent = false): void {
     const demos: PutawayTaskDto[] = [
       {
         id: '00000000-0000-0000-0000-000000000001',
@@ -1036,7 +1243,9 @@ export class PutawayComponent implements OnInit {
       }
     ];
     this.putawayTasks.set(demos);
-    this.toast.show('تم تحميل مهام التسكين النموذجية بنجاح.');
+    if (!silent) {
+      this.toast.show('تم توليد مهام التسكين النموذجية بنجاح.');
+    }
   }
 
   loadIntoStation(p: PutawayTaskDto): void {
@@ -1050,25 +1259,34 @@ export class PutawayComponent implements OnInit {
     this.isOverride = false;
     this.overrideReason = '';
     this.currentStep.set(4);
-    this.toast.show(`تم تحميل المهمة ${p.taskNumber} في محطة التسكين.`);
+    this.lastCompletedTask.set(null);
+    this.toast.show(`تم تحميل المهمة [${p.taskNumber}] في محطة التسكين.`);
   }
 
   simulateScanSource(): void {
-    this.scannedSource = 'R-01-01';
+    if (!this.scannedSource) {
+      this.scannedSource = 'R-01-01';
+    }
     this.currentStep.set(2);
-    this.toast.show('تم مسح رصيف الاستلام بنجاح: R-01-01');
+    this.toast.show(`تم مسح رصيف الاستلام: ${this.scannedSource}`);
   }
 
   simulateScanItem(): void {
-    this.scannedItem = 'PF-ARM-001';
-    this.scannedItemName = 'عطر جورجيو أرماني كود - أو دو برفيوم 100 مل';
+    if (!this.scannedItem) {
+      this.scannedItem = 'PF-ARM-001';
+      this.scannedItemName = 'عطر جورجيو أرماني كود - أو دو برفيوم 100 مل';
+      this.scannedQty = 24;
+    }
     this.currentStep.set(3);
-    this.toast.show('تم مسح باركود الصنف بنجاح: PF-ARM-001');
+    this.toast.show(`تم مسح باركود الصنف: ${this.scannedItem}`);
   }
 
   simulateScanDest(): void {
-    this.scannedDest = 'A-01-03';
-    this.toast.show('تم مسح موقع الرف النهائي بنجاح: A-01-03');
+    if (!this.scannedDest) {
+      this.scannedDest = 'A-01-03';
+    }
+    this.currentStep.set(4);
+    this.toast.show(`تم مسح الرف النهائي: ${this.scannedDest}`);
   }
 
   setReason(r: string): void {
@@ -1125,12 +1343,23 @@ export class PutawayComponent implements OnInit {
       if (this.activeTaskId) {
         this.markTaskCompleted(this.activeTaskId, finalDest);
       } else {
-        this.toast.show(`تم تسكين ${this.scannedQty} وحدة من [${this.scannedItem}] في الموقع ${finalDest} وترحيل المخزون.`);
+        const matched = this.putawayTasks().find(t => (t.itemSku === this.scannedItem || t.taskNumber === this.scannedItem) && t.status !== 'Completed');
+        if (matched) {
+          this.markTaskCompleted(matched.id, finalDest);
+        } else {
+          this.toast.show(`تم تسكين ${this.scannedQty} وحدة من [${this.scannedItem}] في الموقع ${finalDest} وترحيل المخزون.`);
+          this.resetStation();
+        }
       }
     }
   }
 
   private markTaskCompleted(taskId: string, finalDest: string): void {
+    const task = this.putawayTasks().find(t => t.id === taskId);
+    const taskNum = task?.taskNumber || this.activeTaskNumber() || 'TSK';
+    const sku = task?.itemSku || this.scannedItem;
+    const qty = this.scannedQty || task?.quantity || 1;
+
     this.putawayTasks.update(tasks =>
       tasks.map(t => t.id === taskId ? {
         ...t,
@@ -1140,7 +1369,18 @@ export class PutawayComponent implements OnInit {
         overrideReason: this.overrideReason
       } : t)
     );
-    this.toast.show(`تم تأكيد التسكين بنجاح: تم نقل المخزون إلى الرف ${finalDest} وترحيل القيد المستودعي.`);
+
+    this.lastCompletedTask.set({
+      taskNumber: taskNum,
+      dest: finalDest,
+      qty,
+      sku
+    });
+
+    // Reset station inputs so they don't remain stuck
+    this.resetStation();
+
+    this.toast.show(`تم تأكيد التسكين بنجاح للمهمة [${taskNum}]: تم نقل المخزون إلى الرف ${finalDest} وترحيل القيد.`);
   }
 
   getStatusClass(status: string): string {
