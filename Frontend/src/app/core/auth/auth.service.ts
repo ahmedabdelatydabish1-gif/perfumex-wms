@@ -44,6 +44,10 @@ export class AuthService {
     return this.tokens()?.accessToken ?? null;
   }
 
+  hasRefreshToken(): boolean {
+    return !!this.tokens()?.refreshToken;
+  }
+
   constructor() {
     const stored = this.tokens();
     if (stored?.accessToken) {

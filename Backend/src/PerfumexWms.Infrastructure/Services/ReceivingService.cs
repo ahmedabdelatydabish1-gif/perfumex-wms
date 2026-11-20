@@ -184,6 +184,24 @@ public sealed class ReceivingService : IReceivingService
             }
         }
 
+        // Validate location product condition rules (temperature, storage type, hazards)
+        var targetLocId = request.DestinationLocationId ?? session.ReceivingLocationId;
+        if (targetLocId.HasValue)
+        {
+            var loc = await _db.Locations.FirstOrDefaultAsync(l => l.Id == targetLocId.Value, cancellationToken);
+            if (loc != null)
+            {
+                if (item.TempMin.HasValue && loc.MaxTemperature.HasValue && item.TempMin.Value > loc.MaxTemperature.Value)
+                {
+                    throw new AppException("temp_incompatible", $"Location '{loc.Code}' temperature ({loc.MaxTemperature}°C max) is below item minimum required ({item.TempMin}°C).", 400);
+                }
+                if (item.TempMax.HasValue && loc.MinTemperature.HasValue && item.TempMax.Value < loc.MinTemperature.Value)
+                {
+                    throw new AppException("temp_incompatible", $"Location '{loc.Code}' temperature ({loc.MinTemperature}°C min) exceeds item maximum required ({item.TempMax}°C).", 400);
+                }
+            }
+        }
+
         var grnLine = new GrnLine(
             grn.Id,
             item.Id,

@@ -21,7 +21,13 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      if (!auth.isAuthenticated()) {
+      // Never attempt refresh if the failed request was login, challenge, or refresh itself
+      if (req.url.includes('/auth/refresh') || req.url.includes('/auth/login') || req.url.includes('/auth/challenge')) {
+        auth.signOut();
+        return throwError(() => error);
+      }
+
+      if (!auth.hasRefreshToken()) {
         auth.signOut();
         return throwError(() => error);
       }

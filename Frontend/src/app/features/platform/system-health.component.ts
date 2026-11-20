@@ -2,33 +2,67 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PlatformService } from './platform.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { PAGE_STYLES } from '../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../shared/ui/page-polish';
 
 @Component({
   selector: 'app-system-health',
   standalone: true,
   imports: [TranslatePipe, CommonModule],
+  styles: [PAGE_STYLES, PAGE_POLISH, `
+    .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .health-card {
+      background: var(--color-surface, #131920);
+      border: 1px solid rgba(201, 169, 97, 0.22);
+      border-radius: var(--radius-lg, 16px);
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+    .health-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(201, 169, 97, 0.45);
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
+  `],
   template: `
-    <div class="space-y-6">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title">{{ 'pg.system-health.1' | t }}</h1>
-          <p class="page-subtitle">Live operational status of APIs, SQL Server, Background Jobs, and Connectors.</p>
-        </div>
-        <span class="px-3 py-1 bg-green-100 text-green-800 font-bold rounded-full text-xs">All Systems Operational</span>
+    <header class="pp-header">
+      <div>
+        <div class="pp-eyebrow">Infrastructure & Telemetry</div>
+        <h1 class="pp-title">{{ 'pg.system-health.1' | t }}</h1>
+        <p class="pp-sub">Live operational status of APIs, SQL Server, Background Jobs, and Connectors.</p>
       </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="status-pill" style="font-size: 12px; padding: 6px 14px;">All Systems Operational</span>
+      </div>
+    </header>
 
-      <div class="grid grid-cols-2 gap-6">
-        <div *ngFor="let c of health.components" class="bg-white p-5 rounded-lg shadow border flex justify-between items-center">
+    <div class="health-grid">
+      @for (c of health.components; track c.component) {
+        <div class="health-card">
           <div>
-            <h3 class="font-bold text-gray-800">{{ c.component }}</h3>
-            <p class="text-xs text-gray-500 mt-1">{{ c.details }}</p>
+            <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #f0ece1;">{{ c.component }}</h3>
+            <p style="margin: 4px 0 0; font-size: 12px; color: #959ba2;">{{ c.details }}</p>
           </div>
-          <div class="text-right">
-            <span class="px-2.5 py-1 bg-green-100 text-green-800 rounded font-semibold text-xs">{{ c.status }}</span>
-            <div class="text-xs text-slate-500 mt-1">{{ c.latencyMs }} ms</div>
+          <div style="text-align: end;">
+            <span class="status-pill">{{ c.status }}</span>
+            <div style="font-size: 12px; font-family: ui-monospace, monospace; color: #dfc282; margin-top: 4px;">{{ c.latencyMs }} ms</div>
           </div>
         </div>
-      </div>
+      }
     </div>
   `
 })
