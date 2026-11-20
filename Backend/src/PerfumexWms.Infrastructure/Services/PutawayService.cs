@@ -3,6 +3,7 @@ using PerfumexWms.Application.Abstractions;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.Tasks;
+using PerfumexWms.Domain.Inbound;
 using PerfumexWms.Domain.Tasks;
 using PerfumexWms.Domain.Warehouses;
 using PerfumexWms.Infrastructure.Persistence;
@@ -20,11 +21,12 @@ public class PutawayService(
         var inspection = await db.QcInspections.FindAsync([qcInspectionId], ct)
             ?? throw new AppException("qc_inspection_not_found", "QC Inspection not found.", 404);
 
-        var grn = await db.Grns.FindAsync([inspection.GrnId], ct)
+        var grn = await db.Grns.Include(g => g.Lines).FirstOrDefaultAsync(g => g.Id == inspection.GrnId, ct)
             ?? throw new AppException("grn_not_found", "Associated GRN not found.", 404);
 
-        var sourceLoc = await db.Locations.FirstOrDefaultAsync(l => l.WarehouseId == grn.WarehouseId && l.Type == LocationType.Staging, ct)
-            ?? await db.Locations.FirstAsync(l => l.WarehouseId == grn.WarehouseId, ct);
+        // Stock is received into its GRN destination location, so that is where putaway picks it up from
+        var receivingLocId = ResolveReceivingLocationId(grn, inspection.ItemId, inspection.BatchId);
+        var sourceLoc = await db.Locations.FirstAsync(l => l.Id == receivingLocId, ct);
 
         var destLocId = await SuggestOptimalDestinationLocationAsync(grn.WarehouseId, inspection.ItemId, inspection.AcceptedQuantity, ct);
 
@@ -81,8 +83,9 @@ public class PutawayService(
         var line = grn.Lines.FirstOrDefault(l => l.Id == grnLineId)
             ?? throw new AppException("grn_line_not_found", "GRN line not found.", 404);
 
-        var sourceLoc = await db.Locations.FirstOrDefaultAsync(l => l.WarehouseId == grn.WarehouseId && l.Type == LocationType.Staging, ct)
-            ?? await db.Locations.FirstAsync(l => l.WarehouseId == grn.WarehouseId, ct);
+        var receivingLocId = line.DestinationLocationId
+            ?? throw new AppException("grn_location_missing", "The received line has no receiving location recorded, so it cannot be put away.", 400);
+        var sourceLoc = await db.Locations.FirstAsync(l => l.Id == receivingLocId, ct);
 
         var destLocId = await SuggestOptimalDestinationLocationAsync(grn.WarehouseId, line.ItemId, line.ReceivedQuantity, ct);
 
@@ -179,6 +182,31 @@ public class PutawayService(
 
         putaway.ConfirmPutaway(destLoc.Id, request.OverrideReason, currentUser.Id != Guid.Empty ? currentUser.Id : null);
 
+        // Move the stock from where it was received to the storage location it was actually put away to.
+        // Fails (and so does the scan) when that stock is not there yet, e.g. still under inspection.
+        var baseUomId = await db.Items.Where(i => i.Id == putaway.ItemId).Select(i => i.BaseUomId).FirstAsync(ct);
+        await stockPostingService.PostTransactionAsync(new PostStockRequest(
+            TransactionNumber: $"PUT-{putaway.Id:N}",
+            TransactionType: "Relocation",
+            DocumentType: "PutawayTask",
+            DocumentRef: putaway.Id.ToString(),
+            Reason: putaway.IsOverridden ? putaway.OverrideReason : "Putaway",
+            Items: new List<PostStockItemRequest>
+            {
+                new PostStockItemRequest(
+                    ItemId: putaway.ItemId,
+                    Quantity: putaway.Quantity,
+                    UomId: baseUomId,
+                    ProductVariantId: putaway.ProductVariantId,
+                    BatchId: putaway.BatchId,
+                    SerialId: putaway.SerialId,
+                    FromWarehouseId: destLoc.WarehouseId,
+                    ToWarehouseId: destLoc.WarehouseId,
+                    FromLocationId: putaway.SourceLocationId,
+                    ToLocationId: destLoc.Id,
+                    Reason: "Putaway")
+            }), ct);
+
         // Complete warehouse task
         if (putaway.WarehouseTask != null)
         {
@@ -228,5 +256,14 @@ public class PutawayService(
             p.IsOverridden,
             p.OverrideReason,
             p.WarehouseTask?.Status.ToString() ?? "Pending")).ToList();
+    }
+
+    private static Guid ResolveReceivingLocationId(Grn grn, Guid itemId, Guid? batchId)
+    {
+        var line = grn.Lines.FirstOrDefault(l => l.ItemId == itemId && (!batchId.HasValue || l.BatchId == batchId))
+            ?? grn.Lines.FirstOrDefault(l => l.ItemId == itemId);
+
+        return line?.DestinationLocationId
+            ?? throw new AppException("grn_location_missing", "The received stock has no receiving location recorded, so it cannot be put away.", 400);
     }
 }
