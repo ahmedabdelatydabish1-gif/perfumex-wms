@@ -22,24 +22,22 @@ $muted: #8d9399;
   color: $gold;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   cursor: pointer;
-  transform-origin: 50% 0;
-  animation: ai-pendulum 3.2s ease-in-out infinite;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
 
   mat-icon { font-size: 24px; width: 24px; height: 24px; }
-  &:hover { border-color: $gold; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(201, 169, 97, 0.10); }
+  &:hover {
+    transform: translateY(-2px);
+    border-color: $gold;
+    background: radial-gradient(circle at 30% 25%, #303b48, $ink 72%);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(201, 169, 97, 0.10);
+  }
+  &:active { transform: translateY(0) scale(0.97); }
   &:focus-visible { outline: 2px solid $gold; outline-offset: 3px; }
-  &.open { animation: none; border-color: $gold; }
-}
-
-@keyframes ai-pendulum {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-10px) rotate(-2.5deg); }
-  50% { transform: translateY(0) rotate(0deg); }
-  75% { transform: translateY(10px) rotate(2.5deg); }
+  &.open { border-color: $gold; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ai-fab { animation: none; }
+  .ai-fab { transition: none; }
 }
 
 .ai-panel {
