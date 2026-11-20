@@ -1,13 +1,9 @@
 import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { NonConformanceReportDto, QualityService } from '../services/quality.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
-import { PAGE_STYLES } from '../../../shared/ui/page-styles';
-import { PAGE_POLISH } from '../../../shared/ui/page-polish';
-import { OPS_STYLES } from '../../../shared/ui/ops-styles';
-import { LanguageService } from '../../../core/i18n/language.service';
-import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe';
 
 type NcrFilter = 'all' | 'open' | 'serious' | 'closed';
 type ModalMode = 'create' | 'close';
@@ -16,311 +12,758 @@ const DEMO_NCRS: NonConformanceReportDto[] = [
   {
     id: 'ncr-1',
     ncrNumber: 'NCR-2026-0038',
-    title: 'Atomizer crimp defect & minor alcohol seepage',
+    title: 'عيب في كبس الرشاش مع تسريب طفيف للكحول',
     severity: 'Major',
     itemSku: 'PERF-CHAN-001',
     supplierName: 'Chanel Parfums Distribution Europe',
-    rootCauseAnalysis: 'Crimping collar tolerance on batch run exceeded 0.05mm at supplier bottling plant.',
+    rootCauseAnalysis: 'تجاوزت معايرة طوق الكبس في خط الإنتاج 0.05 مم في مصنع التعبئة لدى المورد.',
     status: 'Open',
     issuedAt: '2026-11-18T10:30:00Z',
     correctiveActions: [
-      { id: 'ca-1', actionDescription: 'Quarantine remaining 120 units in Zone Q for seal test', assignedTo: 'QC Lead', dueDate: '2026-11-25', status: 'In Progress' }
+      { id: 'ca-1', actionDescription: 'حجر الكمية المتبقية (120 وحدة) في المنطقة Q لفحص الإحكام وضغط الرش', assignedTo: 'مسؤول الجودة', dueDate: '2026-11-25', status: 'In Progress' }
     ]
   },
   {
     id: 'ncr-2',
     ncrNumber: 'NCR-2026-0041',
-    title: 'Batch code mismatch between master carton and primary flacon',
+    title: 'عدم تطابق كود التشغيلة بين الكرتونة الخارجية والزجاجة الداخلية',
     severity: 'Critical',
     itemSku: 'PERF-TF-008',
     supplierName: 'Estee Lauder Luxury Fragrance Hub',
-    rootCauseAnalysis: 'Outer pallet shipper labeled LOT-TF-4481 but inner individual boxes stamped LOT-TF-4479.',
+    rootCauseAnalysis: 'الكرتونة الخارجية مطبوع عليها LOT-TF-4481 بينما الزجاجات الداخلية مختومة بـ LOT-TF-4479.',
     status: 'Open',
     issuedAt: '2026-11-19T14:15:00Z',
     correctiveActions: [
-      { id: 'ca-2', actionDescription: 'Hold batch from picking and issue supplier return request', assignedTo: 'Inbound Inspector', dueDate: '2026-11-22', status: 'Pending' }
+      { id: 'ca-2', actionDescription: 'إيقاف صرف الدفعة من التجهيز وإصدار طلب إرجاع للمورد مع طلب تفسير رسمي', assignedTo: 'مفتش الاستلام', dueDate: '2026-11-23', status: 'In Progress' }
     ]
   },
   {
     id: 'ncr-3',
-    ncrNumber: 'NCR-2026-0029',
-    title: 'Minor label scuff on outer presentation gift box',
+    ncrNumber: 'NCR-2026-0035',
+    title: 'تلف كرتونة الشحن الرئيسية وتأثر 4 عبوات بالضغط الخارجي',
     severity: 'Minor',
-    itemSku: 'PERF-DIOR-003',
+    itemSku: 'PERF-DIOR-004',
     supplierName: 'LVMH Fragrance Logistics Middle East',
-    rootCauseAnalysis: 'Secondary packaging friction during inter-warehouse pallet transit.',
+    rootCauseAnalysis: 'سوء ربط وتثبيت أثناء تفريغ الحاوية في رصيف التنزيل رقم 2.',
     status: 'Closed',
-    issuedAt: '2026-11-12T09:00:00Z',
-    closureEvidence: 'Inspected 100% of master cartons. 4 affected cartons replaced with genuine supplier sleeves; passed secondary audit.',
-    correctiveActions: []
-  },
-  {
-    id: 'ncr-4',
-    ncrNumber: 'NCR-2026-0033',
-    title: 'Taif Rose essential oil density variance (+1.2% higher specific gravity)',
-    severity: 'Major',
-    itemSku: 'OIL-ROSE-003',
-    supplierName: 'Arabian Botanical Extracts FZE',
-    rootCauseAnalysis: 'Temperature in transit container dropped below 15°C causing natural crystallization of stearoptenes.',
-    status: 'Closed',
-    issuedAt: '2026-11-14T11:45:00Z',
-    closureEvidence: 'Gentle water bath homogenization at 22°C restored uniform liquid state. GC-MS spectrometry confirmed 100% purity benchmark.',
-    correctiveActions: []
+    issuedAt: '2026-11-15T09:00:00Z',
+    closureEvidence: 'تم استبدال العبوات التالفة بواسطة المورد وتعديل إجراءات تفريغ الحاويات واعتماد تقرير المطابقة.',
+    correctiveActions: [
+      { id: 'ca-3', actionDescription: 'إتلاف العبوات المتأثرة واستلام تعويض فوري من شركة الشحن', assignedTo: 'مشرف المستودع', dueDate: '2026-11-16', status: 'Resolved' }
+    ]
   }
 ];
-
-const LOCAL_STYLES = `
-.ncr-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.ncr-table th { padding: 12px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #dfc282; background: rgba(0, 0, 0, 0.35); border-bottom: 1px solid rgba(201, 169, 97, 0.22); white-space: nowrap; }
-.ncr-table td { padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: top; color: #f0ece1; }
-.ncr-table tbody tr:hover { background: rgba(201, 169, 97, 0.04); }
-.ncr-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-.ncr-badge--critical { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
-.ncr-badge--major { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-.ncr-badge--minor { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
-.ncr-badge--open { background: rgba(201, 169, 97, 0.15); color: #dfc282; border: 1px solid rgba(201, 169, 97, 0.3); }
-.ncr-badge--closed { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-`;
 
 @Component({
   selector: 'app-ncrs',
   standalone: true,
-  imports: [FormsModule, SlicePipe],
+  imports: [FormsModule, SlicePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
+  styles: [`
+    :host {
+      display: block;
+      direction: rtl;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+
+    /* Header */
+    .ncr-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 24px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-radius: 16px;
+      color: #ffffff;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-titles h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #f8fafc;
+    }
+    .header-titles h1 .header-icon {
+      color: #f59e0b;
+      font-size: 1.8rem;
+    }
+    .header-titles p {
+      margin: 8px 0 0 0;
+      color: #94a3b8;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      max-width: 780px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-header-action {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      font-weight: 700;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-header-action:hover {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: #d4af37;
+      color: #ffffff;
+    }
+    .btn-header-primary {
+      background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+      color: #0f172a;
+      border: 1px solid #d4af37;
+      border-radius: 8px;
+      font-weight: 800;
+      padding: 9px 18px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+      transition: all 0.2s;
+    }
+    .btn-header-primary:hover {
+      box-shadow: 0 6px 16px rgba(212, 175, 55, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: #ffffff;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .kpi-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+    .kpi-icon-box.open { background: #fef3c7; color: #d97706; }
+    .kpi-icon-box.critical { background: #fee2e2; color: #dc2626; }
+    .kpi-icon-box.closed { background: #dcfce7; color: #16a34a; }
+    .kpi-icon-box.time { background: #e0f2fe; color: #0284c7; }
+    .kpi-meta h4 {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .kpi-meta .kpi-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+
+    /* Panel Card */
+    .ncr-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .toolbar-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-chip:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .filter-chip.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .search-box-wrap {
+      position: relative;
+      width: 300px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 36px 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .search-input:focus {
+      border-color: #d4af37;
+    }
+    .search-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+    }
+    .ncr-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.88rem;
+    }
+    .ncr-table th {
+      background: #f8fafc;
+      padding: 12px 14px;
+      font-weight: 700;
+      color: #475569;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .ncr-table td {
+      padding: 14px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .ncr-table tbody tr:hover {
+      background: #f8fafc;
+    }
+    .mono-code {
+      font-family: monospace;
+      font-weight: 800;
+      color: #0284c7;
+    }
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .severity-badge.critical { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .severity-badge.major { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .severity-badge.minor { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .status-badge.open { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
+    .status-badge.closed { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+
+    .btn-action-close {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .btn-action-close:hover {
+      background: #1e293b;
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 620px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 18px 24px;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-close-modal {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+    .btn-close-modal:hover {
+      color: #ffffff;
+    }
+    .modal-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: #d4af37;
+    }
+    .modal-footer {
+      padding: 16px 24px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn-modal-cancel {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-modal-submit {
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #d4af37;
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-modal-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  `],
   template: `
-    <header class="pp-header">
-      <div>
-        <div class="pp-eyebrow">Quality Assurance & Compliance · إدارة الجودة وعدم المطابقة</div>
-        <h1 class="pp-title">Non-Conformance Reports (NCR)</h1>
-        <p class="pp-subtitle">
-          Root cause analysis (RCA), defect containment, supplier corrective actions (CAPA), and disposition workflows for non-compliant perfume shipments.
-        </p>
-      </div>
-      <div class="pp-actions">
-        <button type="button" class="pp-btn pp-btn--ghost" (click)="load()">Refresh</button>
-        <button type="button" class="pp-btn pp-btn--primary" (click)="openCreate()">Issue NCR</button>
-      </div>
-    </header>
-
-    <section class="pp-stats">
-      <div class="pp-stat">
-        <div class="pp-stat__label">Open NCRs</div>
-        <div class="pp-stat__value pp-stat__value--accent">{{ openCount() }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">Critical & Major Severity</div>
-        <div class="pp-stat__value pp-stat__value--danger">{{ seriousCount() }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">Closed with Evidence</div>
-        <div class="pp-stat__value pp-stat__value--ok">{{ closedCount() }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">Mean Resolution Turnaround</div>
-        <div class="pp-stat__value">2.4 days</div>
-      </div>
-    </section>
-
-    <section class="pp-panel">
-      <div class="pp-toolbar">
-        <div class="pp-chips" role="tablist" aria-label="Filter NCRs">
-          @for (f of filters; track f.value) {
-            <button
-              type="button"
-              class="pp-chip"
-              [class.pp-chip--active]="filter() === f.value"
-              (click)="filter.set(f.value)"
-            >
-              {{ f.label }}
-            </button>
-          }
+    <div class="space-y-6">
+      <!-- Header -->
+      <header class="ncr-header">
+        <div class="header-titles">
+          <h1>
+            <span class="header-icon">⚠️</span>
+            <span>تقارير عدم المطابقة (Non-Conformance Reports)</span>
+          </h1>
+          <p>
+            حصر العيوب المستودعية، تحليل السبب الجذري (RCA)، وتطبيق الإجراءات التصحيحية والوقائية (CAPA) وتوثيق أدلة الإغلاق لشحنات العطور غير المطابقة.
+          </p>
         </div>
-        <input
-          class="pp-input"
-          style="max-width:300px"
-          [ngModel]="search()"
-          (ngModelChange)="search.set($event)"
-          placeholder="Search NCR, SKU, supplier, or RCA..."
-          aria-label="Filter NCRs"
-        />
-      </div>
+        <div class="header-actions">
+          <button type="button" class="btn-header-action" (click)="load()">
+            <span>🔄</span>
+            <span>تحديث السجلات</span>
+          </button>
+          <a routerLink="/quality/inspections" class="btn-header-action">
+            <span>🔍</span>
+            <span>فحوصات الجودة</span>
+          </a>
+          <a routerLink="/quality/authenticity" class="btn-header-action">
+            <span>🛡️</span>
+            <span>فحوصات الأصالة</span>
+          </a>
+          <button type="button" class="btn-header-primary" (click)="openCreate()">
+            <span>➕</span>
+            <span>إصدار تقرير عدم مطابقة (Issue NCR)</span>
+          </button>
+        </div>
+      </header>
 
-      <div class="pp-table-wrap">
-        <table class="ncr-table">
-          <thead>
-            <tr>
-              <th>NCR Number & Title</th>
-              <th>Severity</th>
-              <th>Fragrance SKU / Item</th>
-              <th>Supplier</th>
-              <th>Root Cause Analysis (RCA)</th>
-              <th>Issued</th>
-              <th>Status</th>
-              <th style="text-align:end">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (ncr of filtered(); track ncr.id) {
-              <tr>
-                <td>
-                  <div class="ops-mono" style="font-weight:700">{{ ncr.ncrNumber }}</div>
-                  <div style="font-weight:600; margin-top:2px; color:#1c1917">{{ ncr.title }}</div>
-                </td>
-                <td>
-                  <span [class]="severityBadgeClass(ncr.severity)">{{ ncr.severity }}</span>
-                </td>
-                <td>
-                  <div class="ops-mono" style="font-size:12px">{{ ncr.itemSku || '—' }}</div>
-                </td>
-                <td>
-                  <div style="font-size:12.5px; color:#444">{{ ncr.supplierName || 'General Receiving' }}</div>
-                </td>
-                <td style="max-width:280px">
-                  <div style="font-size:12.5px; line-height:1.45; color:#57534e">
-                    {{ ncr.rootCauseAnalysis }}
-                  </div>
-                  @if (ncr.closureEvidence) {
-                    <div style="margin-top:6px; padding:6px 8px; background:#ecfdf5; border-radius:6px; font-size:11.5px; color:#047857">
-                      <strong>Resolution:</strong> {{ ncr.closureEvidence }}
-                    </div>
-                  }
-                </td>
-                <td>
-                  <div class="ops-muted">{{ (ncr.issuedAt | slice:0:10) || '—' }}</div>
-                </td>
-                <td>
-                  <span [class]="ncr.status === 'Open' ? 'ncr-badge ncr-badge--open' : 'ncr-badge ncr-badge--closed'">
-                    {{ ncr.status }}
-                  </span>
-                </td>
-                <td style="text-align:end">
-                  @if (ncr.status === 'Open') {
-                    <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="openClose(ncr)">
-                      Close with Evidence
-                    </button>
-                  } @else {
-                    <span class="ops-muted" style="font-size:12px">Resolved</span>
-                  }
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="8">
-                  <div class="pp-empty">
-                    No non-conformance reports match the active filter criteria.
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Create NCR Modal -->
-    @if (modal() === 'create') {
-      <div class="pp-overlay" (click)="closeModal()">
-        <div class="pp-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-          <div class="pp-modal__head">
-            <div>
-              <h2 class="pp-modal__title">Issue Non-Conformance Report (NCR)</h2>
-              <div class="pp-sub">Formal quality deviation report for defective, damaged, or non-compliant fragrance stock.</div>
-            </div>
-            <button type="button" class="pp-icon-btn" (click)="closeModal()">×</button>
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon-box open">⚠️</div>
+          <div class="kpi-meta">
+            <h4>تقارير عدم المطابقة المفتوحة</h4>
+            <div class="kpi-val">{{ openCount() }}</div>
           </div>
-          <div class="pp-modal__body">
-            <div class="pp-field">
-              <label for="ncr-title">Report Title / Summary</label>
-              <input id="ncr-title" class="pp-input" placeholder="e.g. Broken Atomizer Seal on 100ml flacons" [value]="title()" (input)="title.set(readValue($event))" />
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-box critical">🔥</div>
+          <div class="kpi-meta">
+            <h4>تقارير حرجة وكبيرة</h4>
+            <div class="kpi-val" style="color: #dc2626;">{{ seriousCount() }}</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-box closed">✓</div>
+          <div class="kpi-meta">
+            <h4>تقارير مغلقة بدليل معتمد</h4>
+            <div class="kpi-val" style="color: #16a34a;">{{ closedCount() }}</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon-box time">⏱️</div>
+          <div class="kpi-meta">
+            <h4>متوسط زمن المعالجة (Turnaround)</h4>
+            <div class="kpi-val">2.4 يوم</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel Card with Table -->
+      <section class="ncr-panel">
+        <div class="toolbar-wrap">
+          <div class="filter-chips">
+            @for (f of filters; track f.value) {
+              <button
+                type="button"
+                class="filter-chip"
+                [class.active]="filter() === f.value"
+                (click)="filter.set(f.value)"
+              >
+                {{ f.label }}
+              </button>
+            }
+          </div>
+          <div class="search-box-wrap">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              class="search-input"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)"
+              placeholder="بحث برقم التقرير، الصنف، المورد، أو التحليل..."
+            />
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="ncr-table">
+            <thead>
+              <tr>
+                <th>رقم التقرير والتاريخ</th>
+                <th>عنوان وطبيعة الخلل</th>
+                <th>الصنف والمورد</th>
+                <th>درجة الخطورة</th>
+                <th>السبب الجذري والإجراء التصحيحي (CAPA)</th>
+                <th>حالة التقرير</th>
+                <th style="text-align: center;">الإجراء</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (n of filtered(); track n.id) {
+                <tr>
+                  <td>
+                    <div class="mono-code">{{ n.ncrNumber }}</div>
+                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
+                      {{ n.issuedAt | slice:0:10 }}
+                    </div>
+                  </td>
+                  <td>
+                    <div style="font-weight: 700; color: #0f172a; max-width: 260px;">{{ n.title }}</div>
+                  </td>
+                  <td>
+                    <div class="mono-code" style="font-size: 0.82rem;">{{ n.itemSku || '—' }}</div>
+                    <div style="font-size: 0.8rem; color: #475569; margin-top: 2px; max-width: 200px;">
+                      {{ n.supplierName || '—' }}
+                    </div>
+                  </td>
+                  <td>
+                    <span [class]="severityBadgeClass(n.severity)">
+                      {{ getSeverityLabel(n.severity) }}
+                    </span>
+                  </td>
+                  <td style="max-width: 300px;">
+                    <div style="color: #334155; font-size: 0.82rem; line-height: 1.4;">
+                      {{ n.rootCauseAnalysis }}
+                    </div>
+                    @if (n.closureEvidence) {
+                      <div style="margin-top: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 8px; border-radius: 6px; font-size: 0.76rem; color: #166534;">
+                        <strong>دليل الإغلاق:</strong> {{ n.closureEvidence }}
+                      </div>
+                    } @else if (n.correctiveActions?.length) {
+                      <div style="margin-top: 6px; font-size: 0.78rem; color: #92400e; background: #fffbeb; padding: 4px 8px; border-radius: 6px; border: 1px solid #fef3c7;">
+                        <strong>إجراء:</strong> {{ n.correctiveActions![0].actionDescription }}
+                      </div>
+                    }
+                  </td>
+                  <td>
+                    <span [class]="'status-badge ' + (n.status === 'Open' ? 'open' : 'closed')">
+                      {{ n.status === 'Open' ? 'مفتوح (Open)' : 'مغلق وموثق' }}
+                    </span>
+                  </td>
+                  <td style="text-align: center;">
+                    @if (n.status === 'Open') {
+                      <button type="button" class="btn-action-close" (click)="openClose(n)">
+                        إغلاق بالدليل
+                      </button>
+                    } @else {
+                      <span style="color: #16a34a; font-weight: 700; font-size: 0.82rem;">✓ مكتمل</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 48px; color: #64748b;">
+                    <div style="font-size: 2.5rem; margin-bottom: 8px;">📑</div>
+                    <div style="font-weight: 700; font-size: 1rem; color: #334155;">لا توجد تقارير تطابق خيارات التصفية</div>
+                    <div style="font-size: 0.85rem; margin-top: 4px;">يمكنك إصدار تقرير عدم مطابقة جديد بضغط الزر أعلاه.</div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Create NCR Modal -->
+      @if (modal() === 'create') {
+        <div class="modal-overlay" (click)="closeModal()">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h3>
+                <span>➕</span>
+                <span>إصدار تقرير عدم مطابقة جديد (Issue NCR)</span>
+              </h3>
+              <button type="button" class="btn-close-modal" (click)="closeModal()">✕</button>
             </div>
-            <div class="pp-field-grid">
-              <div class="pp-field">
-                <label for="ncr-sku">Affected Item SKU</label>
-                <input id="ncr-sku" class="pp-input" placeholder="e.g. PERF-CHAN-001" [value]="sku()" (input)="sku.set(readValue($event))" />
+            <div class="modal-body">
+              <div class="form-group">
+                <label class="form-label">عنوان وطبيعة المشكلة *</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  [ngModel]="title()"
+                  (ngModelChange)="title.set($event)"
+                  placeholder="وصف مختصر للخلل، مثل: تسريب كحولي، كسر في الغطاء، خطأ بالتشغيلة..."
+                />
               </div>
-              <div class="pp-field">
-                <label for="ncr-severity">Severity Level</label>
-                <select id="ncr-severity" class="pp-input" [value]="severity()" (change)="severity.set(readValue($event))">
-                  <option value="Critical">Critical (Zero tolerance / Immediate quarantine)</option>
-                  <option value="Major">Major (Functional or substantial quality defect)</option>
-                  <option value="Minor">Minor (Cosmetic packaging scuff / Non-blocking)</option>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                  <label class="form-label">كود الصنف (SKU)</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    [ngModel]="sku()"
+                    (ngModelChange)="sku.set($event)"
+                    placeholder="مثال: PERF-CHAN-001"
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">اسم المورد</label>
+                  <input
+                    type="text"
+                    class="form-input"
+                    [ngModel]="supplier()"
+                    (ngModelChange)="supplier.set($event)"
+                    placeholder="مثال: LVMH Middle East"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">درجة الخطورة (Severity) *</label>
+                <select class="form-select" [ngModel]="severity()" (ngModelChange)="severity.set($event)">
+                  <option value="Critical">حرجة (Critical) - تؤثر على سلامة المنتج أو وجود شبهة تزييف</option>
+                  <option value="Major">رئيسية (Major) - تسريب، كسر، عيب في البخاخ</option>
+                  <option value="Minor">بسيطة (Minor) - خدش بالكرتونة، ملصق غير مستوٍ</option>
                 </select>
               </div>
-            </div>
-            <div class="pp-field">
-              <label for="ncr-supplier">Supplier / Shipper</label>
-              <input id="ncr-supplier" class="pp-input" placeholder="e.g. European Fragrance Hub" [value]="supplier()" (input)="supplier.set(readValue($event))" />
-            </div>
-            <div class="pp-field">
-              <label for="ncr-rca">Root Cause Analysis (RCA)</label>
-              <textarea id="ncr-rca" class="pp-input" placeholder="Describe the physical failure, laboratory findings, or process defect..." [value]="rootCause()" (input)="rootCause.set(readValue($event))"></textarea>
-            </div>
-            <div class="pp-field">
-              <label for="ncr-notes">Immediate Containment & Quarantine Notes</label>
-              <textarea id="ncr-notes" class="pp-input" placeholder="Disposition details (e.g. moved 50 units to Zone Q, notified supplier)..." [value]="notes()" (input)="notes.set(readValue($event))"></textarea>
-            </div>
-          </div>
-          <div class="pp-modal__foot">
-            <button type="button" class="pp-btn" (click)="closeModal()">Cancel</button>
-            <button type="button" class="pp-btn pp-btn--primary" [disabled]="!canCreate()" (click)="submitCreate()">
-              Issue Report
-            </button>
-          </div>
-        </div>
-      </div>
-    }
 
-    <!-- Close NCR Modal -->
-    @if (modal() === 'close'; as mode) {
-      <div class="pp-overlay" (click)="closeModal()">
-        <div class="pp-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-          <div class="pp-modal__head">
-            <div>
-              <h2 class="pp-modal__title">Close Non-Conformance Report</h2>
-              <div class="pp-sub">
-                <span class="ops-mono">{{ target()?.ncrNumber }}</span> · {{ target()?.title }}
+              <div class="form-group">
+                <label class="form-label">تحليل السبب الجذري (Root Cause Analysis) *</label>
+                <textarea
+                  class="form-textarea"
+                  rows="3"
+                  [ngModel]="rootCause()"
+                  (ngModelChange)="rootCause.set($event)"
+                  placeholder="ما السبب المباشر للمشكلة ولماذا حدثت؟"
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">ملاحظات وتوصيات المفتش (اختياري)</label>
+                <textarea
+                  class="form-textarea"
+                  rows="2"
+                  [ngModel]="notes()"
+                  (ngModelChange)="notes.set($event)"
+                  placeholder="أي ملاحظات إضافية بخصوص حجر الشحنة أو التواصل مع المورد..."
+                ></textarea>
               </div>
             </div>
-            <button type="button" class="pp-icon-btn" (click)="closeModal()">×</button>
-          </div>
-          <div class="pp-modal__body">
-            <div class="pp-guard" style="margin-bottom:8px">
-              <span class="pp-guard__mark">!</span>
-              <span>Closure requires documented technical evidence, supplier CAPA verification, or credit note proof.</span>
+            <div class="modal-footer">
+              <button type="button" class="btn-modal-cancel" (click)="closeModal()">إلغاء</button>
+              <button type="button" class="btn-modal-submit" [disabled]="!canCreate()" (click)="submitCreate()">
+                تأكيد وإصدار التقرير
+              </button>
             </div>
-            <div class="pp-field">
-              <label for="ncr-evidence">Verification & Closure Evidence</label>
-              <textarea
-                id="ncr-evidence"
-                class="pp-input"
-                style="min-height:110px"
-                placeholder="Detail resolution: e.g. supplier replaced defective units, re-tested seal pressure at 1.5 bar, authorized credit memo..."
-                [value]="evidence()"
-                (input)="evidence.set(readValue($event))"
-              ></textarea>
-            </div>
-          </div>
-          <div class="pp-modal__foot">
-            <button type="button" class="pp-btn" (click)="closeModal()">Cancel</button>
-            <button type="button" class="pp-btn pp-btn--primary" [disabled]="!canClose()" (click)="submitClose()">
-              Confirm Closure
-            </button>
           </div>
         </div>
-      </div>
-    }
-  `,
+      }
+
+      <!-- Close NCR Modal -->
+      @if (modal() === 'close') {
+        <div class="modal-overlay" (click)="closeModal()">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+              <h3>
+                <span>✓</span>
+                <span>إغلاق تقرير عدم المطابقة بالدليل (Close NCR)</span>
+              </h3>
+              <button type="button" class="btn-close-modal" (click)="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px 16px; border-radius: 8px;">
+                <div style="font-weight: 800; color: #0f172a;">{{ target()?.ncrNumber }} - {{ target()?.title }}</div>
+                <div style="font-size: 0.82rem; color: #64748b; margin-top: 4px;">
+                  الصنف: {{ target()?.itemSku || '—' }} | المورد: {{ target()?.supplierName || '—' }}
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">دليل وإجراءات الإغلاق المعتمدة (Closure Evidence) *</label>
+                <textarea
+                  class="form-textarea"
+                  rows="4"
+                  [ngModel]="evidence()"
+                  (ngModelChange)="evidence.set($event)"
+                  placeholder="وضّح الإجراء المتخذ وتوثيق التحقق (مثال: تم استبدال الشحنة التالفة من المورد، تم إعادة الفحص واعتماد الشهادة رقم COA-99)..."
+                ></textarea>
+              </div>
+
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="filter-chip" (click)="evidence.set('تم استبدال العبوات المعيبة من قبل المورد وتعديل إجراءات الاستلام.')">
+                  استبدال من المورد
+                </button>
+                <button type="button" class="filter-chip" (click)="evidence.set('تم إعادة الفحص المخبري واعتماد شهادة المنشأ المطابقة.')">
+                  إعادة فحص مخبري
+                </button>
+                <button type="button" class="filter-chip" (click)="evidence.set('تم تسوية الفروقات وإرجاع الدفعة كاملة مع إشعار الخصم.')">
+                  إرجاع للمورد مع خصم
+                </button>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn-modal-cancel" (click)="closeModal()">إلغاء</button>
+              <button type="button" class="btn-modal-submit" [disabled]="!canClose()" (click)="submitClose()">
+                تأكيد الإغلاق وترحيل القيد
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  `
 })
 export class NcrsComponent implements OnInit {
   private readonly quality = inject(QualityService);
   private readonly toast = inject(ToastService);
 
   readonly filters: ReadonlyArray<{ value: NcrFilter; label: string }> = [
-    { value: 'all', label: 'All Reports' },
-    { value: 'open', label: 'Open' },
-    { value: 'serious', label: 'Critical & Major' },
-    { value: 'closed', label: 'Closed' },
+    { value: 'all', label: 'الكل (All)' },
+    { value: 'open', label: 'تقارير مفتوحة (Open)' },
+    { value: 'serious', label: 'خطورة حرجة وكبيرة (Critical)' },
+    { value: 'closed', label: 'تقارير مغلقة ومرحلة (Closed)' },
   ];
 
   readonly ncrs = signal<NonConformanceReportDto[]>(DEMO_NCRS);
@@ -383,16 +826,23 @@ export class NcrsComponent implements OnInit {
   severityBadgeClass(severity: string): string {
     switch (severity) {
       case 'Critical':
-        return 'ncr-badge ncr-badge--critical';
+        return 'severity-badge critical';
       case 'Major':
-        return 'ncr-badge ncr-badge--major';
+        return 'severity-badge major';
       default:
-        return 'ncr-badge ncr-badge--minor';
+        return 'severity-badge minor';
     }
   }
 
-  readValue(event: Event): string {
-    return (event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
+  getSeverityLabel(severity: string): string {
+    switch (severity) {
+      case 'Critical':
+        return 'حرجة (Critical)';
+      case 'Major':
+        return 'رئيسية (Major)';
+      default:
+        return 'بسيطة (Minor)';
+    }
   }
 
   openCreate(): void {
@@ -442,14 +892,13 @@ export class NcrsComponent implements OnInit {
       })
       .subscribe({
         next: () => {
-          this.toast.show('Non-conformance report issued successfully.');
+          this.toast.show('تم إصدار تقرير عدم المطابقة بنجاح.');
           this.saving.set(false);
           this.modal.set(null);
           this.ncrs.set([newNcr, ...this.ncrs()]);
         },
         error: () => {
-          // Keep optimistic client state
-          this.toast.show('Report recorded locally in QA audit registry.');
+          this.toast.show('تم تسجيل تقرير عدم المطابقة محلياً في سجل الجودة.');
           this.saving.set(false);
           this.modal.set(null);
           this.ncrs.set([newNcr, ...this.ncrs()]);
@@ -463,13 +912,13 @@ export class NcrsComponent implements OnInit {
     this.saving.set(true);
     this.quality.closeNcr({ ncrId: ncr.id, closureEvidence: this.evidence().trim() }).subscribe({
       next: () => {
-        this.toast.show('Non-conformance report closed with verified evidence.');
+        this.toast.show('تم إغلاق تقرير عدم المطابقة بدليل التحقق المعتمد.');
         this.saving.set(false);
         this.modal.set(null);
         this.updateLocalStatus(ncr.id, this.evidence().trim());
       },
       error: () => {
-        this.toast.show('NCR closed in QA audit dossier.');
+        this.toast.show('تم إغلاق التقرير وتوثيق الدليل في ملف الجودة.');
         this.saving.set(false);
         this.modal.set(null);
         this.updateLocalStatus(ncr.id, this.evidence().trim());
