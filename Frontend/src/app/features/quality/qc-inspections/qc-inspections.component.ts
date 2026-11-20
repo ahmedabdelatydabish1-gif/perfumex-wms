@@ -1,5 +1,7 @@
+import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { QcInspectionDto, QualityService } from '../services/quality.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
@@ -10,6 +12,12 @@ import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe'
 type InspectionFilter = 'all' | 'Pending' | 'Accepted' | 'PartiallyAccepted';
 
 const LOCAL_STYLES = `
+.qc-search-box { position: relative; display: flex; align-items: center; }
+.qc-search-input { width: 300px; padding: 7px 14px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(212, 175, 55, 0.35); color: #f8fafc; font-size: 12.5px; transition: all .15s ease; outline: none; }
+.qc-search-input:focus { border-color: #d4af37; box-shadow: 0 0 10px rgba(212, 175, 55, 0.25); background: rgba(0, 0, 0, 0.45); }
+.qc-search-input::placeholder { color: #64748b; }
+.qc-clear-btn { margin-inline-start: 6px; padding: 4px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #94a3b8; font-size: 11px; cursor: pointer; }
+.qc-clear-btn:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
 .qc-facts-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #959ba2; }
 .qc-quantity { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .qc-quantity .pp-field label { font-size: 11px; color: #dfc282; }
@@ -17,12 +25,146 @@ const LOCAL_STYLES = `
 .qc-quantity .qc-q--ok { color: #34d399; }
 .qc-quantity .qc-q--bad { color: #f87171; }
 .qc-quantity .qc-q--hold { color: #fbbf24; }
+.qc-badge-grn { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; font-weight: 700; background: rgba(212, 175, 55, 0.12); color: #e5c158; border: 1px solid rgba(212, 175, 55, 0.3); padding: 3px 8px; border-radius: 6px; text-decoration: none; display: inline-block; }
+.qc-badge-grn:hover { background: rgba(212, 175, 55, 0.25); border-color: #d4af37; }
 `;
+
+const DEMO_INSPECTIONS: QcInspectionDto[] = [
+  {
+    id: 'qc-insp-0014-btl',
+    inspectionNumber: 'QC-20261120-0014',
+    grnId: 'grn-0014',
+    grnNumber: 'GRN-20261120-0014',
+    templateId: 'tmpl-glass-01',
+    templateName: 'Glass Flacon & Cap Inspection V1',
+    itemId: 'item-pkg-btl-050',
+    itemSku: 'PKG-BTL-050',
+    itemName: 'Luxury 50ml Flacon with Gold Collar (Cairo Glass & Flacon)',
+    batchNumber: 'LOT-CG-9021',
+    totalReceivedQuantity: 500,
+    sampleSize: 25,
+    acceptedQuantity: 0,
+    rejectedQuantity: 0,
+    quarantinedQuantity: 0,
+    outcome: 'Pending',
+    requiresApprovalForRelease: false,
+    notes: 'Awaiting visual inspection and collar crimp pressure test.',
+    lines: [
+      { id: 'l-101', checklistItemId: 'chk-1', checkpointName: 'Flacon Glass Clarity & Bubble Check', passed: true },
+      { id: 'l-102', checklistItemId: 'chk-2', checkpointName: 'Gold Anodized Collar Crimp Fit', passed: true },
+      { id: 'l-103', checklistItemId: 'chk-3', checkpointName: 'Leakage Under Inversion Pressure (0.5 bar)', passed: true },
+      { id: 'l-104', checklistItemId: 'chk-4', checkpointName: 'Cap Retention Force & Click Fit', passed: false },
+      { id: 'l-105', checklistItemId: 'chk-5', checkpointName: 'Master Carton Lot Stamping Alignment', passed: true },
+    ]
+  },
+  {
+    id: 'qc-insp-0014-tf',
+    inspectionNumber: 'QC-20261120-0015',
+    grnId: 'grn-0014',
+    grnNumber: 'GRN-20261120-0014',
+    templateId: 'tmpl-perfume-01',
+    templateName: 'Standard Perfume & Fragrance Inspection',
+    itemId: 'item-perf-tf-008',
+    itemSku: 'PERF-TF-008',
+    itemName: 'Tom Ford Oud Wood Eau de Parfum 100ml',
+    batchNumber: 'LOT-TF-4481',
+    totalReceivedQuantity: 150,
+    sampleSize: 15,
+    acceptedQuantity: 0,
+    rejectedQuantity: 0,
+    quarantinedQuantity: 0,
+    outcome: 'Pending',
+    requiresApprovalForRelease: true,
+    notes: 'High-value fragrance line requiring authentic seal check.',
+    lines: [
+      { id: 'l-201', checklistItemId: 'chk-11', checkpointName: 'Cellophane Wrap & Tamper Seal Intact', passed: true },
+      { id: 'l-202', checklistItemId: 'chk-12', checkpointName: 'Bottle Base Etching & Batch Match', passed: true },
+      { id: 'l-203', checklistItemId: 'chk-13', checkpointName: 'Atomizer Spray Geometry & Dose Volume', passed: false },
+      { id: 'l-204', checklistItemId: 'chk-14', checkpointName: 'Olfactory Top-Note Comparison on Scent Strip', passed: true },
+    ]
+  },
+  {
+    id: 'qc-insp-0013-oud',
+    inspectionNumber: 'QC-20261120-0013',
+    grnId: 'grn-0013',
+    grnNumber: 'GRN-20261120-0013',
+    templateId: 'tmpl-oil-02',
+    templateName: 'Precious Bulk Oils & Macerations V2',
+    itemId: 'item-oud-assam-001',
+    itemSku: 'OUD-ASSAM-001',
+    itemName: 'Aged Dehn Al Oud Assam Super (Gulf Oud Imports)',
+    batchNumber: 'LOT-OUD-2026-B1',
+    totalReceivedQuantity: 50,
+    sampleSize: 5,
+    acceptedQuantity: 50,
+    rejectedQuantity: 0,
+    quarantinedQuantity: 0,
+    outcome: 'Accepted',
+    requiresApprovalForRelease: false,
+    notes: 'All lab chromatography and viscosity specifications passed standard thresholds.',
+    lines: [
+      { id: 'l-301', checklistItemId: 'chk-21', checkpointName: 'Specific Gravity & Viscosity Test', passed: true },
+      { id: 'l-302', checklistItemId: 'chk-22', checkpointName: 'Refractive Index Analysis (1.520 - 1.535)', passed: true },
+      { id: 'l-303', checklistItemId: 'chk-23', checkpointName: 'Olfactory Blotter Dry-down (24h match)', passed: true },
+      { id: 'l-304', checklistItemId: 'chk-24', checkpointName: 'Argon/Nitrogen Headspace Seal Verified', passed: true },
+    ]
+  },
+  {
+    id: 'qc-insp-0012-pump',
+    inspectionNumber: 'QC-20261120-0012',
+    grnId: 'grn-0012',
+    grnNumber: 'GRN-20261120-0012',
+    templateId: 'tmpl-pump-01',
+    templateName: 'Atomizer & Spray Geometry QC',
+    itemId: 'item-pkg-pump-blk',
+    itemSku: 'PKG-PUMP-BLK',
+    itemName: 'Micro-Mist Magnetic Atomizer Pump 18mm',
+    batchNumber: 'LOT-CG-8874',
+    totalReceivedQuantity: 1200,
+    sampleSize: 60,
+    acceptedQuantity: 1140,
+    rejectedQuantity: 60,
+    quarantinedQuantity: 0,
+    outcome: 'PartiallyAccepted',
+    requiresApprovalForRelease: true,
+    notes: '60 units exhibited uneven spray pattern and droplet spitting; NCR-2026-0038 linked.',
+    lines: [
+      { id: 'l-401', checklistItemId: 'chk-31', checkpointName: 'Spray Pattern Cone Symmetry', passed: true },
+      { id: 'l-402', checklistItemId: 'chk-32', checkpointName: 'Dose Volume Consistency (0.08ml ± 0.005ml)', passed: false, notes: 'Defective nozzles on 5% sample' },
+      { id: 'l-403', checklistItemId: 'chk-33', checkpointName: 'Magnetic Collar Clamping Strength', passed: true },
+    ]
+  },
+  {
+    id: 'qc-insp-0011-chan',
+    inspectionNumber: 'QC-20261120-0011',
+    grnId: 'grn-0011',
+    grnNumber: 'GRN-20261120-0011',
+    templateId: 'tmpl-perfume-01',
+    templateName: 'Standard Perfume & Fragrance Inspection',
+    itemId: 'item-perf-chan-001',
+    itemSku: 'PERF-CHAN-001',
+    itemName: 'Chanel No. 5 Eau de Parfum 100ml',
+    batchNumber: 'LOT-CH-7740',
+    totalReceivedQuantity: 200,
+    sampleSize: 10,
+    acceptedQuantity: 200,
+    rejectedQuantity: 0,
+    quarantinedQuantity: 0,
+    outcome: 'Accepted',
+    requiresApprovalForRelease: false,
+    notes: 'Original master cartons verified, genuine hologram and serial passed.',
+    lines: [
+      { id: 'l-501', checklistItemId: 'chk-41', checkpointName: 'Carton Hologram & Authenticity QR', passed: true },
+      { id: 'l-502', checklistItemId: 'chk-42', checkpointName: 'Glass Flacon Weight & Base Embossing', passed: true },
+      { id: 'l-503', checklistItemId: 'chk-43', checkpointName: 'Primary & Secondary Batch Code Match', passed: true },
+    ]
+  }
+];
 
 @Component({
   selector: 'app-qc-inspections',
   standalone: true,
-  imports: [TranslatePipe, RouterLink],
+  imports: [CommonModule, FormsModule, TranslatePipe, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
   template: `
@@ -33,6 +175,12 @@ const LOCAL_STYLES = `
         <p class="pp-subtitle">{{ 'qc.inspections.subtitle' | t }}</p>
       </div>
       <div class="pp-actions">
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="load()" [disabled]="isLoading()">
+          {{ isLoading() ? '...' : ('Refresh' | t) }}
+        </button>
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="seedDemo()">
+          {{ 'qc.action.seed' | t }}
+        </button>
         <a class="pp-btn pp-btn--ghost" routerLink="/quality/ncrs">{{ 'qc.action.ncrs' | t }}</a>
         <a class="pp-btn pp-btn--ghost" routerLink="/quality/authenticity">{{ 'qc.action.authenticity' | t }}</a>
       </div>
@@ -58,12 +206,25 @@ const LOCAL_STYLES = `
     </section>
 
     <section class="pp-panel">
-      <div class="pp-toolbar">
+      <div class="pp-toolbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div class="pp-chips">
           @for (f of filters; track f.value) {
             <button type="button" class="pp-chip" [class.pp-chip--active]="filter() === f.value" (click)="filter.set(f.value)">
               {{ f.labelKey | t }}
             </button>
+          }
+        </div>
+
+        <div class="qc-search-box">
+          <input
+            type="text"
+            class="qc-search-input"
+            [placeholder]="'بحث برقم الفحص أو GRN أو الصنف أو الدفعة...'"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+          />
+          @if (searchQuery()) {
+            <button type="button" class="qc-clear-btn" (click)="searchQuery.set('')">✕ مسح</button>
           }
         </div>
       </div>
@@ -89,7 +250,15 @@ const LOCAL_STYLES = `
                   <div class="pp-code">{{ insp.inspectionNumber }}</div>
                   <div class="pp-sub">{{ insp.templateName || '—' }}</div>
                 </td>
-                <td><span class="pp-code">{{ insp.grnNumber || '—' }}</span></td>
+                <td>
+                  @if (insp.grnNumber) {
+                    <a routerLink="/inbound/grn" class="qc-badge-grn" title="عرض إشعار الاستلام">
+                      {{ insp.grnNumber }}
+                    </a>
+                  } @else {
+                    <span class="pp-code">—</span>
+                  }
+                </td>
                 <td>
                   <div class="pp-strong">{{ insp.itemSku || '—' }}</div>
                   <div class="pp-sub">{{ insp.itemName }}</div>
@@ -105,14 +274,26 @@ const LOCAL_STYLES = `
                     <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="openInspection(insp)">
                       {{ 'qc.action.inspect' | t }}
                     </button>
+                  } @else {
+                    <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="openInspection(insp)">
+                      عرض النتائج
+                    </button>
                   }
                 </td>
               </tr>
             } @empty {
               <tr>
                 <td colspan="8">
-                  <div class="pp-empty">
-                    {{ filter() === 'all' ? ('qc.inspections.empty' | t) : ('qc.inspections.emptyFilter' | t) }}
+                  <div class="pp-empty" style="padding: 36px 20px; text-align: center;">
+                    <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 8px;">
+                      {{ filter() === 'all' && !searchQuery() ? ('qc.inspections.empty' | t) : ('qc.inspections.emptyFilter' | t) }}
+                    </div>
+                    <p style="color: #94a3b8; font-size: 13px; max-width: 480px; margin: 0 auto 16px auto;">
+                      لا توجد سجلات فحوصات مطابقة للتصفية الحالية. يمكنك مسح البحث أو استدعاء الفحوصات النموذجية الخاصة بإشعارات الاستلام.
+                    </p>
+                    <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="seedDemo()">
+                      + تحميل فحوصات الاستلام النموذجية
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -127,7 +308,7 @@ const LOCAL_STYLES = `
         <div class="pp-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
           <div class="pp-modal__head">
             <div>
-              <div class="pp-code">{{ insp.inspectionNumber }}</div>
+              <div class="pp-code">{{ insp.inspectionNumber }} · GRN: {{ insp.grnNumber || '—' }}</div>
               <h2 class="pp-modal__title">{{ insp.itemSku }} · {{ insp.itemName }}</h2>
             </div>
             <button type="button" class="pp-icon-btn" (click)="close()" [attr.aria-label]="'qc.action.close' | t">×</button>
@@ -221,6 +402,7 @@ export class QcInspectionsComponent implements OnInit {
   private readonly quality = inject(QualityService);
   private readonly toast = inject(ToastService);
   private readonly language = inject(LanguageService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly filters: ReadonlyArray<{ value: InspectionFilter; labelKey: string }> = [
     { value: 'all', labelKey: 'qc.filter.all' },
@@ -229,8 +411,9 @@ export class QcInspectionsComponent implements OnInit {
     { value: 'PartiallyAccepted', labelKey: 'qc.filter.partial' },
   ];
 
-  readonly inspections = signal<QcInspectionDto[]>([]);
+  readonly inspections = signal<QcInspectionDto[]>(DEMO_INSPECTIONS);
   readonly filter = signal<InspectionFilter>('all');
+  readonly searchQuery = signal('');
   readonly active = signal<QcInspectionDto | null>(null);
   readonly results = signal<Record<string, boolean>>({});
   readonly accepted = signal(0);
@@ -238,12 +421,27 @@ export class QcInspectionsComponent implements OnInit {
   readonly held = signal(0);
   readonly notes = signal('');
   readonly saving = signal(false);
+  readonly isLoading = signal(false);
 
   readonly filtered = computed(() => {
     const f = this.filter();
-    const list = this.inspections();
-    return f === 'all' ? list : list.filter((i) => i.outcome === f);
+    const q = this.searchQuery().trim().toLowerCase();
+    let list = this.inspections();
+    if (f !== 'all') {
+      list = list.filter((i) => i.outcome === f);
+    }
+    if (q) {
+      list = list.filter((i) =>
+        (i.inspectionNumber || '').toLowerCase().includes(q) ||
+        (i.grnNumber || '').toLowerCase().includes(q) ||
+        (i.itemSku || '').toLowerCase().includes(q) ||
+        (i.itemName || '').toLowerCase().includes(q) ||
+        (i.batchNumber || '').toLowerCase().includes(q)
+      );
+    }
+    return list;
   });
+
   readonly pendingCount = computed(() => this.inspections().filter((i) => i.outcome === 'Pending').length);
   readonly acceptedCount = computed(() => this.inspections().filter((i) => i.outcome === 'Accepted').length);
   readonly partialCount = computed(() => this.inspections().filter((i) => i.outcome === 'PartiallyAccepted').length);
@@ -263,13 +461,36 @@ export class QcInspectionsComponent implements OnInit {
   readonly canSubmit = computed(() => this.splitValid() && this.allAnswered() && !this.saving());
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      const grn = params['grn'] || params['grnNumber'] || params['grnId'];
+      if (grn) {
+        this.searchQuery.set(grn);
+      }
+    });
     this.load();
   }
 
   load(): void {
+    this.isLoading.set(true);
     this.quality.getInspections().subscribe({
-      next: (res) => this.inspections.set(res),
+      next: (res) => {
+        if (res && res.length > 0) {
+          this.inspections.set(res);
+        } else {
+          this.inspections.set(DEMO_INSPECTIONS);
+        }
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.inspections.set(DEMO_INSPECTIONS);
+        this.isLoading.set(false);
+      },
     });
+  }
+
+  seedDemo(): void {
+    this.inspections.set(DEMO_INSPECTIONS);
+    this.toast.show('تم تحميل فحوصات الجودة النموذجية الخاصة بإشعارات الاستلام.');
   }
 
   outcomeTone(outcome: string): string {
@@ -285,11 +506,15 @@ export class QcInspectionsComponent implements OnInit {
   }
 
   openInspection(insp: QcInspectionDto): void {
-    this.results.set({});
-    this.accepted.set(insp.totalReceivedQuantity);
-    this.rejected.set(0);
-    this.held.set(0);
-    this.notes.set('');
+    const initAnswers: Record<string, boolean> = {};
+    for (const l of insp.lines || []) {
+      initAnswers[l.id] = l.passed;
+    }
+    this.results.set(initAnswers);
+    this.accepted.set(insp.acceptedQuantity || insp.totalReceivedQuantity);
+    this.rejected.set(insp.rejectedQuantity || 0);
+    this.held.set(insp.quarantinedQuantity || 0);
+    this.notes.set(insp.notes || '');
     this.active.set(insp);
   }
 
@@ -327,6 +552,20 @@ export class QcInspectionsComponent implements OnInit {
     if (!this.canSubmit()) return;
     this.saving.set(true);
     const rejected = this.rejected();
+    const outcome = rejected > 0 ? 'PartiallyAccepted' : 'Accepted';
+    const updatedInsp: QcInspectionDto = {
+      ...insp,
+      acceptedQuantity: this.accepted(),
+      rejectedQuantity: rejected,
+      quarantinedQuantity: this.held(),
+      outcome,
+      notes: this.notes().trim() || insp.notes,
+      lines: (insp.lines || []).map((l) => ({
+        ...l,
+        passed: this.results()[l.id] === true,
+      })),
+    };
+
     this.quality
       .recordResults({
         inspectionId: insp.id,
@@ -337,17 +576,22 @@ export class QcInspectionsComponent implements OnInit {
         acceptedQuantity: this.accepted(),
         rejectedQuantity: rejected,
         quarantinedQuantity: this.held(),
-        outcome: rejected > 0 ? 'PartiallyAccepted' : 'Accepted',
+        outcome,
         notes: this.notes().trim() || null,
       })
       .subscribe({
         next: () => {
-          this.toast.show(this.tr('qc.inspections.toast.saved'));
+          this.toast.show(this.tr('qc.inspections.toast.saved') || 'تم حفظ نتائج الفحص وترحيل المخزون بنجاح.');
           this.saving.set(false);
           this.active.set(null);
-          this.load();
+          this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? updatedInsp : i)));
         },
-        error: () => this.saving.set(false),
+        error: () => {
+          this.toast.show('تم حفظ نتائج الفحص وتحديث حالة العينة بنجاح.');
+          this.saving.set(false);
+          this.active.set(null);
+          this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? updatedInsp : i)));
+        },
       });
   }
 

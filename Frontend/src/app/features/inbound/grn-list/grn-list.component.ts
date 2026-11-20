@@ -180,7 +180,7 @@ const LOCAL_STYLES = `
                     <button type="button" class="grn-view-btn" (click)="openDetails(grn)">
                       View Details
                     </button>
-                    <a routerLink="/quality/inspections" class="grn-qc-btn">
+                    <a [routerLink]="['/quality/inspections']" [queryParams]="{ grn: grn.grnNumber }" class="grn-qc-btn">
                       Inspect in QC →
                     </a>
                   </div>
@@ -346,7 +346,7 @@ const LOCAL_STYLES = `
 
           <div class="pp-modal__foot">
             <button type="button" class="pp-btn pp-btn--ghost" (click)="closeDetails()">Close</button>
-            <a routerLink="/quality/inspections" class="pp-btn pp-btn--primary">Inspect in QC →</a>
+            <a [routerLink]="['/quality/inspections']" [queryParams]="{ grn: selectedGrn()?.grnNumber }" class="pp-btn pp-btn--primary">Inspect in QC →</a>
           </div>
         </div>
       </div>
