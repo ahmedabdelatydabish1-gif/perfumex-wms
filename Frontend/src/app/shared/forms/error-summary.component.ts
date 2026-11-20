@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { LanguageService } from '../../core/i18n/language.service';
-import { translateText, TranslatePipe } from '../../core/i18n/translate.pipe';
+import { translateText } from '../../core/i18n/translate.pipe';
 import { FieldProblem } from './validation.service';
 
 /**
@@ -9,7 +9,7 @@ import { FieldProblem } from './validation.service';
  */
 @Component({
   selector: 'app-error-summary',
-  imports: [TranslatePipe],
+  imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (problems().length > 0) {

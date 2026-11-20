@@ -4,7 +4,7 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
 import { ApiError } from '../../core/http/api-error';
 import { LanguageService } from '../../core/i18n/language.service';
-import { translateText, TranslatePipe } from '../../core/i18n/translate.pipe';
+import { translateText } from '../../core/i18n/translate.pipe';
 import { nextFormId } from './form-control';
 import { FormFieldComponent } from './form-field.component';
 import { DefaultValuesService, MyDefaults } from './defaults.service';
@@ -89,7 +89,7 @@ export const WAREHOUSE_QUICK_ADD: QuickAddConfig = {
  */
 @Component({
   selector: 'app-quick-add',
-  imports: [FormFieldComponent, TranslatePipe],
+  imports: [FormFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (canCreate()) {
@@ -114,7 +114,7 @@ export const WAREHOUSE_QUICK_ADD: QuickAddConfig = {
                 [label]="tr(field.labelKey)"
                 [labelFor]="inputId(field.key)"
                 [required]="!!field.required"
-                [error]="fieldErrors()[field.key] ?? null"
+                [error]="fieldErrors()[field.key]"
                 [errorId]="inputId(field.key) + '-error'"
               >
                 <input

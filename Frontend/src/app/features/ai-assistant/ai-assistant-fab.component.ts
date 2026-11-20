@@ -135,6 +135,11 @@ export class AiAssistantFabComponent {
     this.turns.set([]);
   }
 
+  protected onInput(event: Event): void {
+    const val = (event.target as HTMLTextAreaElement).value;
+    this.draft.set(val);
+  }
+
   protected readValue(event: Event): string {
     return (event.target as HTMLTextAreaElement).value;
   }
@@ -144,6 +149,11 @@ export class AiAssistantFabComponent {
       event.preventDefault();
       this.send();
     }
+  }
+
+  protected onSubmit(event: Event): void {
+    event.preventDefault();
+    this.send();
   }
 
   protected useSuggestion(text: string): void {

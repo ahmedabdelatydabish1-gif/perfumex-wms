@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { LanguageService } from '../../core/i18n/language.service';
-import { translateText, TranslatePipe } from '../../core/i18n/translate.pipe';
+import { translateText } from '../../core/i18n/translate.pipe';
 import { describedByIds, nextFormId, valueAccessor } from './form-control';
 import { FormFieldComponent } from './form-field.component';
 import {
@@ -24,7 +24,7 @@ import {
  */
 @Component({
   selector: 'app-number-input',
-  imports: [FormFieldComponent, TranslatePipe],
+  imports: [FormFieldComponent],
   providers: [valueAccessor(NumberInputComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

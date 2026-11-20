@@ -68,7 +68,7 @@
         </div>
       }
 
-      @for (turn of turns(); track ) {
+      @for (turn of turns(); track $index) {
         @if (turn.role === 'user') {
           <div class="ai-turn-row user">
             <div class="ai-bubble user">
@@ -96,15 +96,15 @@
                   <table dir="ltr">
                     <thead>
                       <tr>
-                        @for (column of turn.columns; track ) {
+                        @for (column of turn.columns; track $index) {
                           <th>{{ column }}</th>
                         }
                       </tr>
                     </thead>
                     <tbody>
-                      @for (row of turn.rows ?? []; track ) {
+                      @for (row of turn.rows ?? []; track $index) {
                         <tr>
-                          @for (cell of row; track ) {
+                          @for (cell of row; track $index) {
                             <td>{{ formatCell(cell) }}</td>
                           }
                         </tr>
@@ -133,12 +133,12 @@
       }
     </div>
 
-    <form class="ai-composer" (submit)=".preventDefault(); send()">
+    <form class="ai-composer" (submit)="onSubmit($event)">
       <textarea
         rows="2"
         [value]="draft()"
-        (input)="draft.set(readValue())"
-        (keydown)="onKey()"
+        (input)="onInput($event)"
+        (keydown)="onKey($event)"
         [placeholder]="labels().placeholder"
         [disabled]="busy()"></textarea>
       <button type="submit" class="ai-send" [disabled]="busy() || !draft().trim()" [attr.aria-label]="labels().send">
