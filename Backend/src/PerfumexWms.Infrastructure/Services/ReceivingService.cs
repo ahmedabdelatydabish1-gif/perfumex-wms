@@ -188,7 +188,7 @@ public sealed class ReceivingService : IReceivingService
         var targetLocId = request.DestinationLocationId ?? session.ReceivingLocationId;
         if (targetLocId.HasValue)
         {
-            var loc = await _db.Locations.FirstOrDefaultAsync(l => l.Id == targetLocId.Value, cancellationToken);
+            var loc = await _db.Locations.Include(l => l.Zone).FirstOrDefaultAsync(l => l.Id == targetLocId.Value, cancellationToken);
             if (loc != null)
             {
                 if (item.TemperatureMin.HasValue && loc.MaxTemperature.HasValue && item.TemperatureMin.Value > loc.MaxTemperature.Value)
@@ -199,7 +199,18 @@ public sealed class ReceivingService : IReceivingService
                 {
                     throw new AppException("temp_incompatible", $"Location '{loc.Code}' temperature ({loc.MinTemperature}°C min) exceeds item maximum required ({item.TemperatureMax}°C).", 400);
                 }
-                if (loc.Capacity.HasValue && (loc.UsedCapacity + request.Quantity > loc.Capacity.Value))
+
+                var isStagingOrReceiving = loc.Type == LocationType.Receiving ||
+                                           loc.Type == LocationType.Staging ||
+                                           (loc.Zone != null && (string.Equals(loc.Zone.Type, "Receiving", StringComparison.OrdinalIgnoreCase) ||
+                                                                 string.Equals(loc.Zone.Type, "Staging", StringComparison.OrdinalIgnoreCase) ||
+                                                                 string.Equals(loc.Zone.Code, "Z-RCV", StringComparison.OrdinalIgnoreCase) ||
+                                                                 string.Equals(loc.Zone.Code, "Z-DSP", StringComparison.OrdinalIgnoreCase))) ||
+                                           loc.Code.StartsWith("R-", StringComparison.OrdinalIgnoreCase) ||
+                                           loc.Code.StartsWith("D-", StringComparison.OrdinalIgnoreCase) ||
+                                           targetLocId == session.ReceivingLocationId;
+
+                if (!isStagingOrReceiving && loc.Capacity.HasValue && (loc.UsedCapacity + request.Quantity > loc.Capacity.Value))
                 {
                     throw new AppException("location_capacity_exceeded", $"Destination location '{loc.Code}' capacity limit ({loc.Capacity.Value}) would be exceeded.", 400);
                 }

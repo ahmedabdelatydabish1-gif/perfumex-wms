@@ -74,4 +74,6 @@ public sealed class Location : BaseEntity
 
     public void SetStatus(string status) => Status = status.Trim();
     public void SetActive(bool active) => IsActive = active;
+    public void SetCapacity(decimal? capacity) => Capacity = capacity;
+    public void SetType(LocationType type) => Type = type;
 }

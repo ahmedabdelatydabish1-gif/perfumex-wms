@@ -282,18 +282,29 @@ public sealed class DemoDataSeeder(IStockPostingService stockPosting, IConfigura
         locations.Add(("T-01-01", "Temperature Room Slot 1", "TemperatureControlled", "Z-TMP", 300m, 15m, 22m, null));
         locations.Add(("T-01-02", "Temperature Room Slot 2", "TemperatureControlled", "Z-TMP", 300m, 15m, 22m, null));
         locations.Add(("P-01-01", "Packaging Shelf 1", "Fragile", "Z-AMB", 400m, null, null, null));
-        locations.Add(("R-01-01", "Receiving Staging 1", "Ambient", "Z-RCV", 150m, null, null, null));
-        locations.Add(("D-01-01", "Dispatch Staging 1", "Ambient", "Z-DSP", 150m, null, null, null));
+        locations.Add(("R-01-01", "Receiving Staging 1", "Ambient", "Z-RCV", 5000m, null, null, null));
+        locations.Add(("D-01-01", "Dispatch Staging 1", "Ambient", "Z-DSP", 5000m, null, null, null));
         locations.Add(("Q-01-01", "Quarantine Slot 1", "Ambient", "Z-QRN", 100m, null, null, null));
 
         foreach (var l in locations)
         {
-            await AddIfMissingAsync(context,
+            var isAdded = await AddIfMissingAsync(context,
                 x => x.WarehouseId == warehouse.Id && x.Code == l.Code,
                 new Location(warehouse.Id, l.Code, l.Name, l.Storage,
                     zoneId: zoneIds[l.Zone], capacity: l.Capacity,
                     minTemperature: l.MinTemp, maxTemperature: l.MaxTemp, hazardClass: l.Hazard, isActive: true),
                 ct);
+
+            if (!isAdded)
+            {
+                var existingLoc = await context.Locations.IgnoreQueryFilters()
+                    .FirstOrDefaultAsync(x => x.WarehouseId == warehouse.Id && x.Code == l.Code, ct);
+                if (existingLoc != null && existingLoc.Capacity.HasValue && existingLoc.Capacity < l.Capacity)
+                {
+                    existingLoc.SetCapacity(l.Capacity);
+                    await context.SaveChangesAsync(ct);
+                }
+            }
         }
     }
 

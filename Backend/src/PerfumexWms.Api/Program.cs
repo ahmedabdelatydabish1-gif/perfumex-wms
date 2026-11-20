@@ -146,6 +146,7 @@ if (!app.Environment.IsProduction() && app.Configuration.GetValue("Seeding:Enabl
 }
 
 app.MapControllers();
+app.MapGet("/", () => Results.Redirect("/swagger")).AllowAnonymous();
 
 // Full check, including the database. Use /health/live for a plain "the process is up" probe.
 app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync }).AllowAnonymous();
