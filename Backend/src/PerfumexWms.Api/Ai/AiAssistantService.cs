@@ -1,6 +1,7 @@
 using System.Data;
 using System.Data.Common;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using PerfumexWms.Infrastructure.Persistence;
@@ -41,19 +42,20 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
             {{SchemaReference.Value}}
             """;
 
-        var content = await groq.CompleteAsync(system, question, 600, cancellationToken);
+        var content = await groq.CompleteAsync(system, question, 1200, cancellationToken);
         return ExtractSql(content);
     }
 
     private static string ExtractSql(string content)
     {
-        var start = content.IndexOf('{');
-        var end = content.LastIndexOf('}');
+        var clean = Regex.Replace(content, @"<think>[\s\S]*?</think>", string.Empty).Trim();
+        var start = clean.IndexOf('{');
+        var end = clean.LastIndexOf('}');
         if (start >= 0 && end > start)
         {
             try
             {
-                using var document = JsonDocument.Parse(content[start..(end + 1)]);
+                using var document = JsonDocument.Parse(clean[start..(end + 1)]);
                 if (document.RootElement.TryGetProperty("sql", out var sql) && sql.ValueKind == JsonValueKind.String)
                     return sql.GetString() ?? string.Empty;
             }
@@ -62,6 +64,10 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
                 // Handled below.
             }
         }
+
+        var match = Regex.Match(clean, @"```(?:sql)?\s*(?<query>SELECT[\s\S]*?)```", RegexOptions.IgnoreCase);
+        if (match.Success)
+            return match.Groups["query"].Value.Trim();
 
         throw new AiAssistantException("The assistant did not return a usable query. Try rephrasing the question.");
     }
@@ -126,8 +132,9 @@ public sealed class AiAssistantService(AppDbContext db, GroqClient groq, IOption
             rows = rows.Take(SummaryRowLimit),
         });
 
-        var answer = await groq.CompleteAsync(system, $"Question: {question}\nResult (JSON): {payload}", 400, cancellationToken);
-        return answer.Trim();
+        var answer = await groq.CompleteAsync(system, $"Question: {question}\nResult (JSON): {payload}", 800, cancellationToken);
+        var cleanAnswer = Regex.Replace(answer, @"<think>[\s\S]*?</think>", string.Empty).Trim();
+        return cleanAnswer;
     }
 
     private static string LoadSchema()
