@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
-import { MasterDataApi, ItemDto, ItemStatusHistoryDto, ItemCategoryDto, BrandDto, ManufacturerDto, UomDto } from '../master-data.api';
+import { MasterDataApi, ItemDto, ItemStatusHistoryDto, ItemCategoryDto, BrandDto, ManufacturerDto, UomDto, ProductTypeDto, TrackingMethodDto } from '../master-data.api';
 import { translateText, TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ImportExportService } from '../../import-export/import-export.service';
@@ -800,6 +800,8 @@ export class ItemsComponent implements OnInit {
   brands = signal<BrandDto[]>([]);
   manufacturers = signal<ManufacturerDto[]>([]);
   uoms = signal<UomDto[]>([]);
+  productTypes = signal<ProductTypeDto[]>([]);
+  trackingMethods = signal<TrackingMethodDto[]>([]);
 
   readonly sizeOptions: string[] = [
     '10ml', '15ml', '20ml', '30ml', '50ml', '75ml', '100ml', '125ml', '150ml', '200ml', '250ml', '500ml', '1000ml',
@@ -935,6 +937,18 @@ export class ItemsComponent implements OnInit {
   ngOnInit() {
     this.load();
     this.loadLookups();
+
+    this.form.get('productType')?.valueChanges.subscribe(val => {
+      const pts = this.productTypes();
+      const match = pts.find(p => p.code === val || (val === 'Perfume' && p.code === 'PERFUME') || (val === 'FragranceOil' && p.code === 'OIL') || (val === 'Cosmetics' && p.code === 'COSMETIC') || (val === 'Packaging' && p.code === 'PACKAGING') || (val === 'GiftSet' && p.code === 'SET'));
+      if (match) this.form.patchValue({ productTypeId: match.id }, { emitEvent: false });
+    });
+
+    this.form.get('trackingMethod')?.valueChanges.subscribe(val => {
+      const tms = this.trackingMethods();
+      const match = tms.find(t => t.code === val || (val === 'BatchExpiry' && t.code === 'BATCH_EXPIRY') || (val === 'Serial' && t.code === 'SERIAL') || (val === 'None' && t.code === 'NORMAL'));
+      if (match) this.form.patchValue({ trackingMethodId: match.id }, { emitEvent: false });
+    });
   }
 
   loadLookups() {
@@ -957,6 +971,24 @@ export class ItemsComponent implements OnInit {
         this.uoms.set(res.items);
         if (!this.editingId() && (!this.form.value.baseUomId || this.form.value.baseUomId === '3fa85f64-5717-4562-b3fc-2c963f66afa6') && res.items.length > 0) {
           this.form.patchValue({ baseUomId: res.items[0].id });
+        }
+      }
+    });
+    this.api.listProductTypes({ pageSize: 100 }).subscribe({
+      next: (res) => {
+        this.productTypes.set(res.items);
+        if (!this.editingId()) {
+          const pt = res.items.find(x => x.code === 'PERFUME') || res.items[0];
+          if (pt) this.form.patchValue({ productTypeId: pt.id });
+        }
+      }
+    });
+    this.api.listTrackingMethods({ pageSize: 100 }).subscribe({
+      next: (res) => {
+        this.trackingMethods.set(res.items);
+        if (!this.editingId()) {
+          const tm = res.items.find(x => x.code === 'BATCH_EXPIRY') || res.items[0];
+          if (tm) this.form.patchValue({ trackingMethodId: tm.id });
         }
       }
     });
@@ -985,6 +1017,8 @@ export class ItemsComponent implements OnInit {
     this.editingId.set(null);
     const defaultCat = this.categories()[0]?.id || '3fa85f64-5717-4562-b3fc-2c963f66afa6';
     const defaultUom = this.uoms()[0]?.id || '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    const defaultPt = this.productTypes().find(x => x.code === 'PERFUME')?.id || this.productTypes()[0]?.id || '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    const defaultTm = this.trackingMethods().find(x => x.code === 'BATCH_EXPIRY')?.id || this.trackingMethods()[0]?.id || '3fa85f64-5717-4562-b3fc-2c963f66afa6';
     this.form.reset({
       sku: '',
       nameEn: '',
@@ -994,10 +1028,10 @@ export class ItemsComponent implements OnInit {
       brandId: null,
       manufacturerId: null,
       productType: 'Perfume',
-      productTypeId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+      productTypeId: defaultPt,
       baseUomId: defaultUom,
       trackingMethod: 'BatchExpiry',
-      trackingMethodId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+      trackingMethodId: defaultTm,
       storageType: 'AirConditioned',
       size: '100ml',
       concentration: 'Eau de Parfum',
@@ -1037,7 +1071,35 @@ export class ItemsComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    const val = this.form.getRawValue() as any;
+    const raw = this.form.getRawValue() as any;
+    const val: any = { ...raw };
+
+    const pts = this.productTypes();
+    if (pts.length > 0) {
+      const match = pts.find(p => p.id === val.productTypeId && p.id !== '3fa85f64-5717-4562-b3fc-2c963f66afa6')
+        || pts.find(p => p.code === val.productType || (val.productType === 'Perfume' && p.code === 'PERFUME') || (val.productType === 'FragranceOil' && p.code === 'OIL') || (val.productType === 'Cosmetics' && p.code === 'COSMETIC') || (val.productType === 'Packaging' && p.code === 'PACKAGING') || (val.productType === 'GiftSet' && p.code === 'SET'))
+        || pts[0];
+      if (match) val.productTypeId = match.id;
+    }
+
+    const tms = this.trackingMethods();
+    if (tms.length > 0) {
+      const match = tms.find(t => t.id === val.trackingMethodId && t.id !== '3fa85f64-5717-4562-b3fc-2c963f66afa6')
+        || tms.find(t => t.code === val.trackingMethod || (val.trackingMethod === 'BatchExpiry' && t.code === 'BATCH_EXPIRY') || (val.trackingMethod === 'Serial' && t.code === 'SERIAL') || (val.trackingMethod === 'None' && t.code === 'NORMAL'))
+        || tms[0];
+      if (match) val.trackingMethodId = match.id;
+    }
+
+    if (!val.brandId || val.brandId === '' || val.brandId === '3fa85f64-5717-4562-b3fc-2c963f66afa6') val.brandId = null;
+    if (!val.manufacturerId || val.manufacturerId === '' || val.manufacturerId === '3fa85f64-5717-4562-b3fc-2c963f66afa6') val.manufacturerId = null;
+    if (val.categoryId === '3fa85f64-5717-4562-b3fc-2c963f66afa6' && this.categories().length > 0) val.categoryId = this.categories()[0].id;
+    if (val.baseUomId === '3fa85f64-5717-4562-b3fc-2c963f66afa6' && this.uoms().length > 0) val.baseUomId = this.uoms()[0].id;
+    if (!val.barcode) val.barcode = null;
+    if (!val.description) val.description = null;
+    if (!val.nameAr) val.nameAr = null;
+    if (!val.size) val.size = null;
+    if (!val.concentration) val.concentration = null;
+
     const action$ = this.editingId()
       ? this.api.updateItem(this.editingId()!, val)
       : this.api.createItem(val);
@@ -1047,6 +1109,10 @@ export class ItemsComponent implements OnInit {
         this.isFormOpen.set(false);
         this.editingId.set(null);
         this.load();
+      },
+      error: (err) => {
+        const msg = err?.error?.error || err?.error?.detail || err?.message || 'Failed to save item';
+        this.toast.error(msg);
       }
     });
   }

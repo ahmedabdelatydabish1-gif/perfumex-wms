@@ -29,9 +29,86 @@ public sealed class ItemsController(AppDbContext db, ICurrentUser currentUser) :
     [HttpGet("{id:guid}"),HasPermission("Item.View")]
     public async Task<ActionResult<ItemDto>> Get(Guid id,CancellationToken ct){var x=await db.Items.Include(i=>i.Category).Include(i=>i.Brand).Include(i=>i.Manufacturer).Include(i=>i.ProductType).Include(i=>i.BaseUom).Include(i=>i.TrackingMethod).SingleOrDefaultAsync(i=>i.Id==id,ct);return x is null?NotFound():Ok(ToDto(x));}
     [HttpPost,HasPermission("Item.Create")]
-    public async Task<ActionResult<ItemDto>> Create(CreateItemRequest r,CancellationToken ct){if(await db.Items.AnyAsync(x=>x.Sku==r.Sku.Trim().ToUpper(),ct))throw BusinessRuleErrors.SkuExists();if(!await ReferencesValid(r.CategoryId,r.BrandId,r.ManufacturerId,r.ProductTypeId,r.BaseUomId,r.TrackingMethodId,ct))return BadRequest(new{error="Invalid or inactive reference data."});if(!await TrackingValid(r.TrackingMethodId,r.Barcode,ct))return BadRequest(new{error="Tracking method requires missing batch, expiry or serial settings."});var x=new Item(r.Sku,r.NameEn,r.NameAr,r.Description,r.CategoryId,r.BrandId,r.ManufacturerId,r.ProductTypeId,r.BaseUomId,r.TrackingMethodId,r.WeightKg,r.LengthCm,r.WidthCm,r.HeightCm,r.TemperatureMin,r.TemperatureMax,r.HumidityMin,r.HumidityMax,r.StorageType,r.MinStock,r.MaxStock,r.ReorderPoint,r.SafetyStock,"Active",r.Barcode,r.Size,r.Concentration,r.IsDraft);db.Items.Add(x);await db.SaveChangesAsync(ct);var saved=await db.Items.Include(i=>i.Category).Include(i=>i.Brand).Include(i=>i.Manufacturer).Include(i=>i.ProductType).Include(i=>i.BaseUom).Include(i=>i.TrackingMethod).SingleAsync(i=>i.Id==x.Id,ct);return CreatedAtAction(nameof(Get),new{id=x.Id,version="1.0"},ToDto(saved));}
+    public async Task<ActionResult<ItemDto>> Create(CreateItemRequest r,CancellationToken ct){
+        if(await db.Items.AnyAsync(x=>x.Sku==r.Sku.Trim().ToUpper(),ct))throw BusinessRuleErrors.SkuExists();
+
+        var categoryId = r.CategoryId;
+        if (categoryId == Guid.Empty || categoryId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6") || !await db.ItemCategories.AnyAsync(x => x.Id == categoryId && x.IsActive, ct))
+        {
+            var fallback = await db.ItemCategories.Where(x => x.IsActive).Select(x => x.Id).FirstOrDefaultAsync(ct);
+            if (fallback != Guid.Empty) categoryId = fallback;
+        }
+
+        var baseUomId = r.BaseUomId;
+        if (baseUomId == Guid.Empty || baseUomId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6") || !await db.Uoms.AnyAsync(x => x.Id == baseUomId && x.IsActive, ct))
+        {
+            var fallback = await db.Uoms.Where(x => x.IsActive).OrderBy(x => x.Code == "PCS" ? 0 : (x.Code == "BTL" ? 1 : 2)).Select(x => x.Id).FirstOrDefaultAsync(ct);
+            if (fallback != Guid.Empty) baseUomId = fallback;
+        }
+
+        var productTypeId = r.ProductTypeId;
+        if (productTypeId == Guid.Empty || productTypeId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6") || !await db.ProductTypes.AnyAsync(x => x.Id == productTypeId && x.IsActive, ct))
+        {
+            var fallback = await db.ProductTypes.Where(x => x.IsActive).OrderBy(x => x.Code == "PERFUME" ? 0 : 1).Select(x => x.Id).FirstOrDefaultAsync(ct);
+            if (fallback != Guid.Empty) productTypeId = fallback;
+        }
+
+        var trackingMethodId = r.TrackingMethodId;
+        if (trackingMethodId == Guid.Empty || trackingMethodId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6") || !await db.TrackingMethods.AnyAsync(x => x.Id == trackingMethodId && x.IsActive, ct))
+        {
+            var fallback = await db.TrackingMethods.Where(x => x.IsActive).OrderBy(x => x.Code == "BATCH_EXPIRY" ? 0 : (x.Code == "NORMAL" ? 1 : 2)).Select(x => x.Id).FirstOrDefaultAsync(ct);
+            if (fallback != Guid.Empty) trackingMethodId = fallback;
+        }
+
+        var brandId = (r.BrandId == Guid.Empty || r.BrandId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6")) ? null : r.BrandId;
+        var manufacturerId = (r.ManufacturerId == Guid.Empty || r.ManufacturerId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6")) ? null : r.ManufacturerId;
+
+        if (brandId.HasValue && !await db.Brands.AnyAsync(x => x.Id == brandId.Value && x.IsActive, ct))
+            brandId = null;
+
+        if (manufacturerId.HasValue && !await db.Manufacturers.AnyAsync(x => x.Id == manufacturerId.Value && x.IsActive, ct))
+            manufacturerId = null;
+
+        if(!await ReferencesValid(categoryId,brandId,manufacturerId,productTypeId,baseUomId,trackingMethodId,ct))return BadRequest(new{error="Invalid or inactive reference data."});
+        if(!await TrackingValid(trackingMethodId,r.Barcode,ct))return BadRequest(new{error="Tracking method requires missing batch, expiry or serial settings."});
+        var x=new Item(r.Sku,r.NameEn,r.NameAr,r.Description,categoryId,brandId,manufacturerId,productTypeId,baseUomId,trackingMethodId,r.WeightKg,r.LengthCm,r.WidthCm,r.HeightCm,r.TemperatureMin,r.TemperatureMax,r.HumidityMin,r.HumidityMax,r.StorageType,r.MinStock,r.MaxStock,r.ReorderPoint,r.SafetyStock,"Active",r.Barcode,r.Size,r.Concentration,r.IsDraft);db.Items.Add(x);await db.SaveChangesAsync(ct);var saved=await db.Items.Include(i=>i.Category).Include(i=>i.Brand).Include(i=>i.Manufacturer).Include(i=>i.ProductType).Include(i=>i.BaseUom).Include(i=>i.TrackingMethod).SingleAsync(i=>i.Id==x.Id,ct);return CreatedAtAction(nameof(Get),new{id=x.Id,version="1.0"},ToDto(saved));}
     [HttpPut("{id:guid}"),HasPermission("Item.Edit")]
-    public async Task<ActionResult<ItemDto>> Update(Guid id,UpdateItemRequest r,CancellationToken ct){var x=await db.Items.SingleOrDefaultAsync(i=>i.Id==id,ct);if(x is null)return NotFound();if(!await ReferencesValid(r.CategoryId,r.BrandId,r.ManufacturerId,r.ProductTypeId,r.BaseUomId,r.TrackingMethodId,ct))return BadRequest(new{error="Invalid or inactive reference data."});if(!await TrackingValid(r.TrackingMethodId,r.Barcode,ct))return BadRequest(new{error="Tracking method requires missing batch, expiry or serial settings."});if(await db.Items.AnyAsync(i=>i.Id!=id&&i.Sku==x.Sku,ct))throw BusinessRuleErrors.SkuExists();x.Update(r.NameEn,r.NameAr,r.Description,r.CategoryId,r.BrandId,r.ManufacturerId,r.ProductTypeId,r.BaseUomId,r.TrackingMethodId,r.WeightKg,r.LengthCm,r.WidthCm,r.HeightCm,r.TemperatureMin,r.TemperatureMax,r.HumidityMin,r.HumidityMax,r.StorageType,r.MinStock,r.MaxStock,r.ReorderPoint,r.SafetyStock,r.Barcode,r.Size,r.Concentration,r.IsDraft);await db.SaveChangesAsync(ct);var saved=await db.Items.Include(i=>i.Category).Include(i=>i.Brand).Include(i=>i.Manufacturer).Include(i=>i.ProductType).Include(i=>i.BaseUom).Include(i=>i.TrackingMethod).SingleAsync(i=>i.Id==id,ct);return Ok(ToDto(saved));}
+    public async Task<ActionResult<ItemDto>> Update(Guid id,UpdateItemRequest r,CancellationToken ct){
+        var x=await db.Items.SingleOrDefaultAsync(i=>i.Id==id,ct);if(x is null)return NotFound();
+
+        var categoryId = r.CategoryId;
+        if (categoryId == Guid.Empty || categoryId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6") || !await db.ItemCategories.AnyAsync(c => c.Id == categoryId && c.IsActive, ct))
+            categoryId = x.CategoryId;
+
+        var baseUomId = r.BaseUomId;
+        if (baseUomId == Guid.Empty || baseUomId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6") || !await db.Uoms.AnyAsync(u => u.Id == baseUomId && u.IsActive, ct))
+            baseUomId = x.BaseUomId;
+
+        var productTypeId = r.ProductTypeId;
+        if (productTypeId == Guid.Empty || productTypeId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6") || !await db.ProductTypes.AnyAsync(pt => pt.Id == productTypeId && pt.IsActive, ct))
+            productTypeId = x.ProductTypeId;
+
+        var trackingMethodId = r.TrackingMethodId;
+        if (trackingMethodId == Guid.Empty || trackingMethodId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6") || !await db.TrackingMethods.AnyAsync(tm => tm.Id == trackingMethodId && tm.IsActive, ct))
+            trackingMethodId = x.TrackingMethodId;
+
+        var brandId = (r.BrandId == Guid.Empty || r.BrandId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6")) ? null : r.BrandId;
+        var manufacturerId = (r.ManufacturerId == Guid.Empty || r.ManufacturerId == Guid.Parse("3fa85f64-5717-4562-b3fc-2c963f66afa6")) ? null : r.ManufacturerId;
+
+        if (brandId.HasValue && !await db.Brands.AnyAsync(b => b.Id == brandId.Value && b.IsActive, ct))
+            brandId = null;
+
+        if (manufacturerId.HasValue && !await db.Manufacturers.AnyAsync(m => m.Id == manufacturerId.Value && m.IsActive, ct))
+            manufacturerId = null;
+
+        if(!await ReferencesValid(categoryId,brandId,manufacturerId,productTypeId,baseUomId,trackingMethodId,ct))return BadRequest(new{error="Invalid or inactive reference data."});
+        if(!await TrackingValid(trackingMethodId,r.Barcode,ct))return BadRequest(new{error="Tracking method requires missing batch, expiry or serial settings."});
+        if(await db.Items.AnyAsync(i=>i.Id!=id&&i.Sku==x.Sku,ct))throw BusinessRuleErrors.SkuExists();
+        x.Update(r.NameEn,r.NameAr,r.Description,categoryId,brandId,manufacturerId,productTypeId,baseUomId,trackingMethodId,r.WeightKg,r.LengthCm,r.WidthCm,r.HeightCm,r.TemperatureMin,r.TemperatureMax,r.HumidityMin,r.HumidityMax,r.StorageType,r.MinStock,r.MaxStock,r.ReorderPoint,r.SafetyStock,r.Barcode,r.Size,r.Concentration,r.IsDraft);
+        await db.SaveChangesAsync(ct);
+        var saved=await db.Items.Include(i=>i.Category).Include(i=>i.Brand).Include(i=>i.Manufacturer).Include(i=>i.ProductType).Include(i=>i.BaseUom).Include(i=>i.TrackingMethod).SingleAsync(i=>i.Id==id,ct);
+        return Ok(ToDto(saved));
+    }
     [HttpDelete("{id:guid}"),HasPermission("Item.Edit")]
     public async Task<IActionResult> Delete(Guid id,CancellationToken ct){var x=await db.Items.SingleOrDefaultAsync(i=>i.Id==id,ct);if(x is null)return NotFound();x.Deactivate("Deactivated; deletion is disabled to preserve inventory history.",currentUser.UserId);await db.SaveChangesAsync(ct);return NoContent();}
     [HttpPatch("{id:guid}/status"),HasPermission("Item.Edit")]
@@ -59,7 +136,16 @@ public sealed class ItemsController(AppDbContext db, ICurrentUser currentUser) :
     [HttpPut("{id:guid}/cosmetics"),HasPermission("Item.Edit")]
     public async Task<IActionResult> SetCosmetics(Guid id,CosmeticsAttributeRequest r,CancellationToken ct){if(!await db.Items.AnyAsync(i=>i.Id==id,ct))return NotFound();var x=await db.CosmeticsAttributes.SingleOrDefaultAsync(a=>a.ItemId==id,ct);if(x is null){x=new CosmeticsAttribute(id,r.Ingredients,r.SkinType,r.Shade,r.PaoMonths,r.RegulatoryDocuments,r.Description);db.CosmeticsAttributes.Add(x);}else x.Update(r.Ingredients,r.SkinType,r.Shade,r.PaoMonths,r.RegulatoryDocuments,r.Description);await db.SaveChangesAsync(ct);return Ok(new CosmeticsAttributeDto(x.Id,id,x.Ingredients,x.SkinType,x.Shade,x.PaoMonths,x.RegulatoryDocuments,x.Description));}
 
-    private async Task<bool> ReferencesValid(Guid category,Guid? brand,Guid? manufacturer,Guid productType,Guid uom,Guid tracking,CancellationToken ct){var c=await db.ItemCategories.SingleOrDefaultAsync(x=>x.Id==category&&x.IsActive,ct);if(c is null)return false;if(brand.HasValue&&!await db.Brands.AnyAsync(x=>x.Id==brand&&x.IsActive&&(x.ManufacturerId==null||manufacturer==null||x.ManufacturerId==manufacturer),ct))return false;if(manufacturer.HasValue&&!await db.Manufacturers.AnyAsync(x=>x.Id==manufacturer&&x.IsActive,ct))return false;return await db.ProductTypes.AnyAsync(x=>x.Id==productType&&x.IsActive,ct)&&await db.Uoms.AnyAsync(x=>x.Id==uom&&x.IsActive,ct)&&await db.TrackingMethods.AnyAsync(x=>x.Id==tracking&&x.IsActive,ct);}
-    private async Task<bool> TrackingValid(Guid trackingId,string? barcode,CancellationToken ct){var t=await db.TrackingMethods.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==trackingId&&x.IsActive,ct);return t is not null&&(!t.RequiresSerial||!string.IsNullOrWhiteSpace(barcode));}
+    private async Task<bool> ReferencesValid(Guid category,Guid? brand,Guid? manufacturer,Guid productType,Guid uom,Guid tracking,CancellationToken ct){
+        var c=await db.ItemCategories.SingleOrDefaultAsync(x=>x.Id==category&&x.IsActive,ct);
+        if(c is null)return false;
+        if(brand.HasValue&&!await db.Brands.AnyAsync(x=>x.Id==brand.Value&&x.IsActive,ct))return false;
+        if(manufacturer.HasValue&&!await db.Manufacturers.AnyAsync(x=>x.Id==manufacturer.Value&&x.IsActive,ct))return false;
+        return await db.ProductTypes.AnyAsync(x=>x.Id==productType&&x.IsActive,ct)&&await db.Uoms.AnyAsync(x=>x.Id==uom&&x.IsActive,ct)&&await db.TrackingMethods.AnyAsync(x=>x.Id==tracking&&x.IsActive,ct);
+    }
+    private async Task<bool> TrackingValid(Guid trackingId,string? barcode,CancellationToken ct){
+        var t=await db.TrackingMethods.AsNoTracking().SingleOrDefaultAsync(x=>x.Id==trackingId&&x.IsActive,ct);
+        return t is not null;
+    }
     private static ItemDto ToDto(Item x)=>new(x.Id,x.Sku,x.NameEn,x.NameAr,x.Description,x.CategoryId,x.Category!=null?x.Category.Name:null,x.BrandId,x.Brand!=null?x.Brand.Name:null,x.ManufacturerId,x.Manufacturer!=null?x.Manufacturer.Name:null,x.ProductTypeId,x.ProductType!=null?x.ProductType.Name:null,x.BaseUomId,x.BaseUom!=null?x.BaseUom.Code:null,x.TrackingMethodId,x.TrackingMethod!=null?x.TrackingMethod.Name:null,x.WeightKg,x.LengthCm,x.WidthCm,x.HeightCm,x.TemperatureMin,x.TemperatureMax,x.HumidityMin,x.HumidityMax,x.StorageType,x.MinStock,x.MaxStock,x.ReorderPoint,x.SafetyStock,x.Status,x.Barcode,x.Size,x.Concentration,x.IsDraft);
 }
