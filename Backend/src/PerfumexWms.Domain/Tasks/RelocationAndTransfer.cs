@@ -37,9 +37,11 @@ public class InternalTransfer : BaseEntity
         decimal quantity,
         Guid uomId,
         string reasonCode = "Relocation",
-        Guid? requestedByUserId = null)
+        Guid? requestedByUserId = null,
+        Guid? batchId = null)
     {
         TransferNumber = transferNumber;
+        BatchId = batchId;
         WarehouseId = warehouseId;
         SourceLocationId = sourceLocationId;
         DestinationLocationId = destinationLocationId;

@@ -34,6 +34,27 @@ public class TransferService(
         if (sourceLoc.Id == destLoc.Id)
             throw new AppException("same_location", "Source and destination locations must be different.", 400);
 
+        // Optional batch selection: the batch must belong to the item and still be usable.
+        PerfumexWms.Domain.Inventory.Batch? batch = null;
+        if (request.BatchId.HasValue)
+        {
+            batch = await db.Batches.FindAsync([request.BatchId.Value], ct)
+                ?? throw new AppException("batch_not_found", "The selected batch was not found.", 404);
+
+            if (batch.ItemId != request.ItemId)
+                throw new AppException("batch_item_mismatch", "The selected batch does not belong to this item.", 400);
+
+            if (batch.IsExpired || batch.Status is "Recalled" or "Depleted")
+                throw new AppException("batch_not_usable", "The selected batch is expired, recalled or depleted.", 409);
+        }
+
+        // Check what the source location really holds for this item/batch before posting.
+        var availableQty = await stockPostingService.GetAvailableStockAsync(
+            request.WarehouseId, sourceLoc.Id, request.ItemId, null, request.BatchId, ct);
+        if (availableQty < request.Quantity)
+            throw new AppException("insufficient_stock",
+                $"Only {availableQty} is available in the source location for this selection.", 409);
+
         var availableStatus = await GetAvailableStatusAsync(ct);
         var condition = await GetDefaultConditionAsync(ct);
 
@@ -47,7 +68,8 @@ public class TransferService(
             request.Quantity,
             request.UomId,
             request.ReasonCode ?? "Relocation",
-            currentUser.Id != Guid.Empty ? currentUser.Id : null);
+            currentUser.Id != Guid.Empty ? currentUser.Id : null,
+            request.BatchId);
 
         // Both legs carry the warehouse, so the posting service moves the balance
         // out of the source location and into the destination location.
@@ -60,6 +82,7 @@ public class TransferService(
                     ItemId: request.ItemId,
                     Quantity: request.Quantity,
                     UomId: request.UomId,
+                    BatchId: request.BatchId,
                     FromWarehouseId: request.WarehouseId,
                     FromLocationId: sourceLoc.Id,
                     FromStockStatusId: availableStatus.Id,
@@ -92,7 +115,9 @@ public class TransferService(
             transfer.Quantity,
             transfer.Status,
             transfer.ReasonCode,
-            transfer.PostedStockTransactionId);
+            transfer.PostedStockTransactionId,
+            transfer.BatchId,
+            batch?.Number);
     }
 
     public async Task<IReadOnlyList<InternalTransferDto>> GetInternalTransfersAsync(Guid warehouseId, CancellationToken ct = default)
@@ -110,6 +135,10 @@ public class TransferService(
             var destBarcode = await LocationBarcodeAsync(t.DestinationLocationId, ct);
             var item = await ItemInfoAsync(t.ItemId, ct);
 
+            var batchNumber = t.BatchId.HasValue
+                ? await db.Batches.AsNoTracking().Where(b => b.Id == t.BatchId).Select(b => b.Number).FirstOrDefaultAsync(ct)
+                : null;
+
             result.Add(new InternalTransferDto(
                 t.Id,
                 t.TransferNumber,
@@ -124,7 +153,9 @@ public class TransferService(
                 t.Quantity,
                 t.Status,
                 t.ReasonCode,
-                t.PostedStockTransactionId));
+                t.PostedStockTransactionId,
+                t.BatchId,
+                batchNumber));
         }
 
         return result;

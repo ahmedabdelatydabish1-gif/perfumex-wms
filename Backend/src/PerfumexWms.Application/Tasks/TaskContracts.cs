@@ -91,7 +91,9 @@ public sealed record InternalTransferDto(
     decimal Quantity,
     string Status,
     string ReasonCode,
-    Guid? PostedStockTransactionId);
+    Guid? PostedStockTransactionId,
+    Guid? BatchId = null,
+    string? BatchNumber = null);
 
 public sealed record CreateInternalTransferRequest(
     Guid WarehouseId,
@@ -100,7 +102,8 @@ public sealed record CreateInternalTransferRequest(
     Guid ItemId,
     decimal Quantity,
     Guid UomId,
-    string? ReasonCode);
+    string? ReasonCode,
+    Guid? BatchId = null);
 
 public sealed record InterWarehouseTransferDto(
     Guid Id,

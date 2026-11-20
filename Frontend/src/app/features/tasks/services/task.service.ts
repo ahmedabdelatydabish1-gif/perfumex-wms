@@ -50,6 +50,32 @@ export interface InternalTransferDto {
   quantity: number;
   status: string;
   reasonCode: string;
+  batchId?: string;
+  batchNumber?: string;
+}
+
+export interface ItemOption {
+  id: string;
+  sku: string;
+  nameEn?: string;
+  nameAr?: string;
+  brandName?: string;
+  baseUomId: string;
+}
+
+export interface LocationOption {
+  id: string;
+  code: string;
+  name: string;
+  barcode: string;
+}
+
+export interface BatchOption {
+  id: string;
+  number: string;
+  expiryDate?: string;
+  status: string;
+  isExpired: boolean;
 }
 
 export interface InterWarehouseTransferDto {
@@ -150,6 +176,26 @@ export class TaskService {
   // Transfers
   relocateStock(req: any): Observable<InternalTransferDto> {
     return this.http.post<InternalTransferDto>(`${this.base}/transfers/relocate`, req);
+  }
+
+  getWarehouseLocations(warehouseId: string): Observable<{ items: LocationOption[] }> {
+    const params = new HttpParams().set('warehouseId', warehouseId).set('pageSize', '500');
+    return this.http.get<{ items: LocationOption[] }>(`${this.base}/locations`, { params });
+  }
+
+  searchItemsForTransfer(search: string): Observable<{ items: ItemOption[] }> {
+    const params = new HttpParams().set('search', search).set('pageSize', '20');
+    return this.http.get<{ items: ItemOption[] }>(`${this.base}/items`, { params });
+  }
+
+  getItemBatches(itemId: string): Observable<BatchOption[]> {
+    return this.http.get<BatchOption[]>(`${this.base}/batches/by-item/${itemId}`);
+  }
+
+  getAvailableStock(warehouseId: string, locationId: string, itemId: string, batchId?: string): Observable<number> {
+    let params = new HttpParams().set('warehouseId', warehouseId).set('locationId', locationId).set('itemId', itemId);
+    if (batchId) params = params.set('batchId', batchId);
+    return this.http.get<number>(`${this.base}/stock/available`, { params });
   }
 
   getInternalTransfers(warehouseId: string): Observable<InternalTransferDto[]> {
