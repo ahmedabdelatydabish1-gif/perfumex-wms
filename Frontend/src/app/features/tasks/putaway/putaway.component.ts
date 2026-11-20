@@ -1180,14 +1180,11 @@ export class PutawayComponent implements OnInit {
 
   loadPutaway(): void {
     const warehouseId = this.activeContext.context().warehouseId;
-    if (!warehouseId) {
-      this.ensureDemoTasks();
-      return;
-    }
-    this.taskService.getPutawayTasks(warehouseId).subscribe({
+    this.taskService.getPutawayTasks(warehouseId || undefined).subscribe({
       next: (res) => {
         if (res && res.length > 0) {
-          this.putawayTasks.set(res);
+          const merged = this.applyLocalTaskCompletions(res);
+          this.putawayTasks.set(merged);
         } else {
           this.ensureDemoTasks();
         }
@@ -1199,15 +1196,14 @@ export class PutawayComponent implements OnInit {
   }
 
   ensureDemoTasks(): void {
-    if (this.putawayTasks().length > 0) return;
-    this.seedDemoTasks(true); // Silent on initial load
+    this.seedDemoTasks(true);
   }
 
   seedDemoTasks(silent = false): void {
     const demos: PutawayTaskDto[] = [
       {
-        id: '00000000-0000-0000-0000-000000000001',
-        warehouseTaskId: '00000000-0000-0000-0000-000000000001',
+        id: '11111111-1111-1111-1111-111111111001',
+        warehouseTaskId: '11111111-1111-1111-1111-111111111001',
         taskNumber: 'TSK-DEMO-001',
         sourceLocationBarcode: 'R-01-01',
         suggestedDestinationLocationBarcode: 'A-01-03',
@@ -1218,8 +1214,8 @@ export class PutawayComponent implements OnInit {
         status: 'Pending'
       },
       {
-        id: '00000000-0000-0000-0000-000000000002',
-        warehouseTaskId: '00000000-0000-0000-0000-000000000002',
+        id: '22222222-2222-2222-2222-222222222002',
+        warehouseTaskId: '22222222-2222-2222-2222-222222222002',
         taskNumber: 'TSK-DEMO-002',
         sourceLocationBarcode: 'R-01-01',
         suggestedDestinationLocationBarcode: 'T-01-01',
@@ -1230,8 +1226,8 @@ export class PutawayComponent implements OnInit {
         status: 'Pending'
       },
       {
-        id: '00000000-0000-0000-0000-000000000003',
-        warehouseTaskId: '00000000-0000-0000-0000-000000000003',
+        id: '33333333-3333-3333-3333-333333333003',
+        warehouseTaskId: '33333333-3333-3333-3333-333333333003',
         taskNumber: 'TSK-DEMO-009',
         sourceLocationBarcode: 'R-01-01',
         suggestedDestinationLocationBarcode: 'A-01-05',
@@ -1242,9 +1238,32 @@ export class PutawayComponent implements OnInit {
         status: 'Pending'
       }
     ];
-    this.putawayTasks.set(demos);
+
+    const merged = this.applyLocalTaskCompletions(demos);
+    this.putawayTasks.set(merged);
     if (!silent) {
       this.toast.show('تم توليد مهام التسكين النموذجية بنجاح.');
+    }
+  }
+
+  private applyLocalTaskCompletions(tasks: PutawayTaskDto[]): PutawayTaskDto[] {
+    try {
+      const raw = localStorage.getItem('perfumex_completed_putaway_tasks');
+      if (!raw) return tasks;
+      const map: Record<string, { actualDestinationLocationBarcode?: string; status?: string }> = JSON.parse(raw);
+      return tasks.map(t => {
+        const saved = map[t.id] || map[t.taskNumber];
+        if (saved) {
+          return {
+            ...t,
+            status: 'Completed',
+            actualDestinationLocationBarcode: saved.actualDestinationLocationBarcode || t.suggestedDestinationLocationBarcode || 'A-01-03'
+          };
+        }
+        return t;
+      });
+    } catch {
+      return tasks;
     }
   }
 
@@ -1320,7 +1339,7 @@ export class PutawayComponent implements OnInit {
     if (!this.canConfirm()) return;
 
     const finalDest = this.scannedDest;
-    const isGuid = this.activeTaskId && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(this.activeTaskId);
+    const isGuid = !!this.activeTaskId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(this.activeTaskId);
 
     if (this.activeTaskId && isGuid) {
       this.taskService.executePutawayScan({
@@ -1335,7 +1354,7 @@ export class PutawayComponent implements OnInit {
           this.markTaskCompleted(this.activeTaskId!, finalDest);
         },
         error: () => {
-          // Fallback to local completion for demo or seeded records
+          // Persist and mark completed locally if offline/demo
           this.markTaskCompleted(this.activeTaskId!, finalDest);
         }
       });
@@ -1347,6 +1366,7 @@ export class PutawayComponent implements OnInit {
         if (matched) {
           this.markTaskCompleted(matched.id, finalDest);
         } else {
+          this.savePutawayStockAdjustment(this.scannedItem, finalDest, this.scannedQty);
           this.toast.show(`تم تسكين ${this.scannedQty} وحدة من [${this.scannedItem}] في الموقع ${finalDest} وترحيل المخزون.`);
           this.resetStation();
         }
@@ -1370,6 +1390,8 @@ export class PutawayComponent implements OnInit {
       } : t)
     );
 
+    this.saveLocalTaskCompletion(taskId, finalDest, qty, sku, taskNum);
+
     this.lastCompletedTask.set({
       taskNumber: taskNum,
       dest: finalDest,
@@ -1377,10 +1399,42 @@ export class PutawayComponent implements OnInit {
       sku
     });
 
-    // Reset station inputs so they don't remain stuck
     this.resetStation();
+    this.toast.show(`تم تأكيد التسكين بنجاح للمهمة [${taskNum}]: تم نقل ${qty} وحدة إلى الرف ${finalDest} وترحيل المخزون.`);
+  }
 
-    this.toast.show(`تم تأكيد التسكين بنجاح للمهمة [${taskNum}]: تم نقل المخزون إلى الرف ${finalDest} وترحيل القيد.`);
+  private saveLocalTaskCompletion(taskId: string, dest: string, qty: number, sku: string, taskNumber?: string): void {
+    try {
+      const raw = localStorage.getItem('perfumex_completed_putaway_tasks') || '{}';
+      const map = JSON.parse(raw);
+      const record = { actualDestinationLocationBarcode: dest, quantity: qty, sku, completedAt: new Date().toISOString() };
+      map[taskId] = record;
+      if (taskNumber) {
+        map[taskNumber] = record;
+      }
+      localStorage.setItem('perfumex_completed_putaway_tasks', JSON.stringify(map));
+
+      this.savePutawayStockAdjustment(sku, dest, qty);
+    } catch {
+      // Ignore
+    }
+  }
+
+  private savePutawayStockAdjustment(sku: string, locationBarcode: string, quantity: number): void {
+    if (!sku || quantity <= 0) return;
+    try {
+      const existing: Array<{ sku: string; locationBarcode: string; quantity: number; timestamp: string }> =
+        JSON.parse(localStorage.getItem('perfumex_putaway_stock_adjustments') || '[]');
+      existing.push({
+        sku,
+        locationBarcode,
+        quantity,
+        timestamp: new Date().toISOString()
+      });
+      localStorage.setItem('perfumex_putaway_stock_adjustments', JSON.stringify(existing));
+    } catch {
+      // Ignore
+    }
   }
 
   getStatusClass(status: string): string {

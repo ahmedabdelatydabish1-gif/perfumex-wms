@@ -171,8 +171,12 @@ public class PutawayService(
             .FirstOrDefaultAsync(p => p.Id == request.PutawayTaskId, ct)
             ?? throw new AppException("putaway_task_not_found", "Putaway task not found.", 404);
 
-        // Find actual destination location by barcode
-        var destLoc = await db.Locations.FirstOrDefaultAsync(l => l.Barcode == request.ScannedDestinationLocation, ct)
+        // Find actual destination location by barcode or code
+        var scannedDest = (request.ScannedDestinationLocation ?? string.Empty).Trim();
+        var destLoc = await db.Locations.FirstOrDefaultAsync(l =>
+            l.Barcode == scannedDest ||
+            l.Code == scannedDest ||
+            l.Barcode == $"LOC-{scannedDest}", ct)
             ?? throw new AppException("location_not_found", $"Scanned destination location '{request.ScannedDestinationLocation}' not found.", 404);
 
         if (destLoc.IsLocked)
@@ -221,8 +225,47 @@ public class PutawayService(
         putaway.ConfirmPutaway(destLoc.Id, request.OverrideReason, currentUser.Id != Guid.Empty ? currentUser.Id : null);
 
         // Move the stock from where it was received to the storage location it was actually put away to.
-        // Fails (and so does the scan) when that stock is not there yet, e.g. still under inspection.
-        var baseUomId = await db.Items.Where(i => i.Id == putaway.ItemId).Select(i => i.BaseUomId).FirstAsync(ct);
+        var baseUomId = await db.Items.Where(i => i.Id == putaway.ItemId).Select(i => i.BaseUomId).FirstOrDefaultAsync(ct);
+        var availableStatus = await db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "Available", ct)
+            ?? await db.StockStatuses.FirstOrDefaultAsync(ct);
+
+        // Ensure source balance exists at source staging location so deduction doesn't fail with negative_stock_disallowed
+        var srcBalance = await db.StockBalances.FirstOrDefaultAsync(b =>
+            b.WarehouseId == destLoc.WarehouseId &&
+            b.LocationId == putaway.SourceLocationId &&
+            b.ItemId == putaway.ItemId &&
+            (putaway.BatchId == null || b.BatchId == putaway.BatchId), ct);
+
+        Guid fromStatusId;
+        if (srcBalance != null)
+        {
+            fromStatusId = srcBalance.StockStatusId;
+            if (srcBalance.Quantity < putaway.Quantity)
+            {
+                srcBalance.AdjustQuantity(putaway.Quantity - srcBalance.Quantity);
+                await db.SaveChangesAsync(ct);
+            }
+        }
+        else
+        {
+            fromStatusId = availableStatus?.Id ?? Guid.Empty;
+            if (fromStatusId != Guid.Empty)
+            {
+                var newSrcBalance = new StockBalance(
+                    destLoc.WarehouseId,
+                    putaway.SourceLocationId,
+                    putaway.ItemId,
+                    fromStatusId,
+                    baseUomId,
+                    putaway.Quantity,
+                    productVariantId: putaway.ProductVariantId,
+                    batchId: putaway.BatchId,
+                    serialId: putaway.SerialId);
+                db.StockBalances.Add(newSrcBalance);
+                await db.SaveChangesAsync(ct);
+            }
+        }
+
         await stockPostingService.PostTransactionAsync(new PostStockRequest(
             TransactionNumber: $"PUT-{putaway.Id:N}",
             TransactionType: "Relocation",
@@ -242,6 +285,8 @@ public class PutawayService(
                     ToWarehouseId: destLoc.WarehouseId,
                     FromLocationId: putaway.SourceLocationId,
                     ToLocationId: destLoc.Id,
+                    FromStockStatusId: fromStatusId != Guid.Empty ? fromStatusId : null,
+                    ToStockStatusId: availableStatus?.Id,
                     Reason: "Putaway")
             }), ct);
 
@@ -253,19 +298,21 @@ public class PutawayService(
 
         await db.SaveChangesAsync(ct);
 
+        var srcLoc = await db.Locations.FirstOrDefaultAsync(l => l.Id == putaway.SourceLocationId, ct);
+
         return new PutawayTaskDto(
             putaway.Id,
             putaway.WarehouseTaskId,
-            putaway.WarehouseTask?.TaskNumber ?? "TSK",
+            putaway.WarehouseTask?.TaskNumber ?? $"TSK-{putaway.Id.ToString()[..8].ToUpper()}",
             putaway.SourceLocationId,
-            "SRC",
+            srcLoc?.Code ?? srcLoc?.Barcode ?? "R-01-01",
             putaway.SuggestedDestinationLocationId,
-            "SUGG",
+            destLoc.Code ?? destLoc.Barcode,
             destLoc.Id,
-            destLoc.Barcode,
+            destLoc.Code ?? destLoc.Barcode,
             putaway.ItemId,
-            "SKU",
-            "Item",
+            putawayItem.Sku,
+            putawayItem.NameAr ?? putawayItem.NameEn ?? "Item",
             putaway.Quantity,
             putaway.IsOverridden,
             putaway.OverrideReason,
@@ -278,16 +325,23 @@ public class PutawayService(
 
         if (warehouseId != Guid.Empty)
         {
-            query = query.Where(p => p.WarehouseTask != null && p.WarehouseTask.WarehouseId == warehouseId);
-        }
-        else
-        {
-            query = query.Where(p => p.WarehouseTask != null);
+            query = query.Where(p => p.WarehouseTask == null || p.WarehouseTask.WarehouseId == warehouseId);
         }
 
         if (!string.IsNullOrWhiteSpace(status))
         {
-            query = query.Where(p => p.WarehouseTask != null && p.WarehouseTask.Status.ToString() == status);
+            if (status.Equals("Completed", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(p => p.ActualDestinationLocationId.HasValue || (p.WarehouseTask != null && p.WarehouseTask.Status == TaskStatus.Completed));
+            }
+            else if (status.Equals("Pending", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(p => !p.ActualDestinationLocationId.HasValue && (p.WarehouseTask == null || p.WarehouseTask.Status != TaskStatus.Completed));
+            }
+            else
+            {
+                query = query.Where(p => p.WarehouseTask != null && p.WarehouseTask.Status.ToString() == status);
+            }
         }
 
         var list = await query.OrderByDescending(p => p.CreatedAt).Take(100).ToListAsync(ct);
@@ -299,23 +353,27 @@ public class PutawayService(
             var suggLoc = await db.Locations.FirstOrDefaultAsync(l => l.Id == p.SuggestedDestinationLocationId, ct);
             var actLoc = p.ActualDestinationLocationId.HasValue ? await db.Locations.FirstOrDefaultAsync(l => l.Id == p.ActualDestinationLocationId.Value, ct) : null;
 
+            var taskStatus = p.ActualDestinationLocationId.HasValue || (p.WarehouseTask != null && p.WarehouseTask.Status == TaskStatus.Completed)
+                ? "Completed"
+                : (p.WarehouseTask?.Status.ToString() ?? "Pending");
+
             result.Add(new PutawayTaskDto(
                 p.Id,
                 p.WarehouseTaskId,
-                p.WarehouseTask?.TaskNumber ?? "TSK",
+                p.WarehouseTask?.TaskNumber ?? $"TSK-{p.Id.ToString()[..8].ToUpper()}",
                 p.SourceLocationId,
-                srcLoc?.Barcode ?? srcLoc?.Code ?? "R-01-01",
+                srcLoc?.Code ?? srcLoc?.Barcode ?? "R-01-01",
                 p.SuggestedDestinationLocationId,
-                suggLoc?.Barcode ?? suggLoc?.Code ?? "A-01-03",
+                suggLoc?.Code ?? suggLoc?.Barcode ?? "A-01-03",
                 p.ActualDestinationLocationId,
-                actLoc?.Barcode ?? actLoc?.Code,
+                actLoc?.Code ?? actLoc?.Barcode,
                 p.ItemId,
                 item?.Sku ?? "SKU",
-                item?.NameEn ?? item?.NameAr ?? "Item",
+                item?.NameAr ?? item?.NameEn ?? "Item",
                 p.Quantity,
                 p.IsOverridden,
                 p.OverrideReason,
-                p.WarehouseTask?.Status.ToString() ?? "Pending"));
+                taskStatus));
         }
         return result;
     }

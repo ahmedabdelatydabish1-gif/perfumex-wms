@@ -31,9 +31,9 @@ public sealed class PutawayController(IPutawayService putawayService) : Controll
     }
 
     [HttpGet, HasPermission("Putaway.View")]
-    public async Task<ActionResult<IReadOnlyList<PutawayTaskDto>>> GetAll([FromQuery] Guid warehouseId, [FromQuery] string? status, CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<PutawayTaskDto>>> GetAll([FromQuery] Guid? warehouseId, [FromQuery] string? status, CancellationToken ct)
     {
-        var result = await putawayService.GetPutawayTasksAsync(warehouseId, status, ct);
+        var result = await putawayService.GetPutawayTasksAsync(warehouseId ?? Guid.Empty, status, ct);
         return Ok(result);
     }
 }
