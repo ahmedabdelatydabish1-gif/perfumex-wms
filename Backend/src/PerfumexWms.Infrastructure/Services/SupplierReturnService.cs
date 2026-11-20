@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PerfumexWms.Application.Abstractions;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inbound;
 using PerfumexWms.Application.Inventory;
@@ -11,17 +12,26 @@ public sealed class SupplierReturnService : ISupplierReturnService
 {
     private readonly AppDbContext _db;
     private readonly IStockPostingService _postingService;
+    private readonly ICurrentUser _currentUser;
 
-    public SupplierReturnService(AppDbContext db, IStockPostingService postingService)
+    public SupplierReturnService(AppDbContext db, IStockPostingService postingService, ICurrentUser currentUser)
     {
         _db = db;
         _postingService = postingService;
+        _currentUser = currentUser;
     }
 
     public async Task<SupplierReturnDto> RequestReturnAsync(CreateSupplierReturnRequest request, CancellationToken cancellationToken = default)
     {
-        var count = await _db.SupplierReturns.CountAsync(cancellationToken);
-        var number = $"RET-{DateTime.UtcNow:yyyyMMdd}-{count + 1:D4}";
+        if (request.Lines is null || !request.Lines.Any())
+            throw new AppException("lines_required", "A supplier return needs at least one line.", 400);
+
+        if (request.Lines.Any(l => l.Quantity <= 0))
+            throw new AppException("invalid_quantity", "Every return line needs a quantity greater than zero.", 400);
+
+        // Unique number: a recycled count could collide with an earlier return.
+        var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
+        var number = $"RET-{DateTime.UtcNow:yyyyMMdd}-{suffix}";
 
         var ret = new SupplierReturn(
             number,
@@ -47,7 +57,12 @@ public sealed class SupplierReturnService : ISupplierReturnService
         var ret = await _db.SupplierReturns.FirstOrDefaultAsync(x => x.Id == returnId, cancellationToken)
             ?? throw new AppException("return_not_found", "Supplier return record not found.", 404);
 
-        ret.Approve("Manager");
+        if (ret.Status is not ("Draft" or "Submitted"))
+            throw new AppException("invalid_return_status", $"Only Draft or Submitted returns can be approved. Current: {ret.Status}", 400);
+
+        // Record the real approver instead of a hard-coded name.
+        var approver = _currentUser.Id != Guid.Empty ? _currentUser.Id.ToString() : "system";
+        ret.Approve(approver);
         await _db.SaveChangesAsync(cancellationToken);
 
         return await GetReturnByIdAsync(returnId, cancellationToken);
@@ -57,6 +72,9 @@ public sealed class SupplierReturnService : ISupplierReturnService
     {
         var ret = await _db.SupplierReturns.Include(r => r.Lines).FirstOrDefaultAsync(x => x.Id == returnId, cancellationToken)
             ?? throw new AppException("return_not_found", "Supplier return record not found.", 404);
+
+        if (ret.Status != "Approved")
+            throw new AppException("return_not_approved", "Lines can only be picked on an approved return.", 400);
 
         var line = ret.Lines.FirstOrDefault(l => l.Id == lineId)
             ?? throw new AppException("line_not_found", "Return line not found.", 404);
@@ -77,27 +95,34 @@ public sealed class SupplierReturnService : ISupplierReturnService
             throw new AppException("return_not_approved", "Return must be approved before confirmation and stock deduction.", 400);
         }
 
+        if (ret.Lines.Count == 0)
+            throw new AppException("lines_required", "Return has no lines to dispatch.", 400);
+
         var postItems = new List<PostStockItemRequest>();
         foreach (var l in ret.Lines)
         {
+            if (l.SourceLocationId is null)
+                throw new AppException("source_location_required", "Every return line needs a source location to issue stock from.", 400);
+
+            // Positive quantity: the posting service applies the deduction from the source location.
             postItems.Add(new PostStockItemRequest(
-                l.ItemId,
-                l.SourceLocationId ?? Guid.Empty,
-                -l.Quantity, // Negative delta for issue/return
-                l.UomId,
-                null,
-                l.BatchId,
-                l.SerialId,
-                notes: $"Return to Supplier: {ret.ReturnNumber}"));
+                ItemId: l.ItemId,
+                Quantity: l.Quantity,
+                UomId: l.UomId,
+                BatchId: l.BatchId,
+                SerialId: l.SerialId,
+                FromWarehouseId: ret.WarehouseId,
+                FromLocationId: l.SourceLocationId,
+                Notes: $"Return to Supplier: {ret.ReturnNumber}"));
         }
 
-        var postResult = await _postingService.PostTransactionAsync(new PostStockTransactionRequest(
+        // Stable posting number, so a retry can never post the same issue twice.
+        var postResult = await _postingService.PostTransactionAsync(new PostStockRequest(
             ret.WarehouseId,
             "Issue",
-            ret.ReturnNumber,
+            $"{ret.ReturnNumber}-ISS",
             postItems,
-            reason: $"Supplier Return: {ret.ReasonCode}",
-            approvalRef: ret.ApprovedByUserId), cancellationToken);
+            Reason: $"Supplier Return: {ret.ReasonCode}"), cancellationToken);
 
         ret.ConfirmDispatch(postResult.TransactionId);
         await _db.SaveChangesAsync(cancellationToken);
