@@ -4,6 +4,7 @@ using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.Tasks;
 using PerfumexWms.Domain.Inventory;
+using PerfumexWms.Domain.MasterData;
 using PerfumexWms.Domain.Tasks;
 using PerfumexWms.Infrastructure.Persistence;
 
@@ -14,17 +15,29 @@ public class TransferService(
     IStockPostingService stockPostingService,
     ICurrentUser currentUser) : ITransferService
 {
+    // ---------- Intra-warehouse relocation ----------
+
     public async Task<InternalTransferDto> RelocateStockAsync(CreateInternalTransferRequest request, CancellationToken ct = default)
     {
+        if (request.Quantity <= 0)
+            throw new AppException("invalid_quantity", "Quantity must be greater than zero.", 400);
+
         var sourceLoc = await db.Locations.FindAsync([request.SourceLocationId], ct)
             ?? throw new AppException("source_location_not_found", "Source location not found.", 404);
 
         var destLoc = await db.Locations.FindAsync([request.DestinationLocationId], ct)
             ?? throw new AppException("dest_location_not_found", "Destination location not found.", 404);
 
-        var count = await db.InternalTransfers.CountAsync(ct);
-        var transferNumber = $"REL-{DateTime.UtcNow:yyyyMMdd}-{count + 1:D5}";
+        if (sourceLoc.WarehouseId != request.WarehouseId || destLoc.WarehouseId != request.WarehouseId)
+            throw new AppException("location_warehouse_mismatch", "Source and destination must belong to the selected warehouse.", 400);
 
+        if (sourceLoc.Id == destLoc.Id)
+            throw new AppException("same_location", "Source and destination locations must be different.", 400);
+
+        var availableStatus = await GetAvailableStatusAsync(ct);
+        var condition = await GetDefaultConditionAsync(ct);
+
+        var transferNumber = NewNumber("REL");
         var transfer = new InternalTransfer(
             transferNumber,
             request.WarehouseId,
@@ -36,29 +49,25 @@ public class TransferService(
             request.ReasonCode ?? "Relocation",
             currentUser.Id != Guid.Empty ? currentUser.Id : null);
 
-        // P10-12: Total stock in warehouse unchanged, stock movement ledger entry written
-        var availableStatus = await db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "Available" || s.IsAvailableForSale, ct)
-            ?? await db.StockStatuses.FirstAsync(ct);
-
-        var condition = await db.ProductConditions.FirstOrDefaultAsync(c => c.Code == "Good" || c.IsActive, ct)
-            ?? await db.ProductConditions.FirstAsync(ct);
-
+        // Both legs carry the warehouse, so the posting service moves the balance
+        // out of the source location and into the destination location.
         var postRes = await stockPostingService.PostTransactionAsync(new PostStockRequest(
             request.WarehouseId,
             StockTransactionType.Transfer,
             transferNumber,
             [
                 new PostStockItemRequest(
-                    request.ItemId,
-                    null,
-                    null,
-                    null,
-                    availableStatus.Id,
-                    condition.Id,
-                    request.UomId,
-                    request.Quantity,
-                    request.SourceLocationId,
-                    request.DestinationLocationId,
+                    ItemId: request.ItemId,
+                    Quantity: request.Quantity,
+                    UomId: request.UomId,
+                    FromWarehouseId: request.WarehouseId,
+                    FromLocationId: sourceLoc.Id,
+                    FromStockStatusId: availableStatus.Id,
+                    FromProductConditionId: condition.Id,
+                    ToWarehouseId: request.WarehouseId,
+                    ToLocationId: destLoc.Id,
+                    ToStockStatusId: availableStatus.Id,
+                    ToProductConditionId: condition.Id,
                     Notes: $"Relocation from {sourceLoc.Barcode} to {destLoc.Barcode}")
             ],
             Reason: request.ReasonCode ?? "Relocation"), ct);
@@ -68,6 +77,7 @@ public class TransferService(
         db.InternalTransfers.Add(transfer);
         await db.SaveChangesAsync(ct);
 
+        var item = await ItemInfoAsync(transfer.ItemId, ct);
         return new InternalTransferDto(
             transfer.Id,
             transfer.TransferNumber,
@@ -77,8 +87,8 @@ public class TransferService(
             transfer.DestinationLocationId,
             destLoc.Barcode,
             transfer.ItemId,
-            "SKU",
-            "Item",
+            item.Sku,
+            item.Name,
             transfer.Quantity,
             transfer.Status,
             transfer.ReasonCode,
@@ -87,31 +97,59 @@ public class TransferService(
 
     public async Task<IReadOnlyList<InternalTransferDto>> GetInternalTransfersAsync(Guid warehouseId, CancellationToken ct = default)
     {
-        var list = await db.InternalTransfers.Where(t => t.WarehouseId == warehouseId).ToListAsync(ct);
-        return list.Select(t => new InternalTransferDto(
-            t.Id,
-            t.TransferNumber,
-            t.WarehouseId,
-            t.SourceLocationId,
-            "SRC",
-            t.DestinationLocationId,
-            "DEST",
-            t.ItemId,
-            "SKU",
-            "Item",
-            t.Quantity,
-            t.Status,
-            t.ReasonCode,
-            t.PostedStockTransactionId)).ToList();
+        var list = await db.InternalTransfers
+            .AsNoTracking()
+            .Where(t => t.WarehouseId == warehouseId)
+            .OrderByDescending(t => t.CreatedAt)
+            .ToListAsync(ct);
+
+        var result = new List<InternalTransferDto>(list.Count);
+        foreach (var t in list)
+        {
+            var sourceBarcode = await LocationBarcodeAsync(t.SourceLocationId, ct);
+            var destBarcode = await LocationBarcodeAsync(t.DestinationLocationId, ct);
+            var item = await ItemInfoAsync(t.ItemId, ct);
+
+            result.Add(new InternalTransferDto(
+                t.Id,
+                t.TransferNumber,
+                t.WarehouseId,
+                t.SourceLocationId,
+                sourceBarcode,
+                t.DestinationLocationId,
+                destBarcode,
+                t.ItemId,
+                item.Sku,
+                item.Name,
+                t.Quantity,
+                t.Status,
+                t.ReasonCode,
+                t.PostedStockTransactionId));
+        }
+
+        return result;
     }
+
+    // ---------- Inter-warehouse transfers (IWT) ----------
 
     public async Task<InterWarehouseTransferDto> CreateTransferAsync(CreateInterWarehouseTransferRequest request, CancellationToken ct = default)
     {
-        var count = await db.InterWarehouseTransfers.CountAsync(ct);
-        var transferNumber = $"IWT-{DateTime.UtcNow:yyyyMMdd}-{count + 1:D5}";
+        if (request.SourceWarehouseId == request.DestinationWarehouseId)
+            throw new AppException("same_warehouse", "Source and destination warehouses must be different.", 400);
+
+        var warehouseIds = new[] { request.SourceWarehouseId, request.DestinationWarehouseId };
+        var foundCount = await db.Warehouses.CountAsync(w => warehouseIds.Contains(w.Id), ct);
+        if (foundCount != 2)
+            throw new AppException("warehouse_not_found", "Source or destination warehouse was not found.", 404);
+
+        if (request.Lines is null || request.Lines.Count == 0)
+            throw new AppException("lines_required", "A transfer needs at least one line.", 400);
+
+        if (request.Lines.Any(l => l.Quantity <= 0))
+            throw new AppException("invalid_quantity", "Every line needs a quantity greater than zero.", 400);
 
         var transfer = new InterWarehouseTransfer(
-            transferNumber,
+            NewNumber("IWT"),
             request.SourceWarehouseId,
             request.DestinationWarehouseId,
             request.Notes);
@@ -124,61 +162,69 @@ public class TransferService(
         db.InterWarehouseTransfers.Add(transfer);
         await db.SaveChangesAsync(ct);
 
-        return MapTransferToDto(transfer);
+        return await MapTransferAsync(transfer, ct);
     }
 
     public async Task<InterWarehouseTransferDto> ApproveTransferAsync(Guid transferId, CancellationToken ct = default)
     {
-        var transfer = await db.InterWarehouseTransfers.Include(t => t.Lines).FirstOrDefaultAsync(t => t.Id == transferId, ct)
-            ?? throw new AppException("transfer_not_found", "Transfer not found.", 404);
+        var transfer = await LoadTransferAsync(transferId, ct);
+
+        if (transfer.Status is not ("Draft" or "PendingApproval"))
+            throw new AppException("invalid_transfer_status", $"Only Draft or PendingApproval transfers can be approved. Current: {transfer.Status}", 400);
 
         transfer.Approve(currentUser.Id != Guid.Empty ? currentUser.Id : Guid.NewGuid());
         await db.SaveChangesAsync(ct);
 
-        return MapTransferToDto(transfer);
+        return await MapTransferAsync(transfer, ct);
     }
 
     public async Task<InterWarehouseTransferDto> DispatchTransferAsync(Guid transferId, string? carrier, string? tracking, CancellationToken ct = default)
     {
-        var transfer = await db.InterWarehouseTransfers.Include(t => t.Lines).FirstOrDefaultAsync(t => t.Id == transferId, ct)
-            ?? throw new AppException("transfer_not_found", "Transfer not found.", 404);
+        var transfer = await LoadTransferAsync(transferId, ct);
 
         if (transfer.Status != "Approved" && transfer.Status != "Picking")
         {
             throw new AppException("invalid_transfer_status", $"Transfer must be Approved or Picking to dispatch. Current: {transfer.Status}", 400);
         }
 
-        // Post Issue transaction from source warehouse (P10-15)
-        var sourceLoc = await db.Locations.FirstOrDefaultAsync(l => l.WarehouseId == transfer.SourceWarehouseId, ct)
-            ?? throw new AppException("no_locations", "Source warehouse has no locations.", 400);
+        if (transfer.Lines.Count == 0)
+            throw new AppException("lines_required", "Transfer has no lines to dispatch.", 400);
 
-        var status = await db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "Available" || s.IsAvailableForSale, ct)
-            ?? await db.StockStatuses.FirstAsync(ct);
+        var availableStatus = await GetAvailableStatusAsync(ct);
+        var condition = await GetDefaultConditionAsync(ct);
 
-        var condition = await db.ProductConditions.FirstAsync(ct);
+        // Each line is issued from the real location in the source warehouse that holds the stock.
+        var items = new List<PostStockItemRequest>(transfer.Lines.Count);
+        foreach (var line in transfer.Lines)
+        {
+            var sourceLocationId = await ResolveSourceLocationAsync(transfer.SourceWarehouseId, availableStatus.Id, line, ct);
 
-        var postRes = await stockPostingService.PostTransactionAsync(new PostStockRequest(
+            items.Add(new PostStockItemRequest(
+                ItemId: line.ItemId,
+                Quantity: line.RequestedQuantity,
+                UomId: line.UomId,
+                BatchId: line.BatchId,
+                SerialId: line.SerialId,
+                FromWarehouseId: transfer.SourceWarehouseId,
+                FromLocationId: sourceLocationId,
+                FromStockStatusId: availableStatus.Id,
+                FromProductConditionId: condition.Id,
+                Notes: $"Dispatched for IWT {transfer.TransferNumber}"));
+        }
+
+        // Issue and receipt use different posting numbers so the posting service's
+        // idempotency check never swallows the receipt at the destination.
+        var postResult = await stockPostingService.PostTransactionAsync(new PostStockRequest(
             transfer.SourceWarehouseId,
             StockTransactionType.Issue,
-            transfer.TransferNumber,
-            transfer.Lines.Select(l => new PostStockItemRequest(
-                l.ItemId,
-                null,
-                l.BatchId,
-                l.SerialId,
-                status.Id,
-                condition.Id,
-                l.UomId,
-                l.RequestedQuantity,
-                sourceLoc.Id,
-                null,
-                Notes: $"Dispatched for IWT {transfer.TransferNumber}")).ToList(),
+            $"{transfer.TransferNumber}-ISS",
+            items,
             Reason: "InterWarehouseTransfer"), ct);
 
-        transfer.Dispatch(carrier, tracking, postRes.TransactionId);
+        transfer.Dispatch(carrier, tracking, postResult.TransactionId);
         await db.SaveChangesAsync(ct);
 
-        return MapTransferToDto(transfer);
+        return await MapTransferAsync(transfer, ct);
     }
 
     public async Task<InterWarehouseTransferDto> ReceiveTransferLineAsync(ReceiveTransferScanRequest request, CancellationToken ct = default)
@@ -189,51 +235,70 @@ public class TransferService(
             .FirstOrDefaultAsync(t => t.Id == request.InterWarehouseTransferId, ct)
             ?? throw new AppException("transfer_not_found", "Transfer not found.", 404);
 
+        if (transfer.Status is not ("InTransit" or "PartiallyReceived"))
+            throw new AppException("invalid_transfer_status", $"Lines can only be received while the transfer is in transit. Current: {transfer.Status}", 400);
+
         var line = transfer.Lines.FirstOrDefault(l => l.Id == request.TransferLineId)
             ?? throw new AppException("transfer_line_not_found", "Transfer line not found.", 404);
 
-        line.RecordReceived(request.ReceivedQuantity);
+        if (line.Status is "Received" or "Variance")
+            throw new AppException("line_already_received", "This line has already been received.", 409);
 
-        // P10-16: Compare shipped vs received, open Transfer Variance, never post missing quantity
-        if (line.ReceivedQuantity < line.ShippedQuantity)
-        {
-            var variance = new TransferVariance(transfer.Id, line.Id, line.ItemId, line.ShippedQuantity, line.ReceivedQuantity);
-            transfer.Variances.Add(variance);
-        }
+        if (request.ReceivedQuantity < 0 || request.ReceivedQuantity > line.ShippedQuantity)
+            throw new AppException("invalid_received_quantity", $"Received quantity must be between 0 and {line.ShippedQuantity}.", 400);
 
-        // Post stock receipt ONLY for actually received quantity (P10-16)
+        var destLoc = await db.Locations.FindAsync([request.DestinationLocationId], ct)
+            ?? throw new AppException("dest_location_not_found", "Destination location not found.", 404);
+
+        if (destLoc.WarehouseId != transfer.DestinationWarehouseId)
+            throw new AppException("location_warehouse_mismatch", "Receiving location must belong to the destination warehouse.", 400);
+
+        // Post stock receipt ONLY for the quantity actually received (P10-16).
+        Guid? receiptTransactionId = null;
         if (request.ReceivedQuantity > 0)
         {
-            var status = await db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "Available" || s.IsAvailableForSale, ct)
-                ?? await db.StockStatuses.FirstAsync(ct);
-            var condition = await db.ProductConditions.FirstAsync(ct);
+            var availableStatus = await GetAvailableStatusAsync(ct);
+            var condition = await GetDefaultConditionAsync(ct);
+            var shortLineId = line.Id.ToString("N")[..8].ToUpperInvariant();
 
-            await stockPostingService.PostTransactionAsync(new PostStockRequest(
+            var receipt = await stockPostingService.PostTransactionAsync(new PostStockRequest(
                 transfer.DestinationWarehouseId,
                 StockTransactionType.Receipt,
-                transfer.TransferNumber,
+                $"{transfer.TransferNumber}-RCV-{shortLineId}",
                 [
                     new PostStockItemRequest(
-                        line.ItemId,
-                        null,
-                        line.BatchId,
-                        line.SerialId,
-                        status.Id,
-                        condition.Id,
-                        line.UomId,
-                        request.ReceivedQuantity,
-                        null,
-                        request.DestinationLocationId,
+                        ItemId: line.ItemId,
+                        Quantity: request.ReceivedQuantity,
+                        UomId: line.UomId,
+                        BatchId: line.BatchId,
+                        SerialId: line.SerialId,
+                        ToWarehouseId: transfer.DestinationWarehouseId,
+                        ToLocationId: destLoc.Id,
+                        ToStockStatusId: availableStatus.Id,
+                        ToProductConditionId: condition.Id,
                         Notes: $"Received IWT {transfer.TransferNumber}")
                 ],
                 Reason: "InterWarehouseTransferReceipt"), ct);
+
+            receiptTransactionId = receipt.TransactionId;
         }
 
-        var hasVariances = transfer.Variances.Any(v => v.InvestigationStatus != "Resolved" && v.InvestigationStatus != "ExceptionApproved");
-        transfer.MarkReceived(hasVariances, null);
+        line.RecordReceived(request.ReceivedQuantity);
+
+        // P10-16: a short line opens exactly one variance, never a duplicate on a retry.
+        if (request.ReceivedQuantity < line.ShippedQuantity && !transfer.Variances.Any(v => v.TransferLineId == line.Id))
+        {
+            transfer.Variances.Add(new TransferVariance(transfer.Id, line.Id, line.ItemId, line.ShippedQuantity, line.ReceivedQuantity));
+        }
+
+        var allLinesDone = transfer.Lines.All(l => l.Status is "Received" or "Variance");
+        var hasOpenVariances = transfer.Variances.Any(IsOpenVariance);
+
+        // Stay PartiallyReceived until every line has been scanned, then Received unless variances remain.
+        transfer.MarkReceived(hasOpenVariances || !allLinesDone, receiptTransactionId ?? transfer.PostedReceiptTransactionId);
 
         await db.SaveChangesAsync(ct);
-        return MapTransferToDto(transfer);
+        return await MapTransferAsync(transfer, ct);
     }
 
     public async Task<InterWarehouseTransferDto> ReconcileVarianceAsync(ReconcileVarianceRequest request, CancellationToken ct = default)
@@ -254,21 +319,18 @@ public class TransferService(
             .Include(t => t.Variances)
             .FirstAsync(t => t.Id == variance.InterWarehouseTransferId, ct);
 
-        return MapTransferToDto(transfer);
+        return await MapTransferAsync(transfer, ct);
     }
 
     public async Task<InterWarehouseTransferDto> CloseTransferAsync(Guid transferId, CancellationToken ct = default)
     {
-        var transfer = await db.InterWarehouseTransfers
-            .Include(t => t.Lines)
-            .Include(t => t.Variances)
-            .FirstOrDefaultAsync(t => t.Id == transferId, ct)
-            ?? throw new AppException("transfer_not_found", "Transfer not found.", 404);
+        var transfer = await LoadTransferAsync(transferId, ct);
+
+        if (transfer.Status is not ("Received" or "PartiallyReceived"))
+            throw new AppException("invalid_transfer_status", $"Only received transfers can be closed. Current: {transfer.Status}", 400);
 
         // P10-17: In-transit reconciliation blocks closing until variances resolved or exception approved
-        var unresolvedVariances = transfer.Variances
-            .Where(v => v.InvestigationStatus != "Resolved" && v.InvestigationStatus != "ExceptionApproved" && v.InvestigationStatus != "LostConfirmed")
-            .ToList();
+        var unresolvedVariances = transfer.Variances.Where(IsOpenVariance).ToList();
 
         if (unresolvedVariances.Count > 0)
         {
@@ -279,18 +341,13 @@ public class TransferService(
         transfer.Close("All items received and variances reconciled.");
         await db.SaveChangesAsync(ct);
 
-        return MapTransferToDto(transfer);
+        return await MapTransferAsync(transfer, ct);
     }
 
     public async Task<InterWarehouseTransferDto> GetTransferByIdAsync(Guid id, CancellationToken ct = default)
     {
-        var transfer = await db.InterWarehouseTransfers
-            .Include(t => t.Lines)
-            .Include(t => t.Variances)
-            .FirstOrDefaultAsync(t => t.Id == id, ct)
-            ?? throw new AppException("transfer_not_found", "Transfer not found.", 404);
-
-        return MapTransferToDto(transfer);
+        var transfer = await LoadTransferAsync(id, ct);
+        return await MapTransferAsync(transfer, ct);
     }
 
     public async Task<IReadOnlyList<InterWarehouseTransferDto>> GetTransfersAsync(Guid? sourceWarehouseId, Guid? destinationWarehouseId, string? status, CancellationToken ct = default)
@@ -304,41 +361,142 @@ public class TransferService(
         if (destinationWarehouseId.HasValue) query = query.Where(t => t.DestinationWarehouseId == destinationWarehouseId.Value);
         if (!string.IsNullOrEmpty(status)) query = query.Where(t => t.Status == status);
 
-        var list = await query.ToListAsync(ct);
-        return list.Select(MapTransferToDto).ToList();
+        var list = await query.OrderByDescending(t => t.CreatedAt).ToListAsync(ct);
+
+        var result = new List<InterWarehouseTransferDto>(list.Count);
+        foreach (var t in list)
+        {
+            result.Add(await MapTransferAsync(t, ct));
+        }
+
+        return result;
     }
 
-    private static InterWarehouseTransferDto MapTransferToDto(InterWarehouseTransfer t) => new(
-        t.Id,
-        t.TransferNumber,
-        t.SourceWarehouseId,
-        "Source Warehouse",
-        t.DestinationWarehouseId,
-        "Destination Warehouse",
-        t.Status,
-        t.ShippingCarrier,
-        t.TrackingNumber,
-        t.ShippedAt,
-        t.ReceivedAt,
-        t.ClosedAt,
-        t.Lines.Select(l => new TransferLineDto(
-            l.Id,
-            l.ItemId,
-            "SKU",
-            "Item",
-            l.RequestedQuantity,
-            l.ShippedQuantity,
-            l.ReceivedQuantity,
-            l.Status)).ToList(),
-        t.Variances.Select(v => new TransferVarianceDto(
-            v.Id,
-            v.TransferLineId,
-            v.ItemId,
-            "SKU",
-            v.ShippedQuantity,
-            v.ReceivedQuantity,
-            v.VarianceQuantity,
-            v.InvestigationStatus,
-            v.RootCause,
-            v.ResolutionNotes)).ToList());
+    // ---------- Helpers ----------
+
+    private async Task<InterWarehouseTransfer> LoadTransferAsync(Guid id, CancellationToken ct) =>
+        await db.InterWarehouseTransfers
+            .Include(t => t.Lines)
+            .Include(t => t.Variances)
+            .FirstOrDefaultAsync(t => t.Id == id, ct)
+        ?? throw new AppException("transfer_not_found", "Transfer not found.", 404);
+
+    private async Task<Guid> ResolveSourceLocationAsync(Guid warehouseId, Guid statusId, TransferLine line, CancellationToken ct)
+    {
+        var query = db.StockBalances
+            .AsNoTracking()
+            .Where(b => b.WarehouseId == warehouseId
+                        && b.ItemId == line.ItemId
+                        && b.StockStatusId == statusId
+                        && b.Quantity - b.AllocatedQuantity >= line.RequestedQuantity);
+
+        if (line.BatchId.HasValue) query = query.Where(b => b.BatchId == line.BatchId);
+        if (line.SerialId.HasValue) query = query.Where(b => b.SerialId == line.SerialId);
+
+        var balance = await query
+            .OrderByDescending(b => b.Quantity - b.AllocatedQuantity)
+            .FirstOrDefaultAsync(ct);
+
+        if (balance == null)
+        {
+            throw new AppException("insufficient_source_stock",
+                $"No single location in the source warehouse has {line.RequestedQuantity} available for this line.", 400);
+        }
+
+        return balance.LocationId;
+    }
+
+    private async Task<InterWarehouseTransferDto> MapTransferAsync(InterWarehouseTransfer t, CancellationToken ct)
+    {
+        var sourceName = await WarehouseNameAsync(t.SourceWarehouseId, ct);
+        var destName = await WarehouseNameAsync(t.DestinationWarehouseId, ct);
+
+        var lines = new List<TransferLineDto>(t.Lines.Count);
+        foreach (var l in t.Lines)
+        {
+            var item = await ItemInfoAsync(l.ItemId, ct);
+            lines.Add(new TransferLineDto(
+                l.Id,
+                l.ItemId,
+                item.Sku,
+                item.Name,
+                l.RequestedQuantity,
+                l.ShippedQuantity,
+                l.ReceivedQuantity,
+                l.Status));
+        }
+
+        var variances = new List<TransferVarianceDto>(t.Variances.Count);
+        foreach (var v in t.Variances)
+        {
+            var item = await ItemInfoAsync(v.ItemId, ct);
+            variances.Add(new TransferVarianceDto(
+                v.Id,
+                v.TransferLineId,
+                v.ItemId,
+                item.Sku,
+                v.ShippedQuantity,
+                v.ReceivedQuantity,
+                v.VarianceQuantity,
+                v.InvestigationStatus,
+                v.RootCause,
+                v.ResolutionNotes));
+        }
+
+        return new InterWarehouseTransferDto(
+            t.Id,
+            t.TransferNumber,
+            t.SourceWarehouseId,
+            sourceName,
+            t.DestinationWarehouseId,
+            destName,
+            t.Status,
+            t.ShippingCarrier,
+            t.TrackingNumber,
+            t.ShippedAt,
+            t.ReceivedAt,
+            t.ClosedAt,
+            lines,
+            variances);
+    }
+
+    private async Task<string> WarehouseNameAsync(Guid warehouseId, CancellationToken ct) =>
+        await db.Warehouses.AsNoTracking()
+            .Where(w => w.Id == warehouseId)
+            .Select(w => w.Name)
+            .FirstOrDefaultAsync(ct) ?? "Warehouse";
+
+    private async Task<string> LocationBarcodeAsync(Guid locationId, CancellationToken ct) =>
+        await db.Locations.AsNoTracking()
+            .Where(l => l.Id == locationId)
+            .Select(l => l.Barcode)
+            .FirstOrDefaultAsync(ct) ?? string.Empty;
+
+    private async Task<(string Sku, string Name)> ItemInfoAsync(Guid itemId, CancellationToken ct)
+    {
+        var row = await db.Items.AsNoTracking()
+            .Where(i => i.Id == itemId)
+            .Select(i => new { i.Sku, i.NameEn })
+            .FirstOrDefaultAsync(ct);
+
+        return row is null ? (string.Empty, "Item") : (row.Sku, row.NameEn ?? "Item");
+    }
+
+    private async Task<StockStatus> GetAvailableStatusAsync(CancellationToken ct) =>
+        await db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "Available" || s.IsAvailableForSale, ct)
+        ?? await db.StockStatuses.FirstAsync(ct);
+
+    private async Task<ProductCondition> GetDefaultConditionAsync(CancellationToken ct) =>
+        await db.ProductConditions.Where(c => c.IsActive).OrderByDescending(c => c.Code == "Good").FirstOrDefaultAsync(ct)
+        ?? await db.ProductConditions.FirstAsync(ct);
+
+    private static bool IsOpenVariance(TransferVariance v) =>
+        v.InvestigationStatus is not ("Resolved" or "ExceptionApproved" or "LostConfirmed");
+
+    // Unique per transfer: the number doubles as the stock posting key, so it must never repeat.
+    private static string NewNumber(string prefix)
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
+        return $"{prefix}-{DateTime.UtcNow:yyyyMMdd}-{suffix}";
+    }
 }
