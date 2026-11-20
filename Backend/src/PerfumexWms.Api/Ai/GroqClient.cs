@@ -6,14 +6,17 @@ using Microsoft.Extensions.Options;
 namespace PerfumexWms.Api.Ai;
 
 /// <summary>Minimal client for Groq's OpenAI-compatible chat completions endpoint.</summary>
-public sealed class GroqClient(HttpClient http, IOptions<GroqOptions> options)
+public sealed class GroqClient(HttpClient http, IOptions<GroqOptions> options, ILogger<GroqClient> logger)
 {
     private readonly GroqOptions _options = options.Value;
 
     public async Task<string> CompleteAsync(string system, string user, int maxTokens, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(_options.ApiKey))
-            throw new AiAssistantException("The AI assistant is not configured yet. Set Groq:ApiKey on the server.", 503);
+        {
+            logger.LogWarning("AI assistant is unavailable because Groq:ApiKey is not configured. Set the Groq__ApiKey environment variable on the API host.");
+            throw new AiAssistantException("The AI assistant is not configured yet. An administrator must set the Groq__ApiKey secret on the API host.", 503);
+        }
 
         using var request = new HttpRequestMessage(HttpMethod.Post, _options.Endpoint)
         {
@@ -31,13 +34,34 @@ public sealed class GroqClient(HttpClient http, IOptions<GroqOptions> options)
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey);
 
-        using var response = await http.SendAsync(request, cancellationToken);
-        var body = await response.Content.ReadAsStringAsync(cancellationToken);
-        if (!response.IsSuccessStatusCode)
-            throw new AiAssistantException($"The AI provider rejected the request ({(int)response.StatusCode}).", 502);
+        HttpResponseMessage response;
+        try
+        {
+            response = await http.SendAsync(request, cancellationToken);
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "AI provider request timed out.");
+            throw new AiAssistantException("The AI provider did not respond in time. Please retry shortly.", 503);
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogWarning(ex, "AI provider could not be reached.");
+            throw new AiAssistantException("The AI provider is temporarily unreachable. Check the API host's outbound network access and retry.", 503);
+        }
 
-        using var document = JsonDocument.Parse(body);
-        var content = document.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
-        return content ?? string.Empty;
+        using (response)
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning("AI provider rejected the request with HTTP status {StatusCode}.", (int)response.StatusCode);
+                throw new AiAssistantException($"The AI provider rejected the request ({(int)response.StatusCode}).", 502);
+            }
+
+            using var document = JsonDocument.Parse(body);
+            var content = document.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+            return content ?? string.Empty;
+        }
     }
 }
