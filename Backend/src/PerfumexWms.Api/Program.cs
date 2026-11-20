@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using PerfumexWms.Api.Ai;
 using Microsoft.OpenApi.Models;
 using PerfumexWms.Api.Idempotency;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -110,6 +111,9 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.Configure<GroqOptions>(builder.Configuration.GetSection(GroqOptions.SectionName));
+builder.Services.AddHttpClient<GroqClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddScoped<AiAssistantService>();
 
 builder.Services.AddSingleton<ApiMetrics>();
 builder.Services.AddHostedService<PerfumexWms.Api.Jobs.DraftCleanupService>();

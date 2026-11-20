@@ -19,6 +19,7 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { Lang } from '../i18n/translations';
 import { LoadingService } from '../loading/loading.service';
 import { NAV_ITEMS, visibleNavItems } from '../navigation/navigation';
+import { AiAssistantFabComponent } from '../../features/ai-assistant/ai-assistant-fab.component';
 
 export interface WmsNotification {
   id: string;
@@ -55,6 +56,7 @@ export interface WmsNotification {
     MatSidenavModule,
     MatToolbarModule,
     TranslatePipe,
+    AiAssistantFabComponent,
   ],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
