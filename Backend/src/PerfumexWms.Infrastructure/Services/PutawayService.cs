@@ -274,26 +274,50 @@ public class PutawayService(
 
     public async Task<IReadOnlyList<PutawayTaskDto>> GetPutawayTasksAsync(Guid warehouseId, string? status, CancellationToken ct = default)
     {
-        var query = db.PutawayTasks.Include(p => p.WarehouseTask).Where(p => p.WarehouseTask != null && p.WarehouseTask.WarehouseId == warehouseId);
+        var query = db.PutawayTasks.Include(p => p.WarehouseTask).AsQueryable();
 
-        var list = await query.ToListAsync(ct);
-        return list.Select(p => new PutawayTaskDto(
-            p.Id,
-            p.WarehouseTaskId,
-            p.WarehouseTask?.TaskNumber ?? "TSK",
-            p.SourceLocationId,
-            "LOC",
-            p.SuggestedDestinationLocationId,
-            "SUGG",
-            p.ActualDestinationLocationId,
-            null,
-            p.ItemId,
-            "SKU",
-            "Item",
-            p.Quantity,
-            p.IsOverridden,
-            p.OverrideReason,
-            p.WarehouseTask?.Status.ToString() ?? "Pending")).ToList();
+        if (warehouseId != Guid.Empty)
+        {
+            query = query.Where(p => p.WarehouseTask != null && p.WarehouseTask.WarehouseId == warehouseId);
+        }
+        else
+        {
+            query = query.Where(p => p.WarehouseTask != null);
+        }
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            query = query.Where(p => p.WarehouseTask != null && p.WarehouseTask.Status.ToString() == status);
+        }
+
+        var list = await query.OrderByDescending(p => p.CreatedAt).Take(100).ToListAsync(ct);
+        var result = new List<PutawayTaskDto>();
+        foreach (var p in list)
+        {
+            var item = await db.Items.FirstOrDefaultAsync(i => i.Id == p.ItemId, ct);
+            var srcLoc = await db.Locations.FirstOrDefaultAsync(l => l.Id == p.SourceLocationId, ct);
+            var suggLoc = await db.Locations.FirstOrDefaultAsync(l => l.Id == p.SuggestedDestinationLocationId, ct);
+            var actLoc = p.ActualDestinationLocationId.HasValue ? await db.Locations.FirstOrDefaultAsync(l => l.Id == p.ActualDestinationLocationId.Value, ct) : null;
+
+            result.Add(new PutawayTaskDto(
+                p.Id,
+                p.WarehouseTaskId,
+                p.WarehouseTask?.TaskNumber ?? "TSK",
+                p.SourceLocationId,
+                srcLoc?.Barcode ?? srcLoc?.Code ?? "R-01-01",
+                p.SuggestedDestinationLocationId,
+                suggLoc?.Barcode ?? suggLoc?.Code ?? "A-01-03",
+                p.ActualDestinationLocationId,
+                actLoc?.Barcode ?? actLoc?.Code,
+                p.ItemId,
+                item?.Sku ?? "SKU",
+                item?.NameEn ?? item?.NameAr ?? "Item",
+                p.Quantity,
+                p.IsOverridden,
+                p.OverrideReason,
+                p.WarehouseTask?.Status.ToString() ?? "Pending"));
+        }
+        return result;
     }
 
     private static Guid ResolveReceivingLocationId(Grn grn, Guid itemId, Guid? batchId)

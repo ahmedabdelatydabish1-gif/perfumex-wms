@@ -246,6 +246,16 @@ public sealed class DemoOperationsSeeder(IConfiguration configuration) : Idempot
                 t.DocType,
                 null);
             await AddIfMissingAsync(context, x => x.TaskNumber == t.Number, task, ct);
+
+            if (t.Type == TaskType.Putaway && t.From != null && t.To != null && t.Sku != null)
+            {
+                var existingTask = await context.WarehouseTasks.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.TaskNumber == t.Number, ct) ?? task;
+                var srcLocId = locations[t.From];
+                var destLocId = locations[t.To];
+                var itemId = items[t.Sku];
+                var putaway = new PutawayTask(existingTask.Id, srcLocId, destLocId, itemId, t.Qty);
+                await AddIfMissingAsync(context, x => x.WarehouseTaskId == existingTask.Id, putaway, ct);
+            }
         }
 
         var queues = new (string Name, TaskType Type, string? Zone, int Weight)[]
