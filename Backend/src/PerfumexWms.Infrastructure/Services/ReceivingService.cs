@@ -268,12 +268,17 @@ public sealed class ReceivingService : IReceivingService
         var underInspectionStatus = await _db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "UnderInspection", cancellationToken)
             ?? await _db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "Available", cancellationToken);
 
+        if (grn.Lines.Any(l => !l.DestinationLocationId.HasValue))
+        {
+            throw new AppException("grn_line_location_required", "Every GRN line needs a destination location before the GRN can be posted.", 400);
+        }
+
         var postItems = new List<PostStockItemRequest>();
         foreach (var l in grn.Lines)
         {
             postItems.Add(new PostStockItemRequest(
                 l.ItemId,
-                l.DestinationLocationId ?? Guid.Empty,
+                l.DestinationLocationId!.Value,
                 l.ReceivedQuantity,
                 l.UomId,
                 l.ProductVariantId,
