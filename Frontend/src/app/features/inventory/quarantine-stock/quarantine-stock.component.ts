@@ -8,6 +8,7 @@ import { InventoryService, StockOverviewItem } from '../services/inventory.servi
 import { LookupService } from '../../../shared/forms/lookup.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { InboundService } from '../../inbound/services/inbound.service';
 
 interface SampleRejectionLine {
   quantity: number;
@@ -1455,13 +1456,22 @@ padding-bottom: 32px;
               @if (rtvQty() > 0) {
                 <div class="sq-rtv" [class.done]="rtvConfirmed()">
                   <div class="sq-field">
-                    <label for="sq-rtv-no">رقم طلب المرتجع (اختياري)</label>
-                    <input id="sq-rtv-no" class="sq-input" placeholder="RTV-..." [value]="rtvOrderNumber()" (input)="rtvOrderNumber.set(readValue($event))" />
+                    <label for="sq-rtv-supplier">المورد (مطلوب)</label>
+                    <select id="sq-rtv-supplier" class="sq-input" [disabled]="rtvConfirmed()" [value]="rtvSupplierId()" (change)="rtvSupplierId.set(readValue($event))">
+                      <option value="">اختر المورد</option>
+                      @for (s of supplierOptions(); track s.id) {
+                        <option [value]="s.id">{{ s.name }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="sq-field">
+                    <label for="sq-rtv-no">ملاحظة للمورد (اختياري)</label>
+                    <input id="sq-rtv-no" class="sq-input" placeholder="مثال: رقم فاتورة المورد" [disabled]="rtvConfirmed()" [value]="rtvOrderNumber()" (input)="rtvOrderNumber.set(readValue($event))" />
                   </div>
                   @if (rtvConfirmed()) {
-                    <span class="sq-hint ok">✓ تم تأكيد الإرجاع للمورد</span>
+                    <span class="sq-hint ok">✓ تم إنشاء طلب الإرجاع {{ rtvReturnNumber() }} في مرتجعات الموردين</span>
                   } @else {
-                    <button type="button" class="btn-submit-modal" (click)="confirmSampleRtv()"><span>تأكيد الإرجاع للمورد</span></button>
+                    <button type="button" class="btn-submit-modal" [disabled]="isSubmitting()" (click)="confirmSampleRtv(item)"><span>إنشاء طلب الإرجاع للمورد</span></button>
                   }
                 </div>
               }
@@ -1637,6 +1647,7 @@ export class QuarantineStockComponent implements OnInit {
   private readonly inventory = inject(InventoryService);
   private readonly lookups = inject(LookupService);
   private readonly toast = inject(ToastService);
+  private readonly inbound = inject(InboundService);
 
   readonly items = signal<StockOverviewItem[]>([]);
   readonly searchQuery = signal<string>('');
@@ -1657,6 +1668,9 @@ export class QuarantineStockComponent implements OnInit {
   readonly quarantineLines = signal<SampleQuarantineLine[]>([]);
   readonly rtvConfirmed = signal<boolean>(false);
   readonly rtvOrderNumber = signal<string>('');
+  readonly rtvSupplierId = signal<string>('');
+  readonly rtvReturnNumber = signal<string>('');
+  readonly supplierOptions = signal<{ id: string; name: string }[]>([]);
   readonly rejectionReasonOptions = signal<string[]>([...SAMPLE_REJECTION_REASONS]);
   readonly quarantineReasonOptions = signal<string[]>([...SAMPLE_QUARANTINE_REASONS]);
 
@@ -1702,6 +1716,10 @@ export class QuarantineStockComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadQuarantine();
+    this.lookups.search('suppliers', { pageSize: 200 }).subscribe({
+      next: (page) => this.supplierOptions.set(page.items.map((s) => ({ id: s.id, name: s.name }))),
+      error: () => this.supplierOptions.set([]),
+    });
   }
 
   totalQuarantineQty(): number {
@@ -1780,6 +1798,7 @@ export class QuarantineStockComponent implements OnInit {
     this.sampleStep.set(1);
     this.rtvConfirmed.set(false);
     this.rtvOrderNumber.set('');
+    this.rtvReturnNumber.set('');
     this.inspectionNotes = '';
     this.applyScenario('pass', item);
   }
@@ -2034,10 +2053,47 @@ export class QuarantineStockComponent implements OnInit {
     this.sampleStep.set(target as 1 | 2 | 3);
   }
 
-  confirmSampleRtv(): void {
-    if (this.rtvQty() <= 0) return;
-    this.rtvConfirmed.set(true);
-    this.toast.show('تم تأكيد الإرجاع للمورد. سيُنشأ الطلب مع اعتماد النتيجة.');
+  confirmSampleRtv(item: StockOverviewItem): void {
+    if (this.rtvQty() <= 0 || this.rtvConfirmed() || this.isSubmitting()) return;
+    const supplierId = this.rtvSupplierId();
+    if (!supplierId) {
+      this.toast.show('اختر المورد أولاً لإنشاء طلب الإرجاع.');
+      return;
+    }
+    const lines = this.rejectionLines()
+      .filter((l) => l.action === 'rtv' && Number(l.quantity) > 0)
+      .map((l) => ({
+        itemId: item.itemId,
+        quantity: Number(l.quantity),
+        uomId: item.uomId,
+        batchId: item.batchId ?? null,
+        serialId: item.serialId ?? null,
+        sourceLocationId: item.locationId,
+        reason: l.reason || null,
+      }));
+    const notes = ['فحص عينة مخبرية', this.rtvOrderNumber().trim()].filter(Boolean).join(' - ');
+    this.isSubmitting.set(true);
+    this.inbound
+      .createSupplierReturn({
+        supplierId,
+        warehouseId: item.warehouseId,
+        originalGrnId: null,
+        reasonCode: 'FAILED_QC',
+        notes,
+        lines,
+      })
+      .subscribe({
+        next: (r) => {
+          this.rtvReturnNumber.set(r.returnNumber);
+          this.rtvConfirmed.set(true);
+          this.isSubmitting.set(false);
+          this.toast.show(`تم إنشاء طلب الإرجاع ${r.returnNumber} وإضافته إلى مرتجعات الموردين.`);
+        },
+        error: () => {
+          this.isSubmitting.set(false);
+          this.toast.show('تعذر إنشاء طلب الإرجاع للمورد، حاول مرة أخرى.');
+        },
+      });
   }
 
   share(value: number, total: number): number {
@@ -2085,7 +2141,10 @@ export class QuarantineStockComponent implements OnInit {
         )
         .subscribe({
           next: () => this.finishSample(item, `تم اعتماد نتيجة الفحص: ${summary}.`),
-          error: () => this.finishSample(item, `تم حفظ نتيجة الفحص محلياً: ${summary}.`),
+          error: () => {
+            this.isSubmitting.set(false);
+            this.toast.show('تعذر اعتماد الإفراج في المخزون، لم يتغير الرصيد. حاول مرة أخرى.');
+          },
         });
     } else {
       this.finishSample(item, `تم حفظ تقرير فحص العينة: ${summary}.`);
