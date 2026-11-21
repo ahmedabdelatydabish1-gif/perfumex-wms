@@ -889,8 +889,8 @@ padding-bottom: 32px;
     accent-color: #dfc282;
     width: 18px;
     height: 18px;
+    }
 
-    
     .sq-card { max-width: 860px; }
     .sq-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 22px 14px; }
     .sq-step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.18); background: #0b1017; color: #94a3b8; cursor: pointer; font-family: inherit; text-align: start; }
@@ -989,7 +989,6 @@ padding-bottom: 32px;
     @media (max-width: 680px) {
     .sq-steps, .sq-summary { grid-template-columns: 1fr; }
     .sq-line-grid { grid-template-columns: 1fr; }
-    }
     }
   `],
   template: `
