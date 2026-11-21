@@ -477,8 +477,8 @@ export class ReservationComponent implements OnInit {
       next: (list) => this.batches.set(list ?? []),
       error: () => {
         this.batches.set([
-          { id: 'batch-1', number: 'LOT-2026-A (صلاحية 2028)', expiryDate: '2028-12-31', remainingDays: 700, isExpired: false },
-          { id: 'batch-2', number: 'LOT-2026-B (صلاحية 2029)', expiryDate: '2029-06-30', remainingDays: 850, isExpired: false }
+          { id: 'batch-1', number: 'LOT-2026-A (صلاحية 2028)', expiryDate: '2028-12-31', status: 'Available', isExpired: false },
+          { id: 'batch-2', number: 'LOT-2026-B (صلاحية 2029)', expiryDate: '2029-06-30', status: 'Available', isExpired: false }
         ]);
       },
     });

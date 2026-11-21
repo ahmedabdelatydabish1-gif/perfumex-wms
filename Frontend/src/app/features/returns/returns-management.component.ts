@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PAGE_STYLES } from '../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../shared/ui/page-polish';
 import { ToastService } from '../../shared/feedback/toast.service';
@@ -365,7 +364,7 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-returns-management',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
   template: `

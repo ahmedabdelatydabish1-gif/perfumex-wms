@@ -70,7 +70,7 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-reports-center',
   standalone: true,
-  imports: [FormsModule, RouterLink, SlicePipe],
+  imports: [FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `

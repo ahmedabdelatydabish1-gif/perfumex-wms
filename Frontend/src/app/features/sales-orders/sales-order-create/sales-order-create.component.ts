@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
-import { CreateSalesOrderRequest, SalesOrderService } from '../services/sales-order.service';
+import { CreateSalesOrderRequest, SalesOrderDto, SalesOrderService } from '../services/sales-order.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { environment } from '../../../../environments/environment';
 import { MasterDataApi } from '../../master-data/master-data.api';

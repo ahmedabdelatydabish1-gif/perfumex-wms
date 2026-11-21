@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor } from '@angular/forms';
 import { debounce, Subject, timer } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
-import { translateText, TranslatePipe } from '../../core/i18n/translate.pipe';
+import { translateText } from '../../core/i18n/translate.pipe';
 import { describedByIds, nextFormId, valueAccessor } from './form-control';
 import { FormFieldComponent } from './form-field.component';
 import { barcodeOf, LookupItem } from './lookup.models';
@@ -28,7 +28,7 @@ import { LookupService } from './lookup.service';
  */
 @Component({
   selector: 'app-autocomplete',
-  imports: [FormFieldComponent, TranslatePipe],
+  imports: [FormFieldComponent],
   providers: [valueAccessor(AutocompleteComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

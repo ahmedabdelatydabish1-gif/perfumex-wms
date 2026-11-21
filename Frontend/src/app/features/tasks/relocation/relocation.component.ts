@@ -6,7 +6,6 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import {
   BatchOption,
   InternalTransferDto,
@@ -1261,7 +1260,7 @@ select.rl-control option {
 @Component({
   selector: 'app-relocation',
   standalone: true,
-  imports: [CommonModule, TranslatePipe, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [LOCAL_STYLES],
   template: `
