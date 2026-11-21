@@ -37,6 +37,9 @@ const LOCAL_STYLES = `
   display: flex;
   flex-direction: column;
   gap: 20px;
+  direction: rtl;
+  text-align: right;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Cairo', 'Tajawal', Roboto, sans-serif;
 }
 
 /* Stat Cards & KPI Strip */
@@ -444,6 +447,7 @@ const LOCAL_STYLES = `
   font-size: 13px;
 }
 .soc-table th {
+  text-align: right;
   padding: 12px 16px;
   font-size: 11px;
   font-weight: 700;
@@ -695,25 +699,25 @@ const LOCAL_STYLES = `
   imports: [CommonModule, TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
-  template: `
+    template: `
     <div class="soc-container">
       <!-- Executive Header -->
       <header class="pp-header">
         <div>
-          <div class="pp-eyebrow">Outbound · Order Management · إدارة أوامر البيع</div>
+          <div class="pp-eyebrow">إدارة التوزيع والصادر · إدارة الطلبات · إنشاء أمر بيع</div>
           <h1 class="pp-title">{{ 'pg.sales-order-create.1' | t }}</h1>
           <p class="pp-subtitle">
-            Configure customer order requirements, dispatch warehouse, quality shelf-life thresholds, and product line allocations.
+            تحديد متطلبات العميل، ومستودع الصرف والتجهيز، واشتراطات الصلاحية والجودة، وتخصيص كميات وبنود أصناف العطور.
           </p>
         </div>
         <div class="pp-actions">
           <a routerLink="/sales-orders" class="pp-btn pp-btn--ghost">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-            <span>Back to Orders</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block" style="transform: rotate(180deg);"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>الرجوع لقائمة الأوامر</span>
           </a>
           <button type="button" class="pp-btn pp-btn--primary" (click)="submitOrder()" [disabled]="isSubmitting()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-            <span>{{ isSubmitting() ? 'Saving Order...' : 'Save Sales Order' }}</span>
+            <span>{{ isSubmitting() ? 'جارٍ حفظ أمر البيع...' : 'حفظ وتأكيد أمر البيع' }}</span>
           </button>
         </div>
       </header>
@@ -721,29 +725,29 @@ const LOCAL_STYLES = `
       <!-- KPI & Reactive Strip -->
       <section class="pp-stats">
         <div class="pp-stat">
-          <div class="pp-stat__label">Total Line Items (SKUs)</div>
+          <div class="pp-stat__label">إجمالي بنود الأصناف (SKUs)</div>
           <div class="pp-stat__value pp-stat__value--accent">{{ lines().length }}</div>
-          <div class="soc-stat-desc">Distinct order line items</div>
+          <div class="soc-stat-desc">عدد الأصناف المختلفة بالطلب</div>
         </div>
         <div class="pp-stat">
-          <div class="pp-stat__label">Total Fragrance Units</div>
+          <div class="pp-stat__label">إجمالي وحدات العطور</div>
           <div class="pp-stat__value">{{ totalQuantity() }}</div>
-          <div class="soc-stat-desc">Bottles / Pieces total</div>
+          <div class="soc-stat-desc">إجمالي الزجاجات / القطع المطلوبة</div>
         </div>
         <div class="pp-stat">
-          <div class="pp-stat__label">Order Priority</div>
+          <div class="pp-stat__label">أولوية معالجة الطلب</div>
           <div class="soc-priority-badge" [attr.data-priority]="priority">
             <span class="soc-dot"></span>
-            <span>{{ priority }}</span>
+            <span>{{ getPriorityLabel(priority) }}</span>
           </div>
-          <div class="soc-stat-desc">Processing urgency</div>
+          <div class="soc-stat-desc">مستوى الاستعجال وسرعة التحضير</div>
         </div>
         <div class="pp-stat">
-          <div class="pp-stat__label">Fulfillment Target</div>
+          <div class="pp-stat__label">تاريخ التسليم المستهدف</div>
           <div class="soc-stat-target">
-            {{ requestedDeliveryDate ? requestedDeliveryDate : 'Standard SLA' }}
+            {{ requestedDeliveryDate ? requestedDeliveryDate : 'اتفاقية تسليم قياسية (SLA)' }}
           </div>
-          <div class="soc-stat-desc">{{ selectedWarehouseName() || 'Pending warehouse' }}</div>
+          <div class="soc-stat-desc">{{ selectedWarehouseName() || 'بانتظار تحديد المستودع' }}</div>
         </div>
       </section>
 
@@ -756,7 +760,7 @@ const LOCAL_STYLES = `
             </div>
             <div>
               <h2 class="soc-card-title">{{ 'pg.sales-order-create.2' | t }}</h2>
-              <p class="soc-card-sub">Select customer account, dispatch warehouse, and fulfillment urgency</p>
+              <p class="soc-card-sub">تحديد حساب العميل، مستودع الصرف والتوزيع، ومستوى أولوية التجهيز</p>
             </div>
           </div>
         </div>
@@ -766,25 +770,25 @@ const LOCAL_STYLES = `
             <!-- Customer -->
             <div class="soc-field">
               <div class="soc-field-head">
-                <label class="soc-label">Customer Account <span class="soc-req">*</span></label>
+                <label class="soc-label">حساب العميل <span class="soc-req">*</span></label>
                 <button type="button" class="soc-link-btn" (click)="toggleQuickAddCustomer()">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                  <span>+ Quick Add</span>
+                  <span>+ إضافة عميل سريعاً</span>
                 </button>
               </div>
               <select [(ngModel)]="customerId" (change)="onCustomerSelected()" class="soc-select">
-                <option value="">Select customer account...</option>
+                <option value="">اختر حساب العميل...</option>
                 @for (c of customers(); track c.id) {
-                  <option [value]="c.id">{{ c.nameEn }} ({{ c.code }}) · Min Shelf: {{ c.minShelf }}d</option>
+                  <option [value]="c.id">{{ c.nameAr || c.nameEn }} ({{ c.code }}) · أدنى صلاحية: {{ c.minShelf }} يوم</option>
                 }
               </select>
             </div>
 
             <!-- Warehouse -->
             <div class="soc-field">
-              <label class="soc-label">Dispatch Warehouse <span class="soc-req">*</span></label>
+              <label class="soc-label">مستودع الصرف والتوزيع <span class="soc-req">*</span></label>
               <select [(ngModel)]="warehouseId" class="soc-select">
-                <option value="">Select fulfillment warehouse...</option>
+                <option value="">اختر مستودع الصرف والتجهيز...</option>
                 @for (w of warehouses(); track w.id) {
                   <option [value]="w.id">{{ w.name }} ({{ w.code }})</option>
                 }
@@ -793,15 +797,15 @@ const LOCAL_STYLES = `
 
             <!-- Priority -->
             <div class="soc-field">
-              <label class="soc-label">Order Priority <span class="soc-req">*</span></label>
+              <label class="soc-label">أولوية الطلب <span class="soc-req">*</span></label>
               <div class="soc-priority-selector">
-                @for (p of ['Normal', 'High', 'Critical', 'Low']; track p) {
+                @for (p of priorityOptions; track p.key) {
                   <button type="button" 
                     class="soc-priority-btn" 
-                    [class.soc-priority-btn--active]="priority === p"
-                    [attr.data-priority]="p"
-                    (click)="priority = p">
-                    {{ p }}
+                    [class.soc-priority-btn--active]="priority === p.key"
+                    [attr.data-priority]="p.key"
+                    (click)="priority = p.key">
+                    {{ p.label }}
                   </button>
                 }
               </div>
@@ -814,31 +818,31 @@ const LOCAL_STYLES = `
               <div class="soc-quick-add-header">
                 <div class="soc-quick-add-title">
                   <span class="soc-dot-gold"></span>
-                  <span>Quick Add New Customer Account</span>
+                  <span>إضافة حساب عميل جديد سريعاً</span>
                 </div>
                 <button type="button" class="soc-close-btn" (click)="toggleQuickAddCustomer()">✕</button>
               </div>
               <div class="soc-quick-add-grid">
                 <div>
-                  <label class="soc-label-sm">Customer Code</label>
-                  <input type="text" [(ngModel)]="quickCustCode" placeholder="e.g. CUST-VIP-01" class="soc-input-sm" />
+                  <label class="soc-label-sm">كود العميل</label>
+                  <input type="text" [(ngModel)]="quickCustCode" placeholder="مثال: CUST-VIP-01" class="soc-input-sm" />
                 </div>
                 <div>
-                  <label class="soc-label-sm">Customer / Client Name</label>
-                  <input type="text" [(ngModel)]="quickCustName" placeholder="e.g. Royal Perfumes LLC" class="soc-input-sm" />
+                  <label class="soc-label-sm">اسم العميل / الشركة</label>
+                  <input type="text" [(ngModel)]="quickCustName" placeholder="مثال: شركة العطور الملكية المحدودة" class="soc-input-sm" />
                 </div>
                 <div>
-                  <label class="soc-label-sm">Contact Phone / Email</label>
+                  <label class="soc-label-sm">رقم الهاتف / البريد الإلكتروني</label>
                   <input type="text" [(ngModel)]="quickCustContact" placeholder="+966 50 123 4567" class="soc-input-sm" />
                 </div>
                 <div>
-                  <label class="soc-label-sm">Min Shelf Life (Days)</label>
+                  <label class="soc-label-sm">أدنى صلاحية مقبولة (أيام)</label>
                   <input type="number" [(ngModel)]="quickCustMinShelf" placeholder="180" class="soc-input-sm" />
                 </div>
               </div>
               <div class="soc-quick-add-actions">
-                <button type="button" class="pp-btn pp-btn--sm pp-btn--ghost" (click)="toggleQuickAddCustomer()">Cancel</button>
-                <button type="button" class="pp-btn pp-btn--sm pp-btn--primary" (click)="saveQuickCustomer()">Save & Apply</button>
+                <button type="button" class="pp-btn pp-btn--sm pp-btn--ghost" (click)="toggleQuickAddCustomer()">إلغاء</button>
+                <button type="button" class="pp-btn pp-btn--sm pp-btn--primary" (click)="saveQuickCustomer()">حفظ واختيار العميل</button>
               </div>
             </div>
           }
@@ -846,33 +850,33 @@ const LOCAL_STYLES = `
           <!-- Order Metadata & Batch Quality -->
           <div class="soc-fields-4 soc-border-top">
             <div class="soc-field">
-              <label class="soc-label">External ERP / Channel Reference</label>
+              <label class="soc-label">المرجع الخارجي / كود أمر البيع (ERP / المتجر)</label>
               <div class="soc-input-wrapper">
-                <span class="soc-input-prefix">REF</span>
-                <input type="text" [(ngModel)]="externalReference" placeholder="ERP-SO-8841 / B2B" class="soc-input soc-input--prefixed" />
+                <span class="soc-input-prefix">مرجع</span>
+                <input type="text" [(ngModel)]="externalReference" placeholder="ERP-SO-8841 / طلب متجر إلكتروني / B2B" class="soc-input soc-input--prefixed" />
               </div>
             </div>
             <div class="soc-field">
-              <label class="soc-label">Requested Delivery Date</label>
+              <label class="soc-label">تاريخ التسليم المطلوب</label>
               <input type="date" [(ngModel)]="requestedDeliveryDate" class="soc-input" />
             </div>
             <div class="soc-field">
-              <label class="soc-label">Batch Requirement Policy</label>
+              <label class="soc-label">سياسة صرف التشغيلات (الباقات / الباتشات)</label>
               <select [(ngModel)]="batchRequirement" class="soc-select">
-                <option value="Any">Any Batch (FEFO / FIFO)</option>
-                <option value="SpecificBatch">Specific Batch Required</option>
-                <option value="SingleBatchOnly">Single Batch Only (No Splitting)</option>
+                <option value="Any">أي تشغيلة مطابقة (الأقرب انتهاءً FEFO / الأقدم دخولاً FIFO)</option>
+                <option value="SpecificBatch">تشغيلة محددة بالاسم (Batch إلزامي)</option>
+                <option value="SingleBatchOnly">تشغيلة واحدة موحدة للطلب (عدم تجزئة الباتشات)</option>
               </select>
             </div>
             <div class="soc-field">
-              <label class="soc-label">Min. Shelf Life (Days)</label>
+              <label class="soc-label">أدنى صلاحية متبقية للرف (أيام)</label>
               <div class="soc-shelf-wrapper">
                 <input type="number" [(ngModel)]="minRemainingShelfLifeDays" class="soc-input" />
                 <div class="soc-chips-mini">
-                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 90" (click)="minRemainingShelfLifeDays = 90">90d</button>
-                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 180" (click)="minRemainingShelfLifeDays = 180">180d</button>
-                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 365" (click)="minRemainingShelfLifeDays = 365">1y</button>
-                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 730" (click)="minRemainingShelfLifeDays = 730">2y</button>
+                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 90" (click)="minRemainingShelfLifeDays = 90">90 يوم</button>
+                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 180" (click)="minRemainingShelfLifeDays = 180">180 يوم</button>
+                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 365" (click)="minRemainingShelfLifeDays = 365">سنة كاملة</button>
+                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 730" (click)="minRemainingShelfLifeDays = 730">سنتان</button>
                 </div>
               </div>
             </div>
@@ -881,17 +885,17 @@ const LOCAL_STYLES = `
           <!-- Shipping Instructions & Delivery Address -->
           <div class="soc-fields-2 soc-border-top">
             <div class="soc-field">
-              <label class="soc-label">Shipping Instructions & Fragrance Handling</label>
-              <input type="text" [(ngModel)]="shippingInstructions" placeholder="e.g. Fragile glass bottles, maintain 18-22°C ambient temperature" class="soc-input" />
+              <label class="soc-label">تعليمات الشحن ومناولة العطور الخاصة</label>
+              <input type="text" [(ngModel)]="shippingInstructions" placeholder="مثال: عبوات زجاجية حساسة، الحفاظ على درجة حرارة 18-22 مئوية" class="soc-input" />
               <div class="soc-chips-mini" style="margin-top: 4px;">
-                <button type="button" class="soc-chip-btn" (click)="appendInstruction('Fragile Glass - Handle With Care')">+ Fragile Glass</button>
-                <button type="button" class="soc-chip-btn" (click)="appendInstruction('Temperature Controlled (18-22°C)')">+ Temp Controlled</button>
-                <button type="button" class="soc-chip-btn" (click)="appendInstruction('Luxury Gift Box Packaging')">+ Gift Packaging</button>
+                <button type="button" class="soc-chip-btn" (click)="appendInstruction('زجاج قابل للكسر - يُرجى التعامل بعناية')">+ زجاج قابل للكسر</button>
+                <button type="button" class="soc-chip-btn" (click)="appendInstruction('شحن مبرد والتحكم بدرجة الحرارة (18-22°C)')">+ شحن مبرد (18-22°C)</button>
+                <button type="button" class="soc-chip-btn" (click)="appendInstruction('تغليف هدايا فاخر VIP')">+ تغليف هدايا فاخر</button>
               </div>
             </div>
             <div class="soc-field">
-              <label class="soc-label">Delivery Address / Destination Dock</label>
-              <input type="text" [(ngModel)]="deliveryAddress" placeholder="Customer address or specific distribution dock" class="soc-input" />
+              <label class="soc-label">عنوان التوصيل / رصيف الاستلام المحدد</label>
+              <input type="text" [(ngModel)]="deliveryAddress" placeholder="عنوان العميل أو رصيف التوزيع والفرع المحدد" class="soc-input" />
             </div>
           </div>
         </div>
@@ -906,18 +910,18 @@ const LOCAL_STYLES = `
             </div>
             <div>
               <h2 class="soc-card-title">{{ 'pg.sales-order-create.3' | t }}</h2>
-              <p class="soc-card-sub">Add SKUs, ordered quantities, unit of measures, and specific lot requirements</p>
+              <p class="soc-card-sub">إضافة أصناف العطور، وتحديد الكميات المطلوبة، ووحدات القياس، واشتراطات التشغيلات</p>
             </div>
           </div>
           <div class="soc-table-actions">
             @if (lines().length > 0) {
               <button type="button" class="pp-btn pp-btn--sm pp-btn--ghost" (click)="clearAllLines()">
-                Clear All
+                مسح جميع البنود
               </button>
             }
             <button type="button" class="pp-btn pp-btn--sm pp-btn--primary" (click)="addLineRow()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span>Add Line Item</span>
+              <span>+ إضافة بند صنف</span>
             </button>
           </div>
         </div>
@@ -928,11 +932,11 @@ const LOCAL_STYLES = `
             <div class="soc-empty-icon">
               <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c5a059" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
             </div>
-            <h3 class="soc-empty-title">No Line Items Added</h3>
-            <p class="soc-empty-desc">This sales order does not have any product lines yet. Click the button below to add your first fragrance SKU.</p>
+            <h3 class="soc-empty-title">لا توجد بنود مضافة حتى الآن</h3>
+            <p class="soc-empty-desc">لم يتم إدراج أي منتجات عطور في أمر البيع هذا بعد. انقر على الزر أدناه لبدء إضافة الصنف الأول.</p>
             <button type="button" class="pp-btn pp-btn--primary" (click)="addLineRow()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span>Add First Line Item</span>
+              <span>إضافة أول بند للطلب</span>
             </button>
           </div>
         } @else {
@@ -941,12 +945,12 @@ const LOCAL_STYLES = `
               <thead>
                 <tr>
                   <th style="width: 48px; text-align: center;">#</th>
-                  <th style="min-width: 280px;">Fragrance Item / SKU <span class="soc-req">*</span></th>
-                  <th style="width: 140px; text-align: center;">Quantity <span class="soc-req">*</span></th>
-                  <th style="width: 90px; text-align: center;">UOM</th>
-                  <th style="width: 180px;">Specific Batch</th>
-                  <th style="width: 130px; text-align: center;">Min Shelf (d)</th>
-                  <th style="width: 60px; text-align: center;">Action</th>
+                  <th style="min-width: 280px; text-align: right;">صنف العطر / كود SKU <span class="soc-req">*</span></th>
+                  <th style="width: 140px; text-align: center;">الكمية المطلوبة <span class="soc-req">*</span></th>
+                  <th style="width: 90px; text-align: center;">الوحدة</th>
+                  <th style="width: 180px; text-align: right;">رقم التشغيلة (Batch)</th>
+                  <th style="width: 130px; text-align: center;">أدنى صلاحية (يوم)</th>
+                  <th style="width: 60px; text-align: center;">إجراء</th>
                 </tr>
               </thead>
               <tbody>
@@ -960,9 +964,9 @@ const LOCAL_STYLES = `
                     <!-- Item / SKU -->
                     <td>
                       <select [ngModel]="line.itemId" (ngModelChange)="onItemSelected($index, $event)" class="soc-table-select">
-                        <option value="">Select fragrance product SKU...</option>
+                        <option value="">اختر صنف العطر...</option>
                         @for (it of items(); track it.id) {
-                          <option [value]="it.id">{{ it.sku }} · {{ it.nameEn }}</option>
+                          <option [value]="it.id">{{ it.sku }} · {{ it.nameAr || it.nameEn }}</option>
                         }
                       </select>
                       @if (line.itemSku) {
@@ -984,12 +988,12 @@ const LOCAL_STYLES = `
 
                     <!-- UOM -->
                     <td class="text-center">
-                      <span class="soc-uom-badge">{{ line.uomCode || 'PCS' }}</span>
+                      <span class="soc-uom-badge">{{ line.uomCode || 'قطعة' }}</span>
                     </td>
 
                     <!-- Specific Batch -->
                     <td>
-                      <input type="text" [(ngModel)]="line.specificBatchNumber" placeholder="Auto (FEFO)" class="soc-table-input font-mono" />
+                      <input type="text" [(ngModel)]="line.specificBatchNumber" placeholder="تلقائي (FEFO)" class="soc-table-input font-mono" />
                     </td>
 
                     <!-- Min Shelf -->
@@ -999,7 +1003,7 @@ const LOCAL_STYLES = `
 
                     <!-- Remove -->
                     <td class="text-center">
-                      <button type="button" class="soc-del-btn" title="Remove line" (click)="removeLineRow($index)">
+                      <button type="button" class="soc-del-btn" title="حذف هذا البند" (click)="removeLineRow($index)">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                       </button>
                     </td>
@@ -1014,19 +1018,19 @@ const LOCAL_STYLES = `
         <div class="soc-table-footer">
           <div class="soc-summary-pills">
             <div class="soc-summary-pill">
-              <span class="label">Total Lines:</span>
+              <span class="label">إجمالي البنود:</span>
               <span class="val">{{ lines().length }}</span>
             </div>
             <div class="soc-summary-pill soc-summary-pill--gold">
-              <span class="label">Total Quantity:</span>
+              <span class="label">إجمالي الكمية:</span>
               <span class="val">{{ totalQuantity() }}</span>
             </div>
           </div>
           <div class="soc-footer-actions">
-            <a routerLink="/sales-orders" class="pp-btn pp-btn--ghost">Cancel</a>
+            <a routerLink="/sales-orders" class="pp-btn pp-btn--ghost">إلغاء</a>
             <button type="button" class="pp-btn pp-btn--primary" (click)="submitOrder()" [disabled]="isSubmitting()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-              <span>{{ isSubmitting() ? 'Creating Sales Order...' : 'Create Sales Order' }}</span>
+              <span>{{ isSubmitting() ? 'جارٍ حفظ أمر البيع...' : 'حفظ وتأكيد أمر البيع' }}</span>
             </button>
           </div>
         </div>
@@ -1064,15 +1068,37 @@ export class SalesOrderCreateComponent implements OnInit {
   readonly items = signal<any[]>([]);
   readonly lines = signal<ItemLineRow[]>([]);
 
+  readonly priorityOptions = [
+    { key: 'Normal', label: 'عادي' },
+    { key: 'High', label: 'عالي' },
+    { key: 'Critical', label: 'حرج / طارئ' },
+    { key: 'Low', label: 'منخفض' },
+  ];
+
   readonly selectedWarehouseName = computed(() => {
     const wh = this.warehouses().find((w) => w.id === this.warehouseId);
     return wh ? wh.name : '';
   });
 
+  getPriorityLabel(p: string): string {
+    switch (p) {
+      case 'Critical':
+        return 'حرج / طارئ';
+      case 'High':
+        return 'عالي';
+      case 'Normal':
+        return 'عادي';
+      case 'Low':
+        return 'منخفض';
+      default:
+        return p;
+    }
+  }
+
   ngOnInit(): void {
     this.masterData.listCustomers({ pageSize: 100 }).subscribe({
       next: (res) => this.customers.set((res.items ?? []).map((c) => this.toCustomerOption(c))),
-      error: () => this.toast.error('Could not load customers.'),
+      error: () => this.toast.error('تعذر تحميل قائمة العملاء.'),
     });
     this.http.get<any>(`${environment.apiBaseUrl}/warehouses`, { params: { pageSize: 100 } }).subscribe({
       next: (res) => {
@@ -1080,11 +1106,11 @@ export class SalesOrderCreateComponent implements OnInit {
         this.warehouses.set(list);
         if (!this.warehouseId && list.length === 1) this.warehouseId = list[0].id;
       },
-      error: () => this.toast.error('Could not load warehouses.'),
+      error: () => this.toast.error('تعذر تحميل قائمة المستودعات.'),
     });
     this.masterData.listItems({ pageSize: 100, status: 'Active' }).subscribe({
       next: (res) => this.items.set(res.items ?? []),
-      error: () => this.toast.error('Could not load items.'),
+      error: () => this.toast.error('تعذر تحميل قائمة أصناف العطور.'),
     });
   }
 
@@ -1093,6 +1119,7 @@ export class SalesOrderCreateComponent implements OnInit {
       id: c.id,
       code: c.code,
       nameEn: c.nameEn,
+      nameAr: c.nameAr,
       minShelf: Number(c.minimumRemainingShelfLifeDays ?? 0),
     };
   }
@@ -1107,7 +1134,7 @@ export class SalesOrderCreateComponent implements OnInit {
 
   saveQuickCustomer(): void {
     if (!this.quickCustCode || !this.quickCustName) {
-      this.toast.show('Please enter customer code and name.');
+      this.toast.show('يرجى إدخال كود واسم العميل.');
       return;
     }
     this.masterData
@@ -1127,9 +1154,9 @@ export class SalesOrderCreateComponent implements OnInit {
           this.quickCustCode = '';
           this.quickCustName = '';
           this.quickCustContact = '';
-          this.toast.show(`Customer ${created.nameEn} added successfully!`);
+          this.toast.show(`تمت إضافة العميل ${created.nameAr || created.nameEn} بنجاح!`);
         },
-        error: (err) => this.toast.show('Error creating customer: ' + (err.error?.error || err.message)),
+        error: (err) => this.toast.show('خطأ أثناء إضافة العميل: ' + (err.error?.error || err.message)),
       });
   }
 
@@ -1184,7 +1211,14 @@ export class SalesOrderCreateComponent implements OnInit {
         i !== index
           ? line
           : item
-            ? { ...line, itemId: item.id, itemSku: item.sku, itemName: item.nameEn, uomId: item.baseUomId, uomCode: item.baseUomCode ?? 'PCS' }
+            ? {
+                ...line,
+                itemId: item.id,
+                itemSku: item.sku,
+                itemName: item.nameAr || item.nameEn,
+                uomId: item.baseUomId,
+                uomCode: item.baseUomCode ?? 'قطعة',
+              }
             : { ...line, itemId: '', itemSku: '', itemName: '', uomId: '', uomCode: '' },
       ),
     );
@@ -1196,19 +1230,19 @@ export class SalesOrderCreateComponent implements OnInit {
 
   submitOrder(): void {
     if (!this.customerId) {
-      this.toast.show('Please select a customer.');
+      this.toast.show('يرجى اختيار العميل أولاً.');
       return;
     }
     if (!this.warehouseId) {
-      this.toast.show('Please select a warehouse.');
+      this.toast.show('يرجى اختيار مستودع الصرف والتوزيع.');
       return;
     }
     if (this.lines().length === 0) {
-      this.toast.show('Please add at least one line item.');
+      this.toast.show('يرجى إضافة بند واحد على الأقل في أمر البيع.');
       return;
     }
     if (this.lines().some((l) => !l.itemId || !l.uomId || !(Number(l.quantity) > 0))) {
-      this.toast.show('Each line needs an item and a quantity greater than zero.');
+      this.toast.show('كل بند يجب أن يحتوي على صنف محدد وكمية صالحة أكبر من الصفر.');
       return;
     }
 
@@ -1236,13 +1270,14 @@ export class SalesOrderCreateComponent implements OnInit {
     this.soService.createOrder(payload).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
-        this.toast.show(`Sales Order ${res.orderNumber} created successfully!`);
+        this.toast.show(`تم إنشاء أمر البيع رقم ${res.orderNumber} بنجاح!`);
         this.router.navigate(['/sales-orders']);
       },
       error: (err) => {
         this.isSubmitting.set(false);
-        this.toast.show('Error creating sales order: ' + (err.error?.detail || err.message));
+        this.toast.show('خطأ أثناء إنشاء أمر البيع: ' + (err.error?.detail || err.message));
       },
     });
   }
 }
+
