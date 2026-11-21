@@ -13,7 +13,6 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 type TransferFilter = 'all' | 'Approved' | 'transit' | 'PartiallyReceived' | 'closed';
 type TransferLine = InterWarehouseTransferDto['lines'][number];
@@ -295,7 +294,7 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-transfers',
   standalone: true,
-  imports: [CommonModule, TranslatePipe, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
   template: `
@@ -973,7 +972,7 @@ const LOCAL_STYLES = `
                     إشعار الشحن الوارد (Inbound ASN)
                   </div>
                   <div style="font-family:monospace; font-weight:700; color:#38bdf8; font-size:13px; margin-top:4px;">
-                    {{ (dt as any).inboundAsnNumber || ('ASN-' + dt.transferNumber) }}
+                    {{ getTransferAsn(dt) }}
                   </div>
                   <div style="font-size:10.5px; color:#34d399; margin-top:2px;">مسجل في شاشة الوارد</div>
                 </div>
@@ -995,7 +994,7 @@ const LOCAL_STYLES = `
                     سند الاستلام المخزني (GRN)
                   </div>
                   <div style="font-family:monospace; font-weight:700; color:#34d399; font-size:13px; margin-top:4px;">
-                    {{ (dt as any).grnNumber || (dt.status === 'Received' || dt.status === 'Closed' ? 'GRN-POSTED' : 'بانتظار التفريغ') }}
+                    {{ getTransferGrn(dt) }}
                   </div>
                   <div style="font-size:10.5px; color:#94a3b8; margin-top:2px;">توليد سند وإيداع تحت الفحص</div>
                 </div>
@@ -1006,7 +1005,7 @@ const LOCAL_STYLES = `
                     فحص الجودة والأصالة (QC)
                   </div>
                   <div style="font-weight:700; color:#c084fc; font-size:12.5px; margin-top:4px;">
-                    {{ (dt as any).qcStatus === 'Passed' ? 'معتمد ومطابق للأصالة' : ((dt as any).qcStatus === 'UnderInspection' ? 'قيد الفحص المخبري' : (dt.status === 'Closed' ? 'مكتمل ومعتمد' : 'مطلوب بعد الاستلام')) }}
+                    {{ getTransferQc(dt) }}
                   </div>
                   <div style="font-size:10.5px; color:#94a3b8; margin-top:2px;">فحص التركيز والحرارة والتغليف</div>
                 </div>
@@ -1390,8 +1389,23 @@ export class TransfersComponent implements OnInit {
     this.selectedDetails.set(null);
   }
 
+  getTransferAsn(t: InterWarehouseTransferDto): string {
+    return t.inboundAsnNumber || ('ASN-' + t.transferNumber);
+  }
+
+  getTransferGrn(t: InterWarehouseTransferDto): string {
+    return t.grnNumber || (t.status === 'Received' || t.status === 'Closed' ? 'GRN-POSTED' : 'بانتظار التفريغ');
+  }
+
+  getTransferQc(t: InterWarehouseTransferDto): string {
+    if (t.qcStatus === 'Passed') return 'معتمد ومطابق للأصالة';
+    if (t.qcStatus === 'UnderInspection') return 'قيد الفحص المخبري';
+    if (t.status === 'Closed') return 'مكتمل ومعتمد';
+    return 'مطلوب بعد الاستلام';
+  }
+
   goToInboundReceiving(t: InterWarehouseTransferDto): void {
-    const asnRef = (t as any).inboundAsnNumber || t.transferNumber;
+    const asnRef = t.inboundAsnNumber || t.transferNumber;
     this.toast.show(`جارٍ الانتقال لشاشة استلام البضائع بالوارد للشحنة ${t.transferNumber}...`);
     this.router.navigate(['/inbound/receiving'], {
       queryParams: { asnId: asnRef, transferRef: t.transferNumber }
