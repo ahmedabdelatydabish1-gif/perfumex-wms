@@ -108,17 +108,17 @@ const LOCAL_STYLES = `
                 <td><span class="pp-sub">{{ reasonLabel(r.reasonCode) }}</span></td>
                 <td><span [class]="'tw-badge ' + statusTone(r.status)">{{ statusLabel(r.status) }}</span></td>
                 <td class="pp-center">
-                  @switch (r.status) {
-                    @case ('Draft') {
-                      <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" [disabled]="busyId() === r.id" (click)="approve(r)">موافقة إدارية</button>
+                  <div style="display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    @if (r.status === 'Draft') {
+                      <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" [disabled]="busyId() === r.id" (click)="approve(r)" title="موافقة إدارية على طلب الإرجاع">موافقة إدارية</button>
+                      <button type="button" class="pp-btn pp-btn--sm" [disabled]="true" style="opacity: 0.45; cursor: not-allowed; background: rgba(255, 255, 255, 0.05); color: #94a3b8; border: 1px dashed rgba(255, 255, 255, 0.2);" title="يلزم إتمام الموافقة الإدارية أولاً قبل التسليم">تسليم للمورد</button>
+                    } @else if (r.status === 'Approved') {
+                      <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" [disabled]="true" style="color: #34d399; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); cursor: default;">تمت الموافقة ✓</button>
+                      <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" [disabled]="busyId() === r.id" (click)="confirmDispatch(r)" title="تسليم البضاعة للمورد وخصم المخزون">تسليم للمورد</button>
+                    } @else {
+                      <span class="pp-sub" style="color: #34d399; font-weight: 600;">تم التسليم والخصم ✓</span>
                     }
-                    @case ('Approved') {
-                      <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" [disabled]="busyId() === r.id" (click)="confirmDispatch(r)">تأكيد الشحن والخصم</button>
-                    }
-                    @default {
-                      <span class="pp-sub">مكتمل ومخصوم</span>
-                    }
-                  }
+                  </div>
                 </td>
               </tr>
             } @empty {
