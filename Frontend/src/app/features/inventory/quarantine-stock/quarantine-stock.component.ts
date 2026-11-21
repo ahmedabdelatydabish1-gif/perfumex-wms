@@ -344,9 +344,16 @@ interface CompliancePoint {
     font-size: 0.88rem;
     vertical-align: middle;
     color: #f1f5f9;
+    background: #0f151d;
     }
     .luxury-table tbody tr {
     transition: background 0.18s ease;
+    }
+    .luxury-table tbody tr:hover td {
+    background: #152030;
+    }
+    .luxury-table tbody tr:hover td:first-child {
+    box-shadow: inset -3px 0 0 #d4af37;
     }
     .sku-badge {
     display: inline-flex;
@@ -1003,19 +1010,7 @@ interface CompliancePoint {
     .sq-steps, .sq-summary { grid-template-columns: 1fr; }
     .sq-line-grid { grid-template-columns: 1fr; }
     }
-    }`, `
-    /* Flat (non-nested) rules: the global table hover is a light tint, so rows need an explicit dark hover */
-    .table-container .luxury-table tbody tr:hover {
-      background-color: #111923 !important;
-    }
-    .table-container .luxury-table tbody tr:hover > td {
-      background-color: #151f2b !important;
-      color: #f8fafc !important;
-    }
-    .table-container .luxury-table tbody tr:hover > td:first-child {
-      box-shadow: inset -3px 0 0 #d4af37;
-    }
-  `],
+    }`],
   template: `
     <!-- 1. LUXURY HERO BANNER -->
     <header class="qc-hero">
