@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { GrnDto, GrnLineDto, InboundService, SupplierReturnDto } from '../services/inbound.service';
+import { ConfirmDispatchSupplierReturnRequest, GrnDto, GrnLineDto, InboundService, SupplierReturnDto } from '../services/inbound.service';
+import { SearchableSelectComponent } from '../../../shared/forms/searchable-select.component';
+import { LookupItem } from '../../../shared/forms/lookup.models';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
@@ -42,7 +44,7 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-supplier-returns',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslatePipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, SearchableSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
@@ -114,7 +116,7 @@ const LOCAL_STYLES = `
                       <button type="button" class="pp-btn pp-btn--sm" [disabled]="true" style="opacity: 0.45; cursor: not-allowed; background: rgba(255, 255, 255, 0.05); color: #94a3b8; border: 1px dashed rgba(255, 255, 255, 0.2);" title="يلزم إتمام الموافقة الإدارية أولاً قبل التسليم">تسليم للمورد</button>
                     } @else if (r.status === 'Approved') {
                       <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" [disabled]="true" style="color: #34d399; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); cursor: default;">تمت الموافقة ✓</button>
-                      <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" [disabled]="busyId() === r.id" (click)="confirmDispatch(r)" title="تسليم البضاعة للمورد وخصم المخزون">تسليم للمورد</button>
+                      <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" [disabled]="busyId() === r.id" (click)="openDispatchModal(r)" title="تسليم البضاعة للمورد وخصم المخزون">تسليم للمورد</button>
                     } @else {
                       <span class="pp-sub" style="color: #34d399; font-weight: 600;">تم التسليم والخصم ✓</span>
                     }
@@ -132,6 +134,133 @@ const LOCAL_STYLES = `
         </table>
       </div>
     </section>
+
+    @if (showDispatchModal() && dispatchingReturn(); as r) {
+      <div class="pp-overlay" (click)="closeDispatchModal()">
+        <div class="pp-modal" role="dialog" aria-modal="true" style="max-width:720px" (click)="$event.stopPropagation()">
+          <div class="pp-modal__head">
+            <div>
+              <div class="pp-eyebrow">تسليم المرتجع · Supplier Handover</div>
+              <h2 class="pp-modal__title">تسليم البضاعة للمورد</h2>
+            </div>
+            <button type="button" class="pp-icon-btn" aria-label="إغلاق" (click)="closeDispatchModal()">×</button>
+          </div>
+
+          <div class="pp-modal__body" style="display:grid; gap:16px; padding:20px 24px">
+            <!-- Order Details Card -->
+            <div style="background:rgba(255,255,255,0.03); border:1px solid var(--color-border-subtle, #e7e5e4); border-radius:10px; padding:14px 16px">
+              <div style="font-weight:700; margin-bottom:10px; font-size:14px">
+                بيانات طلب الإرجاع
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; font-size:13px">
+                <div>
+                  <span class="ops-muted" style="display:block; font-size:11px">رقم الإرجاع</span>
+                  <span class="pp-code" style="font-weight:600">{{ r.returnNumber }}</span>
+                </div>
+                <div>
+                  <span class="ops-muted" style="display:block; font-size:11px">إذن الاستلام الأصلي</span>
+                  <span class="pp-code">{{ r.originalGrnNumber || '—' }}</span>
+                </div>
+                <div>
+                  <span class="ops-muted" style="display:block; font-size:11px">سبب الإرجاع</span>
+                  <span class="pp-sub">{{ reasonLabel(r.reasonCode) }}</span>
+                </div>
+                <div>
+                  <span class="ops-muted" style="display:block; font-size:11px">المستودع</span>
+                  <span>{{ r.warehouseName || 'المستودع الحالي' }}</span>
+                </div>
+              </div>
+              @if (r.notes) {
+                <div style="margin-top:10px; font-size:12px; color:#78716c; border-top:1px dashed rgba(255,255,255,0.1); padding-top:8px">
+                  <strong>ملاحظات سابقة:</strong> {{ r.notes }}
+                </div>
+              }
+            </div>
+
+            <!-- Items in return order -->
+            @if (r.lines && r.lines.length > 0) {
+              <div>
+                <div style="font-weight:600; font-size:13px; margin-bottom:8px">
+                  الأصناف المراد تسليمها ({{ r.lines.length }})
+                </div>
+                <div style="max-height:180px; overflow-y:auto; border:1px solid var(--color-border-subtle, #e7e5e4); border-radius:8px">
+                  <table class="pp-table sr-table" style="font-size:12px; margin:0">
+                    <thead>
+                      <tr>
+                        <th>الصنف</th>
+                        <th>التشغيلة</th>
+                        <th class="pp-center">الكمية</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (l of r.lines; track l.id) {
+                        <tr>
+                          <td>
+                            <span class="ops-mono" style="display:block; font-size:11px">{{ l.itemSku || '—' }}</span>
+                            <span class="pp-strong">{{ l.itemName || 'صنف بدون اسم' }}</span>
+                          </td>
+                          <td>
+                            <span class="pp-sub">{{ l.batchNumber || '—' }}</span>
+                          </td>
+                          <td class="pp-center">
+                            <span class="pp-strong" style="color:#8a6d3b">{{ l.quantity }}</span> {{ l.uomCode || '' }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+
+            <!-- Supplier Selection Section -->
+            <div style="background:rgba(138,109,59,0.05); border:1px solid rgba(138,109,59,0.25); border-radius:10px; padding:14px 16px; display:grid; gap:12px">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+                <div style="font-weight:700; font-size:13px">
+                  المورد المستلم للتسليم
+                </div>
+                <div style="font-size:12px; color:#78716c">
+                  المورد الأصلي للطلبية: <strong style="color:var(--color-text, #1c1917)">{{ r.supplierName || '—' }}</strong>
+                </div>
+              </div>
+
+              <div class="pp-field" style="margin:0">
+                <app-searchable-select
+                  lookup="suppliers"
+                  label="اختر المورد المستلم (افتراضياً مورد الطلبية، أو اكتب للبحث واختيار مورد آخر)"
+                  placeholder="ابحث باسم المورد أو كوده..."
+                  [allowClear]="false"
+                  [ngModel]="dispatchSupplierId()"
+                  (ngModelChange)="onDispatchSupplierChange($event)"
+                  (picked)="onDispatchSupplierPicked($event)"
+                />
+              </div>
+
+              @if (dispatchSupplierId() && dispatchSupplierId() !== r.supplierId) {
+                <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:#b45309; background:#fffbeb; padding:8px 12px; border-radius:6px; border:1px solid #fef3c7">
+                  <span>⚠️</span>
+                  <span>تم تغيير المورد إلى مورد بديل عن صاحب الطلبية الأصلي: <strong>{{ dispatchSupplierName() || 'مورد مختار' }}</strong></span>
+                </div>
+              }
+
+              <div class="pp-field" style="margin:0">
+                <label for="sr-dispatch-notes" style="font-size:12px">ملاحظات التسليم (اختياري)</label>
+                <input id="sr-dispatch-notes" class="pp-input" [(ngModel)]="dispatchNotes" placeholder="مثال: اسم مندوب المورد، رقم إشعار الاستلام..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="pp-modal__foot" style="display:flex; justify-content:flex-start; gap:10px; padding:14px 24px; border-top:1px solid var(--color-border-subtle, #e7e5e4); background:#fafaf9">
+            <button type="button" class="pp-btn pp-btn--primary" [disabled]="busyDispatch() || !dispatchSupplierId()" (click)="confirmDispatchFromModal()">
+              {{ busyDispatch() ? 'جارٍ تأكيد التسليم والخصم…' : 'تأكيد التسليم للمورد وخصم المخزون' }}
+            </button>
+            <button type="button" class="pp-btn pp-btn--ghost" [disabled]="busyDispatch()" (click)="closeDispatchModal()">
+              إلغاء
+            </button>
+          </div>
+        </div>
+      </div>
+    }
 
     @if (showCreate()) {
       <div class="pp-overlay" (click)="closeCreate()">
@@ -213,6 +342,12 @@ export class SupplierReturnsComponent implements OnInit {
   readonly busyId = signal<string | null>(null);
   readonly busyCreate = signal(false);
   readonly grns = signal<GrnDto[]>([]);
+  readonly showDispatchModal = signal(false);
+  readonly dispatchingReturn = signal<SupplierReturnDto | null>(null);
+  readonly dispatchSupplierId = signal<string>('');
+  readonly dispatchSupplierName = signal<string>('');
+  dispatchNotes = '';
+  readonly busyDispatch = signal(false);
   readonly selectedGrn = signal<GrnDto | null>(null);
 
   selectedGrnId = '';
@@ -372,15 +507,50 @@ export class SupplierReturnsComponent implements OnInit {
   }
 
   confirmDispatch(r: SupplierReturnDto): void {
-    this.busyId.set(r.id);
-    this.inbound.confirmDispatchSupplierReturn(r.id).subscribe({
+    this.openDispatchModal(r);
+  }
+
+  openDispatchModal(r: SupplierReturnDto): void {
+    this.dispatchingReturn.set(r);
+    this.dispatchSupplierId.set(r.supplierId);
+    this.dispatchSupplierName.set(r.supplierName || '');
+    this.dispatchNotes = '';
+    this.showDispatchModal.set(true);
+  }
+
+  closeDispatchModal(): void {
+    this.showDispatchModal.set(false);
+    this.dispatchingReturn.set(null);
+    this.busyDispatch.set(false);
+  }
+
+  onDispatchSupplierChange(supplierId: string | null): void {
+    this.dispatchSupplierId.set(supplierId ?? '');
+  }
+
+  onDispatchSupplierPicked(item: LookupItem | null): void {
+    if (item) {
+      this.dispatchSupplierName.set(item.name || item.code || '');
+    }
+  }
+
+  confirmDispatchFromModal(): void {
+    const r = this.dispatchingReturn();
+    if (!r) return;
+    const targetSupplierId = this.dispatchSupplierId() || r.supplierId;
+    this.busyDispatch.set(true);
+    this.inbound.confirmDispatchSupplierReturn(r.id, {
+      supplierId: targetSupplierId,
+      notes: this.dispatchNotes.trim() || undefined,
+    }).subscribe({
       next: () => {
-        this.busyId.set(null);
+        this.busyDispatch.set(false);
+        this.closeDispatchModal();
         this.toast.show(`تم شحن ${r.returnNumber} للمورد وخصم الرصيد من المخزون.`);
         this.load();
       },
       error: (err) => {
-        this.busyId.set(null);
+        this.busyDispatch.set(false);
         this.toast.show(this.errorMessage(err, 'تعذر تأكيد الشحن، لم يتغير الرصيد.'));
       },
     });

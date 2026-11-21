@@ -242,6 +242,10 @@ public record CreateSupplierReturnLineRequest(
     Guid? SourceLocationId = null,
     string? Reason = null);
 
+public record ConfirmDispatchSupplierReturnRequest(
+    Guid? SupplierId = null,
+    string? Notes = null);
+
 public record SupplierReturnDto(
     Guid Id,
     string ReturnNumber,

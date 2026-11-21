@@ -50,6 +50,17 @@ public sealed class SupplierReturn : BaseEntity
         ApprovedAt = DateTime.UtcNow;
     }
 
+        public void ChangeSupplier(Guid supplierId)
+    {
+        SupplierId = supplierId;
+    }
+
+    public void AppendNotes(string newNotes)
+    {
+        if (string.IsNullOrWhiteSpace(newNotes)) return;
+        Notes = string.IsNullOrWhiteSpace(Notes) ? newNotes.Trim() : $"{Notes.Trim()} | {newNotes.Trim()}";
+    }
+
     public void ConfirmDispatch(Guid txId)
     {
         Status = "ConfirmedDispatched";

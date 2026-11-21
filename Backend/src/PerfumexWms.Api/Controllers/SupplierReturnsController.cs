@@ -31,9 +31,12 @@ public sealed class SupplierReturnsController(ISupplierReturnService returnServi
     }
 
     [HttpPost("{id:guid}/confirm-dispatch"), HasPermission("Inbound.Returns.Dispatch")]
-    public async Task<ActionResult<SupplierReturnDto>> ConfirmDispatch(Guid id, CancellationToken ct)
+    public async Task<ActionResult<SupplierReturnDto>> ConfirmDispatch(
+        Guid id,
+        [FromBody] ConfirmDispatchSupplierReturnRequest? request,
+        CancellationToken ct)
     {
-        var result = await returnService.ConfirmDispatchAsync(id, ct);
+        var result = await returnService.ConfirmDispatchAsync(id, request, ct);
         return Ok(result);
     }
 

@@ -85,7 +85,7 @@ public sealed class SupplierReturnService : ISupplierReturnService
         return await GetReturnByIdAsync(returnId, cancellationToken);
     }
 
-    public async Task<SupplierReturnDto> ConfirmDispatchAsync(Guid returnId, CancellationToken cancellationToken = default)
+    public async Task<SupplierReturnDto> ConfirmDispatchAsync(Guid returnId, ConfirmDispatchSupplierReturnRequest? request = null, CancellationToken cancellationToken = default)
     {
         var ret = await _db.SupplierReturns.Include(r => r.Lines).FirstOrDefaultAsync(x => x.Id == returnId, cancellationToken)
             ?? throw new AppException("return_not_found", "Supplier return record not found.", 404);
@@ -97,6 +97,16 @@ public sealed class SupplierReturnService : ISupplierReturnService
 
         if (ret.Lines.Count == 0)
             throw new AppException("lines_required", "Return has no lines to dispatch.", 400);
+
+        if (request?.SupplierId.HasValue == true && request.SupplierId.Value != Guid.Empty && request.SupplierId.Value != ret.SupplierId)
+        {
+            ret.ChangeSupplier(request.SupplierId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request?.Notes))
+        {
+            ret.AppendNotes(request.Notes);
+        }
 
         var postItems = new List<PostStockItemRequest>();
         foreach (var l in ret.Lines)

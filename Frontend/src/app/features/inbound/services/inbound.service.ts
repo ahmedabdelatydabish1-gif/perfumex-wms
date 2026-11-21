@@ -145,6 +145,11 @@ export interface CrossDockOrderDto {
   notes?: string;
 }
 
+export interface ConfirmDispatchSupplierReturnRequest {
+  supplierId?: string | null;
+  notes?: string | null;
+}
+
 export interface SupplierReturnDto {
   id: string;
   returnNumber: string;
@@ -280,7 +285,7 @@ export class InboundService {
     return this.http.post<SupplierReturnDto>(`${this.base}/supplier-returns/${id}/approve`, null);
   }
 
-  confirmDispatchSupplierReturn(id: string): Observable<SupplierReturnDto> {
-    return this.http.post<SupplierReturnDto>(`${this.base}/supplier-returns/${id}/confirm-dispatch`, null);
+  confirmDispatchSupplierReturn(id: string, req?: ConfirmDispatchSupplierReturnRequest): Observable<SupplierReturnDto> {
+    return this.http.post<SupplierReturnDto>(`${this.base}/supplier-returns/${id}/confirm-dispatch`, req ?? {});
   }
 }
