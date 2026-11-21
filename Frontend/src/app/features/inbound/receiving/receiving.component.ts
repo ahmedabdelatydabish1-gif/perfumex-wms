@@ -21,6 +21,24 @@ interface ScannedLine {
 
 const DEMO_INBOUND_ASNS: AsnDto[] = [
   {
+    id: 'asn-tr-0017',
+    asnNumber: 'ASN-TR-2026-0017',
+    supplierId: 'sup-wh-factory',
+    supplierName: 'تحويل مستودعي: مصنع التعبئة والخلط',
+    poReference: 'TR-2026-0017',
+    expectedArrivalDate: '2026-11-21T18:00:00Z',
+    warehouseId: 'wh-main',
+    warehouseName: 'المستودع الرئيسي - الرياض',
+    carrierName: 'ناقل إكسبريس (Naqel)',
+    vehicleInfo: 'شاحنة مبردة رقم NQL-88',
+    status: 'Booked',
+    notes: 'شحنة تحويل بضاعة بين المستودعات (TR-2026-0017) واردة من مصنع التعبئة إلى المستودع الرئيسي. تخضع لفحص الجودة والأصالة بعد الاستلام.',
+    lines: [
+      { id: 'l-tr-1', asnId: 'asn-tr-0017', itemId: 'item-oil-1', itemSku: 'OIL-MUSK-WHITE-1KG', itemName: 'زيت مسك أبيض نقي 1 كجم', expectedQuantity: 25, receivedQuantity: 0, uomId: 'u-kg', uomCode: 'كجم', expectedBatchCode: 'LOT-MSK-2026', expectedExpiryDate: '2029-12-31' },
+      { id: 'l-tr-2', asnId: 'asn-tr-0017', itemId: 'item-pkg-1', itemSku: 'PKG-BTL-100-GOLD', itemName: 'زجاجات عطرية فاخرة 100 مل بغطاء ذهبي', expectedQuantity: 200, receivedQuantity: 0, uomId: 'u-pcs', uomCode: 'قطعة', expectedBatchCode: 'LOT-PKG-881', expectedExpiryDate: '2030-01-01' }
+    ]
+  },
+  {
     id: 'asn-demo-1',
     asnNumber: 'ASN-2026-0081',
     supplierId: 'sup-1',
@@ -952,6 +970,9 @@ const DEMO_INBOUND_ASNS: AsnDto[] = [
                   <td>
                     <div class="sku-code">{{ s.asnNumber }}</div>
                     <div class="po-code">{{ s.poReference || '—' }}</div>
+                    <span *ngIf="isTransferShipment(s)" style="display:inline-block; margin-top:3px; background:rgba(212,175,55,0.18); border:1px solid #d4af37; color:#b45309; padding:1px 6px; border-radius:4px; font-size:0.7rem; font-weight:700;">
+                      🔄 تحويل مستودعي
+                    </span>
                   </td>
                   <td>
                     <div style="font-weight: 700; color: #1e293b;">{{ s.supplierName || 'شركة توريد معتمدة' }}</div>
@@ -1197,6 +1218,14 @@ export class ReceivingComponent implements OnInit {
   readonly availableAsns = signal<AsnDto[]>(DEMO_INBOUND_ASNS);
   readonly selectedAsn = signal<AsnDto | null>(DEMO_INBOUND_ASNS[0]);
   selectedAsnId = DEMO_INBOUND_ASNS[0].id;
+  isTransferShipment(s?: AsnDto | null): boolean {
+    if (!s) return false;
+    const ref = s.poReference || '';
+    const name = s.supplierName || '';
+    const notes = s.notes || '';
+    return ref.startsWith('TR-') || ref.startsWith('IWT-') || name.includes('تحويل') || notes.includes('تحويل');
+  }
+
 
   readonly shipmentSearchText = signal('');
   readonly shipmentFilter = signal<'all' | 'pending' | 'receiving' | 'completed'>('all');
@@ -1269,7 +1298,7 @@ export class ReceivingComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
-      const asnId = params['asnId'];
+      const asnId = params['asnId'] || params['transferRef'];
       this.loadAsns(asnId);
     });
   }
@@ -1281,7 +1310,13 @@ export class ReceivingComponent implements OnInit {
         this.availableAsns.set(list);
 
         if (targetAsnId) {
-          const match = list.find((a) => a.id === targetAsnId);
+          const match = list.find((a) =>
+            a.id === targetAsnId ||
+            a.asnNumber === targetAsnId ||
+            a.poReference === targetAsnId ||
+            (targetAsnId && a.poReference && a.poReference.toLowerCase() === targetAsnId.toLowerCase()) ||
+            (targetAsnId && a.asnNumber && a.asnNumber.toLowerCase() === targetAsnId.toLowerCase())
+          );
           if (match) {
             this.setAsnSession(match);
           } else {

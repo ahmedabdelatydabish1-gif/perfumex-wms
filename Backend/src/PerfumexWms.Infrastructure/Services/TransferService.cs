@@ -3,6 +3,7 @@ using PerfumexWms.Application.Abstractions;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.Tasks;
+using PerfumexWms.Domain.Inbound;
 using PerfumexWms.Domain.Inventory;
 using PerfumexWms.Domain.MasterData;
 using PerfumexWms.Domain.Tasks;
@@ -193,6 +194,9 @@ public class TransferService(
         db.InterWarehouseTransfers.Add(transfer);
         await db.SaveChangesAsync(ct);
 
+        // Ensure incoming ASN and dock appointment for Destination Warehouse
+        await EnsureDestinationAsnAsync(transfer, null, null, ct);
+
         return await MapTransferAsync(transfer, ct);
     }
 
@@ -254,6 +258,9 @@ public class TransferService(
 
         transfer.Dispatch(carrier, tracking, postResult.TransactionId);
         await db.SaveChangesAsync(ct);
+
+        // Ensure incoming ASN and dock appointment with carrier and tracking info
+        await EnsureDestinationAsnAsync(transfer, carrier, tracking, ct);
 
         return await MapTransferAsync(transfer, ct);
     }
@@ -529,5 +536,93 @@ public class TransferService(
     {
         var suffix = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
         return $"{prefix}-{DateTime.UtcNow:yyyyMMdd}-{suffix}";
+    }
+
+    private async Task EnsureDestinationAsnAsync(InterWarehouseTransfer transfer, string? carrier, string? tracking, CancellationToken ct)
+    {
+        try
+        {
+            var existingAsn = await db.Asns.FirstOrDefaultAsync(a => a.PoReference == transfer.TransferNumber && a.WarehouseId == transfer.DestinationWarehouseId, ct);
+            if (existingAsn != null)
+            {
+                return;
+            }
+
+            var sourceWh = await db.Warehouses.FindAsync([transfer.SourceWarehouseId], ct);
+            var destWh = await db.Warehouses.FindAsync([transfer.DestinationWarehouseId], ct);
+
+            var supplier = await db.Suppliers.FirstOrDefaultAsync(s => s.NameEn.Contains("Transfer") || s.NameEn.Contains("Internal"), ct)
+                ?? await db.Suppliers.FirstOrDefaultAsync(ct);
+
+            if (supplier == null) return;
+
+            var asnCount = await db.Asns.CountAsync(ct);
+            var asnNumber = $"ASN-TR-{DateTime.UtcNow:yyyyMMdd}-{asnCount + 1:D4}";
+            var carrierName = carrier ?? "الأسطول المبرد الداخلي (Internal Fleet)";
+            var trackingNum = tracking ?? transfer.TransferNumber;
+
+            var asn = new Asn(
+                asnNumber,
+                supplier.Id,
+                transfer.TransferNumber,
+                DateTime.UtcNow.AddDays(1),
+                transfer.DestinationWarehouseId,
+                vehicleInfo: $"شاحنة نقل مبردة ({carrierName})",
+                shippingReference: trackingNum,
+                carrierName: carrierName,
+                notes: $"شحنة تحويل بضاعة بين المستودعات ({transfer.TransferNumber}): صادر من {sourceWh?.Name ?? "المستودع المصدر"} إلى {destWh?.Name ?? "المستودع الوجهة"}. تخضع لفحص الجودة والأصالة عند الاستلام.");
+
+            foreach (var line in transfer.Lines)
+            {
+                var item = await db.Items.FindAsync([line.ItemId], ct);
+                var uomId = line.UomId != Guid.Empty ? line.UomId : (item?.BaseUomId ?? Guid.Empty);
+                string? batchCode = null;
+                DateTime? expiryDate = null;
+                if (line.BatchId.HasValue)
+                {
+                    var b = await db.Batches.FindAsync([line.BatchId.Value], ct);
+                    batchCode = b?.Number;
+                    expiryDate = b?.ExpiryDate;
+                }
+
+                asn.AddLine(line.ItemId, line.RequestedQuantity, uomId, line.ProductVariantId, batchCode, expiryDate, $"تحويل مستودعي: {transfer.TransferNumber}");
+            }
+
+            db.Asns.Add(asn);
+            await db.SaveChangesAsync(ct);
+
+            var dockLocation = await db.Locations
+                .FirstOrDefaultAsync(loc => loc.WarehouseId == transfer.DestinationWarehouseId && (loc.Code == "R-01-01" || loc.Type == Domain.Warehouses.LocationType.Receiving || loc.StorageType == "Receiving"), ct)
+                ?? await db.Locations.FirstOrDefaultAsync(loc => loc.WarehouseId == transfer.DestinationWarehouseId, ct);
+
+            if (dockLocation != null)
+            {
+                var apptCount = await db.InboundAppointments.CountAsync(ct);
+                var apptNumber = $"APP-TR-{DateTime.UtcNow:yyyyMMdd}-{apptCount + 1:D4}";
+                var totalQty = (int)transfer.TotalQuantity;
+
+                var appt = new InboundAppointment(
+                    apptNumber,
+                    asn.Id,
+                    transfer.DestinationWarehouseId,
+                    dockLocation.Id,
+                    DateTime.UtcNow.AddHours(2),
+                    DateTime.UtcNow.AddHours(4),
+                    carrierName,
+                    "سائق الأسطول المبرد الداخلي",
+                    null,
+                    Math.Max(1, totalQty / 50),
+                    Math.Max(1, totalQty),
+                    "فريق الاستلام المستودعي",
+                    $"موعد تفريغ رصيف مجدول لشحنة التحويل المستودعي {transfer.TransferNumber}");
+
+                db.InboundAppointments.Add(appt);
+                await db.SaveChangesAsync(ct);
+            }
+        }
+        catch
+        {
+            // Non-blocking safeguard
+        }
     }
 }

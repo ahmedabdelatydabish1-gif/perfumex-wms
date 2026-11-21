@@ -514,6 +514,20 @@ interface ManifestLine {
         </div>
       </div>
 
+      <!-- Filter Chips: All, Suppliers, Transfers -->
+      <div style="display:flex; gap:8px; margin-bottom:12px; align-items:center; flex-wrap:wrap;">
+        <span style="font-size:12px; font-weight:700; color:#64748b; margin-inline-end:6px;">تصنيف الشحنات:</span>
+        <button type="button" class="btn-action-view" [style.background]="asnTypeFilter() === 'all' ? '#0f172a' : '#ffffff'" [style.color]="asnTypeFilter() === 'all' ? '#fbbf24' : '#475569'" (click)="asnTypeFilter.set('all')">
+          كافة الشحنات (All)
+        </button>
+        <button type="button" class="btn-action-view" [style.background]="asnTypeFilter() === 'suppliers' ? '#0f172a' : '#ffffff'" [style.color]="asnTypeFilter() === 'suppliers' ? '#fbbf24' : '#475569'" (click)="asnTypeFilter.set('suppliers')">
+          📦 شحنات الموردين
+        </button>
+        <button type="button" class="btn-action-view" [style.background]="asnTypeFilter() === 'transfers' ? '#0f172a' : '#ffffff'" [style.color]="asnTypeFilter() === 'transfers' ? '#fbbf24' : '#475569'" (click)="asnTypeFilter.set('transfers')">
+          🔄 تحويلات بين المستودعات
+        </button>
+      </div>
+
       <!-- Search & Filters -->
       <div class="asn-filters-bar">
         <mat-form-field appearance="outline" class="search-box-field">
@@ -549,6 +563,11 @@ interface ManifestLine {
                 </td>
                 <td>
                   <span style="font-weight: 700; color: #1e293b;">{{ a.poReference || '—' }}</span>
+                  <div *ngIf="isTransferAsn(a)" style="margin-top:2px;">
+                    <span style="display:inline-block; background:rgba(212,175,55,0.18); border:1px solid #d4af37; color:#b45309; padding:1px 6px; border-radius:4px; font-size:0.7rem; font-weight:700;">
+                      🔄 تحويل بين المستودعات
+                    </span>
+                  </div>
                 </td>
                 <td>
                   <div style="font-weight: 700; color: #0f172a;">{{ a.supplierName || 'Fragrance World FZE' }}</div>
@@ -943,6 +962,16 @@ export class AsnWizardComponent implements OnInit {
   }
 
   readonly asns = signal<AsnDto[]>([]);
+  readonly asnTypeFilter = signal<'all' | 'suppliers' | 'transfers'>('all');
+
+  isTransferAsn(a?: AsnDto | null): boolean {
+    if (!a) return false;
+    const ref = a.poReference || '';
+    const name = a.supplierName || '';
+    const notes = a.notes || '';
+    return ref.startsWith('TR-') || ref.startsWith('IWT-') || name.includes('تحويل') || notes.includes('تحويل');
+  }
+
   readonly searchQuery = signal('');
   readonly showWizard = signal(false);
   readonly lines = signal<ManifestLine[]>([]);
@@ -1045,7 +1074,15 @@ export class AsnWizardComponent implements OnInit {
 
   filteredAsns(): AsnDto[] {
     const q = this.searchQuery().trim().toLowerCase();
-    const all = this.asns();
+    const typeFilter = this.asnTypeFilter();
+    let all = this.asns();
+
+    if (typeFilter === 'suppliers') {
+      all = all.filter(a => !this.isTransferAsn(a));
+    } else if (typeFilter === 'transfers') {
+      all = all.filter(a => this.isTransferAsn(a));
+    }
+
     if (!q) return all;
     return all.filter((a) =>
       (a.asnNumber || '').toLowerCase().includes(q) ||

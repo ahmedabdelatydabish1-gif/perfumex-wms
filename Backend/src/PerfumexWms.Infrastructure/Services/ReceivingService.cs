@@ -6,6 +6,7 @@ using PerfumexWms.Application.Quality;
 using PerfumexWms.Application.Notifications;
 using PerfumexWms.Domain.Inbound;
 using PerfumexWms.Domain.Inventory;
+using PerfumexWms.Domain.Tasks;
 using PerfumexWms.Domain.Warehouses;
 using PerfumexWms.Infrastructure.Persistence;
 
@@ -368,6 +369,30 @@ public sealed class ReceivingService : IReceivingService
         {
             var asn = await _db.Asns.FirstOrDefaultAsync(a => a.Id == grn.AsnId.Value, cancellationToken);
             asn?.TransitionStatus("Completed");
+
+            // Synchronize with Inter-Warehouse Transfer if this ASN is linked to an IWT
+            if (asn != null && !string.IsNullOrWhiteSpace(asn.PoReference))
+            {
+                var transfer = await _db.InterWarehouseTransfers
+                    .Include(t => t.Lines)
+                    .Include(t => t.Variances)
+                    .FirstOrDefaultAsync(t => t.TransferNumber == asn.PoReference, cancellationToken);
+
+                if (transfer != null)
+                {
+                    foreach (var grnLine in grn.Lines)
+                    {
+                        var tLine = transfer.Lines.FirstOrDefault(l => l.ItemId == grnLine.ItemId);
+                        if (tLine != null)
+                        {
+                            tLine.RecordReceived(grnLine.ReceivedQuantity);
+                        }
+                    }
+
+                    var allDone = transfer.Lines.All(l => l.ReceivedQuantity >= l.RequestedQuantity);
+                    transfer.MarkReceived(!allDone, postResult.TransactionId);
+                }
+            }
         }
 
         // P8-11 & P9-06: Automatically trigger QC inspection task for received items

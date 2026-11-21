@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   BatchOption,
   InterWarehouseTransferDto,
@@ -466,16 +466,30 @@ const LOCAL_STYLES = `
                     شحن
                   </button>
 
+                  <!-- Direct Inbound Operational Jump -->
                   <button
                     *ngIf="t.status === 'Dispatched' || t.status === 'InTransit'"
                     type="button"
                     class="pp-btn pp-btn--primary pp-btn--sm"
                     style="padding:4px 8px; font-size:12px; display:inline-flex; align-items:center; gap:4px; background:#059669; border-color:#059669;"
-                    (click)="openReceive(t)"
-                    title="استلام الشحنة في المستودع الوجهة"
+                    (click)="goToInboundReceiving(t)"
+                    title="استلام الشحنة في الوارد وفحصها"
                   >
-                    <span class="material-icons" style="font-size:15px;">download</span>
-                    استلام
+                    <span class="material-icons" style="font-size:15px;">input</span>
+                    استلام بالوارد
+                  </button>
+
+                  <!-- Direct QC Inspection Jump -->
+                  <button
+                    *ngIf="t.status === 'PartiallyReceived' || t.status === 'Received'"
+                    type="button"
+                    class="pp-btn pp-btn--primary pp-btn--sm"
+                    style="padding:4px 8px; font-size:12px; display:inline-flex; align-items:center; gap:4px; background:#7c3aed; border-color:#7c3aed;"
+                    (click)="goToQualityInspection(t)"
+                    title="متابعة فحص الجودة والأصالة"
+                  >
+                    <span class="material-icons" style="font-size:15px;">biotech</span>
+                    فحص الجودة
                   </button>
 
                   <button
@@ -901,7 +915,7 @@ const LOCAL_STYLES = `
           </header>
 
           <div class="tr-modal-body">
-            <!-- Stepper Progress Bar -->
+            <!-- Stepper Progress Bar (6 End-to-End Operational Stages) -->
             <div class="tr-stepper">
               <div class="tr-step done">
                 <div class="tr-step-circle">1</div>
@@ -909,23 +923,96 @@ const LOCAL_STYLES = `
               </div>
               <div class="tr-step" [class.done]="isStepDone(dt.status, 2)" [class.active]="isStepActive(dt.status, 2)">
                 <div class="tr-step-circle">2</div>
-                <div class="tr-step-title">اعتماد المخزون</div>
+                <div class="tr-step-title">اعتماد وشحن</div>
               </div>
               <div class="tr-step" [class.done]="isStepDone(dt.status, 3)" [class.active]="isStepActive(dt.status, 3)">
                 <div class="tr-step-circle">3</div>
-                <div class="tr-step-title">الشحن والناقل</div>
+                <div class="tr-step-title">إشعار ASN ورصيف</div>
               </div>
               <div class="tr-step" [class.done]="isStepDone(dt.status, 4)" [class.active]="isStepActive(dt.status, 4)">
                 <div class="tr-step-circle">4</div>
-                <div class="tr-step-title">الاستلام بالوجهة</div>
+                <div class="tr-step-title">استلام وسند GRN</div>
               </div>
               <div class="tr-step" [class.done]="isStepDone(dt.status, 5)" [class.active]="isStepActive(dt.status, 5)">
                 <div class="tr-step-circle">5</div>
-                <div class="tr-step-title">مكتمل ومغلق</div>
+                <div class="tr-step-title">فحص الجودة والأصالة</div>
+              </div>
+              <div class="tr-step" [class.done]="isStepDone(dt.status, 6)" [class.active]="isStepActive(dt.status, 6)">
+                <div class="tr-step-circle">6</div>
+                <div class="tr-step-title">تخزين وإغلاق</div>
               </div>
             </div>
 
             <!-- Route and Shipping Details Card -->
+            <!-- Inbound & Quality Control Integration Card -->
+            <div style="background:linear-gradient(135deg, #13171d 0%, #0d1014 100%); border:1px solid rgba(212,175,55,0.35); border-radius:10px; padding:16px; margin-top:14px; box-shadow:0 4px 15px rgba(0,0,0,0.3);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid rgba(148,163,184,0.12); padding-bottom:10px; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="material-icons" style="color:#fbbf24; font-size:20px;">hub</span>
+                  <div>
+                    <span style="font-weight:700; color:#f8fafc; font-size:14px;">الربط التشغيلي مع مسار الوارد وفحص الجودة</span>
+                    <span style="display:block; font-size:11px; color:#94a3b8;">تكامل فوري مع إشعارات الشحن المسبق (ASN)، سندات الاستلام (GRN)، وفحوصات الجودة المخبرية</span>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="pp-btn pp-btn--sm" style="background:#059669; color:#fff; border:none; display:inline-flex; align-items:center; gap:5px;" (click)="goToInboundReceiving(dt)">
+                    <span class="material-icons" style="font-size:15px;">input</span>
+                    استلام الشحنة في الوارد
+                  </button>
+                  <button type="button" class="pp-btn pp-btn--sm" style="background:#7c3aed; color:#fff; border:none; display:inline-flex; align-items:center; gap:5px;" (click)="goToQualityInspection(dt)">
+                    <span class="material-icons" style="font-size:15px;">biotech</span>
+                    فحص الجودة والأصالة
+                  </button>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px;">
+                <div style="background:#161a1f; padding:10px 12px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
+                  <div style="font-size:11px; color:#94a3b8; display:flex; align-items:center; gap:4px;">
+                    <span class="material-icons" style="font-size:14px; color:#38bdf8;">assignment</span>
+                    إشعار الشحن الوارد (Inbound ASN)
+                  </div>
+                  <div style="font-family:monospace; font-weight:700; color:#38bdf8; font-size:13px; margin-top:4px;">
+                    {{ (dt as any).inboundAsnNumber || ('ASN-' + dt.transferNumber) }}
+                  </div>
+                  <div style="font-size:10.5px; color:#34d399; margin-top:2px;">مسجل في شاشة الوارد</div>
+                </div>
+
+                <div style="background:#161a1f; padding:10px 12px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
+                  <div style="font-size:11px; color:#94a3b8; display:flex; align-items:center; gap:4px;">
+                    <span class="material-icons" style="font-size:14px; color:#fbbf24;">dock</span>
+                    موعد تفريغ الرصيف (Dock Appointment)
+                  </div>
+                  <div style="font-weight:700; color:#fbbf24; font-size:12.5px; margin-top:4px;">
+                    رصيف الاستلام والتفريغ R-01
+                  </div>
+                  <div style="font-size:10.5px; color:#cbd5e1; margin-top:2px;">جدولة آلية مع الناقل</div>
+                </div>
+
+                <div style="background:#161a1f; padding:10px 12px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
+                  <div style="font-size:11px; color:#94a3b8; display:flex; align-items:center; gap:4px;">
+                    <span class="material-icons" style="font-size:14px; color:#34d399;">receipt_long</span>
+                    سند الاستلام المخزني (GRN)
+                  </div>
+                  <div style="font-family:monospace; font-weight:700; color:#34d399; font-size:13px; margin-top:4px;">
+                    {{ (dt as any).grnNumber || (dt.status === 'Received' || dt.status === 'Closed' ? 'GRN-POSTED' : 'بانتظار التفريغ') }}
+                  </div>
+                  <div style="font-size:10.5px; color:#94a3b8; margin-top:2px;">توليد سند وإيداع تحت الفحص</div>
+                </div>
+
+                <div style="background:#161a1f; padding:10px 12px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
+                  <div style="font-size:11px; color:#94a3b8; display:flex; align-items:center; gap:4px;">
+                    <span class="material-icons" style="font-size:14px; color:#c084fc;">science</span>
+                    فحص الجودة والأصالة (QC)
+                  </div>
+                  <div style="font-weight:700; color:#c084fc; font-size:12.5px; margin-top:4px;">
+                    {{ (dt as any).qcStatus === 'Passed' ? 'معتمد ومطابق للأصالة' : ((dt as any).qcStatus === 'UnderInspection' ? 'قيد الفحص المخبري' : (dt.status === 'Closed' ? 'مكتمل ومعتمد' : 'مطلوب بعد الاستلام')) }}
+                  </div>
+                  <div style="font-size:10.5px; color:#94a3b8; margin-top:2px;">فحص التركيز والحرارة والتغليف</div>
+                </div>
+              </div>
+            </div>
+
             <div style="background:#161a1f; border:1px solid rgba(212,175,55,0.25); border-radius:10px; padding:16px;">
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                 <div>
@@ -1041,6 +1128,7 @@ export class TransfersComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly taskService = inject(TaskService);
   private readonly activeContext = inject(ActiveContextService);
+  private readonly router = inject(Router);
 
   readonly transfers = signal<InterWarehouseTransferDto[]>([]);
   readonly filter = signal<TransferFilter>('all');
@@ -1111,6 +1199,7 @@ export class TransfersComponent implements OnInit {
         destinationWarehouseId: 'wh-jeddah',
         destinationWarehouseName: 'مستودع جدة الإقليمي',
         status: 'Approved',
+        inboundAsnNumber: 'ASN-TR-2026-0018',
         shippingCarrier: 'الأسطول المبرد الداخلي',
         trackingNumber: 'TRK-RDH-JED-018',
         lines: [
@@ -1127,6 +1216,7 @@ export class TransfersComponent implements OnInit {
         destinationWarehouseId: 'wh-main',
         destinationWarehouseName: 'المستودع المركزي - الرياض',
         status: 'InTransit',
+        inboundAsnNumber: 'ASN-TR-2026-0017',
         shippingCarrier: 'شركة ناقل إكسبريس (Naqel)',
         trackingNumber: 'NQL-88932014',
         lines: [
@@ -1143,6 +1233,9 @@ export class TransfersComponent implements OnInit {
         destinationWarehouseId: 'wh-dammam',
         destinationWarehouseName: 'مستودع المنطقة الشرقية - الدمام',
         status: 'PartiallyReceived',
+        inboundAsnNumber: 'ASN-TR-2026-0016',
+        grnNumber: 'GRN-20261120-0016',
+        qcStatus: 'UnderInspection',
         shippingCarrier: 'أرامكس (Aramex)',
         trackingNumber: 'ARX-9941203',
         lines: [
@@ -1160,6 +1253,9 @@ export class TransfersComponent implements OnInit {
         destinationWarehouseId: 'wh-main',
         destinationWarehouseName: 'المستودع المركزي - الرياض',
         status: 'Closed',
+        inboundAsnNumber: 'ASN-TR-2026-0015',
+        grnNumber: 'GRN-20261118-0015',
+        qcStatus: 'Passed',
         shippingCarrier: 'الأسطول المبرد الداخلي',
         trackingNumber: 'TRK-JED-RDH-015',
         lines: [
@@ -1272,16 +1368,17 @@ export class TransfersComponent implements OnInit {
     if (stepNumber === 2) return ['Approved', 'Dispatched', 'InTransit', 'PartiallyReceived', 'Received', 'Closed'].includes(status);
     if (stepNumber === 3) return ['Dispatched', 'InTransit', 'PartiallyReceived', 'Received', 'Closed'].includes(status);
     if (stepNumber === 4) return ['PartiallyReceived', 'Received', 'Closed'].includes(status);
-    if (stepNumber === 5) return ['Closed'].includes(status);
+    if (stepNumber === 5) return ['Received', 'Closed'].includes(status);
+    if (stepNumber === 6) return ['Closed'].includes(status);
     return false;
   }
 
   isStepActive(status: string, stepNumber: number): boolean {
     if (stepNumber === 2 && (status === 'Draft' || status === 'Requested')) return true;
-    if (stepNumber === 2 && status === 'Approved') return true;
-    if (stepNumber === 3 && (status === 'Dispatched' || status === 'InTransit')) return true;
-    if (stepNumber === 4 && status === 'PartiallyReceived') return true;
-    if (stepNumber === 5 && status === 'Received') return true;
+    if (stepNumber === 3 && status === 'Approved') return true;
+    if (stepNumber === 4 && (status === 'Dispatched' || status === 'InTransit')) return true;
+    if (stepNumber === 5 && status === 'PartiallyReceived') return true;
+    if (stepNumber === 6 && status === 'Received') return true;
     return false;
   }
 
@@ -1292,6 +1389,29 @@ export class TransfersComponent implements OnInit {
   closeDetails(): void {
     this.selectedDetails.set(null);
   }
+
+  goToInboundReceiving(t: InterWarehouseTransferDto): void {
+    const asnRef = (t as any).inboundAsnNumber || t.transferNumber;
+    this.toast.show(`جارٍ الانتقال لشاشة استلام البضائع بالوارد للشحنة ${t.transferNumber}...`);
+    this.router.navigate(['/inbound/receiving'], {
+      queryParams: { asnId: asnRef, transferRef: t.transferNumber }
+    });
+  }
+
+  goToQualityInspection(t: InterWarehouseTransferDto): void {
+    this.toast.show(`جارٍ الانتقال لشاشة فحص الجودة والأصالة للشحنة ${t.transferNumber}...`);
+    this.router.navigate(['/quality/inspections'], {
+      queryParams: { ref: t.transferNumber }
+    });
+  }
+
+  goToInboundAsn(t: InterWarehouseTransferDto): void {
+    this.toast.show(`جارٍ الانتقال لشاشة إشعارات الشحن المسبق (ASN)...`);
+    this.router.navigate(['/inbound/asn'], {
+      queryParams: { search: t.transferNumber }
+    });
+  }
+
 
   openCreate(): void {
     this.newDestinationId = '';
