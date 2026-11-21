@@ -1943,11 +1943,9 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
                       <div class="qc-reconcile-card is-ok" style="margin: 0; width: 100%;">
                         <div style="display:flex; align-items:center; gap:8px;">
                           <span>✓</span>
-                          <span>تم تأكيد إنشاء طلب الإرجاع وإدراجه في سجل مرتجعات الموردين</span>
+                          <span>تم تأكيد نية الإرجاع، وسيُسجل الطلب عند اعتماد نتيجة الفحص</span>
                         </div>
-                        <span class="qc-code-tag" style="background:#ffffff; color:#166534">
-                          {{ rtvOrderNumber() }}
-                        </span>
+
                       </div>
                     }
                   </div>
@@ -2469,13 +2467,8 @@ export class QcInspectionsComponent implements OnInit {
 
   confirmRtv(): void {
     if (this.rtvQuantity() <= 0) return;
-    const reference = `RTV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random()
-      .toString(36)
-      .slice(2, 6)
-      .toUpperCase()}`;
-    this.rtvOrderNumber.set(reference);
     this.rtvConfirmed.set(true);
-    this.toast.show(`تم تأكيد طلب الإرجاع ${reference} بنجاح.`);
+    this.toast.show('تم تأكيد نية الإرجاع. سيُنشأ الطلب عند اعتماد نتيجة فحص الجودة.');
   }
 
   canSubmit(): boolean {
@@ -2632,10 +2625,8 @@ export class QcInspectionsComponent implements OnInit {
       insp.id
     );
     if (!isGuid) {
-      this.inspections.update((items) => items.map((item) => (item.id === insp.id ? updated : item)));
-      this.toast.show('تم اعتماد فحص الجودة وتسجيل تفاصيل الرفض والحجر بنجاح.');
+      this.saveError.set('هذا الفحص تجريبي ولا يمكن حفظه أو إنشاء طلب مرتجع له.');
       this.saving.set(false);
-      this.active.set(null);
       return;
     }
 
@@ -2661,6 +2652,9 @@ export class QcInspectionsComponent implements OnInit {
         rejectionLines,
         quarantineLines,
         rtvOrderNumber: this.rtvOrderNumber() || null,
+        supplierReturnLines: rejectionLines
+          .filter((line) => line.action === 'rtv' && line.quantity > 0)
+          .map((line) => ({ quantity: line.quantity, reason: line.reason || null })),
         scrapLines: this.scrapLines(),
       })
       .subscribe({

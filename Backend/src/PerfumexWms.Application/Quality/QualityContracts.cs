@@ -86,7 +86,10 @@ public record RecordInspectionResultsRequest(
     decimal QuarantinedQuantity,
     string Outcome,
     bool RequiresApproval = false,
-    string? Notes = null);
+    string? Notes = null,
+    List<RecordSupplierReturnLine>? SupplierReturnLines = null);
+
+public record RecordSupplierReturnLine(decimal Quantity, string? Reason = null);
 
 public record RecordChecklistLineResult(
     string ChecklistItemId,

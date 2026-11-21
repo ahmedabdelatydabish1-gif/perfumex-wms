@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inventory;
+using PerfumexWms.Application.Inbound;
 using PerfumexWms.Application.Quality;
 using PerfumexWms.Domain.Quality;
 using PerfumexWms.Infrastructure.Persistence;
@@ -12,12 +13,18 @@ public sealed class QcInspectionService : IQcInspectionService
     private readonly AppDbContext _db;
     private readonly IStockStatusService _statusService;
     private readonly IStockPostingService _stockPosting;
+    private readonly ISupplierReturnService _supplierReturns;
 
-    public QcInspectionService(AppDbContext db, IStockStatusService statusService, IStockPostingService stockPosting)
+    public QcInspectionService(
+        AppDbContext db,
+        IStockStatusService statusService,
+        IStockPostingService stockPosting,
+        ISupplierReturnService supplierReturns)
     {
         _db = db;
         _statusService = statusService;
         _stockPosting = stockPosting;
+        _supplierReturns = supplierReturns;
     }
 
     public async Task<QcInspectionDto> CreateInspectionFromGrnAsync(CreateInspectionFromGrnRequest request, CancellationToken cancellationToken = default)
@@ -104,6 +111,14 @@ public sealed class QcInspectionService : IQcInspectionService
             ?? throw new AppException("inspection_not_found", "QC Inspection not found.", 404);
 
         // Live sum validation (P9-09, P9-16): Accepted + Rejected + Quarantined MUST equal TotalReceivedQuantity
+        if (inspection.Outcome != "Pending")
+            throw new AppException("inspection_already_completed", "QC results have already been recorded for this inspection.", 400);
+
+        var supplierReturnQuantity = request.SupplierReturnLines?.Where(line => line.Quantity > 0).Sum(line => line.Quantity) ?? 0;
+        if (supplierReturnQuantity > request.RejectedQuantity)
+            throw new AppException("supplier_return_exceeds_rejected", "Supplier-return quantity cannot exceed the rejected QC quantity.", 400);
+
+        var hasSupplierReturnLines = request.SupplierReturnLines?.Any(line => line.Quantity > 0) == true;
         var totalSplit = request.AcceptedQuantity + request.RejectedQuantity + request.QuarantinedQuantity;
         if (totalSplit != inspection.TotalReceivedQuantity)
         {
@@ -127,7 +142,12 @@ public sealed class QcInspectionService : IQcInspectionService
             request.RequiresApproval);
 
         // Update Stock Statuses based on split (P9-07, P9-08)
-        var grn = await _db.Grns.FirstOrDefaultAsync(g => g.Id == inspection.GrnId, cancellationToken);
+        var grn = await _db.Grns
+            .Include(g => g.Lines)
+            .FirstOrDefaultAsync(g => g.Id == inspection.GrnId, cancellationToken);
+        if (grn is null && hasSupplierReturnLines)
+            throw new AppException("supplier_return_missing_grn", "The original GRN was not found; a supplier return cannot be created.", 400);
+
         if (grn != null)
         {
             var balances = await _db.StockBalances
@@ -160,6 +180,36 @@ public sealed class QcInspectionService : IQcInspectionService
 
             // Move the inspected units out of UnderInspection into their result status (Available / Rejected / Quarantined)
             await ReleaseInspectedStockAsync(inspection, grn.WarehouseId, request, cancellationToken);
+
+            var returnLines = request.SupplierReturnLines?
+                .Where(line => line.Quantity > 0)
+                .ToList() ?? new List<RecordSupplierReturnLine>();
+            if (returnLines.Count > 0)
+            {
+                if (!grn.SupplierId.HasValue)
+                    throw new AppException("supplier_return_missing_supplier", "The original GRN has no supplier; a supplier return cannot be created.", 400);
+
+                var grnLine = grn.Lines.FirstOrDefault(line =>
+                    line.ItemId == inspection.ItemId && line.BatchId == inspection.BatchId);
+                grnLine ??= grn.Lines.FirstOrDefault(line => line.ItemId == inspection.ItemId);
+                if (grnLine is null)
+                    throw new AppException("supplier_return_missing_grn_line", "The inspected item was not found on the original GRN.", 400);
+
+                var returnNotes = $"Created automatically from QC inspection {inspection.InspectionNumber}";
+                await _supplierReturns.RequestReturnAsync(new CreateSupplierReturnRequest(
+                    grn.SupplierId.Value,
+                    grn.WarehouseId,
+                    grn.Id,
+                    "FAILED_QC",
+                    returnNotes,
+                    returnLines.Select(line => new CreateSupplierReturnLineRequest(
+                        inspection.ItemId,
+                        line.Quantity,
+                        grnLine.UomId,
+                        inspection.BatchId,
+                        Reason: line.Reason)).ToList()),
+                    cancellationToken);
+            }
         }
 
         await _db.SaveChangesAsync(cancellationToken);
