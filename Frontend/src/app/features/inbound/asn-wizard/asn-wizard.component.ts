@@ -262,6 +262,27 @@ interface ManifestLine {
     .status-badge.completed { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
     .status-badge.draft { background: #f8fafc; color: #64748b; border: 1px solid #cbd5e1; }
 
+    
+    .btn-action-view {
+      background: #f1f5f9 !important;
+      color: #1e293b !important;
+      border: 1px solid #cbd5e1 !important;
+      font-weight: 700 !important;
+      font-size: 0.82rem !important;
+      border-radius: 6px !important;
+      padding: 0 12px !important;
+      height: 32px !important;
+      line-height: 32px !important;
+      cursor: pointer;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      transition: all 0.2s ease !important;
+    }
+    .btn-action-view:hover {
+      background: #e2e8f0 !important;
+      border-color: #94a3b8 !important;
+    }
     .btn-action-receive {
       background: #0f172a !important;
       color: #d4af37 !important;
@@ -549,9 +570,14 @@ interface ManifestLine {
                   </span>
                 </td>
                 <td style="text-align: center;">
-                  <a [routerLink]="['/inbound/receiving']" [queryParams]="{ asnId: a.id }" mat-button class="btn-action-receive">
-                    📥 استلام الشحنة
-                  </a>
+                  <div style="display: flex; gap: 8px; justify-content: center; align-items: center;">
+                    <button type="button" mat-button class="btn-action-view" (click)="viewShipment(a)">
+                      👁️ عرض الشحنة
+                    </button>
+                    <a [routerLink]="['/inbound/receiving']" [queryParams]="{ asnId: a.id }" mat-button class="btn-action-receive">
+                      📥 استلام الشحنة
+                    </a>
+                  </div>
                 </td>
               </tr>
             } @empty {
@@ -566,6 +592,105 @@ interface ManifestLine {
           </tbody>
         </table>
       </div>
+
+      <!-- View Shipment Items Popup Modal -->
+      @if (selectedAsnForView()) {
+        <div class="asn-modal-overlay" (click)="closeViewModal()">
+          <div class="asn-modal-dialog" (click)=".stopPropagation()" style="max-width: 820px;">
+            <div class="asn-modal-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+              <h2 class="asn-modal-title">
+                <span>📦</span>
+                تفاصيل الشحنة والمنتجات: {{ selectedAsnForView()?.asnNumber }}
+              </h2>
+              <button type="button" class="btn-modal-close" (click)="closeViewModal()">✕</button>
+            </div>
+
+            <div class="asn-modal-body" style="padding: 24px;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 20px;">
+                <div>
+                  <div style="font-size: 0.78rem; color: #64748b;">المورد</div>
+                  <div style="font-weight: 700; color: #0f172a; margin-top: 2px;">{{ selectedAsnForView()?.supplierName || '—' }}</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.78rem; color: #64748b;">أمر الشراء (PO)</div>
+                  <div style="font-weight: 700; color: #0f172a; font-family: monospace; margin-top: 2px;">{{ selectedAsnForView()?.poReference || '—' }}</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.78rem; color: #64748b;">تاريخ الوصول المتوقع</div>
+                  <div style="font-weight: 700; color: #0f172a; margin-top: 2px;">{{ (selectedAsnForView()?.expectedArrivalDate || '').slice(0, 10) }}</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.78rem; color: #64748b;">الناقل / وسيلة النقل</div>
+                  <div style="font-weight: 700; color: #0f172a; margin-top: 2px;">{{ selectedAsnForView()?.carrierName || selectedAsnForView()?.vehicleInfo || 'شحن بري سريع' }}</div>
+                </div>
+                <div>
+                  <div style="font-size: 0.78rem; color: #64748b;">الحالة الحالية</div>
+                  <div style="margin-top: 4px;">
+                    <span [class]="'status-badge ' + getStatusClass(selectedAsnForView()?.status || '')">
+                      {{ getStatusLabelAr(selectedAsnForView()?.status || '') }}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: 0.78rem; color: #64748b;">المستودع الوجهة</div>
+                  <div style="font-weight: 700; color: #0f172a; margin-top: 2px;">{{ selectedAsnForView()?.warehouseName || 'المستودع الرئيسي' }}</div>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="font-size: 1rem; font-weight: 700; color: #1e293b; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;">
+                  <span>📋</span>
+                  قائمة منتجات وأصناف الشحنة ({{ selectedAsnForView()?.lines?.length || 0 }} أصناف)
+                </h3>
+
+                <div style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;">
+                  <table style="width: 100%; border-collapse: collapse; text-align: right; font-size: 0.88rem;">
+                    <thead style="background: #f1f5f9; color: #475569;">
+                      <tr>
+                        <th style="padding: 10px 14px; font-weight: 700;">كود الصنف (SKU)</th>
+                        <th style="padding: 10px 14px; font-weight: 700;">اسم المنتج / العطر</th>
+                        <th style="padding: 10px 14px; font-weight: 700; text-align: center;">الكمية المتوقعة</th>
+                        <th style="padding: 10px 14px; font-weight: 700;">الوحدة</th>
+                        <th style="padding: 10px 14px; font-weight: 700;">كود التشغيلة (Batch)</th>
+                        <th style="padding: 10px 14px; font-weight: 700;">تاريخ الانتهاء</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (line of selectedAsnForView()?.lines; track line.id || ) {
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                          <td style="padding: 12px 14px; font-family: monospace; font-weight: 700; color: #0284c7;">{{ line.itemSku || '—' }}</td>
+                          <td style="padding: 12px 14px; font-weight: 600; color: #1e293b;">{{ line.itemName || line.itemSku || 'منتج عطور' }}</td>
+                          <td style="padding: 12px 14px; text-align: center; font-weight: 800; color: #0f172a;">
+                            <span style="background: #e0f2fe; color: #0369a1; padding: 3px 10px; border-radius: 12px;">{{ line.expectedQuantity }}</span>
+                          </td>
+                          <td style="padding: 12px 14px; color: #64748b;">{{ line.uomCode || 'قطعة' }}</td>
+                          <td style="padding: 12px 14px; font-family: monospace; color: #475569;">{{ line.expectedBatchCode || '—' }}</td>
+                          <td style="padding: 12px 14px; color: #64748b;">{{ (line.expectedExpiryDate || '').slice(0, 10) || '—' }}</td>
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td colspan="6" style="text-align: center; padding: 30px; color: #94a3b8;">
+                            لا توجد أصناف مسجلة في هذا الإشعار
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="asn-modal-footer" style="padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+              <button type="button" mat-button style="border: 1px solid #cbd5e1; border-radius: 8px; font-weight: 700;" (click)="closeViewModal()">
+                إغلاق
+              </button>
+              <a [routerLink]="['/inbound/receiving']" [queryParams]="{ asnId: selectedAsnForView()?.id }" mat-flat-button class="btn-primary" style="background: #8a6d3b; color: #fff; border-radius: 8px; font-weight: 700; padding: 0 20px;">
+                📥 استلام وتفريغ هذه الشحنة
+              </a>
+            </div>
+          </div>
+        </div>
+      }
 
       <!-- New ASN Popup Page Modal -->
       @if (showWizard()) {
@@ -806,6 +931,16 @@ export class AsnWizardComponent implements OnInit {
   private readonly masterData = inject(MasterDataApi);
   private readonly http = inject(HttpClient);
   private readonly activeContext = inject(ActiveContextService);
+
+  readonly selectedAsnForView = signal<AsnDto | null>(null);
+
+  viewShipment(asn: AsnDto): void {
+    this.selectedAsnForView.set(asn);
+  }
+
+  closeViewModal(): void {
+    this.selectedAsnForView.set(null);
+  }
 
   readonly asns = signal<AsnDto[]>([]);
   readonly searchQuery = signal('');
