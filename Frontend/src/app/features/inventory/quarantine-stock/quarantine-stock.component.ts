@@ -349,7 +349,10 @@ interface CompliancePoint {
     transition: background 0.18s ease;
     }
     .luxury-table tbody tr:hover td {
-    background: rgba(212, 175, 55, 0.04);
+    background: rgba(212, 175, 55, 0.05);
+    }
+    .luxury-table tbody tr:hover td:first-child {
+    box-shadow: inset -3px 0 0 #d4af37;
     }
     .sku-badge {
     display: inline-flex;
@@ -956,13 +959,29 @@ interface CompliancePoint {
     .sq-rtv { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; padding: 12px 14px; border: 1px solid rgba(248, 113, 113, 0.3); border-radius: 12px; background: rgba(248, 113, 113, 0.05); }
     .sq-rtv .sq-field { flex: 1; min-width: 200px; }
     .sq-rtv.done { border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.06); }
+    .sq-input:focus { outline: none; border-color: #dfc282; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
+    .sq-combo { position: relative; }
+    .sq-combo-field { position: relative; }
+    .sq-combo-input { padding-inline-end: 42px; }
+    .sq-combo-toggle { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); width: 30px; height: 28px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.2); background: rgba(212, 175, 55, 0.06); color: #dfc282; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; transition: all 0.18s ease; font-family: inherit; padding: 0; }
+    .sq-combo-toggle:hover { background: rgba(212, 175, 55, 0.16); border-color: rgba(212, 175, 55, 0.5); }
+    .sq-combo-toggle.open { transform: translateY(-50%) rotate(180deg); }
+    .sq-combo-menu { position: absolute; top: calc(100% + 6px); inset-inline: 0; z-index: 30; margin: 0; padding: 6px; list-style: none; max-height: 240px; overflow-y: auto; display: grid; gap: 2px; background: #0f151d; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55); }
+    .sq-combo-menu li { margin: 0; padding: 0; }
+    .sq-combo-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: start; padding: 9px 12px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #cbd5e1; font-family: inherit; font-size: 0.84rem; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+    .sq-combo-opt:hover { background: rgba(212, 175, 55, 0.1); color: #f1f5f9; border-color: rgba(212, 175, 55, 0.2); }
+    .sq-combo-opt.on { background: rgba(212, 175, 55, 0.16); color: #dfc282; font-weight: 700; }
+    .sq-combo-opt.on::after { content: '✓'; color: #dfc282; font-weight: 800; }
     @media (max-width: 680px) {
     .sq-steps, .sq-summary { grid-template-columns: 1fr; }
     .sq-line-grid { grid-template-columns: 1fr; }
     }
     /* Table rows: the global light hover (#fdfcfa) was painting white behind light text */
-    .table-container .luxury-table tbody tr:hover,
-    .table-container .luxury-table tbody tr:hover td { background: #161e28 !important; }
+    .table-container .luxury-table tbody tr:hover { background: #111923 !important; }
+    .table-container .luxury-table tbody tr:hover td {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.02)) !important;
+      color: #f8fafc;
+    }
     }`],
   template: `
     <!-- 1. LUXURY HERO BANNER -->
@@ -1285,16 +1304,6 @@ interface CompliancePoint {
             }
 
             @if (sampleStep() === 2) {
-              <datalist id="sq-rej-reasons">
-                @for (r of rejectionReasonOptions(); track r) {
-                  <option [value]="r"></option>
-                }
-              </datalist>
-              <datalist id="sq-quar-reasons">
-                @for (r of quarantineReasonOptions(); track r) {
-                  <option [value]="r"></option>
-                }
-              </datalist>
 
               @if (rejectedQty > 0) {
                 <div class="sq-block">
@@ -1317,7 +1326,21 @@ interface CompliancePoint {
                         </div>
                         <div class="sq-field">
                           <label [for]="'sq-rr-' + i">سبب الرفض والعيب</label>
-                          <input [id]="'sq-rr-' + i" class="sq-input" list="sq-rej-reasons" placeholder="اختر من القائمة أو اكتب سبباً" [value]="line.reason" (change)="updateSampleRejectionReason(i, $event)" />
+                          <div class="sq-combo">
+                            <div class="sq-combo-field">
+                              <input [id]="'sq-rr-' + i" class="sq-input sq-combo-input" autocomplete="off" placeholder="اختر من القائمة أو اكتب سبباً" [value]="line.reason" (input)="setReasonText('rej', i, $event)" (change)="commitReason('rej', i, readValue($event))" (focus)="openReasonMenuFor('rej', i)" (blur)="closeReasonMenu()" (keydown.escape)="closeReasonMenu()" />
+                              <button type="button" class="sq-combo-toggle" [class.open]="isReasonMenuOpen('rej', i)" (mousedown)="$event.preventDefault()" (click)="toggleReasonMenu('rej', i)" aria-label="عرض الأسباب">▾</button>
+                            </div>
+                            @if (isReasonMenuOpen('rej', i)) {
+                              <ul class="sq-combo-menu" role="listbox">
+                                @for (r of rejectionReasonOptions(); track r) {
+                                  <li>
+                                    <button type="button" class="sq-combo-opt" [class.on]="r === line.reason" (mousedown)="$event.preventDefault()" (click)="pickReason('rej', i, r)">{{ r }}</button>
+                                  </li>
+                                }
+                              </ul>
+                            }
+                          </div>
                         </div>
                       </div>
                       <div class="sq-action">
@@ -1351,7 +1374,21 @@ interface CompliancePoint {
                         </div>
                         <div class="sq-field">
                           <label [for]="'sq-hr-' + i">سبب الحجر</label>
-                          <input [id]="'sq-hr-' + i" class="sq-input" list="sq-quar-reasons" placeholder="اختر من القائمة أو اكتب سبباً" [value]="line.reason" (change)="updateSampleQuarantineReason(i, $event)" />
+                          <div class="sq-combo">
+                            <div class="sq-combo-field">
+                              <input [id]="'sq-hr-' + i" class="sq-input sq-combo-input" autocomplete="off" placeholder="اختر من القائمة أو اكتب سبباً" [value]="line.reason" (input)="setReasonText('quar', i, $event)" (change)="commitReason('quar', i, readValue($event))" (focus)="openReasonMenuFor('quar', i)" (blur)="closeReasonMenu()" (keydown.escape)="closeReasonMenu()" />
+                              <button type="button" class="sq-combo-toggle" [class.open]="isReasonMenuOpen('quar', i)" (mousedown)="$event.preventDefault()" (click)="toggleReasonMenu('quar', i)" aria-label="عرض الأسباب">▾</button>
+                            </div>
+                            @if (isReasonMenuOpen('quar', i)) {
+                              <ul class="sq-combo-menu" role="listbox">
+                                @for (r of quarantineReasonOptions(); track r) {
+                                  <li>
+                                    <button type="button" class="sq-combo-opt" [class.on]="r === line.reason" (mousedown)="$event.preventDefault()" (click)="pickReason('quar', i, r)">{{ r }}</button>
+                                  </li>
+                                }
+                              </ul>
+                            }
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1874,6 +1911,60 @@ export class QuarantineStockComponent implements OnInit {
     if (reason && !this.quarantineReasonOptions().includes(reason)) {
       this.quarantineReasonOptions.update((list) => [...list, reason]);
     }
+  }
+
+  readonly openReasonMenu = signal<{ kind: 'rej' | 'quar'; index: number } | null>(null);
+
+  isReasonMenuOpen(kind: 'rej' | 'quar', index: number): boolean {
+    const open = this.openReasonMenu();
+    return !!open && open.kind === kind && open.index === index;
+  }
+
+  openReasonMenuFor(kind: 'rej' | 'quar', index: number): void {
+    this.openReasonMenu.set({ kind, index });
+  }
+
+  toggleReasonMenu(kind: 'rej' | 'quar', index: number): void {
+    if (this.isReasonMenuOpen(kind, index)) {
+      this.closeReasonMenu();
+    } else {
+      this.openReasonMenuFor(kind, index);
+    }
+  }
+
+  closeReasonMenu(): void {
+    this.openReasonMenu.set(null);
+  }
+
+  /** Live text while typing: updates the line only, without adding to the option list. */
+  setReasonText(kind: 'rej' | 'quar', index: number, event: unknown): void {
+    const reason = this.readValue(event);
+    if (kind === 'rej') {
+      this.rejectionLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, reason } : l)));
+    } else {
+      this.quarantineLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, reason } : l)));
+    }
+  }
+
+  /** Commits a reason to a line and remembers it in the option list. */
+  commitReason(kind: 'rej' | 'quar', index: number, value: string): void {
+    const reason = value.trim();
+    if (kind === 'rej') {
+      this.rejectionLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, reason } : l)));
+      if (reason && !this.rejectionReasonOptions().includes(reason)) {
+        this.rejectionReasonOptions.update((list) => [...list, reason]);
+      }
+    } else {
+      this.quarantineLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, reason } : l)));
+      if (reason && !this.quarantineReasonOptions().includes(reason)) {
+        this.quarantineReasonOptions.update((list) => [...list, reason]);
+      }
+    }
+  }
+
+  pickReason(kind: 'rej' | 'quar', index: number, reason: string): void {
+    this.commitReason(kind, index, reason);
+    this.closeReasonMenu();
   }
 
   breakdownsValid(): boolean {
