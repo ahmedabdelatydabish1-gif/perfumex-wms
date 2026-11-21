@@ -1257,7 +1257,6 @@ select.rl-control option {
   color: #fbbf24;
 }
 `;
-`;
 
 @Component({
   selector: 'app-relocation',
