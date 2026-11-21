@@ -2144,7 +2144,7 @@ export class QuarantineStockComponent implements OnInit {
         .search('stock-statuses', { pageSize: 50 })
         .pipe(
           switchMap((page) => {
-            const available = page.items.find((s) => s.code === 'AVAILABLE');
+            const available = page.items.find((s) => s.code?.toLowerCase() === 'available');
             if (!available) {
               return throwError(() => new Error('AVAILABLE stock status not found'));
             }
@@ -2157,7 +2157,13 @@ export class QuarantineStockComponent implements OnInit {
           }),
         )
         .subscribe({
-          next: () => this.finishSample(item, `تم اعتماد نتيجة الفحص: ${summary}.`),
+          next: (r) =>
+            this.finishSample(
+              item,
+              r?.approvalStatus === 'Pending'
+                ? `أُرسل الإفراج عن الكمية المقبولة للاعتماد، ولم يتغير الرصيد بعد: ${summary}.`
+                : `تم اعتماد نتيجة الفحص: ${summary}.`,
+            ),
           error: () => {
             this.isSubmitting.set(false);
             this.toast.show('تعذر اعتماد الإفراج في المخزون، لم يتغير الرصيد. حاول مرة أخرى.');
@@ -2198,7 +2204,7 @@ export class QuarantineStockComponent implements OnInit {
         .search('stock-statuses', { pageSize: 50 })
         .pipe(
           switchMap((page) => {
-            const available = page.items.find((s) => s.code === 'AVAILABLE');
+            const available = page.items.find((s) => s.code?.toLowerCase() === 'available');
             if (!available) {
               return throwError(() => new Error('AVAILABLE stock status not found'));
             }
