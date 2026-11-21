@@ -596,7 +596,7 @@ interface ManifestLine {
       <!-- View Shipment Items Popup Modal -->
       @if (selectedAsnForView()) {
         <div class="asn-modal-overlay" (click)="closeViewModal()">
-          <div class="asn-modal-dialog" (click)=".stopPropagation()" style="max-width: 820px;">
+          <div class="asn-modal-dialog" (click)="$event.stopPropagation()" style="max-width: 820px;">
             <div class="asn-modal-header" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
               <h2 class="asn-modal-title">
                 <span>📦</span>
@@ -656,7 +656,7 @@ interface ManifestLine {
                       </tr>
                     </thead>
                     <tbody>
-                      @for (line of selectedAsnForView()?.lines; track line.id || ) {
+                      @for (line of selectedAsnForView()?.lines; track line.id || $index) {
                         <tr style="border-bottom: 1px solid #f1f5f9;">
                           <td style="padding: 12px 14px; font-family: monospace; font-weight: 700; color: #0284c7;">{{ line.itemSku || '—' }}</td>
                           <td style="padding: 12px 14px; font-weight: 600; color: #1e293b;">{{ line.itemName || line.itemSku || 'منتج عطور' }}</td>
