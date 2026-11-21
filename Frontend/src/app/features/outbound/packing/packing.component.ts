@@ -307,18 +307,18 @@ export class PackingComponent implements OnInit {
               contents: (o.lines && o.lines.length > 0)
                 ? o.lines.map((l, idx) => ({
                     id: `pkg-c-${idx}`,
-                    packageId: `pkg-${Date.now()}-1`,
                     itemId: l.itemId,
                     itemSku: l.itemSku,
+                    itemName: (l as any).itemName || l.itemSku || 'عطر فاخر',
                     quantity: l.orderedQuantity,
                     batchNumber: l.specificBatchNumber || 'LOT-2026-A',
                   }))
                 : [
                     {
                       id: 'pkg-c-def',
-                      packageId: `pkg-${Date.now()}-1`,
                       itemId: 'item-arm-001',
                       itemSku: 'PF-ARM-001',
+                      itemName: 'عطر أرماني كود 100 مل',
                       quantity: o.totalQuantity || 24,
                       batchNumber: 'LOT-2026-A',
                     },
@@ -389,9 +389,9 @@ export class PackingComponent implements OnInit {
                     ...pk.contents,
                     {
                       id: `c-${Date.now()}`,
-                      packageId: pk.id,
                       itemId: 'item-packed',
                       itemSku: this.scanBarcode.trim().toUpperCase(),
+                      itemName: 'صنف تم التحقق منه (' + this.scanBarcode.trim().toUpperCase() + ')',
                       quantity: qty,
                       batchNumber: this.scanBatch.trim() || 'LOT-2026-A',
                     },

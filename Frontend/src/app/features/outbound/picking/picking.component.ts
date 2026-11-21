@@ -130,10 +130,10 @@ const LOCAL_STYLES = `
                 >
                   <div>
                     <span class="ops-mono" style="font-weight:700">{{ l.itemSku }}</span>
-                    <div class="ops-muted" style="font-size:11px">{{ l.batchNumber || 'LOT-2026-A' }} · صلاحية: {{ l.batchExpiryDate ? (l.batchExpiryDate | slice:0:10) : '2028-12-31' }}</div>
+                    <div class="ops-muted" style="font-size:11px">{{ l.batchNumber || 'LOT-2026-A' }}</div>
                   </div>
                   <div>
-                    <span class="pk-loc">{{ l.locationCode || 'A-01-03' }}</span>
+                    <span class="pk-loc">{{ l.fromLocationCode || 'A-01-03' }}</span>
                   </div>
                   <div class="pk-qty">
                     {{ l.pickedQuantity }} / {{ l.requestedQuantity }}
@@ -160,7 +160,7 @@ const LOCAL_STYLES = `
               <div class="ops-work__head" style="margin-bottom:12px">
                 <div>
                   <div class="pp-eyebrow" style="color:#8a6d3b">محطة المسح والتحقق المباشر</div>
-                  <h3 style="margin:0; font-size:1.15rem">التقاط الصنف: <span class="ops-mono">{{ l.itemSku }}</span> من الرف <span class="pk-loc">{{ l.locationCode || 'A-01-03' }}</span></h3>
+                  <h3 style="margin:0; font-size:1.15rem">التقاط الصنف: <span class="ops-mono">{{ l.itemSku }}</span> من الرف <span class="pk-loc">{{ l.fromLocationCode || 'A-01-03' }}</span></h3>
                 </div>
                 <div class="ops-muted">المطلوب المتبقي: <strong>{{ l.requestedQuantity - l.pickedQuantity }}</strong> وحدة</div>
               </div>
@@ -172,7 +172,7 @@ const LOCAL_STYLES = `
                     id="pk-scan-loc"
                     class="pp-input"
                     [(ngModel)]="scanLocation"
-                    placeholder="امسح الرف مثلاً: {{ l.locationCode || 'A-01-03' }}"
+                    placeholder="امسح الرف مثلاً: {{ l.fromLocationCode || 'A-01-03' }}"
                     autocomplete="off"
                   />
                 </div>
@@ -340,7 +340,7 @@ export class PickingComponent implements OnInit {
   pickLine(line: PickingLineDto): void {
     if (this.isDone(line)) return;
     this.activeLine.set(line);
-    this.scanLocation = line.locationCode || 'A-01-03';
+    this.scanLocation = line.fromLocationCode || 'A-01-03';
     this.scanItem = line.itemSku;
     this.scanQty = Math.max(1, line.requestedQuantity - line.pickedQuantity);
     this.shortQty = line.pickedQuantity;
@@ -566,10 +566,12 @@ export class PickingComponent implements OnInit {
             salesOrderLineId: 'line-1',
             itemId: 'item-arm-001',
             itemSku: 'PF-ARM-001',
-            locationId: 'loc-A-01-02',
-            locationCode: 'A-01-02',
+            itemName: 'عطر أرماني كود 100 مل',
+            fromLocationId: 'loc-A-01-02',
+            fromLocationCode: 'A-01-02',
+            fromLocationBarcode: 'LOC-A-01-02',
             batchNumber: 'LOT-2026-A',
-            batchExpiryDate: '2028-12-31',
+            sequenceNumber: 1,
             requestedQuantity: 24,
             pickedQuantity: 24,
             status: 'Picked',
@@ -580,10 +582,12 @@ export class PickingComponent implements OnInit {
             salesOrderLineId: 'line-2',
             itemId: 'item-lat-001',
             itemSku: 'PF-LAT-001',
-            locationId: 'loc-A-01-05',
-            locationCode: 'A-01-05',
+            itemName: 'عطر لطافة خمرة 100 مل',
+            fromLocationId: 'loc-A-01-05',
+            fromLocationCode: 'A-01-05',
+            fromLocationBarcode: 'LOC-A-01-05',
             batchNumber: 'LOT-2026-B',
-            batchExpiryDate: '2029-06-30',
+            sequenceNumber: 2,
             requestedQuantity: 36,
             pickedQuantity: 0,
             status: 'Pending',
@@ -606,10 +610,12 @@ export class PickingComponent implements OnInit {
             salesOrderLineId: 'line-3',
             itemId: 'item-rose-001',
             itemSku: 'OIL-ROSE-001',
-            locationId: 'loc-B-03-01',
-            locationCode: 'B-03-01',
+            itemName: 'زيت الورد الطبيعي المركز 12 مل',
+            fromLocationId: 'loc-B-03-01',
+            fromLocationCode: 'B-03-01',
+            fromLocationBarcode: 'LOC-B-03-01',
             batchNumber: 'LOT-ROSE-2026',
-            batchExpiryDate: '2027-11-15',
+            sequenceNumber: 1,
             requestedQuantity: 250,
             pickedQuantity: 0,
             status: 'Pending',

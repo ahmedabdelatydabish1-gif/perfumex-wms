@@ -325,30 +325,24 @@ export class KittingComponent implements OnInit {
         components: [
           {
             id: 'c-1',
-            kittingTemplateId: 'kt-001',
             componentItemId: 'item-arm-001',
             componentItemSku: 'PF-ARM-001',
             componentItemName: 'عطر جورجيو أرماني كود 100 مل',
             quantity: 1,
-            unitOfMeasure: 'PCS',
           },
           {
             id: 'c-2',
-            kittingTemplateId: 'kt-001',
             componentItemId: 'item-rose-001',
             componentItemSku: 'OIL-ROSE-001',
             componentItemName: 'زيت الورد الطبيعي المركز 12 مل',
             quantity: 1,
-            unitOfMeasure: 'PCS',
           },
           {
             id: 'c-3',
-            kittingTemplateId: 'kt-001',
             componentItemId: 'item-box-001',
             componentItemSku: 'BOX-LUX-VELVET',
             componentItemName: 'صندوق هدايا فاخر مخملي أسود وذهبي',
             quantity: 1,
-            unitOfMeasure: 'PCS',
           },
         ],
       },
@@ -362,21 +356,17 @@ export class KittingComponent implements OnInit {
         components: [
           {
             id: 'c-4',
-            kittingTemplateId: 'kt-002',
             componentItemId: 'item-lat-001',
             componentItemSku: 'PF-LAT-001',
             componentItemName: 'عطر لطافة خمرة 100 مل',
             quantity: 1,
-            unitOfMeasure: 'PCS',
           },
           {
             id: 'c-5',
-            kittingTemplateId: 'kt-002',
             componentItemId: 'item-oud-001',
             componentItemSku: 'OUD-CHIP-50G',
             componentItemName: 'رقائق عود مروكي طبيعي 50 جرام',
             quantity: 1,
-            unitOfMeasure: 'PCS',
           },
         ],
       },
@@ -385,9 +375,9 @@ export class KittingComponent implements OnInit {
 
   private getDefaultLocations(): LocationOption[] {
     return [
-      { id: 'loc-src-01', code: 'A-01-01', name: 'رف مكونات التجميع (Source Bin)', isOccupied: true, isDamaged: false },
-      { id: 'loc-kit-01', code: 'KIT-ZONE-01', name: 'منطقة التجهيز والتجميع (Kitting Bench)', isOccupied: false, isDamaged: false },
-      { id: 'loc-dst-01', code: 'FG-01-01', name: 'رف المنتجات التامة (Finished Goods Bin)', isOccupied: false, isDamaged: false },
+      { id: 'loc-src-01', code: 'A-01-01', name: 'رف مكونات التجميع (Source Bin)', barcode: 'LOC-A-01-01' },
+      { id: 'loc-kit-01', code: 'KIT-ZONE-01', name: 'منطقة التجهيز والتجميع (Kitting Bench)', barcode: 'LOC-KIT-01' },
+      { id: 'loc-dst-01', code: 'FG-01-01', name: 'رف المنتجات التامة (Finished Goods Bin)', barcode: 'LOC-FG-01-01' },
     ];
   }
 }
