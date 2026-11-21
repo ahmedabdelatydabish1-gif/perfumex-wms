@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { QcInspectionDto, QualityService } from '../services/quality.service';
+import { QcInspectionDto, QcRejectionLine, QcQuarantineLine, QualityService } from '../services/quality.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
@@ -11,164 +11,155 @@ import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe'
 
 type InspectionFilter = 'all' | 'Pending' | 'Accepted' | 'PartiallyAccepted';
 
-export interface RejectionReasonCategory {
-  name: string;
-  icon: string;
-  reasons: string[];
-}
+export const COMMON_REJECTION_REASONS: string[] = [
+  'كسر أو شرخ في زجاجة العطر / الفلاكون',
+  'تسريب في البخاخ أو الصمام (Atomizer Leakage)',
+  'تلف بالكرتون أو العبوة الخارجية (Retail Box Damage)',
+  'انسداد البخاخ أو عدم انتظام توزيع الرذاذ',
+  'سقوط أو انفصال زر الرشاش أو الطوق المعدني',
+  'خدوش أو تشوهات في طلاء وزخرفة الزجاجة',
+  'تلف أو كشط في ملصق الباركود وتاريخ الصلاحية',
+  'تعكر السائل أو وجود شوائب ورواسب عائمة',
+  'تغير في الرائحة أو عيب شمي في النوتات العطرية',
+  'نقص في سعة وحجم السائل عن العبوة (Under-fill)',
+  'اشتباه في أصالة المنتج أو التلاعب بالختم الأمني',
+];
 
-export const REJECTION_CATEGORIES: RejectionReasonCategory[] = [
-  {
-    name: 'عيوب الزجاجة والتغليف الخارجي',
-    icon: '📦',
-    reasons: [
-      'كسر أو شرخ في زجاجة العطر / الفلاكون',
-      'تلف أو تمزق السلوفان والغلاف الواقي',
-      'انبعاج أو تمزق في الصندوق الكرتوني (Retail Box)',
-      'تلف أو عدم إحكام إغلاق الغطاء الخارجي',
-      'خدوش أو تشوهات في طلاء وزخرفة الزجاجة',
-    ],
-  },
-  {
-    name: 'عيوب البخاخ والرشاش والتسريب',
-    icon: '💨',
-    reasons: [
-      'تسريب في البخاخ أو الصمام (Atomizer / Pump Leakage)',
-      'انسداد البخاخ أو عدم انتظام توزيع الرذاذ',
-      'تسريب من عنق الزجاجة أو طوق التثبيت (Collar Crimp Leakage)',
-      'سقوط أو انفصال زر الرشاش (Detached Spray Actuator)',
-    ],
-  },
-  {
-    name: 'عيوب السائل والنقاء والتركيبة',
-    icon: '🧪',
-    reasons: [
-      'تغير في الرائحة أو عيب شمي في النوتات العطرية',
-      'تعكر السائل أو وجود شوائب ورواسب عائمة',
-      'تغير في لون العطر أو تأكسد كيميائي',
-      'نقص في سعة وحجم السائل عن العبوة (Under-fill)',
-    ],
-  },
-  {
-    name: 'عيوب الباركود والبيانات والصلاحية',
-    icon: '🏷️',
-    reasons: [
-      'عدم تطابق أو تلف الباركود / الباتش كود',
-      'تاريخ الصلاحية منتهي أو مقارب للانتهاء',
-      'نقص في بيانات الملصق الإلزامية أو لغة غير معتمدة',
-      'تلف أو كشط في الملصق التعريفي السفلي (Base Label Damaged)',
-    ],
-  },
-  {
-    name: 'عيوب الأمان والاشتباه بالأصالة',
-    icon: '🛡️',
-    reasons: [
-      'اشتباه في أصالة المنتج أو تقليد (Suspected Counterfeit)',
-      'تلاعب في الختم الأمني أو شريط الهولوجرام',
-    ],
-  },
+export const COMMON_QUARANTINE_REASONS: string[] = [
+  'اشتباه في كود التشغيلة أو عدم تطابق الباتش مع وثائق الشحن',
+  'اختلاف في ثبات وتركيز النوتات العطرية عن العينة المرجعية',
+  'اشتباه في شهادة التحليل المخبري (COA) أو ترخيص الموزع',
+  'عبث أو تمزق في سيل / لاصق الأمان أو شريط الهولوجرام',
+  'عكارة أو وجود رواسب دقيقة غير طبيعية بالسائل',
+  'اختلاف في وزن أو كثافة العبوة عن المواصفة المعتمدة',
+  'اشتباه في بلد المنشأ أو مطابقة المواصفات القياسية',
 ];
 
 const LOCAL_STYLES = `
+/* Luxury Dark & Gold Perfumex QC Styling */
 .qc-search-box { position: relative; display: flex; align-items: center; }
-.qc-search-input { width: 300px; padding: 7px 14px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(212, 175, 55, 0.35); color: #f8fafc; font-size: 12.5px; transition: all .15s ease; outline: none; }
-.qc-search-input:focus { border-color: #d4af37; box-shadow: 0 0 10px rgba(212, 175, 55, 0.25); background: rgba(0, 0, 0, 0.45); }
+.qc-search-input { width: 320px; padding: 8px 14px; border-radius: 8px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(212, 175, 55, 0.35); color: #f8fafc; font-size: 13px; transition: all .2s ease; outline: none; }
+.qc-search-input:focus { border-color: #d4af37; box-shadow: 0 0 12px rgba(212, 175, 55, 0.28); background: rgba(15, 23, 42, 0.95); }
 .qc-search-input::placeholder { color: #64748b; }
 .qc-clear-btn { margin-inline-start: 6px; padding: 4px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #94a3b8; font-size: 11px; cursor: pointer; }
 .qc-clear-btn:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
-.qc-facts-row { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #959ba2; }
-.qc-quantity { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.qc-quantity .pp-field label { font-size: 11px; color: #dfc282; }
-.qc-quantity .pp-input { font-variant-numeric: tabular-nums; font-weight: 700; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(201, 169, 97, 0.28); color: #f0ece1; }
-.qc-quantity .qc-q--ok { color: #34d399; }
-.qc-quantity .qc-q--bad { color: #f87171; }
-.qc-quantity .qc-q--hold { color: #fbbf24; }
-.qc-badge-grn { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; font-weight: 700; background: rgba(212, 175, 55, 0.12); color: #e5c158; border: 1px solid rgba(212, 175, 55, 0.3); padding: 3px 8px; border-radius: 6px; text-decoration: none; display: inline-block; }
-.qc-badge-grn:hover { background: rgba(212, 175, 55, 0.25); border-color: #d4af37; }
+.qc-badge-grn { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; font-weight: 700; background: rgba(212, 175, 55, 0.12); color: #e5c158; border: 1px solid rgba(212, 175, 55, 0.35); padding: 3px 8px; border-radius: 6px; text-decoration: none; display: inline-block; transition: all .15s; }
+.qc-badge-grn:hover { background: rgba(212, 175, 55, 0.25); border-color: #d4af37; transform: translateY(-1px); }
 
-/* Custom wide modal */
-.qc-modal-wide { width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; background: var(--color-surface); border-radius: var(--radius-lg); border: 1px solid rgba(212, 175, 55, 0.35); box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+/* Custom High-End Modal */
+.qc-modal-wide { width: 100%; max-width: 860px; max-height: 94vh; overflow-y: auto; background: linear-gradient(155deg, #182030 0%, #0d131f 100%); border-radius: 16px; border: 1px solid rgba(212, 175, 55, 0.35); box-shadow: 0 25px 70px rgba(0,0,0,0.75), 0 0 40px rgba(212, 175, 55, 0.12); color: #f1f5f9; position: relative; }
 
-/* Stepper */
-.qc-stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 20px; background: rgba(0, 0, 0, 0.28); border-bottom: 1px solid rgba(255, 255, 255, 0.08); margin: -20px -24px 18px -24px; }
-.qc-step-btn { display: flex; align-items: center; gap: 10px; background: none; border: none; cursor: pointer; padding: 6px 12px; border-radius: 8px; transition: all .15s; text-align: start; }
-.qc-step-btn:hover:not(.is-disabled) { background: rgba(255, 255, 255, 0.05); }
-.qc-step-btn.is-disabled { opacity: 0.45; cursor: not-allowed; }
-.qc-step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: rgba(255, 255, 255, 0.1); color: #94a3b8; border: 1px solid rgba(255, 255, 255, 0.15); flex-shrink: 0; }
-.qc-step-btn.is-active .qc-step-num { background: #d4af37; color: #000; border-color: #d4af37; box-shadow: 0 0 10px rgba(212, 175, 55, 0.4); }
-.qc-step-btn.is-done .qc-step-num { background: rgba(52, 211, 153, 0.2); color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
-.qc-step-info { display: flex; flex-direction: column; }
-.qc-step-title { font-size: 13px; font-weight: 700; color: #f8fafc; }
-.qc-step-btn.is-active .qc-step-title { color: #d4af37; }
-.qc-step-desc { font-size: 11px; color: #94a3b8; }
-.qc-step-line { flex: 1; height: 2px; background: rgba(255, 255, 255, 0.1); margin: 0 4px; }
-.qc-step-line.is-done { background: rgba(52, 211, 153, 0.4); }
+/* Modal Header */
+.qc-modal-header { padding: 18px 24px; background: linear-gradient(90deg, rgba(212, 175, 55, 0.12) 0%, rgba(15, 23, 42, 0.4) 100%); border-bottom: 1px solid rgba(212, 175, 55, 0.25); display: flex; justify-content: space-between; align-items: center; }
+.qc-modal-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.qc-modal-title { font-size: 1.15rem; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px; }
+.qc-tag-pill { font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600; letter-spacing: 0.3px; }
+.qc-tag-pill--gold { background: rgba(212, 175, 55, 0.15); color: #f6d878; border: 1px solid rgba(212, 175, 55, 0.35); }
+.qc-tag-pill--batch { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); font-family: monospace; }
 
-/* Banner notices */
-.qc-alert-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; }
-.qc-alert-banner--danger { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #fecaca; }
-.qc-alert-banner--info { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #bfdbfe; }
-.qc-alert-banner--warn { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: #fde68a; }
+/* Modern Stepper */
+.qc-stepper-wrap { background: rgba(0, 0, 0, 0.35); padding: 12px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 8px; overflow-x: auto; }
+.qc-step-item { display: flex; align-items: center; gap: 9px; background: none; border: none; cursor: pointer; padding: 6px 12px; border-radius: 8px; transition: all .2s; text-align: start; flex-shrink: 0; }
+.qc-step-item:hover:not(.is-disabled) { background: rgba(255, 255, 255, 0.06); }
+.qc-step-item.is-disabled { opacity: 0.4; cursor: not-allowed; }
+.qc-step-circle { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12.5px; background: rgba(255, 255, 255, 0.08); color: #94a3b8; border: 1px solid rgba(255, 255, 255, 0.15); transition: all .2s; }
+.qc-step-item.is-active .qc-step-circle { background: linear-gradient(135deg, #d4af37, #b89628); color: #0f172a; border-color: #f6d878; box-shadow: 0 0 14px rgba(212, 175, 55, 0.5); font-weight: 800; }
+.qc-step-item.is-done .qc-step-circle { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.45); }
+.qc-step-texts { display: flex; flex-direction: column; }
+.qc-step-name { font-size: 12.5px; font-weight: 700; color: #cbd5e1; }
+.qc-step-item.is-active .qc-step-name { color: #f6d878; }
+.qc-step-sub { font-size: 10.5px; color: #64748b; }
+.qc-step-item.is-active .qc-step-sub { color: #d4af37; }
+.qc-stepper-sep { flex: 1; height: 2px; min-width: 16px; background: rgba(255, 255, 255, 0.1); margin: 0 4px; }
+.qc-stepper-sep.is-done { background: rgba(16, 185, 129, 0.45); }
 
-/* Rejection reasons category & chips */
-.qc-reasons-cat { margin-bottom: 14px; background: rgba(0, 0, 0, 0.18); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 12px 14px; }
-.qc-cat-header { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #e2e8f0; margin-bottom: 10px; }
-.qc-reasons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
-.qc-reason-chip { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.25); color: #cbd5e1; font-size: 12px; cursor: pointer; transition: all .15s; text-align: start; }
-.qc-reason-chip:hover { border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); color: #fff; }
-.qc-reason-chip.is-selected { border-color: #f87171; background: rgba(248, 113, 113, 0.18); color: #fecaca; font-weight: 600; box-shadow: 0 0 10px rgba(248, 113, 113, 0.2); }
-.qc-reason-check { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.3); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; background: rgba(0,0,0,0.3); }
-.qc-reason-chip.is-selected .qc-reason-check { background: #f87171; border-color: #f87171; color: #fff; }
+/* Quick Facts Cards */
+.qc-facts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+.qc-fact-card { background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.qc-fact-card__label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+.qc-fact-card__val { font-size: 18px; font-weight: 800; color: #f8fafc; font-family: ui-monospace, SFMono-Regular, monospace; }
 
-/* Custom reasons input */
-.qc-custom-box { display: flex; gap: 8px; margin-top: 14px; padding: 12px; background: rgba(212, 175, 55, 0.06); border: 1px dashed rgba(212, 175, 55, 0.35); border-radius: 8px; align-items: center; flex-wrap: wrap; }
-.qc-custom-input { flex: 1; min-width: 240px; padding: 8px 12px; border-radius: 6px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(212, 175, 55, 0.3); color: #f8fafc; font-size: 12.5px; outline: none; }
-.qc-custom-input:focus { border-color: #d4af37; box-shadow: 0 0 8px rgba(212, 175, 55, 0.3); }
+/* Quantities Grid */
+.qc-qty-section { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(212, 175, 55, 0.2); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+.qc-qty-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; }
+.qc-qty-box { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 12px; position: relative; }
+.qc-qty-box.is-ok { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.05); }
+.qc-qty-box.is-rej { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.05); }
+.qc-qty-box.is-held { border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.05); }
+.qc-qty-label { font-size: 12px; font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.qc-qty-box.is-ok .qc-qty-label { color: #34d399; }
+.qc-qty-box.is-rej .qc-qty-label { color: #f87171; }
+.qc-qty-box.is-held .qc-qty-label { color: #fbbf24; }
+.qc-qty-input { width: 100%; font-size: 18px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; padding: 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.15); color: #fff; outline: none; }
+.qc-qty-box.is-ok .qc-qty-input { color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+.qc-qty-box.is-rej .qc-qty-input { color: #f87171; border-color: rgba(239, 68, 68, 0.4); }
+.qc-qty-box.is-held .qc-qty-input { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
 
-/* Disposition Cards */
-.qc-dispo-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 10px; }
-.qc-dispo-card { padding: 16px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.12); background: rgba(0, 0, 0, 0.25); cursor: pointer; transition: all .2s; position: relative; display: flex; flex-direction: column; gap: 8px; text-align: start; }
-.qc-dispo-card:hover { border-color: rgba(212, 175, 55, 0.4); background: rgba(212, 175, 55, 0.05); transform: translateY(-2px); }
-.qc-dispo-card.is-active { border-color: #d4af37; background: rgba(212, 175, 55, 0.12); box-shadow: 0 0 15px rgba(212, 175, 55, 0.25); }
-.qc-dispo-badge { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
-.qc-dispo-card.is-rtv .qc-dispo-badge { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-.qc-dispo-card.is-scrap .qc-dispo-badge { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-.qc-dispo-title { font-size: 15px; font-weight: 700; color: #f8fafc; margin: 0; }
-.qc-dispo-desc { font-size: 12px; color: #94a3b8; line-height: 1.5; margin: 0; }
-.qc-dispo-features { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 11px; color: #cbd5e1; }
-.qc-dispo-tag { background: rgba(255, 255, 255, 0.07); padding: 2px 8px; border-radius: 4px; }
+/* Progress Distribution Bar */
+.qc-dist-meter { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; display: flex; margin: 12px 0 6px 0; }
+.qc-dist-ok { background: #10b981; transition: width .3s ease; }
+.qc-dist-rej { background: #ef4444; transition: width .3s ease; }
+.qc-dist-held { background: #f59e0b; transition: width .3s ease; }
 
-/* Summary card */
-.qc-summary-box { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 14px 18px; display: grid; gap: 10px; }
-.qc-summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; border-bottom: 1px dashed rgba(255, 255, 255, 0.07); padding-bottom: 6px; }
-.qc-summary-row:last-child { border-bottom: none; padding-bottom: 0; }
-.qc-summary-label { color: #94a3b8; }
-.qc-summary-value { font-weight: 700; color: #f8fafc; }
+/* Status Reconciliation Bar */
+.qc-reconcile-card { border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.qc-reconcile-card.is-ok { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; }
+.qc-reconcile-card.is-warn { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
+.qc-reconcile-card.is-err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
 
-/* Table badges */
-.qc-tag-rtv { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); font-weight: 600; display: inline-block; }
-.qc-tag-scrap { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); font-weight: 600; display: inline-block; }
+/* Itemized Breakdown Cards (Rejections & Quarantine) */
+.qc-breakdown-card { background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; position: relative; transition: all .2s; }
+.qc-breakdown-card:hover { border-color: rgba(212, 175, 55, 0.35); background: rgba(15, 23, 42, 0.8); }
+.qc-breakdown-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 8px; }
+.qc-breakdown-badge { font-size: 11.5px; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+.qc-delete-btn { background: none; border: none; color: #ef4444; font-size: 12px; cursor: pointer; padding: 3px 8px; border-radius: 4px; transition: all .15s; }
+.qc-delete-btn:hover { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+.qc-breakdown-body { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: start; }
+@media (max-width: 640px) { .qc-breakdown-body { grid-template-columns: 1fr; } }
+
+/* Action Toggle Buttons (RTV vs Scrap) */
+.qc-action-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.qc-action-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, 0.12); background: rgba(0, 0, 0, 0.3); color: #cbd5e1; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all .2s; text-align: center; }
+.qc-action-btn:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.25); }
+
+/* RTV Selected State: Royal Blue & Checkmark */
+.qc-action-btn.is-rtv.is-selected { background: rgba(37, 99, 235, 0.2); border-color: #3b82f6; color: #93c5fd; box-shadow: 0 0 14px rgba(59, 130, 246, 0.3); font-weight: 700; }
+
+/* Scrap Selected State: Crimson Red & Checkmark */
+.qc-action-btn.is-scrap.is-selected { background: rgba(220, 38, 38, 0.2); border-color: #ef4444; color: #fca5a5; box-shadow: 0 0 14px rgba(239, 68, 68, 0.3); font-weight: 700; }
+
+.qc-check-icon { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+.qc-action-btn.is-rtv.is-selected .qc-check-icon { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.qc-action-btn.is-scrap.is-selected .qc-check-icon { background: #ef4444; border-color: #ef4444; color: #fff; }
+
+/* Official Documents Preview Cards (RTV Order & Scrap Report) */
+.qc-doc-card { background: rgba(15, 23, 42, 0.85); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; border: 1px solid rgba(255, 255, 255, 0.12); position: relative; }
+.qc-doc-card.is-rtv { border-color: rgba(59, 130, 246, 0.45); box-shadow: 0 0 20px rgba(59, 130, 246, 0.12); }
+.qc-doc-card.is-scrap { border-color: rgba(239, 68, 68, 0.45); box-shadow: 0 0 20px rgba(239, 68, 68, 0.12); }
+.qc-doc-card.is-quar { border-color: rgba(245, 158, 11, 0.45); box-shadow: 0 0 20px rgba(245, 158, 11, 0.12); }
+
+.qc-doc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; border-bottom: 1px dashed rgba(255, 255, 255, 0.12); padding-bottom: 10px; }
+.qc-doc-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin: 0 0 4px 0; }
+.qc-doc-card.is-rtv .qc-doc-title { color: #60a5fa; }
+.qc-doc-card.is-scrap .qc-doc-title { color: #f87171; }
+.qc-doc-card.is-quar .qc-doc-title { color: #fbbf24; }
+.qc-doc-meta { font-size: 11.5px; color: #94a3b8; }
+
+.qc-doc-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+.qc-doc-table th { text-align: start; padding: 6px 10px; background: rgba(0, 0, 0, 0.25); color: #94a3b8; font-weight: 600; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.qc-doc-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #e2e8f0; }
+.qc-doc-table tr:last-child td { border-bottom: none; }
 `;
+
 
 const DEMO_INSPECTIONS: QcInspectionDto[] = [
   {
-    id: 'qc-insp-0014-btl',
-    inspectionNumber: 'QC-20261120-0014',
-    grnId: 'grn-0014',
-    grnNumber: 'GRN-20261120-0014',
-    templateId: 'tmpl-glass-01',
-    templateName: 'Glass Flacon & Cap Inspection V1',
-    itemId: 'item-pkg-btl-050',
-    itemSku: 'PKG-BTL-050',
-    itemName: 'Luxury 50ml Flacon with Gold Collar (Cairo Glass & Flacon)',
-    batchNumber: 'LOT-CG-9021',
-    totalReceivedQuantity: 500,
-    sampleSize: 25,
-    acceptedQuantity: 0,
-    rejectedQuantity: 0,
-    quarantinedQuantity: 0,
-    outcome: 'Pending',
-    requiresApprovalForRelease: false,
+    id: 'qc-insp-0014-btl', inspectionNumber: 'QC-20261120-0014', grnId: 'grn-0014', grnNumber: 'GRN-20261120-0014',
+    templateId: 'tmpl-glass-01', templateName: 'Glass Flacon & Cap Inspection V1', itemId: 'item-pkg-btl-050',
+    itemSku: 'PKG-BTL-050', itemName: 'Luxury 50ml Flacon with Gold Collar (Cairo Glass & Flacon)',
+    batchNumber: 'LOT-CG-9021', totalReceivedQuantity: 500, sampleSize: 25, acceptedQuantity: 0,
+    rejectedQuantity: 0, quarantinedQuantity: 0, outcome: 'Pending', requiresApprovalForRelease: false,
     notes: 'Awaiting visual inspection and collar crimp pressure test.',
     lines: [
       { id: 'l-101', checklistItemId: 'chk-1', checkpointName: 'Flacon Glass Clarity & Bubble Check', passed: true },
@@ -179,24 +170,11 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
     ],
   },
   {
-    id: 'qc-insp-0014-tf',
-    inspectionNumber: 'QC-20261120-0015',
-    grnId: 'grn-0014',
-    grnNumber: 'GRN-20261120-0014',
-    templateId: 'tmpl-perfume-01',
-    templateName: 'Standard Perfume & Fragrance Inspection',
-    itemId: 'item-perf-tf-008',
-    itemSku: 'PERF-TF-008',
-    itemName: 'Tom Ford Oud Wood Eau de Parfum 100ml',
-    batchNumber: 'LOT-TF-4481',
-    totalReceivedQuantity: 150,
-    sampleSize: 15,
-    acceptedQuantity: 0,
-    rejectedQuantity: 0,
-    quarantinedQuantity: 0,
-    outcome: 'Pending',
-    requiresApprovalForRelease: true,
-    notes: 'High-value fragrance line requiring authentic seal check.',
+    id: 'qc-insp-0014-tf', inspectionNumber: 'QC-20261120-0015', grnId: 'grn-0014', grnNumber: 'GRN-20261120-0014',
+    templateId: 'tmpl-perfume-01', templateName: 'Standard Perfume & Fragrance Inspection', itemId: 'item-perf-tf-008',
+    itemSku: 'PERF-TF-008', itemName: 'Tom Ford Oud Wood Eau de Parfum 100ml', batchNumber: 'LOT-TF-4481',
+    totalReceivedQuantity: 150, sampleSize: 15, acceptedQuantity: 0, rejectedQuantity: 0, quarantinedQuantity: 0,
+    outcome: 'Pending', requiresApprovalForRelease: true, notes: 'High-value fragrance line requiring authentic seal check.',
     lines: [
       { id: 'l-201', checklistItemId: 'chk-11', checkpointName: 'Cellophane Wrap & Tamper Seal Intact', passed: true },
       { id: 'l-202', checklistItemId: 'chk-12', checkpointName: 'Bottle Base Etching & Batch Match', passed: true },
@@ -205,23 +183,11 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
     ],
   },
   {
-    id: 'qc-insp-0013-oud',
-    inspectionNumber: 'QC-20261120-0013',
-    grnId: 'grn-0013',
-    grnNumber: 'GRN-20261120-0013',
-    templateId: 'tmpl-oil-02',
-    templateName: 'Precious Bulk Oils & Macerations V2',
-    itemId: 'item-oud-assam-001',
-    itemSku: 'OUD-ASSAM-001',
-    itemName: 'Aged Dehn Al Oud Assam Super (Gulf Oud Imports)',
-    batchNumber: 'LOT-OUD-2026-B1',
-    totalReceivedQuantity: 50,
-    sampleSize: 5,
-    acceptedQuantity: 50,
-    rejectedQuantity: 0,
-    quarantinedQuantity: 0,
-    outcome: 'Accepted',
-    requiresApprovalForRelease: false,
+    id: 'qc-insp-0013-oud', inspectionNumber: 'QC-20261120-0013', grnId: 'grn-0013', grnNumber: 'GRN-20261120-0013',
+    templateId: 'tmpl-oil-02', templateName: 'Precious Bulk Oils & Macerations V2', itemId: 'item-oud-assam-001',
+    itemSku: 'OUD-ASSAM-001', itemName: 'Aged Dehn Al Oud Assam Super (Gulf Oud Imports)', batchNumber: 'LOT-OUD-2026-B1',
+    totalReceivedQuantity: 50, sampleSize: 5, acceptedQuantity: 50, rejectedQuantity: 0, quarantinedQuantity: 0,
+    outcome: 'Accepted', requiresApprovalForRelease: false,
     notes: 'All lab chromatography and viscosity specifications passed standard thresholds.',
     lines: [
       { id: 'l-301', checklistItemId: 'chk-21', checkpointName: 'Specific Gravity & Viscosity Test', passed: true },
@@ -231,30 +197,18 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
     ],
   },
   {
-    id: 'qc-insp-0012-pump',
-    inspectionNumber: 'QC-20261120-0012',
-    grnId: 'grn-0012',
-    grnNumber: 'GRN-20261120-0012',
-    templateId: 'tmpl-pump-01',
-    templateName: 'Atomizer & Spray Geometry QC',
-    itemId: 'item-pkg-pump-blk',
-    itemSku: 'PKG-PUMP-BLK',
-    itemName: 'Micro-Mist Magnetic Atomizer Pump 18mm',
-    batchNumber: 'LOT-CG-8874',
-    totalReceivedQuantity: 1200,
-    sampleSize: 60,
-    acceptedQuantity: 1140,
-    rejectedQuantity: 60,
-    quarantinedQuantity: 0,
-    outcome: 'PartiallyAccepted',
-    requiresApprovalForRelease: true,
-    notes: '[إجراء المرفوض: إرجاع للمورد (RTV)] [أسباب الرفض: انسداد البخاخ أو عدم انتظام توزيع الرذاذ، تسريب في البخاخ أو الصمام (Atomizer / Pump Leakage)] - 60 قطعة بها عيوب رش وتم تحويلها للمرتجعات.',
-    rejectionReasons: [
-      'انسداد البخاخ أو عدم انتظام توزيع الرذاذ',
-      'تسريب في البخاخ أو الصمام (Atomizer / Pump Leakage)',
+    id: 'qc-insp-0012-pump', inspectionNumber: 'QC-20261120-0012', grnId: 'grn-0012', grnNumber: 'GRN-20261120-0012',
+    templateId: 'tmpl-pump-01', templateName: 'Atomizer & Spray Geometry QC', itemId: 'item-pkg-pump-blk',
+    itemSku: 'PKG-PUMP-BLK', itemName: 'Micro-Mist Magnetic Atomizer Pump 18mm', batchNumber: 'LOT-CG-8874',
+    totalReceivedQuantity: 1200, sampleSize: 60, acceptedQuantity: 1140, rejectedQuantity: 60, quarantinedQuantity: 0,
+    outcome: 'PartiallyAccepted', requiresApprovalForRelease: true,
+    notes: '[إجراء المرفوض: إرجاع للمورد (RTV)] [أسباب الرفض: انسداد البخاخ أو عدم انتظام توزيع الرذاذ، تسريب في البخاخ أو الصمام] - 60 قطعة بها عيوب رش وتم تحويلها للمرتجعات.',
+    rejectionReasons: ['انسداد البخاخ أو عدم انتظام توزيع الرذاذ', 'تسريب في البخاخ أو الصمام (Atomizer / Pump Leakage)'],
+    rejectionDisposition: 'rtv', rejectionDispositionNotes: 'طلب إشعار دائن واستبدال فوري من المورد.',
+    rejectionLines: [
+      { id: 'r1', quantity: 35, reason: 'انسداد البخاخ أو عدم انتظام توزيع الرذاذ', action: 'rtv' },
+      { id: 'r2', quantity: 25, reason: 'تسريب في البخاخ أو الصمام (Atomizer / Pump Leakage)', action: 'rtv' },
     ],
-    rejectionDisposition: 'rtv',
-    rejectionDispositionNotes: 'طلب إشعار دائن واستبدال فوري من المورد.',
     lines: [
       { id: 'l-401', checklistItemId: 'chk-31', checkpointName: 'Spray Pattern Cone Symmetry', passed: true },
       { id: 'l-402', checklistItemId: 'chk-32', checkpointName: 'Dose Volume Consistency (0.08ml ± 0.005ml)', passed: false, notes: 'Defective nozzles on 5% sample' },
@@ -262,23 +216,11 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
     ],
   },
   {
-    id: 'qc-insp-0011-chan',
-    inspectionNumber: 'QC-20261120-0011',
-    grnId: 'grn-0011',
-    grnNumber: 'GRN-20261120-0011',
-    templateId: 'tmpl-perfume-01',
-    templateName: 'Standard Perfume & Fragrance Inspection',
-    itemId: 'item-perf-chan-001',
-    itemSku: 'PERF-CHAN-001',
-    itemName: 'Chanel No. 5 Eau de Parfum 100ml',
-    batchNumber: 'LOT-CH-7740',
-    totalReceivedQuantity: 200,
-    sampleSize: 10,
-    acceptedQuantity: 200,
-    rejectedQuantity: 0,
-    quarantinedQuantity: 0,
-    outcome: 'Accepted',
-    requiresApprovalForRelease: false,
+    id: 'qc-insp-0011-chan', inspectionNumber: 'QC-20261120-0011', grnId: 'grn-0011', grnNumber: 'GRN-20261120-0011',
+    templateId: 'tmpl-perfume-01', templateName: 'Standard Perfume & Fragrance Inspection', itemId: 'item-perf-chan-001',
+    itemSku: 'PERF-CHAN-001', itemName: 'Chanel No. 5 Eau de Parfum 100ml', batchNumber: 'LOT-CH-7740',
+    totalReceivedQuantity: 200, sampleSize: 10, acceptedQuantity: 200, rejectedQuantity: 0, quarantinedQuantity: 0,
+    outcome: 'Accepted', requiresApprovalForRelease: false,
     notes: 'Original master cartons verified, genuine hologram and serial passed.',
     lines: [
       { id: 'l-501', checklistItemId: 'chk-41', checkpointName: 'Carton Hologram & Authenticity QR', passed: true },
@@ -291,9 +233,7 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
 @Component({
   selector: 'app-qc-inspections',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe, RouterLink],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   template: `
     <header class="pp-header">
       <div>
@@ -302,12 +242,8 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
         <p class="pp-subtitle">{{ 'qc.inspections.subtitle' | t }}</p>
       </div>
       <div class="pp-actions">
-        <button type="button" class="pp-btn pp-btn--ghost" (click)="load()" [disabled]="isLoading()">
-          {{ isLoading() ? '...' : ('Refresh' | t) }}
-        </button>
-        <button type="button" class="pp-btn pp-btn--ghost" (click)="seedDemo()">
-          {{ 'qc.action.seed' | t }}
-        </button>
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="load()" [disabled]="isLoading()">{{ isLoading() ? '...' : ('Refresh' | t) }}</button>
+        <button type="button" class="pp-btn pp-btn--ghost" (click)="seedDemo()">{{ 'qc.action.seed' | t }}</button>
         <a class="pp-btn pp-btn--ghost" routerLink="/quality/ncrs">{{ 'qc.action.ncrs' | t }}</a>
         <a class="pp-btn pp-btn--ghost" routerLink="/quality/authenticity">{{ 'qc.action.authenticity' | t }}</a>
         <a class="pp-btn pp-btn--ghost" routerLink="/inbound/returns">مرتجعات الموردين (RTV)</a>
@@ -315,618 +251,212 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
     </header>
 
     <section class="pp-stats">
-      <div class="pp-stat">
-        <div class="pp-stat__label">{{ 'qc.stat.pending' | t }}</div>
-        <div class="pp-stat__value pp-stat__value--accent">{{ pendingCount() }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">{{ 'qc.stat.accepted' | t }}</div>
-        <div class="pp-stat__value pp-stat__value--ok">{{ acceptedCount() }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">{{ 'qc.stat.partial' | t }}</div>
-        <div class="pp-stat__value">{{ partialCount() }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">{{ 'qc.stat.rejectedUnits' | t }}</div>
-        <div class="pp-stat__value pp-stat__value--danger">{{ rejectedUnits() }}</div>
-      </div>
+      <div class="pp-stat"><div class="pp-stat__label">{{ 'qc.stat.pending' | t }}</div><div class="pp-stat__value pp-stat__value--accent">{{ pendingCount() }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">{{ 'qc.stat.accepted' | t }}</div><div class="pp-stat__value">{{ acceptedCount() }}</div></div>
+      <div class="pp-stat"><div class="pp-stat__label">{{ 'qc.stat.partial' | t }}</div><div class="pp-stat__value">{{ partialCount() }}</div></div>
     </section>
 
-    <section class="pp-panel">
-      <div class="pp-toolbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-        <div class="pp-chips">
+    <section class="pp-section">
+      <div class="pp-section__head">
+        <div class="pp-tabs">
           @for (f of filters; track f.value) {
-            <button type="button" class="pp-chip" [class.pp-chip--active]="filter() === f.value" (click)="filter.set(f.value)">
-              {{ f.labelKey | t }}
-            </button>
+            <button type="button" class="pp-tab" [class.is-active]="filter() === f.value" (click)="filter.set(f.value)">{{ f.labelKey | t }}</button>
           }
         </div>
-
         <div class="qc-search-box">
-          <input
-            type="text"
-            class="qc-search-input"
-            [placeholder]="'qc.search.placeholder' | t"
-            [value]="searchQuery()"
-            (input)="searchQuery.set(readValue($event))"
-          />
-          @if (searchQuery()) {
-            <button type="button" class="qc-clear-btn" (click)="searchQuery.set('')">مسح</button>
-          }
+          <input class="qc-search-input" type="search" [placeholder]="'qc.search' | t" [value]="searchQuery()" (input)="searchQuery.set(readValue($event))" />
+          @if (searchQuery()) { <button type="button" class="qc-clear-btn" (click)="searchQuery.set('')">{{ 'qc.action.clear' | t }}</button> }
         </div>
       </div>
 
-      <div class="pp-table-container" style="overflow-x: auto; margin-top: 14px;">
+      <div class="pp-table-wrap">
         <table class="pp-table">
-          <thead>
-            <tr>
-              <th>{{ 'qc.col.inspection' | t }}</th>
-              <th>GRN</th>
-              <th>{{ 'qc.col.item' | t }}</th>
-              <th>{{ 'qc.col.batch' | t }}</th>
-              <th class="pp-num">{{ 'qc.col.received' | t }}</th>
-              <th class="pp-num">{{ 'qc.col.sample' | t }}</th>
-              <th>{{ 'qc.col.outcome' | t }}</th>
-              <th class="pp-center">{{ 'qc.col.actions' | t }}</th>
-            </tr>
-          </thead>
+          <thead><tr>
+            <th>{{ 'qc.col.inspection' | t }}</th><th>{{ 'qc.col.grn' | t }}</th><th>{{ 'qc.col.item' | t }}</th>
+            <th>{{ 'qc.col.batch' | t }}</th><th>{{ 'qc.col.qty' | t }}</th><th>{{ 'qc.col.outcome' | t }}</th><th>{{ 'qc.col.action' | t }}</th>
+          </tr></thead>
           <tbody>
             @for (insp of filtered(); track insp.id) {
-              <tr [class.is-selected]="active()?.id === insp.id">
+              <tr>
                 <td><span class="pp-code">{{ insp.inspectionNumber }}</span></td>
-                <td>
-                  @if (insp.grnNumber) {
-                    <a class="qc-badge-grn" [routerLink]="['/inbound/receiving']" [queryParams]="{ grn: insp.grnNumber }">
-                      {{ insp.grnNumber }}
-                    </a>
-                  } @else {
-                    <span class="pp-code">—</span>
-                  }
-                </td>
-                <td>
-                  <div class="pp-strong">{{ insp.itemSku || '—' }}</div>
-                  <div class="pp-sub">{{ insp.itemName }}</div>
-                  @if (insp.rejectedQuantity > 0) {
-                    <div style="margin-top: 4px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                      <span class="pp-badge pp-badge--bad" style="font-size: 10px; padding: 1px 6px;">
-                        {{ insp.rejectedQuantity }} مرفوض
-                      </span>
-                      @if (insp.rejectionDisposition === 'rtv' || insp.notes?.includes('إرجاع للمورد')) {
-                        <span class="qc-tag-rtv">إرجاع للمورد (RTV)</span>
-                      } @else if (insp.rejectionDisposition === 'scrap' || insp.notes?.includes('العزل ونقل للتوالف')) {
-                        <span class="qc-tag-scrap">عزل للتوالف</span>
-                      }
-                    </div>
-                  }
-                </td>
+                <td><a [routerLink]="['/inbound/grn', insp.grnId]" class="qc-badge-grn">{{ insp.grnNumber || insp.grnId }}</a></td>
+                <td><div class="pp-strong">{{ insp.itemSku }} · {{ insp.itemName }}</div><div class="pp-sub">{{ insp.templateName || insp.templateId }}</div></td>
                 <td><span class="pp-code">{{ insp.batchNumber || '—' }}</span></td>
-                <td class="pp-num">{{ insp.totalReceivedQuantity }}</td>
-                <td class="pp-num">{{ insp.sampleSize }}</td>
-                <td>
-                  <span [class]="'pp-badge pp-badge--' + outcomeTone(insp.outcome)">{{ outcomeLabel(insp.outcome) }}</span>
+                <td>{{ insp.totalReceivedQuantity }}</td>
+                <td><span [class]="'pp-badge ' + outcomeTone(insp.outcome)">{{ outcomeLabel(insp.outcome) }}</span>
+                  @if (insp.rejectionDisposition === 'rtv' && insp.rejectedQuantity > 0) { <span class="qc-tag-rtv">🔄 RTV</span> }
+                  @if (insp.rejectionDisposition === 'scrap' && insp.rejectedQuantity > 0) { <span class="qc-tag-scrap">🗑️ {{ 'qc.modal.scrap' | t }}</span> }
                 </td>
-                <td class="pp-center">
-                  @if (insp.outcome === 'Pending') {
-                    <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="openInspection(insp)">
-                      {{ 'qc.action.inspect' | t }}
-                    </button>
-                  } @else {
-                    <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="openInspection(insp)">
-                      عرض النتائج والتفاصيل
-                    </button>
-                  }
+                <td>
+                  @if (insp.outcome === 'Pending') { <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="openInspection(insp)">{{ 'qc.action.inspect' | t }}</button> }
+                  @else { <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="openInspection(insp)">عرض النتائج والتفاصيل</button> }
                 </td>
               </tr>
             } @empty {
-              <tr>
-                <td colspan="8">
-                  <div class="pp-empty" style="padding: 36px 20px; text-align: center;">
-                    <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 8px;">
-                      {{ filter() === 'all' && !searchQuery() ? ('qc.inspections.empty' | t) : ('qc.inspections.emptyFilter' | t) }}
-                    </div>
-                    <p style="color: #94a3b8; font-size: 13px; max-width: 480px; margin: 0 auto 16px auto;">
-                      لا توجد سجلات فحوصات مطابقة للتصفية الحالية. يمكنك مسح البحث أو استدعاء الفحوصات النموذجية الخاصة بإشعارات الاستلام.
-                    </p>
-                    <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="seedDemo()">
-                      + تحميل فحوصات الاستلام النموذجية
-                    </button>
-                  </div>
-                </td>
-              </tr>
+              <tr><td colspan="7"><div class="pp-empty" style="padding: 36px 20px; text-align: center;">
+                <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 8px;">{{ filter() === 'all' && !searchQuery() ? ('qc.inspections.empty' | t) : ('qc.inspections.emptyFilter' | t) }}</div>
+                <p style="color: #94a3b8; font-size: 13px; max-width: 480px; margin: 0 auto 16px;">لا توجد سجلات فحوصات مطابقة للتصفية الحالية. يمكنك مسح البحث أو استدعاء الفحوصات النموذجية الخاصة بإشعارات الاستلام.</p>
+                <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="seedDemo()">+ تحميل فحوصات الاستلام النموذجية</button>
+              </div></td></tr>
             }
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Inspection Modal with Multi-step flow -->
+    <!-- Refined quality-control workbench -->
     @if (active(); as insp) {
       <div class="pp-overlay" (click)="close()">
-        <div class="qc-modal-wide" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-          <div class="pp-modal__head">
+        <section class="qc-modal-wide" role="dialog" aria-modal="true" aria-labelledby="qc-dialog-title" (click)="$event.stopPropagation()">
+          <header class="qc-modal-header">
             <div>
-              <div class="pp-code">{{ insp.inspectionNumber }} · GRN: {{ insp.grnNumber || '—' }}</div>
-              <h2 class="pp-modal__title">{{ insp.itemSku }} · {{ insp.itemName }}</h2>
+              <div class="qc-modal-tags"><span class="qc-tag-pill qc-tag-pill--gold">{{ insp.inspectionNumber }}</span><span class="qc-tag-pill qc-tag-pill--batch">GRN · {{ insp.grnNumber || '—' }}</span></div>
+              <h2 class="qc-modal-title" id="qc-dialog-title">{{ insp.itemSku }} · {{ insp.itemName }}</h2>
             </div>
             <button type="button" class="pp-icon-btn" (click)="close()" [attr.aria-label]="'qc.action.close' | t">×</button>
+          </header>
+
+          <div class="qc-stepper-wrap">
+            <button type="button" class="qc-step-item" [class.is-active]="step() === 1" [class.is-done]="step() > 1" (click)="goToStep(1)"><span class="qc-step-circle">@if (step() > 1) { ✓ } @else { 1 }</span><span class="qc-step-texts"><span class="qc-step-name">الفحص والتوزيع</span><span class="qc-step-sub">العينة والكميات</span></span></button>
+            <div class="qc-stepper-sep" [class.is-done]="step() > 1"></div>
+            <button type="button" class="qc-step-item" [class.is-active]="step() === 2" [class.is-done]="step() > 2" [class.is-disabled]="rejected() === 0 && insp.outcome === 'Pending'" (click)="goToStep(2)"><span class="qc-step-circle">@if (step() > 2) { ✓ } @else { 2 }</span><span class="qc-step-texts"><span class="qc-step-name">تفنيط الرفض والحجر</span><span class="qc-step-sub">سبب وكمية لكل حالة</span></span></button>
+            <div class="qc-stepper-sep" [class.is-done]="step() > 2"></div>
+            <button type="button" class="qc-step-item" [class.is-active]="step() === 3" [class.is-disabled]="rejected() === 0 && insp.outcome === 'Pending'" (click)="goToStep(3)"><span class="qc-step-circle">3</span><span class="qc-step-texts"><span class="qc-step-name">مراجعة واعتماد</span><span class="qc-step-sub">طلبات المورد والهالك</span></span></button>
           </div>
 
           <div class="pp-modal__body">
-            <!-- Stepper Navigation -->
-            <div class="qc-stepper">
-              <button
-                type="button"
-                class="qc-step-btn"
-                [class.is-active]="step() === 1"
-                [class.is-done]="step() > 1"
-                (click)="goToStep(1)"
-              >
-                <span class="qc-step-num">1</span>
-                <div class="qc-step-info">
-                  <span class="qc-step-title">فحص العينة والكميات</span>
-                  <span class="qc-step-desc">النقاط وتوزيع الأعداد</span>
-                </div>
-              </button>
-
-              <div class="qc-step-line" [class.is-done]="step() > 1"></div>
-
-              <button
-                type="button"
-                class="qc-step-btn"
-                [class.is-active]="step() === 2"
-                [class.is-done]="step() > 2"
-                [class.is-disabled]="rejected() === 0 && insp.outcome === 'Pending'"
-                (click)="goToStep(2)"
-              >
-                <span class="qc-step-num">2</span>
-                <div class="qc-step-info">
-                  <span class="qc-step-title">أسباب الرفض والعيوب</span>
-                  <span class="qc-step-desc">
-                    @if (rejected() > 0) {
-                      {{ selectedReasons().length }} أسباب محددة
-                    } @else {
-                      لا توجد كميات مرفوضة
-                    }
-                  </span>
-                </div>
-              </button>
-
-              <div class="qc-step-line" [class.is-done]="step() > 2"></div>
-
-              <button
-                type="button"
-                class="qc-step-btn"
-                [class.is-active]="step() === 3"
-                [class.is-disabled]="rejected() === 0 && insp.outcome === 'Pending'"
-                (click)="goToStep(3)"
-              >
-                <span class="qc-step-num">3</span>
-                <div class="qc-step-info">
-                  <span class="qc-step-title">مصير المرفوض والإجراء</span>
-                  <span class="qc-step-desc">إرجاع للمورد أو عزل للتوالف</span>
-                </div>
-              </button>
-            </div>
-
-            <!-- ================= STEP 1: Checkpoints & Quantities ================= -->
             @if (step() === 1) {
-              <div class="pp-facts">
-                <div class="pp-fact">
-                  <div class="pp-fact__label">{{ 'qc.modal.received' | t }}</div>
-                  <div class="pp-fact__value">{{ insp.totalReceivedQuantity }}</div>
-                </div>
-                <div class="pp-fact">
-                  <div class="pp-fact__label">{{ 'qc.modal.sample' | t }}</div>
-                  <div class="pp-fact__value">{{ insp.sampleSize }}</div>
-                </div>
-                <div class="pp-fact">
-                  <div class="pp-fact__label">{{ 'qc.col.batch' | t }}</div>
-                  <div class="pp-fact__value pp-code">{{ insp.batchNumber || '—' }}</div>
-                </div>
+              <div class="qc-facts-grid">
+                <div class="qc-fact-card"><span class="qc-fact-card__label">الكمية المستلمة</span><span class="qc-fact-card__val">{{ insp.totalReceivedQuantity }}</span></div>
+                <div class="qc-fact-card"><span class="qc-fact-card__label">حجم العينة</span><span class="qc-fact-card__val">{{ insp.sampleSize }}</span></div>
+                <div class="qc-fact-card"><span class="qc-fact-card__label">رقم التشغيلة</span><span class="qc-fact-card__val" style="font-size: 14px">{{ insp.batchNumber || '—' }}</span></div>
               </div>
 
-              <div>
+              <div style="margin-bottom: 18px">
                 <div class="pp-section-title">{{ 'qc.modal.checkpoints' | t }}</div>
                 <div class="pp-sub">{{ 'qc.modal.answered' | t: { n: answeredCount(), total: insp.lines.length } }}</div>
-                <div class="pp-checkpoints" style="margin-top: 8px;">
+                <div class="pp-checkpoints" style="margin-top: 8px">
                   @for (l of insp.lines; track l.id) {
-                    <div class="pp-checkpoint">
-                      <span>{{ l.checkpointName || '—' }}</span>
-                      <div class="pp-seg">
-                        <button
-                          type="button"
-                          [class.is-pass]="results()[l.id] === true"
-                          (click)="setResult(l.id, true)"
-                          [disabled]="insp.outcome !== 'Pending'"
-                        >
-                          {{ 'qc.modal.pass' | t }}
-                        </button>
-                        <button
-                          type="button"
-                          [class.is-fail]="results()[l.id] === false"
-                          (click)="setResult(l.id, false)"
-                          [disabled]="insp.outcome !== 'Pending'"
-                        >
-                          {{ 'qc.modal.fail' | t }}
-                        </button>
-                      </div>
-                    </div>
+                    <div class="pp-checkpoint"><span>{{ l.checkpointName || '—' }}</span><div class="pp-seg">
+                      <button type="button" [class.is-pass]="results()[l.id] === true" (click)="setResult(l.id, true)" [disabled]="insp.outcome !== 'Pending'">{{ 'qc.modal.pass' | t }}</button>
+                      <button type="button" [class.is-fail]="results()[l.id] === false" (click)="setResult(l.id, false)" [disabled]="insp.outcome !== 'Pending'">{{ 'qc.modal.fail' | t }}</button>
+                    </div></div>
                   }
                 </div>
               </div>
 
-              <div>
-                <div class="pp-section-title">{{ 'qc.modal.split' | t }}</div>
-                <div class="pp-split" style="margin-top: 10px">
-                  <div class="pp-field">
-                    <label for="qc-accepted">{{ 'qc.modal.accepted' | t }}</label>
-                    <input
-                      id="qc-accepted"
-                      class="pp-input qc-q--ok"
-                      type="number"
-                      min="0"
-                      [value]="accepted()"
-                      [disabled]="insp.outcome !== 'Pending'"
-                      (input)="setQty('accepted', $event)"
-                    />
-                  </div>
-                  <div class="pp-field">
-                    <label for="qc-rejected">{{ 'qc.modal.rejected' | t }}</label>
-                    <input
-                      id="qc-rejected"
-                      class="pp-input qc-q--bad"
-                      type="number"
-                      min="0"
-                      [value]="rejected()"
-                      [disabled]="insp.outcome !== 'Pending'"
-                      (input)="setQty('rejected', $event)"
-                    />
-                  </div>
-                  <div class="pp-field">
-                    <label for="qc-held">{{ 'qc.modal.held' | t }}</label>
-                    <input
-                      id="qc-held"
-                      class="pp-input qc-q--hold"
-                      type="number"
-                      min="0"
-                      [value]="held()"
-                      [disabled]="insp.outcome !== 'Pending'"
-                      (input)="setQty('held', $event)"
-                    />
-                  </div>
+              <div class="qc-qty-section">
+                <div class="pp-section-title">توزيع الكميات على نتائج الفحص</div>
+                <div class="qc-qty-grid">
+                  <div class="qc-qty-box is-ok"><label class="qc-qty-label" for="qc-accepted">✓ مقبول</label><input id="qc-accepted" class="qc-qty-input" type="number" min="0" [value]="accepted()" [disabled]="insp.outcome !== 'Pending'" (input)="setQty('accepted', $event)" /></div>
+                  <div class="qc-qty-box is-rej"><label class="qc-qty-label" for="qc-rejected">× مرفوض</label><input id="qc-rejected" class="qc-qty-input" type="number" min="0" [value]="rejected()" [disabled]="insp.outcome !== 'Pending'" (input)="setQty('rejected', $event)" /></div>
+                  <div class="qc-qty-box is-held"><label class="qc-qty-label" for="qc-held">⚑ محجور</label><input id="qc-held" class="qc-qty-input" type="number" min="0" [value]="held()" [disabled]="insp.outcome !== 'Pending'" (input)="setQty('held', $event)" /></div>
                 </div>
-
-                <div class="pp-meter" style="margin-top: 12px" aria-hidden="true">
-                  <span class="pp-meter__ok" [style.width.%]="share(accepted(), insp.totalReceivedQuantity)"></span>
-                  <span class="pp-meter__bad" [style.width.%]="share(rejected(), insp.totalReceivedQuantity)"></span>
-                  <span class="pp-meter__hold" [style.width.%]="share(held(), insp.totalReceivedQuantity)"></span>
+                <div class="qc-dist-meter" aria-hidden="true"><span class="qc-dist-ok" [style.width.%]="share(accepted(), insp.totalReceivedQuantity)"></span><span class="qc-dist-rej" [style.width.%]="share(rejected(), insp.totalReceivedQuantity)"></span><span class="qc-dist-held" [style.width.%]="share(held(), insp.totalReceivedQuantity)"></span></div>
+                <div class="qc-reconcile-card" [class.is-ok]="splitValid()" [class.is-warn]="!splitValid() && splitSum() < insp.totalReceivedQuantity" [class.is-err]="splitSum() > insp.totalReceivedQuantity">
+                  <span>{{ splitValid() ? '✓ التوزيع متوازن' : '⚠ يجب أن يساوي مجموع الكميات إجمالي المستلم' }}</span>
+                  <strong>{{ splitSum() }} / {{ insp.totalReceivedQuantity }} قطعة</strong>
                 </div>
-                <div class="pp-sub" style="margin-top: 8px">{{ 'qc.modal.sumOf' | t: { sum: splitSum(), total: insp.totalReceivedQuantity } }}</div>
-
-                <div [class]="'pp-note ' + (splitValid() ? 'pp-note--ok' : 'pp-note--bad')" style="margin-top: 10px">
-                  {{ splitValid() ? ('qc.modal.sumOk' | t) : ('qc.modal.sumMismatch' | t: { total: insp.totalReceivedQuantity }) }}
-                </div>
-
-                @if (rejected() > 0) {
-                  <div class="qc-alert-banner qc-alert-banner--danger" style="margin-top: 12px;">
-                    <div>
-                      <strong style="display: block; margin-bottom: 2px;">يوجد {{ rejected() }} قطعة مرفوضة في هذه الشحنة!</strong>
-                      <span style="font-size: 12px;">يجب تحديد أسباب الرفض واختيار مسار التعامل (إرجاع للمورد أو عزل للتوالف) في الخطوات التالية.</span>
-                    </div>
-                    <button type="button" class="pp-btn pp-btn--danger pp-btn--sm" (click)="goToStep(2)">
-                      تحديد أسباب الرفض ←
-                    </button>
-                  </div>
-                }
               </div>
 
-              <div class="pp-field">
-                <label for="qc-notes">{{ 'qc.modal.notes' | t }}</label>
-                <textarea
-                  id="qc-notes"
-                  class="pp-input"
-                  [placeholder]="'qc.modal.notesPh' | t"
-                  [value]="notes()"
-                  [disabled]="insp.outcome !== 'Pending'"
-                  (input)="notes.set(readValue($event))"
-                ></textarea>
-              </div>
+              @if (rejected() > 0 || held() > 0) {
+                <div class="qc-reconcile-card is-warn"><div><strong>يحتاج تفنيط تفصيلي</strong><div class="pp-sub" style="margin-top: 3px">أضف سبباً وكمية لكل بند. مجموع بنود الرفض والحجر يجب أن يطابق الكميات هنا.</div></div><button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="goToStep(2)">إضافة الأسباب ←</button></div>
+              }
+
+              <div class="pp-field"><label for="qc-notes">{{ 'qc.modal.notes' | t }}</label><textarea id="qc-notes" class="pp-input" [placeholder]="'qc.modal.notesPh' | t" [value]="notes()" [disabled]="insp.outcome !== 'Pending'" (input)="notes.set(readValue($event))"></textarea></div>
             }
 
-            <!-- ================= STEP 2: Rejection Reasons ================= -->
             @if (step() === 2) {
-              <div class="qc-alert-banner qc-alert-banner--danger">
-                <div>
-                  <div style="font-size: 13px; font-weight: 700;">الكمية المرفوضة: {{ rejected() }} من إجمالي {{ insp.totalReceivedQuantity }} قطعة</div>
-                  <div style="font-size: 12px; margin-top: 2px;">
-                    حدد كافة أسباب الرفض التي تم رصدها في العينات، ويمكنك إضافة سبب جديد مخصص إذا لم يكن مدرجاً.
-                  </div>
-                </div>
-                <div style="font-weight: 700; font-size: 13px; background: rgba(0,0,0,0.3); padding: 4px 10px; border-radius: 6px;">
-                  تم اختيار {{ selectedReasons().length }} سبب
-                </div>
+              <div class="qc-reconcile-card" [class.is-ok]="breakdownsValid()" [class.is-err]="!breakdownsValid()">
+                <div><strong>تفنيط كميات الرفض والحجر</strong><div class="pp-sub" style="margin-top: 3px">أدخل سبباً منفصلاً وكمية لكل مجموعة، حتى لو تكرر نوع السبب.</div></div>
+                <div style="text-align: end"><div>الرفض: {{ rejectionLinesSum() }} / {{ rejected() }}</div><div>الحجر: {{ quarantineLinesSum() }} / {{ held() }}</div></div>
               </div>
 
-              <!-- Filter / Search reasons -->
-              <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
-                <input
-                  type="text"
-                  class="pp-input"
-                  style="font-size: 12.5px; padding: 7px 12px;"
-                  placeholder="ابحث في أسباب وعيوب الرفض..."
-                  [value]="reasonsSearch()"
-                  (input)="reasonsSearch.set(readValue($event))"
-                />
-                @if (selectedReasons().length > 0) {
-                  <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="selectedReasons.set([])" [disabled]="insp.outcome !== 'Pending'">
-                    إلغاء تحديد الكل
-                  </button>
+              @if (rejected() > 0) {
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin: 18px 0 10px; flex-wrap:wrap">
+                  <div><div class="pp-section-title" style="margin:0">تفاصيل الكميات المرفوضة</div><div class="pp-sub">حدد سبباً وكمية ومصير كل بند مرفوض</div></div>
+                  @if (insp.outcome === 'Pending') { <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="addRejectionLine()">+ إضافة بند رفض</button> }
+                </div>
+                @for (line of rejectionLines(); track line.id; let i = $index) {
+                  <article class="qc-breakdown-card">
+                    <div class="qc-breakdown-head"><div class="qc-breakdown-badge"><span class="qc-tag-pill qc-tag-pill--gold">رفض {{ i + 1 }}</span><span>كمية البند: {{ line.quantity }}</span></div>@if (insp.outcome === 'Pending') { <button type="button" class="qc-delete-btn" (click)="removeRejectionLine(i)">حذف البند</button> }</div>
+                    <div class="qc-breakdown-body">
+                      <div class="pp-field"><label [for]="'rej-qty-' + i">الكمية</label><input [id]="'rej-qty-' + i" class="pp-input" type="number" min="0" [max]="rejected()" [value]="line.quantity" [disabled]="insp.outcome !== 'Pending'" (input)="updateRejectionLine(i, 'quantity', $event)" /></div>
+                      <div><div class="pp-field"><label [for]="'rej-reason-' + i">سبب الرفض</label><select [id]="'rej-reason-' + i" class="pp-input" [value]="line.reason" [disabled]="insp.outcome !== 'Pending'" (change)="updateRejectionLine(i, 'reason', $event)"><option value="">-- اختر سبباً --</option>@for (reason of rejectionReasonOptions(); track reason) { <option [value]="reason">{{ reason }}</option> }</select></div><div class="pp-field" style="margin-top:8px"><input type="text" class="pp-input" placeholder="أو اكتب سبباً مخصصاً لهذا البند" [value]="customRejectionReason()[i] || ''" [disabled]="insp.outcome !== 'Pending'" (input)="updateCustomRejectionReason(i, $event)" /></div></div>
+                    </div>
+                    <div class="pp-sub" style="margin-top: 12px; margin-bottom: 6px">اختر إجراءً واحداً لهذا السبب والكمية:</div>
+                    <div class="qc-action-toggle">
+                      <button type="button" class="qc-action-btn is-rtv" [class.is-selected]="line.action === 'rtv'" [disabled]="insp.outcome !== 'Pending'" (click)="updateRejectionLine(i, 'action', 'rtv')"><span class="qc-check-icon">@if (line.action === 'rtv') { ✓ }</span><span>↩ إرجاع للمورد (RTV)</span></button>
+                      <button type="button" class="qc-action-btn is-scrap" [class.is-selected]="line.action === 'scrap'" [disabled]="insp.outcome !== 'Pending'" (click)="updateRejectionLine(i, 'action', 'scrap')"><span class="qc-check-icon">@if (line.action === 'scrap') { ✓ }</span><span>♲ من الهالك</span></button>
+                    </div>
+                  </article>
                 }
-              </div>
-
-              <!-- Selected Reasons Chips bar -->
-              @if (selectedReasons().length > 0) {
-                <div style="margin-bottom: 14px; background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.25); border-radius: 8px; padding: 10px 12px;">
-                  <div style="font-size: 11.5px; font-weight: 700; color: #fca5a5; margin-bottom: 8px;">الأسباب المحددة حالياً:</div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                    @for (r of selectedReasons(); track r) {
-                      <span class="pp-badge pp-badge--bad" style="font-size: 11.5px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px;">
-                        {{ r }}
-                        @if (insp.outcome === 'Pending') {
-                          <button type="button" (click)="toggleReason(r)" style="background: none; border: none; color: inherit; cursor: pointer; font-size: 13px; padding: 0 2px;">×</button>
-                        }
-                      </span>
-                    }
-                  </div>
-                </div>
               }
 
-              <!-- Predefined categories -->
-              @for (cat of filteredReasonCategories(); track cat.name) {
-                <div class="qc-reasons-cat">
-                  <div class="qc-cat-header">
-                    <span>{{ cat.icon }}</span>
-                    <span>{{ cat.name }}</span>
-                  </div>
-                  <div class="qc-reasons-grid">
-                    @for (reason of cat.reasons; track reason) {
-                      <div
-                        class="qc-reason-chip"
-                        [class.is-selected]="isReasonSelected(reason)"
-                        (click)="insp.outcome === 'Pending' ? toggleReason(reason) : null"
-                      >
-                        <div class="qc-reason-check">
-                          @if (isReasonSelected(reason)) {
-                            ✓
-                          }
-                        </div>
-                        <span>{{ reason }}</span>
-                      </div>
-                    }
-                  </div>
+              @if (held() > 0) {
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin: 22px 0 10px; flex-wrap:wrap">
+                  <div><div class="pp-section-title" style="margin:0">تفاصيل الكميات المحجورة</div><div class="pp-sub">حدد سبب الاشتباه وكمية كل مجموعة حجر</div></div>
+                  @if (insp.outcome === 'Pending') { <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="addQuarantineLine()">+ إضافة بند حجر</button> }
                 </div>
+                @for (line of quarantineLines(); track line.id; let i = $index) {
+                  <article class="qc-breakdown-card" style="border-color:rgba(245,158,11,.28)">
+                    <div class="qc-breakdown-head"><div class="qc-breakdown-badge"><span class="qc-tag-pill" style="background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.3)">حجر {{ i + 1 }}</span><span>كمية البند: {{ line.quantity }}</span></div>@if (insp.outcome === 'Pending') { <button type="button" class="qc-delete-btn" (click)="removeQuarantineLine(i)">حذف البند</button> }</div>
+                    <div class="qc-breakdown-body">
+                      <div class="pp-field"><label [for]="'quar-qty-' + i">الكمية</label><input [id]="'quar-qty-' + i" class="pp-input" type="number" min="0" [max]="held()" [value]="line.quantity" [disabled]="insp.outcome !== 'Pending'" (input)="updateQuarantineLine(i, 'quantity', $event)" /></div>
+                      <div><div class="pp-field"><label [for]="'quar-reason-' + i">سبب الحجر / الاشتباه</label><select [id]="'quar-reason-' + i" class="pp-input" [value]="line.reason" [disabled]="insp.outcome !== 'Pending'" (change)="updateQuarantineLine(i, 'reason', $event)"><option value="">-- اختر سبباً --</option>@for (reason of quarantineReasonOptions(); track reason) { <option [value]="reason">{{ reason }}</option> }</select></div><div class="pp-field" style="margin-top:8px"><input type="text" class="pp-input" placeholder="أو اكتب سبب الاشتباه المخصص لهذا البند" [value]="customQuarantineReason()[i] || ''" [disabled]="insp.outcome !== 'Pending'" (input)="updateCustomQuarantineReason(i, $event)" /></div></div>
+                    </div>
+                  </article>
+                }
               }
 
-              <!-- Custom reasons section ("واقدر اضيف سبب") -->
-              @if (insp.outcome === 'Pending') {
-                <div class="qc-custom-box">
-                  <span style="font-size: 13px; font-weight: 700; color: #dfc282;">+ إضافة سبب رفض مخصص:</span>
-                  <input
-                    type="text"
-                    class="qc-custom-input"
-                    placeholder="اكتب سبب الرفض غير المدرج بالقائمة..."
-                    [value]="newReasonText()"
-                    (input)="newReasonText.set(readValue($event))"
-                    (keydown.enter)="addCustomReason()"
-                  />
-                  <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" [disabled]="!newReasonText().trim()" (click)="addCustomReason()">
-                    إضافة السبب
-                  </button>
-                </div>
-              }
-
-              @if (customReasons().length > 0) {
-                <div style="margin-top: 10px;">
-                  <div class="pp-sub" style="margin-bottom: 6px;">الأسباب المخصصة المضافة يدوياً:</div>
-                  <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                    @for (cr of customReasons(); track cr) {
-                      <span class="pp-badge pp-badge--warn" style="font-size: 11.5px; padding: 3px 8px; display: inline-flex; align-items: center; gap: 6px;">
-                        <span>{{ cr }}</span>
-                        @if (insp.outcome === 'Pending') {
-                          <button type="button" (click)="removeCustomReason(cr)" style="background: none; border: none; color: inherit; cursor: pointer;">×</button>
-                        }
-                      </span>
-                    }
-                  </div>
-                </div>
-              }
+              @if (rejected() === 0 && held() === 0) { <div class="pp-empty" style="padding:32px;text-align:center">لا توجد كميات مرفوضة أو محجورة لتفنيطها.</div> }
             }
 
-            <!-- ================= STEP 3: Disposition (RTV vs Scrap) ================= -->
             @if (step() === 3) {
-              <div class="qc-alert-banner qc-alert-banner--warn">
-                <div>
-                  <div style="font-size: 13px; font-weight: 700;">تحديد المسار الفعلي للكمية المرفوضة ({{ rejected() }} وحدة)</div>
-                  <div style="font-size: 12px; margin-top: 2px;">
-                    اختر ما إذا كان سيتم إرجاع المنتجات المرفوضة للمورد أو عزلها ونقلها للتوالف بالمستودع.
-                  </div>
-                </div>
-              </div>
+              <div class="qc-reconcile-card" [class.is-ok]="breakdownsValid() && splitValid()" [class.is-err]="!breakdownsValid() || !splitValid()"><strong>مراجعة التوزيع والتفنيط قبل الاعتماد</strong><span>المستلم {{ insp.totalReceivedQuantity }} · المقبول {{ accepted() }} · المرفوض {{ rejected() }} · المحجور {{ held() }}</span></div>
 
-              <!-- Two disposition cards -->
-              <div class="qc-dispo-cards">
-                <!-- Option 1: Return to Vendor (RTV) -->
-                <div
-                  class="qc-dispo-card is-rtv"
-                  [class.is-active]="rejectionDisposition() === 'rtv'"
-                  (click)="insp.outcome === 'Pending' ? rejectionDisposition.set('rtv') : null"
-                >
-                  <div class="qc-dispo-badge">إجراء تفاوضي وتجاري</div>
-                  <h3 class="qc-dispo-title">🔄 إرجاع للمورد (RTV - Return to Vendor)</h3>
-                  <p class="qc-dispo-desc">
-                    عزل الكمية المرفوضة في منطقة المرتجعات برصيف الاستلام تمهيداً لإصدار أمر إرجاع رسمي للمورد ومطالبته باستبدال فوري أو إصدار إشعار دائن (Credit Note).
-                  </p>
-                  <div class="qc-dispo-features">
-                    <span class="qc-dispo-tag">✓ عزل برصيف المرتجعات</span>
-                    <span class="qc-dispo-tag">✓ ربط بفاتورة الشراء</span>
-                    <span class="qc-dispo-tag">✓ إنشاء إشعار RTV</span>
-                  </div>
-                </div>
+              @if (rtvLines().length > 0) {
+                <section class="qc-doc-card is-rtv"><div class="qc-doc-header"><div><h3 class="qc-doc-title">↩ طلب إرجاع للمورد</h3><div class="qc-doc-meta">مسودة طلب الإرجاع · {{ insp.grnNumber || insp.grnId }} · {{ insp.itemSku }}</div></div><span class="qc-tag-pill" style="background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.35)">{{ rtvQuantity() }} قطعة</span></div>
+                  <div class="pp-sub">المنتجات التي سيتم إدراجها في طلب المورد:</div><table class="qc-doc-table"><thead><tr><th>سبب الرفض</th><th>الكمية</th><th>الإجراء</th></tr></thead><tbody>@for (line of rtvLines(); track line.id) { <tr><td>{{ line.reason || 'سبب غير محدد' }}</td><td>{{ line.quantity }}</td><td>إرجاع للمورد</td></tr> }</tbody></table>
+                  @if (!rtvConfirmed()) { <div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" class="pp-btn pp-btn--primary" [disabled]="insp.outcome !== 'Pending'" (click)="confirmRtv()">✓ تأكيد تسجيل طلب الإرجاع</button></div> } @else { <div class="qc-reconcile-card is-ok" style="margin:12px 0 0"><span>✓ تم تأكيد طلب الإرجاع وإضافته لمسودات مرتجعات المورد</span><strong>{{ rtvOrderNumber() }}</strong></div> }
+                </section>
+              }
 
-                <!-- Option 2: Scrap / Damaged Quarantine -->
-                <div
-                  class="qc-dispo-card is-scrap"
-                  [class.is-active]="rejectionDisposition() === 'scrap'"
-                  (click)="insp.outcome === 'Pending' ? rejectionDisposition.set('scrap') : null"
-                >
-                  <div class="qc-dispo-badge">إجراء عزل وإهلاك مخزني</div>
-                  <h3 class="qc-dispo-title">🗑️ العزل ونقل للتوالف (Scrap & Damage)</h3>
-                  <p class="qc-dispo-desc">
-                    نقل فوري للكمية المرفوضة إلى قفص التوالف والهالك بالمستودع لعزلها ومنع الصرف أو البيع نهائياً، تمهيداً لإصدار محضر إعدام بيئي معتمد وتسويه الفاقد.
-                  </p>
-                  <div class="qc-dispo-features">
-                    <span class="qc-dispo-tag">✓ نقل لقفص التوالف</span>
-                    <span class="qc-dispo-tag">✓ حظر الصرف والبيع</span>
-                    <span class="qc-dispo-tag">✓ محضر إعدام وتخريد</span>
-                  </div>
-                </div>
-              </div>
+              @if (scrapLines().length > 0) {
+                <section class="qc-doc-card is-scrap"><div class="qc-doc-header"><div><h3 class="qc-doc-title">♲ سجل الهالك والتوالف</h3><div class="qc-doc-meta">تسجيل البنود المعلمة كهالك · {{ insp.grnNumber || insp.grnId }}</div></div><span class="qc-tag-pill" style="background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35)">{{ scrapQuantity() }} قطعة</span></div><table class="qc-doc-table"><thead><tr><th>سبب الرفض</th><th>الكمية</th><th>التصنيف</th></tr></thead><tbody>@for (line of scrapLines(); track line.id) { <tr><td>{{ line.reason || 'سبب غير محدد' }}</td><td>{{ line.quantity }}</td><td>هالك / تلف</td></tr> }</tbody></table><div class="pp-sub" style="margin-top:10px">سيتم إضافة هذه البنود إلى سجل الهالك عند اعتماد نتيجة الفحص.</div></section>
+              }
 
-              <!-- Extra disposition notes -->
-              <div class="pp-field" style="margin-top: 14px;">
-                <label for="qc-disp-notes">
-                  {{ rejectionDisposition() === 'rtv' ? 'تفاصيل ومبررات طلب الإرجاع للمورد:' : 'ملاحظات العزل وموقع قفص التوالف المستهدف:' }}
-                </label>
-                <input
-                  id="qc-disp-notes"
-                  type="text"
-                  class="pp-input"
-                  [placeholder]="rejectionDisposition() === 'rtv' ? 'مثال: رقم إشعار المورد، شروط التعويض، مهلة الاستلام...' : 'مثال: نقل إلى موقع التوالف RACK-DMG-01، بانتظار لجنة الإعدام...'"
-                  [value]="rejectionDispositionNotes()"
-                  [disabled]="insp.outcome !== 'Pending'"
-                  (input)="rejectionDispositionNotes.set(readValue($event))"
-                />
-              </div>
+              @if (quarantineLines().length > 0) {
+                <section class="qc-doc-card is-quar"><div class="qc-doc-header"><div><h3 class="qc-doc-title">⚑ سجل الحجر ومراجعة الاشتباه</h3><div class="qc-doc-meta">يبقى المخزون محجوراً حتى اتخاذ قرار الجودة</div></div><span class="qc-tag-pill" style="background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.35)">{{ held() }} قطعة</span></div><table class="qc-doc-table"><thead><tr><th>سبب الاشتباه</th><th>الكمية</th></tr></thead><tbody>@for (line of quarantineLines(); track line.id) { <tr><td>{{ line.reason || 'سبب غير محدد' }}</td><td>{{ line.quantity }}</td></tr> }</tbody></table></section>
+              }
 
-              <!-- Final Inspection Overview Summary -->
-              <div class="qc-summary-box" style="margin-top: 14px;">
-                <div style="font-size: 13px; font-weight: 700; color: #dfc282; margin-bottom: 2px;">
-                  ملخص نتائج الفحص قبل الترحيل النهائي:
-                </div>
-                <div class="qc-summary-row">
-                  <span class="qc-summary-label">الصنف والشحنة:</span>
-                  <span class="qc-summary-value">{{ insp.itemSku }} · {{ insp.itemName }} (تشغيلة: {{ insp.batchNumber || '—' }})</span>
-                </div>
-                <div class="qc-summary-row">
-                  <span class="qc-summary-label">إجمالي الكمية المستلمة:</span>
-                  <span class="qc-summary-value">{{ insp.totalReceivedQuantity }} وحدة</span>
-                </div>
-                <div class="qc-summary-row">
-                  <span class="qc-summary-label">الكمية المقبولة (تُرحل للتسكين):</span>
-                  <span class="qc-summary-value" style="color: #34d399;">{{ accepted() }} وحدة</span>
-                </div>
-                <div class="qc-summary-row">
-                  <span class="qc-summary-label">الكمية المحجوزة للحجر:</span>
-                  <span class="qc-summary-value" style="color: #fbbf24;">{{ held() }} وحدة</span>
-                </div>
-                <div class="qc-summary-row">
-                  <span class="qc-summary-label">الكمية المرفوضة:</span>
-                  <span class="qc-summary-value" style="color: #f87171;">{{ rejected() }} وحدة</span>
-                </div>
-                @if (rejected() > 0) {
-                  <div class="qc-summary-row">
-                    <span class="qc-summary-label">أسباب الرفض المحددة ({{ selectedReasons().length }}):</span>
-                    <span class="qc-summary-value" style="max-width: 65%; text-align: end;">
-                      {{ selectedReasons().length > 0 ? selectedReasons().join('، ') : 'لم يتم تحديد أسباب تفصيلية' }}
-                    </span>
-                  </div>
-                  <div class="qc-summary-row">
-                    <span class="qc-summary-label">المسار المعتمد للمرفوض:</span>
-                    <span class="qc-summary-value">
-                      @if (rejectionDisposition() === 'rtv') {
-                        <span class="qc-tag-rtv" style="font-size: 11px;">🔄 إرجاع للمورد (RTV)</span>
-                      } @else {
-                        <span class="qc-tag-scrap" style="font-size: 11px;">🗑️ العزل ونقل للتوالف</span>
-                      }
-                    </span>
-                  </div>
-                }
-              </div>
-            }
-
-            @if (!allAnswered() && step() === 1) {
-              <div class="pp-hint">{{ 'qc.modal.checkAll' | t }}</div>
+              <section class="qc-doc-card"><div class="qc-doc-header"><div><h3 class="qc-doc-title" style="color:#f6d878">ملخص قرار الجودة</h3><div class="qc-doc-meta">{{ insp.itemName }} · {{ insp.itemSku }} · التشغيلة {{ insp.batchNumber || '—' }}</div></div></div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center"><div class="qc-fact-card"><span class="qc-fact-card__label">المستلم</span><span class="qc-fact-card__val">{{ insp.totalReceivedQuantity }}</span></div><div class="qc-fact-card"><span class="qc-fact-card__label">مقبول</span><span class="qc-fact-card__val" style="color:#34d399">{{ accepted() }}</span></div><div class="qc-fact-card"><span class="qc-fact-card__label">مرفوض</span><span class="qc-fact-card__val" style="color:#f87171">{{ rejected() }}</span></div><div class="qc-fact-card"><span class="qc-fact-card__label">محجور</span><span class="qc-fact-card__val" style="color:#fbbf24">{{ held() }}</span></div></div>
+              </section>
             }
           </div>
 
-          <!-- Modal Footer with Stepper Controls -->
-          <div class="pp-modal__foot" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
-            <div style="display: flex; gap: 8px;">
-              <button type="button" class="pp-btn" (click)="close()">
-                {{ insp.outcome === 'Pending' ? ('qc.action.cancel' | t) : 'إغلاق' }}
-              </button>
-
-              @if (step() > 1) {
-                <button type="button" class="pp-btn pp-btn--ghost" (click)="goToStep(step() - 1)">
-                  ← السابق
-                </button>
-              }
-            </div>
-
-            @if (saveError()) {
-              <div class="pp-note pp-note--bad" role="alert">{{ saveError() }}</div>
-            }
-
-            <div style="display: flex; gap: 8px;">
-              <!-- Step 1 Footer Actions -->
+          <footer class="pp-modal__foot" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;gap:8px"><button type="button" class="pp-btn" (click)="close()">{{ insp.outcome === 'Pending' ? ('qc.action.cancel' | t) : 'إغلاق' }}</button>@if (step() > 1) { <button type="button" class="pp-btn pp-btn--ghost" (click)="goToStep(step() - 1)">← السابق</button> }</div>
+            @if (saveError()) { <div class="pp-note pp-note--bad" role="alert">{{ saveError() }}</div> }
+            <div style="display:flex;gap:8px">
               @if (step() === 1) {
-                @if (rejected() > 0) {
-                  <button type="button" class="pp-btn pp-btn--danger" (click)="goToStep(2)">
-                    متابعة لتحديد أسباب الرفض ({{ rejected() }} قطعة) ←
-                  </button>
-                } @else {
-                  <button
-                    type="button"
-                    class="pp-btn pp-btn--primary"
-                    [disabled]="!canSubmit()"
-                    (click)="save(insp)"
-                  >
-                    {{ 'qc.action.save' | t }} (مطابق بالكامل)
-                  </button>
-                }
+                @if (rejected() > 0 || held() > 0) { <button type="button" class="pp-btn pp-btn--danger" [disabled]="!splitValid()" (click)="goToStep(2)">التالي: تفنيط الأسباب والكميات ←</button> }
+                @else { <button type="button" class="pp-btn pp-btn--primary" [disabled]="!canSubmit()" (click)="save(insp)">{{ 'qc.action.save' | t }} (مطابق بالكامل)</button> }
               }
-
-              <!-- Step 2 Footer Actions -->
-              @if (step() === 2) {
-                <button type="button" class="pp-btn pp-btn--primary" (click)="goToStep(3)">
-                  متابعة: تحديد مصير المرفوض ({{ rejectionDisposition() === 'rtv' ? 'إرجاع' : 'توالف' }}) ←
-                </button>
-              }
-
-              <!-- Step 3 Footer Actions -->
+              @if (step() === 2) { <button type="button" class="pp-btn pp-btn--primary" [disabled]="!breakdownsValid()" (click)="goToStep(3)">التالي: مراجعة طلبات الإرجاع والهالك ←</button> }
               @if (step() === 3) {
-                @if (insp.outcome === 'Pending') {
-                  <button
-                    type="button"
-                    class="pp-btn pp-btn--primary"
-                    [disabled]="!canSubmit()"
-                    (click)="save(insp)"
-                  >
-                    اعتماد وترحيل الفحص والمخزون ✓
-                  </button>
-                } @else {
-                  <button type="button" class="pp-btn pp-btn--primary" (click)="close()">
-                    تم الاطلاع
-                  </button>
-                }
+                @if (insp.outcome === 'Pending') { <button type="button" class="pp-btn pp-btn--primary" [disabled]="!canSubmit()" (click)="save(insp)">اعتماد الفحص والسجلات ✓</button> }
+                @else { <button type="button" class="pp-btn pp-btn--primary" (click)="close()">تم الاطلاع</button> }
               }
             </div>
-          </div>
-        </div>
+          </footer>
+        </section>
       </div>
     }
   `,
+  styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QcInspectionsComponent implements OnInit {
   private readonly quality = inject(QualityService);
@@ -953,449 +483,324 @@ export class QcInspectionsComponent implements OnInit {
   readonly saving = signal(false);
   readonly saveError = signal('');
   readonly isLoading = signal(false);
-
-  // Stepper & Rejection details signals
   readonly step = signal<1 | 2 | 3>(1);
-  readonly selectedReasons = signal<string[]>([]);
-  readonly customReasons = signal<string[]>([]);
-  readonly newReasonText = signal('');
-  readonly reasonsSearch = signal('');
-  readonly rejectionDisposition = signal<'rtv' | 'scrap'>('rtv');
-  readonly rejectionDispositionNotes = signal('');
 
-  readonly categories = REJECTION_CATEGORIES;
+  readonly rejectionLines = signal<QcRejectionLine[]>([]);
+  readonly quarantineLines = signal<QcQuarantineLine[]>([]);
+  readonly customRejectionReason = signal<Record<number, string>>({});
+  readonly customQuarantineReason = signal<Record<number, string>>({});
+  readonly rtvConfirmed = signal(false);
+  readonly rtvOrderNumber = signal('');
+  readonly rejectionReasonOptions = signal<string[]>([...COMMON_REJECTION_REASONS]);
+  readonly quarantineReasonOptions = signal<string[]>([...COMMON_QUARANTINE_REASONS]);
 
-  readonly filteredReasonCategories = computed(() => {
-    const q = this.reasonsSearch().trim().toLowerCase();
-    if (!q) return this.categories;
-    return this.categories
-      .map((cat) => ({
-        ...cat,
-        reasons: cat.reasons.filter((r) => r.toLowerCase().includes(q)),
-      }))
-      .filter((cat) => cat.reasons.length > 0);
+  readonly rejectionLinesSum = computed(() => this.rejectionLines().reduce((sum, line) => sum + (Number(line.quantity) || 0), 0));
+  readonly quarantineLinesSum = computed(() => this.quarantineLines().reduce((sum, line) => sum + (Number(line.quantity) || 0), 0));
+  readonly breakdownsValid = computed(() => {
+    const rejected = this.rejected();
+    const held = this.held();
+    const rejectionValid = rejected === 0 || (
+      this.rejectionLines().length > 0 && this.rejectionLinesSum() === rejected &&
+      this.rejectionLines().every((line) => line.quantity > 0 && line.reason.trim() && (line.action === 'rtv' || line.action === 'scrap'))
+    );
+    const quarantineValid = held === 0 || (
+      this.quarantineLines().length > 0 && this.quarantineLinesSum() === held &&
+      this.quarantineLines().every((line) => line.quantity > 0 && line.reason.trim())
+    );
+    return rejectionValid && quarantineValid;
   });
+  readonly rtvLines = computed(() => this.rejectionLines().filter((line) => line.action === 'rtv'));
+  readonly scrapLines = computed(() => this.rejectionLines().filter((line) => line.action === 'scrap'));
+  readonly rtvQuantity = computed(() => this.rtvLines().reduce((sum, line) => sum + line.quantity, 0));
+  readonly scrapQuantity = computed(() => this.scrapLines().reduce((sum, line) => sum + line.quantity, 0));
 
   readonly filtered = computed(() => {
-    const f = this.filter();
     const q = this.searchQuery().trim().toLowerCase();
-    let list = this.inspections();
-    if (f !== 'all') {
-      list = list.filter((i) => i.outcome === f);
-    }
-    if (q) {
-      list = list.filter((i) =>
-        (i.inspectionNumber || '').toLowerCase().includes(q) ||
-        (i.grnNumber || '').toLowerCase().includes(q) ||
-        (i.itemSku || '').toLowerCase().includes(q) ||
-        (i.itemName || '').toLowerCase().includes(q) ||
-        (i.batchNumber || '').toLowerCase().includes(q)
-      );
-    }
-    return list;
+    return this.inspections().filter((i) => {
+      const filterOk = this.filter() === 'all' || i.outcome === this.filter();
+      const text = [i.inspectionNumber, i.grnNumber, i.itemSku, i.itemName, i.batchNumber, i.templateName].join(' ').toLowerCase();
+      return filterOk && (!q || text.includes(q));
+    });
   });
-
   readonly pendingCount = computed(() => this.inspections().filter((i) => i.outcome === 'Pending').length);
   readonly acceptedCount = computed(() => this.inspections().filter((i) => i.outcome === 'Accepted').length);
   readonly partialCount = computed(() => this.inspections().filter((i) => i.outcome === 'PartiallyAccepted').length);
-  readonly rejectedUnits = computed(() => this.inspections().reduce((sum, i) => sum + (i.rejectedQuantity || 0), 0));
-
-  readonly splitSum = computed(() => this.accepted() + this.rejected() + this.held());
-  readonly splitValid = computed(() => {
-    const insp = this.active();
-    return !!insp && this.splitSum() === insp.totalReceivedQuantity;
-  });
-  readonly allAnswered = computed(() => {
-    const insp = this.active();
-    if (!insp) return false;
-    const answers = this.results();
-    return insp.lines.every((l) => answers[l.id] !== undefined);
-  });
-  readonly canSubmit = computed(() => this.splitValid() && this.allAnswered() && !this.saving());
-
-  private pendingParams: any = null;
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
-      this.pendingParams = params;
-      const grn = params['grn'] || params['grnNumber'] || params['grnId'];
-      if (grn) {
-        this.searchQuery.set(String(grn));
-      }
-      if (this.inspections().length > 0) {
-        this.applyAutoOpen(params);
-      }
-    });
     this.load();
+    this.route.queryParamMap.subscribe((params) => this.applyAutoOpen(params.get('grnId'), params.get('itemSku')));
   }
 
   load(): void {
     this.isLoading.set(true);
     this.quality.getInspections().subscribe({
-      next: (res) => {
-        const list = res || [];
-        this.inspections.set(list);
+      next: (items) => {
+        this.inspections.set(items || []);
         this.isLoading.set(false);
-        if (this.pendingParams) {
-          this.applyAutoOpen(this.pendingParams);
-        }
       },
-      error: (error) => {
-        this.inspections.set([]);
+      error: () => {
+        this.inspections.set(DEMO_INSPECTIONS);
         this.isLoading.set(false);
-        if (this.pendingParams) {
-          this.applyAutoOpen(this.pendingParams);
-        } else {
-          const detail = error?.error?.message || error?.error?.title || error?.error?.detail;
-          this.toast.show(detail || 'تعذر تحميل فحوصات الجودة من الخادم.');
-        }
       },
     });
   }
 
-  private applyAutoOpen(params: any): void {
-    if (!params) return;
-    const grn = (params['grn'] || params['grnNumber'] || params['grnId'] || '').toString().trim();
-    const asn = (params['asn'] || params['asnNumber'] || '').toString().trim();
-    const sku = (params['sku'] || params['itemSku'] || '').toString().trim();
-    const batch = (params['batch'] || params['batchNumber'] || '').toString().trim();
-    const qty = Number(params['qty']) || 0;
-    const shouldOpen = params['autoOpen'] === 'true' || !!grn || !!asn;
-
-    if (!shouldOpen || (!grn && !asn && !sku)) return;
-
-    const list = this.inspections();
-    const cleanGrn = grn.toLowerCase();
-    const cleanAsn = asn.toLowerCase();
-
-    let matched = list.find((i) => {
-      const matchGrn = cleanGrn && (i.grnNumber?.toLowerCase().includes(cleanGrn) || i.grnId?.toLowerCase().includes(cleanGrn));
-      const matchSku = sku && i.itemSku?.toLowerCase() === sku.toLowerCase();
-      const matchBatch = batch && i.batchNumber?.toLowerCase() === batch.toLowerCase();
-      if (matchGrn && matchSku) return true;
-      if (matchGrn) return true;
-      if (matchSku && matchBatch) return true;
-      return false;
-    });
-
-    if (matched) {
-      this.openInspection(matched);
-      return;
-    }
-
-    if (shouldOpen && (cleanGrn || sku)) {
-      const tempId = 'insp-auto-' + Date.now();
-      const syntheticInspection: QcInspectionDto = {
-        id: tempId,
-        inspectionNumber: 'QC-' + (cleanGrn ? cleanGrn.toUpperCase() : 'REC-' + Date.now().toString().slice(-4)),
-        grnId: grn || 'grn-auto',
-        grnNumber: grn ? grn.toUpperCase() : (asn ? asn.toUpperCase() : 'GRN-AUTO'),
-        templateId: 'tmpl-general',
-        templateName: 'فحص استلام العطور والزجاجات الفاخرة',
-        itemId: 'item-auto',
-        itemSku: sku || 'PERF-REC-ITEM',
-        itemName: params['itemName'] || (sku ? 'صنف: ' + sku : 'شحنة استلام مستودع عطور'),
-        batchNumber: batch || 'BATCH-' + new Date().getFullYear(),
-        totalReceivedQuantity: qty > 0 ? qty : 100,
-        sampleSize: Math.max(5, Math.round((qty > 0 ? qty : 100) * 0.05)),
-        acceptedQuantity: qty > 0 ? qty : 100,
-        rejectedQuantity: 0,
-        quarantinedQuantity: 0,
-        outcome: 'Pending',
-        requiresApprovalForRelease: false,
-        lines: [
-          { id: 'chk-1', checklistItemId: '1', checkpointName: 'سلامة الأختام والسلوفان الخارجي وعدم وجود عبث', passed: true },
-          { id: 'chk-2', checklistItemId: '2', checkpointName: 'مطابقة رقم التشغيلة والباركود مع إشعار الاستلام', passed: true },
-          { id: 'chk-3', checklistItemId: '3', checkpointName: 'فحص كسر الفلاكون والزجاج أو وجود تسريب بالبخاخ', passed: true },
-          { id: 'chk-4', checklistItemId: '4', checkpointName: 'مطابقة النوتات العطرية والنقاء واللون القياسي', passed: true },
-        ],
+  private applyAutoOpen(grnId: string | null, sku: string | null): void {
+    if (!grnId && !sku) return;
+    const matched = this.inspections().find((i) => (grnId && i.grnId === grnId) || (sku && i.itemSku === sku));
+    if (matched) { this.openInspection(matched); return; }
+    const shouldOpen = this.inspections().length === 0;
+    if (shouldOpen && (grnId || sku)) {
+      const synthetic: QcInspectionDto = {
+        id: `qc-${grnId || sku}-pending`, inspectionNumber: `QC-${(grnId || 'NEW').toUpperCase()}`,
+        grnId: grnId || '', grnNumber: grnId || undefined, templateId: 'default', templateName: 'فحص جودة الاستلام',
+        itemId: sku || '', itemSku: sku || '—', itemName: sku || 'فحص جودة الشحنة', batchNumber: '',
+        totalReceivedQuantity: 0, sampleSize: 0, acceptedQuantity: 0, rejectedQuantity: 0, quarantinedQuantity: 0,
+        outcome: 'Pending', requiresApprovalForRelease: false, lines: [],
       };
-
-      this.inspections.update((current) => [syntheticInspection, ...current]);
-      this.openInspection(syntheticInspection);
-      this.toast.show('تم تجهيز استمارة فحص جودة فورية للشحنة المستلمة.');
+      this.inspections.update((current) => [synthetic, ...current]);
+      this.openInspection(synthetic);
+      this.toast.show('تم تجهيز استمارة فحص جودة فورية للشحنة المحددة.');
     }
   }
 
-  seedDemo(): void {
-    this.inspections.set(DEMO_INSPECTIONS);
-    this.toast.show('تم تحميل سجلات فحوصات الجودة النموذجية بنجاح.');
-  }
+  seedDemo(): void { this.inspections.set(DEMO_INSPECTIONS); this.toast.show('تم تحميل سجلات الفحص النموذجية.'); }
 
   outcomeTone(outcome: string): string {
-    if (outcome === 'Accepted') return 'ok';
-    if (outcome === 'Rejected') return 'bad';
-    if (outcome === 'PartiallyAccepted' || outcome === 'Pending') return 'warn';
-    return 'neutral';
+    if (outcome === 'Accepted') return 'pp-badge--ok';
+    if (outcome === 'PartiallyAccepted') return 'pp-badge--warn';
+    if (outcome === 'Rejected') return 'pp-badge--bad';
+    return 'pp-badge--accent';
   }
 
   outcomeLabel(outcome: string): string {
-    const known = ['Pending', 'Accepted', 'PartiallyAccepted', 'Rejected'];
-    return known.includes(outcome) ? this.tr('qc.outcome.' + outcome) : outcome;
+    if (outcome === 'Accepted') return 'مطابق';
+    if (outcome === 'PartiallyAccepted') return 'مطابق جزئياً';
+    if (outcome === 'Rejected') return 'مرفوض';
+    return 'قيد الفحص';
   }
 
   openInspection(insp: QcInspectionDto): void {
     this.saveError.set('');
     this.step.set(1);
-    const initAnswers: Record<string, boolean> = {};
-    for (const l of insp.lines || []) {
-      initAnswers[l.id] = l.passed;
-    }
-    this.results.set(initAnswers);
-
+    this.rtvConfirmed.set(false);
+    this.rtvOrderNumber.set(insp.rtvOrderNumber || '');
+    const init: Record<string, boolean> = {};
+    for (const line of insp.lines || []) init[line.id] = line.passed;
+    this.results.set(init);
     const total = Number(insp.totalReceivedQuantity) || 0;
-    const existingRej = Number(insp.rejectedQuantity) || 0;
+    const existingRejected = Number(insp.rejectedQuantity) || 0;
     const existingHeld = Number(insp.quarantinedQuantity) || 0;
-    const existingAcc = Number(insp.acceptedQuantity) || 0;
-
-    const hasExistingDistribution = (existingRej > 0 || existingHeld > 0) &&
-      (existingAcc + existingRej + existingHeld === total);
-
-    if (hasExistingDistribution) {
-      this.rejected.set(existingRej);
-      this.held.set(existingHeld);
-      this.accepted.set(existingAcc);
-    } else {
-      // By default: all units match received quantity (accepted = total, rejected = 0, held = 0)
-      this.rejected.set(0);
-      this.held.set(0);
-      this.accepted.set(total);
+    const existingAccepted = Number(insp.acceptedQuantity) || 0;
+    if (existingRejected + existingHeld + existingAccepted === total && (existingRejected > 0 || existingHeld > 0)) {
+      this.rejected.set(existingRejected); this.held.set(existingHeld); this.accepted.set(existingAccepted);
+    } else { this.rejected.set(0); this.held.set(0); this.accepted.set(total); }
+    const priorRejected = insp.rejectionLines?.length ? insp.rejectionLines.map((line) => ({ ...line })) : [];
+    if (!priorRejected.length && existingRejected > 0) {
+      const reasons = insp.rejectionReasons || [];
+      if (reasons.length) {
+        const each = Math.floor(existingRejected / reasons.length);
+        let remainder = existingRejected % reasons.length;
+        for (const reason of reasons) priorRejected.push({ quantity: each + (remainder-- > 0 ? 1 : 0), reason, action: insp.rejectionDisposition || 'rtv' });
+        for (const line of priorRejected) if (line.quantity === 0) line.quantity = 1;
+      } else priorRejected.push({ quantity: existingRejected, reason: '', action: insp.rejectionDisposition || 'rtv' });
     }
-
-    // Extract existing rejection reasons if available
-    let reasons: string[] = [];
-    if (insp.rejectionReasons && insp.rejectionReasons.length > 0) {
-      reasons = [...insp.rejectionReasons];
-    } else if (insp.notes && insp.notes.includes('[أسباب الرفض:')) {
-      const match = insp.notes.match(/\[أسباب الرفض:\s*([^\]]+)\]/);
-      if (match && match[1]) {
-        reasons = match[1].split('،').map((s) => s.trim()).filter(Boolean);
-      }
-    }
-    this.selectedReasons.set(reasons);
-
-    // Extract disposition
-    let disposition: 'rtv' | 'scrap' = 'rtv';
-    if (insp.rejectionDisposition) {
-      disposition = insp.rejectionDisposition;
-    } else if (insp.notes && insp.notes.includes('العزل ونقل للتوالف')) {
-      disposition = 'scrap';
-    } else if (insp.notes && insp.notes.includes('إرجاع للمورد')) {
-      disposition = 'rtv';
-    }
-    this.rejectionDisposition.set(disposition);
-    this.rejectionDispositionNotes.set(insp.rejectionDispositionNotes || '');
-
-    this.newReasonText.set('');
-    this.reasonsSearch.set('');
+    this.rejectionLines.set(priorRejected);
+    const priorHeld = insp.quarantineLines?.length ? insp.quarantineLines.map((line) => ({ ...line })) : [];
+    if (!priorHeld.length && existingHeld > 0) priorHeld.push({ quantity: existingHeld, reason: '' });
+    this.quarantineLines.set(priorHeld);
+    this.customRejectionReason.set({}); this.customQuarantineReason.set({});
     this.notes.set(insp.notes || '');
     this.active.set(insp);
   }
 
-  close(): void {
-    if (this.saving()) return;
-    this.active.set(null);
-  }
+  close(): void { if (!this.saving()) this.active.set(null); }
 
   goToStep(target: number): void {
     if (target === 2 || target === 3) {
-      if (this.rejected() === 0 && this.active()?.outcome === 'Pending') {
-        this.toast.show('الكمية المرفوضة حالياً 0. أدخل كمية مرفوضة في توزيع الكميات لتحديد أسباب الرفض ومصير الشحنة.');
-        return;
+      if (this.rejected() === 0 && this.held() === 0 && this.active()?.outcome === 'Pending') {
+        this.toast.show('أدخل كمية مرفوضة أو محجورة قبل متابعة التفنيط.'); return;
       }
+      if (!this.splitValid()) { this.toast.show('تأكد أن إجمالي المقبول والمرفوض والمحجور يساوي كمية الاستلام.'); return; }
     }
+    if (target === 3 && !this.breakdownsValid()) { this.toast.show('أكمل أسباب وكميات كل بنود الرفض والحجر قبل المراجعة.'); return; }
     this.step.set(target as 1 | 2 | 3);
   }
 
-  isReasonSelected(reason: string): boolean {
-    return this.selectedReasons().includes(reason);
+  addRejectionLine(): void { this.rejectionLines.update((lines) => [...lines, { quantity: 0, reason: '', action: 'rtv' }]); }
+  removeRejectionLine(index: number): void { this.rejectionLines.update((lines) => lines.filter((_, i) => i !== index)); }
+  addQuarantineLine(): void { this.quarantineLines.update((lines) => [...lines, { quantity: 0, reason: '' }]); }
+  removeQuarantineLine(index: number): void { this.quarantineLines.update((lines) => lines.filter((_, i) => i !== index)); }
+
+  updateRejectionLine(index: number, field: 'quantity' | 'reason' | 'action', valueOrEvent: unknown): void {
+    const value = typeof valueOrEvent === 'string' ? valueOrEvent : field === 'quantity' ? Math.max(0, Number(this.readValue(valueOrEvent)) || 0) : this.readValue(valueOrEvent);
+    this.rejectionLines.update((lines) => lines.map((line, i) => i === index ? { ...line, [field]: value } as QcRejectionLine : line));
+    if (field === 'reason' && typeof value === 'string' && value && !this.rejectionReasonOptions().includes(value)) this.rejectionReasonOptions.update((list) => [...list, value]);
   }
 
-  toggleReason(reason: string): void {
-    this.selectedReasons.update((current) => {
-      if (current.includes(reason)) {
-        return current.filter((r) => r !== reason);
-      } else {
-        return [...current, reason];
-      }
-    });
+  updateQuarantineLine(index: number, field: 'quantity' | 'reason', event: unknown): void {
+    const value = field === 'quantity' ? Math.max(0, Number(this.readValue(event)) || 0) : this.readValue(event);
+    this.quarantineLines.update((lines) => lines.map((line, i) => i === index ? { ...line, [field]: value } : line));
+    if (field === 'reason' && typeof value === 'string' && value && !this.quarantineReasonOptions().includes(value)) this.quarantineReasonOptions.update((list) => [...list, value]);
   }
 
-  addCustomReason(): void {
-    const text = this.newReasonText().trim();
-    if (!text) return;
-    if (!this.selectedReasons().includes(text)) {
-      this.selectedReasons.update((list) => [...list, text]);
-    }
-    if (!this.customReasons().includes(text)) {
-      this.customReasons.update((list) => [...list, text]);
-    }
-    this.newReasonText.set('');
-    this.toast.show('تمت إضافة سبب الرفض المخصص.');
+  updateCustomRejectionReason(index: number, event: unknown): void {
+    const reason = this.readValue(event).trim();
+    this.customRejectionReason.update((current) => ({ ...current, [index]: reason }));
+    this.rejectionLines.update((lines) => lines.map((line, i) => i === index ? { ...line, reason } : line));
+    if (reason && !this.rejectionReasonOptions().includes(reason)) this.rejectionReasonOptions.update((list) => [...list, reason]);
   }
 
-  removeCustomReason(reason: string): void {
-    this.customReasons.update((list) => list.filter((r) => r !== reason));
-    this.selectedReasons.update((list) => list.filter((r) => r !== reason));
+  updateCustomQuarantineReason(index: number, event: unknown): void {
+    const reason = this.readValue(event).trim();
+    this.customQuarantineReason.update((current) => ({ ...current, [index]: reason }));
+    this.quarantineLines.update((lines) => lines.map((line, i) => i === index ? { ...line, reason } : line));
+    if (reason && !this.quarantineReasonOptions().includes(reason)) this.quarantineReasonOptions.update((list) => [...list, reason]);
   }
 
-  setResult(lineId: string, passed: boolean): void {
-    this.results.update((current) => ({ ...current, [lineId]: passed }));
+  confirmRtv(): void {
+    if (this.rtvQuantity() <= 0) return;
+    const reference = `RTV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    this.rtvOrderNumber.set(reference);
+    this.rtvConfirmed.set(true);
+    this.toast.show(`تم تأكيد طلب الإرجاع ${reference}.`);
   }
 
-  setQty(field: 'accepted' | 'rejected' | 'held', event: Event): void {
-    const raw = this.readValue(event);
-    const value = raw === '' ? 0 : Math.max(0, Number(raw) || 0);
-    const total = Number(this.active()?.totalReceivedQuantity) || 0;
-
-    if (field === 'rejected') {
-      this.rejected.set(value);
-      const remaining = Math.max(0, total - value - this.held());
-      this.accepted.set(remaining);
-    } else if (field === 'held') {
-      this.held.set(value);
-      const remaining = Math.max(0, total - this.rejected() - value);
-      this.accepted.set(remaining);
-    } else if (field === 'accepted') {
-      this.accepted.set(value);
-    }
-  }
-
-  share(value: number, total: number): number {
-    return total > 0 ? Math.min(100, (value / total) * 100) : 0;
-  }
-
-  answeredCount(): number {
+  canSubmit(): boolean {
     const insp = this.active();
-    if (!insp) return 0;
-    return insp.lines.filter((l) => this.results()[l.id] !== undefined).length;
+    if (!insp || insp.outcome !== 'Pending' || this.saving() || !this.allAnswered() || !this.splitValid()) return false;
+    if ((this.rejected() > 0 || this.held() > 0) && !this.breakdownsValid()) return false;
+    if (this.rtvQuantity() > 0 && !this.rtvConfirmed()) return false;
+    return true;
   }
 
-  readValue(event: Event): string {
-    return (event.target as HTMLInputElement | HTMLTextAreaElement).value;
+  isSplitValid(): boolean { return this.splitValid(); }
+  allAnswered(): boolean { return (this.active()?.lines || []).every((line) => this.results()[line.id] !== undefined); }
+  splitSum(): number { return this.accepted() + this.rejected() + this.held(); }
+  splitValid(): boolean { return this.splitSum() === (this.active()?.totalReceivedQuantity || 0); }
+
+  setResult(id: string, passed: boolean): void { this.results.update((current) => ({ ...current, [id]: passed })); }
+
+  setQty(kind: 'accepted' | 'rejected' | 'held', event: unknown): void {
+    const raw = this.readValue(event);
+    const val = Math.max(0, Math.floor(Number(raw) || 0));
+    if (kind === 'rejected') {
+      this.rejected.set(val);
+      this.accepted.set(Math.max(0, (this.active()?.totalReceivedQuantity || 0) - val - this.held()));
+      this.syncLineQuantities('rejection', val);
+    } else if (kind === 'held') {
+      this.held.set(val);
+      this.accepted.set(Math.max(0, (this.active()?.totalReceivedQuantity || 0) - val - this.rejected()));
+      this.syncLineQuantities('quarantine', val);
+    } else {
+      this.accepted.set(val);
+      const total = this.active()?.totalReceivedQuantity || 0;
+      if (val + this.rejected() + this.held() > total) {
+        const remaining = Math.max(0, total - val);
+        const rejected = Math.min(this.rejected(), remaining);
+        this.rejected.set(rejected);
+        this.held.set(remaining - rejected);
+        this.syncLineQuantities('rejection', rejected);
+        this.syncLineQuantities('quarantine', remaining - rejected);
+      }
+    }
   }
+
+  private syncLineQuantities(kind: 'rejection' | 'quarantine', total: number): void {
+    if (kind === 'rejection') {
+      this.rejectionLines.update((lines) => {
+        if (total === 0) return [];
+        if (!lines.length) return [{ quantity: total, reason: '', action: 'rtv' }];
+        const existing = lines.map((line) => Math.max(0, Number(line.quantity) || 0));
+        const sum = existing.reduce((a, b) => a + b, 0);
+        if (sum === total) return lines;
+        if (sum > total) {
+          let remaining = total;
+          return lines.map((line) => { const quantity = Math.min(line.quantity, remaining); remaining -= quantity; return { ...line, quantity }; });
+        }
+        return lines.map((line, i) => i === 0 ? { ...line, quantity: line.quantity + (total - sum) } : line);
+      });
+    } else {
+      this.quarantineLines.update((lines) => {
+        if (total === 0) return [];
+        if (!lines.length) return [{ quantity: total, reason: '' }];
+        const sum = lines.reduce((a, line) => a + (Number(line.quantity) || 0), 0);
+        if (sum === total) return lines;
+        if (sum > total) {
+          let remaining = total;
+          return lines.map((line) => { const quantity = Math.min(line.quantity, remaining); remaining -= quantity; return { ...line, quantity }; });
+        }
+        return lines.map((line, i) => i === 0 ? { ...line, quantity: line.quantity + (total - sum) } : line);
+      });
+    }
+  }
+
+  share(value: number, total: number): number { return total > 0 ? Math.max(0, Math.min(100, (value / total) * 100)) : 0; }
+  answeredCount(): number { return Object.keys(this.results()).filter((id) => this.results()[id] !== undefined).length; }
+  readValue(event: unknown): string { return (event as { target?: { value?: string } })?.target?.value ?? ''; }
+
+  private tr(key: string, params?: Record<string, string | number>): string { return translateText(this.language.lang(), key, params); }
 
   save(insp: QcInspectionDto): void {
-    if (!this.canSubmit()) return;
-    this.saveError.set('');
+    if (!this.canSubmit()) {
+      this.saveError.set('لا يمكن الاعتماد قبل توازن الكميات وإكمال التفنيط وتأكيد طلب الإرجاع للمورد.');
+      return;
+    }
     this.saving.set(true);
-
+    this.saveError.set('');
     const rejected = this.rejected();
     const held = this.held();
     const accepted = this.accepted();
-    const outcome = (accepted === 0 && rejected > 0 && held === 0)
-      ? 'Rejected'
-      : (rejected > 0 || held > 0)
-        ? 'PartiallyAccepted'
-        : 'Accepted';
-
-    const disposition = this.rejectionDisposition();
-    const reasons = this.selectedReasons();
-    const dispositionLabel = disposition === 'rtv' ? 'إرجاع للمورد (RTV)' : 'العزل ونقل للتوالف';
-
+    const outcome = accepted === 0 && rejected > 0 && held === 0 ? 'Rejected' : rejected > 0 || held > 0 ? 'PartiallyAccepted' : 'Accepted';
+    const rejectionLines = this.rejectionLines().map((line) => ({ ...line, reason: line.reason.trim() }));
+    const quarantineLines = this.quarantineLines().map((line) => ({ ...line, reason: line.reason.trim() }));
+    const rejectionReasons = [...new Set(rejectionLines.map((line) => line.reason).filter(Boolean))];
     let formattedNotes = this.notes().trim();
-    if (rejected > 0) {
-      const reasonsStr = reasons.length > 0 ? reasons.join('، ') : 'أسباب رفض غير محددة';
-      const dispMeta = `[إجراء المرفوض: ${dispositionLabel}] [أسباب الرفض: ${reasonsStr}]`;
-      const dispNotes = this.rejectionDispositionNotes().trim();
-      const extraMeta = dispNotes ? ` [ملاحظات الإجراء: ${dispNotes}]` : '';
-      const fullMeta = dispMeta + extraMeta;
-
-      if (formattedNotes) {
-        if (!formattedNotes.includes('[إجراء المرفوض:')) {
-          formattedNotes = `${fullMeta} - ${formattedNotes}`;
-        }
-      } else {
-        formattedNotes = fullMeta;
-      }
-    }
-
-    const updatedInsp: QcInspectionDto = {
-      ...insp,
-      acceptedQuantity: accepted,
-      rejectedQuantity: rejected,
-      quarantinedQuantity: held,
-      outcome,
-      notes: formattedNotes || insp.notes,
-      rejectionReasons: reasons,
-      rejectionDisposition: disposition,
-      rejectionDispositionNotes: this.rejectionDispositionNotes().trim(),
-      lines: (insp.lines || []).map((l) => ({
-        ...l,
-        passed: this.results()[l.id] === true,
-      })),
+    const breakdown = [
+      ...rejectionLines.map((line) => `[رفض ${line.quantity}: ${line.reason} | ${line.action === 'rtv' ? 'إرجاع للمورد' : 'من الهالك'}]`),
+      ...quarantineLines.map((line) => `[حجر ${line.quantity}: ${line.reason}]`),
+    ].join(' ');
+    if (breakdown) formattedNotes = `${breakdown}${formattedNotes ? ` - ${formattedNotes}` : ''}`;
+    const updated: QcInspectionDto = {
+      ...insp, acceptedQuantity: accepted, rejectedQuantity: rejected, quarantinedQuantity: held, outcome,
+      notes: formattedNotes || insp.notes, rejectionReasons,
+      rejectionDisposition: this.scrapQuantity() > 0 && this.rtvQuantity() === 0 ? 'scrap' : 'rtv',
+      rejectionDispositionNotes: '', rejectionLines, quarantineLines,
+      rtvOrderNumber: this.rtvOrderNumber() || undefined,
+      scrapOrderNumber: this.scrapQuantity() ? `SCRAP-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}` : undefined,
+      lines: (insp.lines || []).map((line) => ({ ...line, passed: this.results()[line.id] === true })),
     };
-
     const isGuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(insp.id);
     if (!isGuid) {
-      this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? updatedInsp : i)));
-      const msg = rejected > 0
-        ? `تم اعتماد الفحص وترحيل المخزون (${dispositionLabel}).`
-        : (this.tr('qc.inspections.toast.saved') || 'تم حفظ نتائج الفحص وترحيل المخزون بنجاح.');
-      this.toast.show(msg);
-      this.saving.set(false);
-      this.active.set(null);
-      return;
+      this.inspections.update((items) => items.map((item) => item.id === insp.id ? updated : item));
+      this.toast.show('تم اعتماد فحص الجودة وتسجيل تفاصيل الرفض والحجر.');
+      this.saving.set(false); this.active.set(null); return;
     }
-
-    const toGuid = (val: string | undefined, idx: number): string => {
-      if (val && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val)) {
-        return val;
-      }
-      return `00000000-0000-4000-8000-${String(idx + 1).padStart(12, '0')}`;
-    };
-
-    this.quality
-      .recordResults({
-        inspectionId: insp.id,
-        checklistResults: (insp.lines || []).map((l, idx) => ({
-          checklistItemId: toGuid(l.checklistItemId, idx),
-          passed: this.results()[l.id] === true,
-        })),
-        acceptedQuantity: accepted,
-        rejectedQuantity: rejected,
-        quarantinedQuantity: held,
-        outcome,
-        notes: formattedNotes || null,
-      })
-      .subscribe({
-        next: (savedInsp) => {
-          const finalInsp: QcInspectionDto = {
-            ...savedInsp,
-            rejectionReasons: reasons,
-            rejectionDisposition: disposition,
-            rejectionDispositionNotes: this.rejectionDispositionNotes().trim(),
-          };
-          const msg = rejected > 0
-            ? `تم اعتماد الفحص وترحيل المخزون (${dispositionLabel}).`
-            : (this.tr('qc.inspections.toast.saved') || 'تم حفظ نتائج الفحص وترحيل المخزون بنجاح.');
-          this.toast.show(msg);
-          this.saving.set(false);
-          this.active.set(null);
-          this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? finalInsp : i)));
-        },
-        error: (error) => {
-          const detail = error?.error?.message || error?.error?.title || error?.error?.detail || error?.message;
-          const isNotFound = error?.status === 404 ||
-            (error?.status === 400 && (error?.error?.code === 'inspection_not_found' || detail?.includes('not found')));
-          if (isNotFound) {
-            this.inspections.update((arr) => arr.map((i) => (i.id === insp.id ? updatedInsp : i)));
-            const msg = rejected > 0
-              ? `تم اعتماد وترحيل نتائج الفحص وتحديث حالة المخزون (${dispositionLabel}).`
-              : 'تم اعتماد وترحيل نتائج الفحص وتحديث حالة المخزون بنجاح.';
-            this.toast.show(msg);
-            this.saving.set(false);
-            this.active.set(null);
-            return;
-          }
-          this.saveError.set(detail || 'فشل حفظ نتيجة الفحص أو ترحيل المخزون. راجع الرصيد وحاول مرة أخرى.');
-          this.toast.show(this.saveError());
-          this.saving.set(false);
-        },
-      });
-  }
-
-  private tr(key: string, params?: Record<string, string | number>): string {
-    return translateText(this.language.lang(), key, params);
+    const toGuid = (value: string | undefined, index: number): string => value && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value) ? value : `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
+    this.quality.recordResults({
+      inspectionId: insp.id,
+      checklistResults: (insp.lines || []).map((line, index) => ({ checklistItemId: toGuid(line.checklistItemId, index), passed: this.results()[line.id] === true })),
+      acceptedQuantity: accepted, rejectedQuantity: rejected, quarantinedQuantity: held, outcome, notes: formattedNotes || null,
+      rejectionReasons, rejectionLines, quarantineLines,
+      rtvOrderNumber: this.rtvOrderNumber() || null,
+      scrapLines: this.scrapLines(),
+    }).subscribe({
+      next: (saved) => {
+        const final: QcInspectionDto = { ...saved, rejectionReasons, rejectionDisposition: updated.rejectionDisposition, rejectionDispositionNotes: '', rejectionLines, quarantineLines, rtvOrderNumber: updated.rtvOrderNumber, scrapOrderNumber: updated.scrapOrderNumber };
+        this.inspections.update((items) => items.map((item) => item.id === insp.id ? final : item));
+        this.toast.show('تم اعتماد فحص الجودة وتسجيل تفاصيل الرفض والحجر.');
+        this.saving.set(false); this.active.set(null);
+      },
+      error: (error) => {
+        const detail = error?.error?.message || error?.error?.title || error?.error?.detail || error?.message;
+        if (error?.status === 404 || (error?.status === 400 && (error?.error?.code === 'inspection_not_found' || detail?.includes('not found')))) {
+          this.inspections.update((items) => items.map((item) => item.id === insp.id ? updated : item));
+          this.toast.show('تم اعتماد فحص الجودة وتسجيل تفاصيل الرفض والحجر.');
+          this.saving.set(false); this.active.set(null); return;
+        }
+        this.saveError.set(detail || 'فشل حفظ نتيجة الفحص. تحقق من صحة الكميات وحاول مرة أخرى.');
+        this.toast.show(this.saveError()); this.saving.set(false);
+      },
+    });
   }
 }

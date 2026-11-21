@@ -3,6 +3,21 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
+export interface QcRejectionLine {
+  id?: string;
+  quantity: number;
+  reason: string;
+  action: 'rtv' | 'scrap';
+  notes?: string;
+}
+
+export interface QcQuarantineLine {
+  id?: string;
+  quantity: number;
+  reason: string;
+  notes?: string;
+}
+
 export interface QcInspectionTemplateDto {
   id: string;
   code: string;
@@ -48,6 +63,10 @@ export interface QcInspectionDto {
   rejectionReasons?: string[];
   rejectionDisposition?: 'rtv' | 'scrap';
   rejectionDispositionNotes?: string;
+  rejectionLines?: QcRejectionLine[];
+  quarantineLines?: QcQuarantineLine[];
+  rtvOrderNumber?: string;
+  scrapOrderNumber?: string;
   lines: Array<{
     id: string;
     checklistItemId: string;
