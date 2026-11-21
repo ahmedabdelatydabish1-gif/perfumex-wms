@@ -194,10 +194,43 @@ const LOCAL_STYLES = `
   padding: 14px 16px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.08);
   color: #e2e8f0;
+  background-color: transparent;
 }
 
+/* Force dark row backgrounds and prevent any global white hover from showing */
+.rm-table tbody tr {
+  background-color: #111417 !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rm-table tbody tr:hover,
+.rm-table tr:hover {
+  background-color: #1a2027 !important;
+  background: #1a2027 !important;
+}
+
+.rm-table tbody tr:hover td,
 .rm-table tr:hover td {
-  background: rgba(212, 175, 55, 0.04);
+  background-color: #1a2027 !important;
+  background: #1a2027 !important;
+  color: #f8fafc !important;
+}
+
+.rm-table tbody tr:hover td div {
+  color: inherit;
+}
+
+.rm-table tbody tr:hover td:first-child {
+  border-inline-start: 3px solid #d4af37 !important;
+}
+
+.rm-subtext {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.rm-table tbody tr:hover .rm-subtext {
+  color: #cbd5e1 !important;
 }
 
 .rm-badge {
@@ -244,6 +277,10 @@ const LOCAL_STYLES = `
   max-width: 580px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(212, 175, 55, 0.15);
   animation: modalIn 0.2s ease-out;
+}
+
+.rm-modal.rm-modal-lg {
+  max-width: 680px;
 }
 
 @keyframes modalIn {
@@ -479,16 +516,32 @@ const LOCAL_STYLES = `
                   </span>
                 </td>
                 <td>
-                  <button
-                    *ngIf="item.status !== 'WrittenOff'"
-                    type="button"
-                    class="pp-btn pp-btn-outline"
-                    style="padding:4px 10px; font-size:12px;"
-                    (click)="createWriteOffFromDamage(item)"
-                  >
-                    إحالة للشطب
-                  </button>
-                  <span *ngIf="item.status === 'WrittenOff'" style="color:#94a3b8; font-size:11px;">مكتمل</span>
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <button
+                      type="button"
+                      class="pp-btn pp-btn-outline"
+                      style="padding:4px 10px; font-size:12px; display:inline-flex; align-items:center; gap:4px; border-color:rgba(212,175,55,0.4); color:#fbbf24;"
+                      (click)="viewDamageDetails(item)"
+                      title="عرض كافة بيانات الهالك"
+                    >
+                      <span class="material-icons" style="font-size:15px;">visibility</span>
+                      عرض الهالك
+                    </button>
+                    <button
+                      *ngIf="item.status !== 'WrittenOff'"
+                      type="button"
+                      class="pp-btn pp-btn-primary"
+                      style="padding:4px 10px; font-size:12px; display:inline-flex; align-items:center; gap:4px;"
+                      (click)="createWriteOffFromDamage(item)"
+                      title="تحويل الصنف لأمر شطب وإتلاف معتمد"
+                    >
+                      <span class="material-icons" style="font-size:15px;">local_fire_department</span>
+                      إحالة للشطب
+                    </button>
+                    <span *ngIf="item.status === 'WrittenOff'" style="color:#4ade80; font-size:12px; font-weight:600;">
+                      ✓ تم الشطب
+                    </span>
+                  </div>
                 </td>
               </tr>
               <tr *ngIf="filteredDamageReports().length === 0">
@@ -729,6 +782,131 @@ const LOCAL_STYLES = `
         </footer>
       </div>
     </div>
+    <!-- MODAL 3: VIEW DAMAGE DETAILS POPUP PAGE -->
+    <div *ngIf="isDetailsModalOpen() && selectedDamageReport() as rep" class="rm-modal-backdrop" (click)="closeDetailsModal()">
+      <div class="rm-modal rm-modal-lg" (click)="$event.stopPropagation()">
+        <header class="rm-modal-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="material-icons" style="color:#d4af37; font-size:24px;">inventory_2</span>
+            <div>
+              <h3 class="rm-modal-title">تفاصيل سجل الهالك والتالف</h3>
+              <div style="font-size:11px; color:#94a3b8; margin-top:2px;">بيانات الحادث وحالة الرصيد المتضرر</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="rm-badge reported" style="font-size:12px; padding:4px 12px; font-family:monospace;">
+              {{ rep.reportNumber }}
+            </span>
+            <button type="button" class="rm-modal-close" (click)="closeDetailsModal()">✕</button>
+          </div>
+        </header>
+
+        <div class="rm-modal-body" style="max-height:75vh; overflow-y:auto; gap:14px;">
+          <!-- Product & Brand Summary Card -->
+          <div style="background:rgba(15,23,42,0.7); border:1px solid rgba(212,175,55,0.25); border-radius:10px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <div>
+                <div style="font-size:17px; font-weight:700; color:#f8fafc;">{{ rep.itemName }}</div>
+                <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+                  الماركة: <strong style="color:#fbbf24;">{{ rep.brandName }}</strong> · كود الصنف (SKU): <span style="font-family:monospace; color:#38bdf8;">{{ rep.itemSku }}</span>
+                </div>
+              </div>
+              <span class="rm-badge" [ngClass]="rep.status.toLowerCase()" style="font-size:12px; padding:4px 10px;">
+                <span *ngIf="rep.status === 'Reported'">🟡 مسجل بالمنظومة</span>
+                <span *ngIf="rep.status === 'Approved'">🔵 معتمد من الجودة</span>
+                <span *ngIf="rep.status === 'WrittenOff'">🔴 تم الشطب والإتلاف</span>
+              </span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; padding-top:12px; border-top:1px solid rgba(148,163,184,0.12);">
+              <div>
+                <div style="font-size:11px; color:#94a3b8; margin-bottom:3px;">رقم التشغيلة (Batch)</div>
+                <div style="font-family:monospace; font-weight:600; color:#38bdf8; font-size:13px;">{{ rep.batchCode }}</div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#94a3b8; margin-bottom:3px;">موقع التخزين (الرف)</div>
+                <div style="font-weight:600; color:#f8fafc; font-size:13px;">{{ rep.locationCode }}</div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#94a3b8; margin-bottom:3px;">تاريخ تسجيل البلاغ</div>
+                <div style="font-weight:600; color:#f8fafc; font-size:13px;">{{ rep.incidentDate }}</div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:#94a3b8; margin-bottom:3px;">المُبلّغ المسؤول</div>
+                <div style="font-weight:600; color:#cbd5e1; font-size:13px;">{{ rep.reportedBy }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quantity and Incident Reason Cards -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div style="background:#16191d; border:1px solid rgba(239,68,68,0.3); border-radius:10px; padding:14px;">
+              <div style="font-size:11px; color:#f87171; font-weight:600; margin-bottom:4px;">الكمية المتضررة / التالفة</div>
+              <div style="display:flex; align-items:baseline; gap:6px;">
+                <span style="font-size:28px; font-weight:800; color:#ef4444;">{{ rep.damagedQuantity }}</span>
+                <span style="font-size:13px; color:#94a3b8;">قطعة</span>
+              </div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:4px;">تستوجب الخصم من الرصيد الصالح أو الشطب</div>
+            </div>
+
+            <div style="background:#16191d; border:1px solid rgba(212,175,55,0.25); border-radius:10px; padding:14px;">
+              <div style="font-size:11px; color:#fbbf24; font-weight:600; margin-bottom:4px;">سبب الحادث والتلف</div>
+              <div style="font-size:15px; font-weight:700; color:#f8fafc; margin-top:4px;">
+                <span *ngIf="rep.incidentReason === 'BrokenBottle'">💥 كسر زجاجة / فلاكون</span>
+                <span *ngIf="rep.incidentReason === 'Leakage'">💧 تسريب عطر أو زيت خام</span>
+                <span *ngIf="rep.incidentReason === 'ForkliftDrop'">🚜 سقوط أثناء حركة الرافعة</span>
+                <span *ngIf="rep.incidentReason === 'WaterDamage'">🌧️ تلف رطوبة أو مياه</span>
+              </div>
+              <div style="font-size:11px; color:#94a3b8; margin-top:6px;">تصنيف الحادث: {{ rep.incidentReason }}</div>
+            </div>
+          </div>
+
+          <!-- Incident Notes & Details -->
+          <div style="background:#16191d; border:1px solid rgba(148,163,184,0.15); border-radius:10px; padding:14px;">
+            <div style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+              <span class="material-icons" style="font-size:16px; color:#d4af37;">notes</span>
+              تقرير المعاينة وتفاصيل الحادث:
+            </div>
+            <div style="background:#0b0e11; border-radius:8px; padding:12px; font-size:13px; color:#e2e8f0; line-height:1.6; border:1px solid rgba(148,163,184,0.1);">
+              {{ rep.notes || 'لا توجد ملاحظات إضافية مسجلة لهذا البلاغ.' }}
+            </div>
+          </div>
+
+          <!-- Actions Notice -->
+          <div *ngIf="rep.status === 'WrittenOff'" style="background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:8px; padding:12px; font-size:12px; color:#4ade80; display:flex; align-items:center; gap:8px;">
+            <span class="material-icons" style="font-size:18px;">check_circle</span>
+            تم شطب هذا البلاغ بالفعل وإحالته للإتلاف المعتمد وخصم الكمية من حركة المخزون.
+          </div>
+        </div>
+
+        <footer class="rm-modal-footer" style="background:#0e1114; display:flex; justify-content:space-between; align-items:center;">
+          <button type="button" class="pp-btn pp-btn-outline" (click)="closeDetailsModal()">
+            إلغاء
+          </button>
+          <div style="display:flex; gap:10px;">
+            <button
+              *ngIf="rep.status !== 'WrittenOff'"
+              type="button"
+              class="pp-btn pp-btn-primary"
+              style="display:inline-flex; align-items:center; gap:6px;"
+              (click)="referSelectedToDamage(rep)"
+            >
+              <span class="material-icons" style="font-size:17px;">local_fire_department</span>
+              إحالة للشطب
+            </button>
+            <button
+              *ngIf="rep.status === 'WrittenOff'"
+              type="button"
+              class="pp-btn pp-btn-outline"
+              disabled
+              style="opacity:0.6; cursor:not-allowed;"
+            >
+              تم الشطب مسبقاً
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
   `,
 })
 export class ReturnsManagementComponent {
@@ -741,6 +919,8 @@ export class ReturnsManagementComponent {
 
   readonly isDamageModalOpen = signal(false);
   readonly isWriteOffModalOpen = signal(false);
+  readonly isDetailsModalOpen = signal(false);
+  readonly selectedDamageReport = signal<DamageReportItem | null>(null);
 
   newDamageForm = {
     itemSku: '',
@@ -993,11 +1173,33 @@ export class ReturnsManagementComponent {
     };
 
     this.writeOffs.update((list) => [newWo, ...list]);
+    this.damageReports.update((list) =>
+      list.map((r) =>
+        r.itemSku === newWo.itemSku && (r.batchCode === newWo.batchCode || !r.batchCode)
+          ? { ...r, status: 'WrittenOff' as const }
+          : r
+      )
+    );
     this.closeWriteOffModal();
     this.toast.success(`تم تقديم طلب الشطب رقم ${nextNum} بنجاح`);
   }
 
-  createWriteOffFromDamage(item: DamageReportItem): void {
+  viewDamageDetails(item: DamageReportItem): void {
+    this.selectedDamageReport.set(item);
+    this.isDetailsModalOpen.set(true);
+  }
+
+  closeDetailsModal(): void {
+    this.isDetailsModalOpen.set(false);
+    this.selectedDamageReport.set(null);
+  }
+
+  referSelectedToDamage(item: DamageReportItem): void {
+    this.closeDetailsModal();
+    this.createWriteOffFromDamage(item);
+  }
+
+    createWriteOffFromDamage(item: DamageReportItem): void {
     this.newWriteOffForm = {
       itemSku: item.itemSku,
       itemName: item.itemName,
