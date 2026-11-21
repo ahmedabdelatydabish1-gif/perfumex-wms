@@ -45,6 +45,9 @@ export interface QcInspectionDto {
   outcome: string;
   requiresApprovalForRelease: boolean;
   notes?: string;
+  rejectionReasons?: string[];
+  rejectionDisposition?: 'rtv' | 'scrap';
+  rejectionDispositionNotes?: string;
   lines: Array<{
     id: string;
     checklistItemId: string;
