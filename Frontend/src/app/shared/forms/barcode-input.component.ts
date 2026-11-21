@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { LanguageService } from '../../core/i18n/language.service';
-import { translateText, TranslatePipe } from '../../core/i18n/translate.pipe';
+import { translateText } from '../../core/i18n/translate.pipe';
 import { describedByIds, nextFormId, valueAccessor } from './form-control';
 import { FormFieldComponent } from './form-field.component';
 
@@ -51,7 +51,7 @@ function beep(frequency: number, durationMs: number): void {
  */
 @Component({
   selector: 'app-barcode-input',
-  imports: [FormFieldComponent, TranslatePipe],
+  imports: [FormFieldComponent],
   providers: [valueAccessor(BarcodeInputComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
