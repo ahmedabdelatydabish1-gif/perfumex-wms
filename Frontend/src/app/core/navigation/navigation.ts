@@ -80,6 +80,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'security', section: 'nav.sections.organization', labelKey: 'nav.security', icon: 'shield', route: '/administration/security', permission: 'Audit.View' },
 
   // --- Platform & Tools ---
+  { id: 'documents', section: 'nav.sections.platform', labelKey: 'nav.documents', icon: 'folder_shared', route: '/documents', permission: 'Company.View' },
   { id: 'import-export', section: 'nav.sections.platform', labelKey: 'nav.importExport', icon: 'upload_file', route: '/import-export/center', permission: 'Item.View' },
   { id: 'settings', section: 'nav.sections.platform', labelKey: 'nav.settings', icon: 'settings', route: '/platform/settings', permission: 'Company.View' },
   { id: 'sequences', section: 'nav.sections.platform', labelKey: 'nav.sequences', icon: 'pin', route: '/platform/sequences', permission: 'Company.View' },
