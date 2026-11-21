@@ -88,6 +88,9 @@ export interface InterWarehouseTransferDto {
   status: string;
   shippingCarrier?: string;
   trackingNumber?: string;
+  inboundAsnNumber?: string;
+  grnNumber?: string;
+  qcStatus?: string;
   lines: Array<{
     id: string;
     itemSku: string;
