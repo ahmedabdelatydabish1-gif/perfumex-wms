@@ -210,6 +210,10 @@ export class TaskService {
     return this.http.get<InterWarehouseTransferDto[]>(`${this.base}/transfers/inter-warehouse`, { params });
   }
 
+  approveTransfer(id: string): Observable<InterWarehouseTransferDto> {
+    return this.http.post<InterWarehouseTransferDto>(`${this.base}/transfers/inter-warehouse/${id}/approve`, null);
+  }
+
   dispatchTransfer(id: string, carrier?: string, tracking?: string): Observable<InterWarehouseTransferDto> {
     let params = new HttpParams();
     if (carrier) params = params.set('carrier', carrier);
