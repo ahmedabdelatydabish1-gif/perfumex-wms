@@ -157,10 +157,14 @@ export interface SupplierReturnDto {
   supplierName?: string;
   warehouseId: string;
   warehouseName?: string;
+  originalGrnId?: string;
   originalGrnNumber?: string;
   reasonCode: string;
   status: string;
+  approvedByUserId?: string;
+  approvedAt?: string;
   postedStockTransactionId?: string;
+  notes?: string;
   lines: Array<{
     id: string;
     itemId: string;

@@ -323,7 +323,7 @@ export class CheckboxGroupComponent implements ControlValueAccessor {
 @Component({
   selector: 'app-radio-group',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [],
   providers: [valueAccessor(RadioGroupComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
