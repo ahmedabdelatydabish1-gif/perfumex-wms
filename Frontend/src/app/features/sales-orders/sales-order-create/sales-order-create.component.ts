@@ -1,13 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
-import { CreateSalesOrderLineRequest, CreateSalesOrderRequest, SalesOrderService } from '../services/sales-order.service';
+import { CreateSalesOrderRequest, SalesOrderService } from '../services/sales-order.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { environment } from '../../../../environments/environment';
 import { MasterDataApi } from '../../master-data/master-data.api';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { PAGE_STYLES } from '../../../shared/ui/page-styles';
+import { PAGE_POLISH } from '../../../shared/ui/page-polish';
+import { OPS_STYLES } from '../../../shared/ui/ops-styles';
 
 interface ItemLineRow {
   itemId: string;
@@ -21,176 +25,1010 @@ interface ItemLineRow {
   notes?: string;
 }
 
+const LOCAL_STYLES = `
+/* Luxury Fragrance Design Language for Sales Order Create */
+:host {
+  display: block;
+}
+
+.soc-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Stat Cards & KPI Strip */
+.soc-stat-desc {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.soc-priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  width: fit-content;
+}
+.soc-priority-badge[data-priority='Critical'] {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+.soc-priority-badge[data-priority='High'] {
+  background: #fffbeb;
+  color: #d97706;
+  border: 1px solid #fde68a;
+}
+.soc-priority-badge[data-priority='Normal'] {
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+.soc-priority-badge[data-priority='Low'] {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+.soc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.soc-stat-target {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* Panel & Card Customizations */
+.soc-card {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.soc-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-bottom: 1px solid #f1f5f9;
+  background: #fafaf9;
+}
+
+.soc-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.soc-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #c5a059;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.12);
+}
+.soc-icon-box--gold {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #f1d798;
+  border: 1px solid rgba(197, 160, 89, 0.3);
+}
+
+.soc-card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.soc-card-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.soc-card-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Fields & Layouts */
+.soc-fields-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.soc-fields-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.soc-fields-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.soc-border-top {
+  padding-top: 18px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.soc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.soc-field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.soc-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: 0.01em;
+}
+.soc-label-sm {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+}
+.soc-req {
+  color: #ef4444;
+}
+
+.soc-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8a6d3b;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease;
+}
+.soc-link-btn:hover {
+  color: #604a22;
+  text-decoration: underline;
+}
+
+/* Controls */
+.soc-input, .soc-select {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: all 0.15s ease;
+}
+.soc-input:focus, .soc-select:focus {
+  border-color: #c5a059;
+  box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.2);
+}
+
+.soc-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.soc-input-prefix {
+  position: absolute;
+  inset-inline-start: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+  pointer-events: none;
+}
+.soc-input--prefixed {
+  padding-inline-start: 46px;
+}
+
+/* Priority Selector Segment */
+.soc-priority-selector {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: #f1f5f9;
+  padding: 3px;
+  border-radius: 8px;
+}
+.soc-priority-btn {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+.soc-priority-btn:hover:not(.soc-priority-btn--active) {
+  background: rgba(255, 255, 255, 0.6);
+  color: #0f172a;
+}
+.soc-priority-btn--active {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+  font-weight: 700;
+}
+.soc-priority-btn--active[data-priority='Critical'] {
+  color: #dc2626;
+  border-bottom: 2px solid #dc2626;
+}
+.soc-priority-btn--active[data-priority='High'] {
+  color: #d97706;
+  border-bottom: 2px solid #d97706;
+}
+.soc-priority-btn--active[data-priority='Normal'] {
+  color: #16a34a;
+  border-bottom: 2px solid #16a34a;
+}
+.soc-priority-btn--active[data-priority='Low'] {
+  color: #475569;
+  border-bottom: 2px solid #475569;
+}
+
+/* Quick Add Customer Panel */
+.soc-quick-add-panel {
+  background: #fcfbf9;
+  border: 1px solid #e8d8b8;
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(197, 160, 89, 0.1);
+  animation: fadeIn 0.2s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.soc-quick-add-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.soc-quick-add-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5b4620;
+}
+.soc-dot-gold {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c5a059;
+}
+.soc-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.soc-close-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.soc-quick-add-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.soc-input-sm {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 12px;
+  outline: none;
+}
+.soc-input-sm:focus {
+  border-color: #c5a059;
+  box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.2);
+}
+.soc-quick-add-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Quick Chips */
+.soc-chips-mini {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.soc-chip-btn {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.soc-chip-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+.soc-chip-btn.active {
+  background: #fbf8f2;
+  border-color: #c5a059;
+  color: #8a6d3b;
+  font-weight: 700;
+}
+
+.soc-shelf-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Order Lines Table */
+.soc-table-header {
+  border-bottom: 1px solid #e2e8f0;
+}
+.soc-table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.soc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+.soc-table th {
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: start;
+  white-space: nowrap;
+}
+.soc-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+.soc-row:hover td {
+  background: #fdfdfd;
+}
+
+.soc-line-idx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.soc-table-select {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.soc-table-select:focus {
+  border-color: #c5a059;
+  box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.2);
+}
+
+.soc-sku-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.soc-sku-code {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  color: #8a6d3b;
+  background: #fbf8f2;
+  border: 1px solid #e8d8b8;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.soc-sku-name {
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Stepper */
+.soc-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.soc-stepper-btn {
+  width: 30px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  border: none;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.soc-stepper-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+.soc-qty-input {
+  width: 60px;
+  height: 36px;
+  border: none;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.soc-uom-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  background: #f1f5f9;
+  color: #334155;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.soc-table-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 12px;
+  color: #0f172a;
+  outline: none;
+}
+.soc-table-input:focus {
+  border-color: #c5a059;
+  box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.2);
+}
+
+.soc-del-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.soc-del-btn:hover {
+  background: #fef2f2;
+  color: #ef4444;
+  border-color: #fecaca;
+}
+
+/* Empty State */
+.soc-empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.soc-empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fbf8f2;
+  border: 1px solid #e8d8b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.soc-empty-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.soc-empty-desc {
+  margin: 0;
+  max-width: 440px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* Table Footer */
+.soc-table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+  background: #fafaf9;
+  border-top: 1px solid #e2e8f0;
+}
+
+.soc-summary-pills {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.soc-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.soc-summary-pill .label {
+  color: #64748b;
+  font-weight: 600;
+}
+.soc-summary-pill .val {
+  color: #0f172a;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.soc-summary-pill--gold {
+  border-color: #e8d8b8;
+  background: #fbf8f2;
+}
+.soc-summary-pill--gold .val {
+  color: #8a6d3b;
+}
+
+.soc-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+`;
+
 @Component({
   selector: 'app-sales-order-create',
   standalone: true,
-  imports: [TranslatePipe, FormsModule, MatButtonModule, RouterLink],
+  imports: [CommonModule, TranslatePipe, FormsModule, MatButtonModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
-    <div class="space-y-6 max-w-6xl mx-auto">
-      <div class="page-header">
+    <div class="soc-container">
+      <!-- Executive Header -->
+      <header class="pp-header">
         <div>
-          <h1 class="page-title">{{ 'pg.sales-order-create.1' | t }}</h1>
-          <p class="page-subtitle">Enter customer details, warehouse, priority defaults, and order line items.</p>
+          <div class="pp-eyebrow">Outbound · Order Management · إدارة أوامر البيع</div>
+          <h1 class="pp-title">{{ 'pg.sales-order-create.1' | t }}</h1>
+          <p class="pp-subtitle">
+            Configure customer order requirements, dispatch warehouse, quality shelf-life thresholds, and product line allocations.
+          </p>
         </div>
-        <a routerLink="/sales-orders" mat-stroked-button>Back to List</a>
-      </div>
+        <div class="pp-actions">
+          <a routerLink="/sales-orders" class="pp-btn pp-btn--ghost">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>Back to Orders</span>
+          </a>
+          <button type="button" class="pp-btn pp-btn--primary" (click)="submitOrder()" [disabled]="isSubmitting()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            <span>{{ isSubmitting() ? 'Saving Order...' : 'Save Sales Order' }}</span>
+          </button>
+        </div>
+      </header>
 
-      <!-- Order Header Panel -->
-      <div class="bg-white border rounded-lg p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-gray-800 border-b pb-2">{{ 'pg.sales-order-create.2' | t }}</h2>
+      <!-- KPI & Reactive Strip -->
+      <section class="pp-stats">
+        <div class="pp-stat">
+          <div class="pp-stat__label">Total Line Items (SKUs)</div>
+          <div class="pp-stat__value pp-stat__value--accent">{{ lines().length }}</div>
+          <div class="soc-stat-desc">Distinct order line items</div>
+        </div>
+        <div class="pp-stat">
+          <div class="pp-stat__label">Total Fragrance Units</div>
+          <div class="pp-stat__value">{{ totalQuantity() }}</div>
+          <div class="soc-stat-desc">Bottles / Pieces total</div>
+        </div>
+        <div class="pp-stat">
+          <div class="pp-stat__label">Order Priority</div>
+          <div class="soc-priority-badge" [attr.data-priority]="priority">
+            <span class="soc-dot"></span>
+            <span>{{ priority }}</span>
+          </div>
+          <div class="soc-stat-desc">Processing urgency</div>
+        </div>
+        <div class="pp-stat">
+          <div class="pp-stat__label">Fulfillment Target</div>
+          <div class="soc-stat-target">
+            {{ requestedDeliveryDate ? requestedDeliveryDate : 'Standard SLA' }}
+          </div>
+          <div class="soc-stat-desc">{{ selectedWarehouseName() || 'Pending warehouse' }}</div>
+        </div>
+      </section>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Customer Selection with Quick Add Button (P11-03) -->
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <label class="field-label">Customer *</label>
-              <button type="button" class="text-xs text-slate-600 hover:underline font-bold" (click)="toggleQuickAddCustomer()">+ Quick Add</button>
+      <!-- Card 1: Customer Account & Warehouse Route -->
+      <div class="pp-panel soc-card">
+        <div class="soc-card-header">
+          <div class="soc-card-title-group">
+            <div class="soc-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             </div>
-            <select [(ngModel)]="customerId" (change)="onCustomerSelected()" class="ctl">
-              <option value="">Select Customer...</option>
-              @for (c of customers(); track c.id) {
-                <option [value]="c.id">{{ c.nameEn }} ({{ c.code }}) - Min Shelf: {{ c.minShelf }}d</option>
-              }
-            </select>
-          </div>
-
-          <!-- Warehouse Default (P11-03) -->
-          <div>
-            <label class="field-label">Warehouse *</label>
-            <select [(ngModel)]="warehouseId" class="ctl">
-              <option value="">Select Warehouse...</option>
-              @for (w of warehouses(); track w.id) {
-                <option [value]="w.id">{{ w.name }} ({{ w.code }})</option>
-              }
-            </select>
-          </div>
-
-          <!-- Priority Default (P11-03) -->
-          <div>
-            <label class="field-label">Order Priority *</label>
-            <select [(ngModel)]="priority" class="ctl">
-              <option value="Normal">Normal</option>
-              <option value="High">High</option>
-              <option value="Critical">Critical</option>
-              <option value="Low">Low</option>
-            </select>
+            <div>
+              <h2 class="soc-card-title">{{ 'pg.sales-order-create.2' | t }}</h2>
+              <p class="soc-card-sub">Select customer account, dispatch warehouse, and fulfillment urgency</p>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
-          <div>
-            <label class="field-label">External Reference (ERP/E-Commerce)</label>
-            <input type="text" [(ngModel)]="externalReference" placeholder="e.g. ERP-SO-8841" class="ctl" />
-          </div>
-          <div>
-            <label class="field-label">Requested Delivery Date</label>
-            <input type="date" [(ngModel)]="requestedDeliveryDate" class="ctl" />
-          </div>
-          <div>
-            <label class="field-label">Batch Requirement</label>
-            <select [(ngModel)]="batchRequirement" class="ctl">
-              <option value="Any">Any Batch (FEFO/FIFO)</option>
-              <option value="SpecificBatch">Specific Batch Required</option>
-              <option value="SingleBatchOnly">Single Batch Only</option>
-            </select>
-          </div>
-          <div>
-            <label class="field-label">Min. Shelf Life (Days)</label>
-            <input type="number" [(ngModel)]="minRemainingShelfLifeDays" class="ctl" />
-          </div>
-        </div>
+        <div class="soc-card-body">
+          <div class="soc-fields-3">
+            <!-- Customer -->
+            <div class="soc-field">
+              <div class="soc-field-head">
+                <label class="soc-label">Customer Account <span class="soc-req">*</span></label>
+                <button type="button" class="soc-link-btn" (click)="toggleQuickAddCustomer()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  <span>+ Quick Add</span>
+                </button>
+              </div>
+              <select [(ngModel)]="customerId" (change)="onCustomerSelected()" class="soc-select">
+                <option value="">Select customer account...</option>
+                @for (c of customers(); track c.id) {
+                  <option [value]="c.id">{{ c.nameEn }} ({{ c.code }}) · Min Shelf: {{ c.minShelf }}d</option>
+                }
+              </select>
+            </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <div>
-            <label class="field-label">Shipping Instructions / Notes</label>
-            <input type="text" [(ngModel)]="shippingInstructions" placeholder="e.g. Fragile glass bottles, handle with care." class="ctl" />
+            <!-- Warehouse -->
+            <div class="soc-field">
+              <label class="soc-label">Dispatch Warehouse <span class="soc-req">*</span></label>
+              <select [(ngModel)]="warehouseId" class="soc-select">
+                <option value="">Select fulfillment warehouse...</option>
+                @for (w of warehouses(); track w.id) {
+                  <option [value]="w.id">{{ w.name }} ({{ w.code }})</option>
+                }
+              </select>
+            </div>
+
+            <!-- Priority -->
+            <div class="soc-field">
+              <label class="soc-label">Order Priority <span class="soc-req">*</span></label>
+              <div class="soc-priority-selector">
+                @for (p of ['Normal', 'High', 'Critical', 'Low']; track p) {
+                  <button type="button" 
+                    class="soc-priority-btn" 
+                    [class.soc-priority-btn--active]="priority === p"
+                    [attr.data-priority]="p"
+                    (click)="priority = p">
+                    {{ p }}
+                  </button>
+                }
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="field-label">Delivery Address</label>
-            <input type="text" [(ngModel)]="deliveryAddress" placeholder="Customer address or custom delivery dock" class="ctl" />
+
+          <!-- Quick Add Customer Dialog -->
+          @if (showQuickAddCustomer()) {
+            <div class="soc-quick-add-panel">
+              <div class="soc-quick-add-header">
+                <div class="soc-quick-add-title">
+                  <span class="soc-dot-gold"></span>
+                  <span>Quick Add New Customer Account</span>
+                </div>
+                <button type="button" class="soc-close-btn" (click)="toggleQuickAddCustomer()">✕</button>
+              </div>
+              <div class="soc-quick-add-grid">
+                <div>
+                  <label class="soc-label-sm">Customer Code</label>
+                  <input type="text" [(ngModel)]="quickCustCode" placeholder="e.g. CUST-VIP-01" class="soc-input-sm" />
+                </div>
+                <div>
+                  <label class="soc-label-sm">Customer / Client Name</label>
+                  <input type="text" [(ngModel)]="quickCustName" placeholder="e.g. Royal Perfumes LLC" class="soc-input-sm" />
+                </div>
+                <div>
+                  <label class="soc-label-sm">Contact Phone / Email</label>
+                  <input type="text" [(ngModel)]="quickCustContact" placeholder="+966 50 123 4567" class="soc-input-sm" />
+                </div>
+                <div>
+                  <label class="soc-label-sm">Min Shelf Life (Days)</label>
+                  <input type="number" [(ngModel)]="quickCustMinShelf" placeholder="180" class="soc-input-sm" />
+                </div>
+              </div>
+              <div class="soc-quick-add-actions">
+                <button type="button" class="pp-btn pp-btn--sm pp-btn--ghost" (click)="toggleQuickAddCustomer()">Cancel</button>
+                <button type="button" class="pp-btn pp-btn--sm pp-btn--primary" (click)="saveQuickCustomer()">Save & Apply</button>
+              </div>
+            </div>
+          }
+
+          <!-- Order Metadata & Batch Quality -->
+          <div class="soc-fields-4 soc-border-top">
+            <div class="soc-field">
+              <label class="soc-label">External ERP / Channel Reference</label>
+              <div class="soc-input-wrapper">
+                <span class="soc-input-prefix">REF</span>
+                <input type="text" [(ngModel)]="externalReference" placeholder="ERP-SO-8841 / B2B" class="soc-input soc-input--prefixed" />
+              </div>
+            </div>
+            <div class="soc-field">
+              <label class="soc-label">Requested Delivery Date</label>
+              <input type="date" [(ngModel)]="requestedDeliveryDate" class="soc-input" />
+            </div>
+            <div class="soc-field">
+              <label class="soc-label">Batch Requirement Policy</label>
+              <select [(ngModel)]="batchRequirement" class="soc-select">
+                <option value="Any">Any Batch (FEFO / FIFO)</option>
+                <option value="SpecificBatch">Specific Batch Required</option>
+                <option value="SingleBatchOnly">Single Batch Only (No Splitting)</option>
+              </select>
+            </div>
+            <div class="soc-field">
+              <label class="soc-label">Min. Shelf Life (Days)</label>
+              <div class="soc-shelf-wrapper">
+                <input type="number" [(ngModel)]="minRemainingShelfLifeDays" class="soc-input" />
+                <div class="soc-chips-mini">
+                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 90" (click)="minRemainingShelfLifeDays = 90">90d</button>
+                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 180" (click)="minRemainingShelfLifeDays = 180">180d</button>
+                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 365" (click)="minRemainingShelfLifeDays = 365">1y</button>
+                  <button type="button" class="soc-chip-btn" [class.active]="minRemainingShelfLifeDays === 730" (click)="minRemainingShelfLifeDays = 730">2y</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shipping Instructions & Delivery Address -->
+          <div class="soc-fields-2 soc-border-top">
+            <div class="soc-field">
+              <label class="soc-label">Shipping Instructions & Fragrance Handling</label>
+              <input type="text" [(ngModel)]="shippingInstructions" placeholder="e.g. Fragile glass bottles, maintain 18-22°C ambient temperature" class="soc-input" />
+              <div class="soc-chips-mini" style="margin-top: 4px;">
+                <button type="button" class="soc-chip-btn" (click)="appendInstruction('Fragile Glass - Handle With Care')">+ Fragile Glass</button>
+                <button type="button" class="soc-chip-btn" (click)="appendInstruction('Temperature Controlled (18-22°C)')">+ Temp Controlled</button>
+                <button type="button" class="soc-chip-btn" (click)="appendInstruction('Luxury Gift Box Packaging')">+ Gift Packaging</button>
+              </div>
+            </div>
+            <div class="soc-field">
+              <label class="soc-label">Delivery Address / Destination Dock</label>
+              <input type="text" [(ngModel)]="deliveryAddress" placeholder="Customer address or specific distribution dock" class="soc-input" />
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Quick Add Customer Dialog (P11-03) -->
-      @if (showQuickAddCustomer()) {
-        <div class="bg-white border border-slate-200 p-4 rounded-lg space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-slate-900">Quick Add Customer</h3>
-            <button class="text-xs text-gray-500 hover:text-black" (click)="toggleQuickAddCustomer()">Close</button>
+      <!-- Card 2: Order Lines & SKU Table -->
+      <div class="pp-panel soc-card">
+        <div class="soc-card-header soc-table-header">
+          <div class="soc-card-title-group">
+            <div class="soc-icon-box soc-icon-box--gold">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            </div>
+            <div>
+              <h2 class="soc-card-title">{{ 'pg.sales-order-create.3' | t }}</h2>
+              <p class="soc-card-sub">Add SKUs, ordered quantities, unit of measures, and specific lot requirements</p>
+            </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <input type="text" [(ngModel)]="quickCustCode" placeholder="Code (e.g. CUST-VIP-01)" class="border rounded px-3 py-1.5 text-xs bg-white" />
-            <input type="text" [(ngModel)]="quickCustName" placeholder="Name (e.g. Royal Perfumes LLC)" class="border rounded px-3 py-1.5 text-xs bg-white" />
-            <input type="text" [(ngModel)]="quickCustContact" placeholder="Phone / Email" class="border rounded px-3 py-1.5 text-xs bg-white" />
-            <input type="number" [(ngModel)]="quickCustMinShelf" placeholder="Min Shelf Days (e.g. 180)" class="border rounded px-3 py-1.5 text-xs bg-white" />
-          </div>
-          <div class="flex justify-end">
-            <button mat-flat-button color="primary" class="text-xs" (click)="saveQuickCustomer()">Save & Select Customer</button>
-          </div>
-        </div>
-      }
-
-      <!-- Item Lines Grid (P11-03) -->
-      <div class="bg-white border rounded-lg p-5 shadow-sm space-y-4">
-        <div class="flex justify-between items-center border-b pb-2">
-          <div>
-            <h2 class="text-base font-bold text-gray-800">{{ 'pg.sales-order-create.3' | t }}</h2>
-            <p class="text-xs text-gray-500">Add SKUs, ordered quantities, UOMs, and specific batch/shelf-life rules.</p>
-          </div>
-          <button mat-stroked-button color="primary" (click)="addLineRow()">+ Add Line</button>
-        </div>
-
-        <table class="w-full text-left text-sm">
-          <thead class="bg-gray-50 border-b text-gray-700">
-            <tr>
-              <th class="p-2 w-12 text-center">#</th>
-              <th class="p-2">Item / SKU *</th>
-              <th class="p-2 w-32 text-right">Quantity *</th>
-              <th class="p-2 w-28">UOM</th>
-              <th class="p-2 w-44">Specific Batch</th>
-              <th class="p-2 w-32">Min Shelf (d)</th>
-              <th class="p-2 text-center w-16">Remove</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y">
-            @for (line of lines(); track $index) {
-              <tr>
-                <td class="p-2 text-center font-bold text-gray-500">{{ $index + 1 }}</td>
-                <td class="p-2">
-                  <select [ngModel]="line.itemId" (ngModelChange)="onItemSelected($index, $event)" class="w-full border rounded px-2 py-1 text-xs bg-white">
-                    <option value="">Select item...</option>
-                    @for (it of items(); track it.id) {
-                      <option [value]="it.id">{{ it.sku }} - {{ it.nameEn }}</option>
-                    }
-                  </select>
-                </td>
-                <td class="p-2 text-right">
-                  <input type="number" [(ngModel)]="line.quantity" class="w-full border rounded px-2 py-1 text-xs text-right font-bold" />
-                </td>
-                <td class="p-2">
-                  <input type="text" [(ngModel)]="line.uomCode" class="w-full border rounded px-2 py-1 text-xs" />
-                </td>
-                <td class="p-2">
-                  <input type="text" [(ngModel)]="line.specificBatchNumber" placeholder="Optional" class="w-full border rounded px-2 py-1 text-xs font-mono" />
-                </td>
-                <td class="p-2">
-                  <input type="number" [(ngModel)]="line.minRemainingShelfLifeDays" class="w-full border rounded px-2 py-1 text-xs" />
-                </td>
-                <td class="p-2 text-center">
-                  <button class="text-red-500 hover:text-red-700 text-xs font-bold" (click)="removeLineRow($index)">✕</button>
-                </td>
-              </tr>
+          <div class="soc-table-actions">
+            @if (lines().length > 0) {
+              <button type="button" class="pp-btn pp-btn--sm pp-btn--ghost" (click)="clearAllLines()">
+                Clear All
+              </button>
             }
-          </tbody>
-        </table>
-
-        <div class="flex justify-between items-center pt-2 border-t">
-          <div class="text-sm font-semibold text-gray-600">
-            Total Lines: {{ lines().length }} | Total Quantity: <span class="text-slate-700 font-bold">{{ totalQuantity() }}</span>
+            <button type="button" class="pp-btn pp-btn--sm pp-btn--primary" (click)="addLineRow()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Add Line Item</span>
+            </button>
           </div>
-          <button mat-flat-button color="primary" class="px-8 py-2" (click)="submitOrder()">Save Sales Order</button>
+        </div>
+
+        <!-- Table or Empty state -->
+        @if (lines().length === 0) {
+          <div class="soc-empty-state">
+            <div class="soc-empty-icon">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c5a059" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            </div>
+            <h3 class="soc-empty-title">No Line Items Added</h3>
+            <p class="soc-empty-desc">This sales order does not have any product lines yet. Click the button below to add your first fragrance SKU.</p>
+            <button type="button" class="pp-btn pp-btn--primary" (click)="addLineRow()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Add First Line Item</span>
+            </button>
+          </div>
+        } @else {
+          <div class="pp-table-wrap">
+            <table class="soc-table">
+              <thead>
+                <tr>
+                  <th style="width: 48px; text-align: center;">#</th>
+                  <th style="min-width: 280px;">Fragrance Item / SKU <span class="soc-req">*</span></th>
+                  <th style="width: 140px; text-align: center;">Quantity <span class="soc-req">*</span></th>
+                  <th style="width: 90px; text-align: center;">UOM</th>
+                  <th style="width: 180px;">Specific Batch</th>
+                  <th style="width: 130px; text-align: center;">Min Shelf (d)</th>
+                  <th style="width: 60px; text-align: center;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (line of lines(); track $index) {
+                  <tr class="soc-row">
+                    <!-- # -->
+                    <td class="text-center">
+                      <span class="soc-line-idx">{{ $index + 1 }}</span>
+                    </td>
+                    
+                    <!-- Item / SKU -->
+                    <td>
+                      <select [ngModel]="line.itemId" (ngModelChange)="onItemSelected($index, $event)" class="soc-table-select">
+                        <option value="">Select fragrance product SKU...</option>
+                        @for (it of items(); track it.id) {
+                          <option [value]="it.id">{{ it.sku }} · {{ it.nameEn }}</option>
+                        }
+                      </select>
+                      @if (line.itemSku) {
+                        <div class="soc-sku-tag">
+                          <span class="soc-sku-code">{{ line.itemSku }}</span>
+                          <span class="soc-sku-name">{{ line.itemName }}</span>
+                        </div>
+                      }
+                    </td>
+
+                    <!-- Quantity with stepper -->
+                    <td class="text-center">
+                      <div class="soc-qty-stepper">
+                        <button type="button" class="soc-stepper-btn" (click)="updateLineQty($index, -1)">−</button>
+                        <input type="number" min="1" [(ngModel)]="line.quantity" class="soc-qty-input" />
+                        <button type="button" class="soc-stepper-btn" (click)="updateLineQty($index, 1)">+</button>
+                      </div>
+                    </td>
+
+                    <!-- UOM -->
+                    <td class="text-center">
+                      <span class="soc-uom-badge">{{ line.uomCode || 'PCS' }}</span>
+                    </td>
+
+                    <!-- Specific Batch -->
+                    <td>
+                      <input type="text" [(ngModel)]="line.specificBatchNumber" placeholder="Auto (FEFO)" class="soc-table-input font-mono" />
+                    </td>
+
+                    <!-- Min Shelf -->
+                    <td class="text-center">
+                      <input type="number" [(ngModel)]="line.minRemainingShelfLifeDays" class="soc-table-input text-center" />
+                    </td>
+
+                    <!-- Remove -->
+                    <td class="text-center">
+                      <button type="button" class="soc-del-btn" title="Remove line" (click)="removeLineRow($index)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <!-- Table Footer Summary Bar -->
+        <div class="soc-table-footer">
+          <div class="soc-summary-pills">
+            <div class="soc-summary-pill">
+              <span class="label">Total Lines:</span>
+              <span class="val">{{ lines().length }}</span>
+            </div>
+            <div class="soc-summary-pill soc-summary-pill--gold">
+              <span class="label">Total Quantity:</span>
+              <span class="val">{{ totalQuantity() }}</span>
+            </div>
+          </div>
+          <div class="soc-footer-actions">
+            <a routerLink="/sales-orders" class="pp-btn pp-btn--ghost">Cancel</a>
+            <button type="button" class="pp-btn pp-btn--primary" (click)="submitOrder()" [disabled]="isSubmitting()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              <span>{{ isSubmitting() ? 'Creating Sales Order...' : 'Create Sales Order' }}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -214,6 +1052,7 @@ export class SalesOrderCreateComponent implements OnInit {
   shippingInstructions = '';
   deliveryAddress = '';
 
+  isSubmitting = signal(false);
   showQuickAddCustomer = signal(false);
   quickCustCode = '';
   quickCustName = '';
@@ -224,6 +1063,11 @@ export class SalesOrderCreateComponent implements OnInit {
   readonly warehouses = signal<any[]>([]);
   readonly items = signal<any[]>([]);
   readonly lines = signal<ItemLineRow[]>([]);
+
+  readonly selectedWarehouseName = computed(() => {
+    const wh = this.warehouses().find((w) => w.id === this.warehouseId);
+    return wh ? wh.name : '';
+  });
 
   ngOnInit(): void {
     this.masterData.listCustomers({ pageSize: 100 }).subscribe({
@@ -283,6 +1127,7 @@ export class SalesOrderCreateComponent implements OnInit {
           this.quickCustCode = '';
           this.quickCustName = '';
           this.quickCustContact = '';
+          this.toast.show(`Customer ${created.nameEn} added successfully!`);
         },
         error: (err) => this.toast.show('Error creating customer: ' + (err.error?.error || err.message)),
       });
@@ -292,6 +1137,14 @@ export class SalesOrderCreateComponent implements OnInit {
     const cust = this.customers().find((c) => c.id === this.customerId);
     if (cust) {
       this.minRemainingShelfLifeDays = cust.minShelf;
+    }
+  }
+
+  appendInstruction(text: string): void {
+    if (!this.shippingInstructions) {
+      this.shippingInstructions = text;
+    } else if (!this.shippingInstructions.includes(text)) {
+      this.shippingInstructions += ' | ' + text;
     }
   }
 
@@ -310,6 +1163,20 @@ export class SalesOrderCreateComponent implements OnInit {
     ]);
   }
 
+  clearAllLines(): void {
+    this.lines.set([]);
+  }
+
+  updateLineQty(index: number, delta: number): void {
+    this.lines.update((prev) =>
+      prev.map((line, i) => {
+        if (i !== index) return line;
+        const newQty = Math.max(1, (Number(line.quantity) || 0) + delta);
+        return { ...line, quantity: newQty };
+      }),
+    );
+  }
+
   onItemSelected(index: number, itemId: string): void {
     const item = this.items().find((i) => i.id === itemId);
     this.lines.update((prev) =>
@@ -317,7 +1184,7 @@ export class SalesOrderCreateComponent implements OnInit {
         i !== index
           ? line
           : item
-            ? { ...line, itemId: item.id, itemSku: item.sku, itemName: item.nameEn, uomId: item.baseUomId, uomCode: item.baseUomCode ?? '' }
+            ? { ...line, itemId: item.id, itemSku: item.sku, itemName: item.nameEn, uomId: item.baseUomId, uomCode: item.baseUomCode ?? 'PCS' }
             : { ...line, itemId: '', itemSku: '', itemName: '', uomId: '', uomCode: '' },
       ),
     );
@@ -345,6 +1212,8 @@ export class SalesOrderCreateComponent implements OnInit {
       return;
     }
 
+    this.isSubmitting.set(true);
+
     const payload: CreateSalesOrderRequest = {
       customerId: this.customerId,
       warehouseId: this.warehouseId,
@@ -366,10 +1235,12 @@ export class SalesOrderCreateComponent implements OnInit {
 
     this.soService.createOrder(payload).subscribe({
       next: (res) => {
+        this.isSubmitting.set(false);
         this.toast.show(`Sales Order ${res.orderNumber} created successfully!`);
         this.router.navigate(['/sales-orders']);
       },
       error: (err) => {
+        this.isSubmitting.set(false);
         this.toast.show('Error creating sales order: ' + (err.error?.detail || err.message));
       },
     });
