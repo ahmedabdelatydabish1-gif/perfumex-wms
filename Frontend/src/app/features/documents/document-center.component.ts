@@ -828,7 +828,7 @@ const LOCAL_DOC_STYLES = `
         <span class="material-icons" style="font-size: 18px;">{{ showCreateDrawer() ? 'close' : 'add_circle' }}</span>
         {{ showCreateDrawer() ? 'إغلاق نموذج الإضافة' : '+ إضافة عقد / وثيقة جديدة' }}
       </button>
-      <button class="btn-secondary-action" (click)="toast.info('جاري تصدير سجل العقود بصيغة Excel...')">
+      <button class="btn-secondary-action" (click)="exportList()">
         <span class="material-icons" style="font-size: 18px;">file_download</span>
         تصدير الكشف
       </button>
@@ -1638,7 +1638,7 @@ const LOCAL_DOC_STYLES = `
 })
 export class DocumentCenterComponent implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly toast = inject(ToastService);
+  readonly toast = inject(ToastService);
 
   // Search & Filter state
   readonly searchTerm = signal<string>('');
@@ -2035,6 +2035,10 @@ export class DocumentCenterComponent implements OnInit {
 
   toggleCreateDrawer(): void {
     this.showCreateDrawer.update((v) => !v);
+  }
+
+  exportList(): void {
+    this.toast.info('جاري تصدير سجل العقود بصيغة Excel...');
   }
 
   saveNewDocument(): void {
