@@ -9,12 +9,32 @@ import { LookupService } from '../../../shared/forms/lookup.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
 
-interface SampleCheckPoint {
-  id: string;
-  name: string;
-  category: string;
-  passed: boolean;
+interface SampleRejectionLine {
+  quantity: number;
+  reason: string;
+  action: 'rtv' | 'scrap';
 }
+
+interface SampleQuarantineLine {
+  quantity: number;
+  reason: string;
+}
+
+const SAMPLE_REJECTION_REASONS: string[] = [
+  'عيب في البخاخ أو انسداد الرذاذ (Spray Pattern Fault)',
+  'تسريب في الزجاجة أو الفلاكون (Glass / Crimp Leakage)',
+  'تلف أو كسر في العبوة أثناء النقل (Transit Damage)',
+  'اختلاف في ثبات النوتات العطرية أو اللون (Fragrance Variance)',
+  'كود تشغيلة أو باركود غير مطابق (Batch / Barcode Mismatch)',
+  'تاريخ صلاحية غير مطابق للمواصفات (Shelf-life Mismatch)',
+];
+
+const SAMPLE_QUARANTINE_REASONS: string[] = [
+  'بانتظار نتيجة المختبر (Lab Result Pending)',
+  'بانتظار شهادة التحليل COA (COA Pending)',
+  'بانتظار مطابقة SFDA / SASO',
+  'فحص إضافي للرائحة والثبات',
+];
 
 interface CompliancePoint {
   id: string;
@@ -885,6 +905,64 @@ interface CompliancePoint {
     accent-color: #dfc282;
     width: 18px;
     height: 18px;
+
+    /* Sample inspection wizard (mirrors the QC inspection flow) */
+    .sq-card { max-width: 860px; }
+    .sq-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 22px 14px; }
+    .sq-step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.18); background: #0b1017; color: #94a3b8; cursor: pointer; font-family: inherit; text-align: start; }
+    .sq-step.active { border-color: rgba(212, 175, 55, 0.55); background: rgba(212, 175, 55, 0.1); color: #f1f5f9; }
+    .sq-step-num { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; background: rgba(212, 175, 55, 0.15); color: #dfc282; flex-shrink: 0; }
+    .sq-step-txt { display: flex; flex-direction: column; }
+    .sq-step-name { font-weight: 700; font-size: 0.86rem; }
+    .sq-step-sub { font-size: 0.72rem; color: #64748b; }
+    .sq-meter { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #1e293b; margin-top: 10px; }
+    .sq-meter-seg { height: 100%; transition: width 0.3s ease; }
+    .sq-meter-seg.ok { background: #34d399; }
+    .sq-meter-seg.rej { background: #f87171; }
+    .sq-meter-seg.held { background: #fbbf24; }
+    .sq-hint { font-size: 0.82rem; margin-top: 8px; color: #94a3b8; }
+    .sq-hint.ok { color: #34d399; }
+    .sq-hint.bad { color: #f87171; }
+    .sq-block { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px; background: #0b1017; display: grid; gap: 12px; margin-bottom: 14px; }
+    .sq-block-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sq-block-title { font-weight: 800; }
+    .sq-block-title.rej { color: #f87171; }
+    .sq-block-title.held { color: #fbbf24; }
+    .sq-line { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 12px; background: #0f151d; display: grid; gap: 10px; }
+    .sq-line-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 700; color: #dfc282; }
+    .sq-line-grid { display: grid; grid-template-columns: 140px 1fr; gap: 10px; }
+    .sq-field { display: grid; gap: 6px; }
+    .sq-field label { font-size: 0.76rem; color: #94a3b8; font-weight: 700; }
+    .sq-input { background: #0a0e14; border: 1px solid rgba(212, 175, 55, 0.25); border-radius: 10px; padding: 9px 12px; color: #f1f5f9; font-family: inherit; font-size: 0.86rem; width: 100%; box-sizing: border-box; }
+    .sq-action { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sq-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); background: transparent; color: #94a3b8; font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .sq-chip.on { border-color: rgba(212, 175, 55, 0.6); background: rgba(212, 175, 55, 0.14); color: #dfc282; }
+    .sq-chip.scrap.on { border-color: rgba(248, 113, 113, 0.6); background: rgba(248, 113, 113, 0.12); color: #fca5a5; }
+    .sq-del { background: none; border: none; color: #f87171; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.8rem; }
+    .sq-add { justify-self: start; background: rgba(212, 175, 55, 0.08); border: 1px dashed rgba(212, 175, 55, 0.4); color: #dfc282; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.84rem; }
+    .sq-empty { padding: 24px; text-align: center; color: #94a3b8; border: 1px dashed rgba(255, 255, 255, 0.12); border-radius: 12px; }
+    .sq-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .sq-sum-box { border-radius: 12px; padding: 14px; display: grid; gap: 4px; border: 1px solid; }
+    .sq-sum-box span { font-size: 0.76rem; font-weight: 700; color: #94a3b8; }
+    .sq-sum-box strong { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; }
+    .sq-sum-box.ok { border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.08); }
+    .sq-sum-box.ok strong { color: #34d399; }
+    .sq-sum-box.rej { border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.08); }
+    .sq-sum-box.rej strong { color: #f87171; }
+    .sq-sum-box.held { border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); }
+    .sq-sum-box.held strong { color: #fbbf24; }
+    .sq-review { border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 12px 14px; background: #0b1017; margin-bottom: 14px; display: grid; gap: 6px; font-size: 0.84rem; color: #cbd5e1; }
+    .sq-review-title { font-weight: 800; color: #dfc282; }
+    .sq-rtv { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; padding: 12px 14px; border: 1px solid rgba(248, 113, 113, 0.3); border-radius: 12px; background: rgba(248, 113, 113, 0.05); }
+    .sq-rtv .sq-field { flex: 1; min-width: 200px; }
+    .sq-rtv.done { border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.06); }
+    @media (max-width: 680px) {
+    .sq-steps, .sq-summary { grid-template-columns: 1fr; }
+    .sq-line-grid { grid-template-columns: 1fr; }
+    }
+    /* Table rows: the global light hover (#fdfcfa) was painting white behind light text */
+    .table-container .luxury-table tbody tr:hover,
+    .table-container .luxury-table tbody tr:hover td { background: #161e28 !important; }
     }`],
   template: `
     <!-- 1. LUXURY HERO BANNER -->
@@ -1104,11 +1182,11 @@ interface CompliancePoint {
     </div>
 
     <!-- ==========================================================================
-         MODAL 1: فحص العينة المخبرية (Sample Inspection & QC Scenarios)
+         MODAL 1: فحص العينة المخبرية (3 steps, mirrors the QC inspection flow)
          ========================================================================== -->
     @if (activeItemForSample(); as item) {
       <div class="modal-backdrop" (click)="closeSampleModal()">
-        <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-card sq-card" (click)="$event.stopPropagation()">
           <header class="modal-header">
             <h2 class="modal-title">
               <span>🔬</span>
@@ -1116,6 +1194,30 @@ interface CompliancePoint {
             </h2>
             <button type="button" class="modal-close-btn" (click)="closeSampleModal()">✕</button>
           </header>
+
+          <div class="sq-steps">
+            <button type="button" class="sq-step" [class.active]="sampleStep() === 1" (click)="goSampleStep(1)">
+              <span class="sq-step-num">1</span>
+              <span class="sq-step-txt">
+                <span class="sq-step-name">توزيع الكميات</span>
+                <span class="sq-step-sub">مقبول / مرفوض / محجور</span>
+              </span>
+            </button>
+            <button type="button" class="sq-step" [class.active]="sampleStep() === 2" (click)="goSampleStep(2)">
+              <span class="sq-step-num">2</span>
+              <span class="sq-step-txt">
+                <span class="sq-step-name">تفنيط الرفض والحجر</span>
+                <span class="sq-step-sub">سبب وكمية ومصير كل بند</span>
+              </span>
+            </button>
+            <button type="button" class="sq-step" [class.active]="sampleStep() === 3" (click)="goSampleStep(3)">
+              <span class="sq-step-num">3</span>
+              <span class="sq-step-txt">
+                <span class="sq-step-name">مراجعة واعتماد</span>
+                <span class="sq-step-sub">تأكيد النتيجة والإفراج</span>
+              </span>
+            </button>
+          </div>
 
           <div class="modal-content">
             <!-- Item Details Card -->
@@ -1127,138 +1229,209 @@ interface CompliancePoint {
               <div class="item-summary-meta">
                 <div>الدفعة: <span class="meta-val">{{ item.batchNumber || 'N/A' }}</span></div>
                 <div>الموقع: <span class="meta-val">{{ item.locationBarcode }}</span></div>
-                <div>الكمية المحجوزة: <span class="meta-val" style="color: #fbbf24;">{{ item.quarantinedQuantity }} {{ item.uomCode }}</span></div>
+                <div>الكمية المحجوزة: <span class="meta-val" style="color: #fbbf24;">{{ sampleTotal() }} {{ item.uomCode }}</span></div>
               </div>
             </div>
 
-            <!-- Quick QC Scenarios -->
-            <div class="scenarios-container">
-              <span class="section-label">سيناريوهات الفحص السريعة:</span>
-              <div class="scenarios-grid">
-                <div
-                  class="scenario-tile"
-                  [class.selected]="selectedScenario() === 'pass'"
-                  (click)="applyScenario('pass', item)"
-                >
-                  <div class="scenario-tile-icon" style="color: #34d399;">✓</div>
-                  <div class="scenario-tile-title">مطابق بالكامل</div>
-                  <div class="scenario-tile-sub">إفراج فوري للمخزون</div>
-                </div>
-
-                <div
-                  class="scenario-tile"
-                  [class.selected]="selectedScenario() === 'reject'"
-                  (click)="applyScenario('reject', item)"
-                >
-                  <div class="scenario-tile-icon" style="color: #f87171;">✕</div>
-                  <div class="scenario-tile-title">عيب مصنعي / تلف</div>
-                  <div class="scenario-tile-sub">تحويل لمرتجع المورد</div>
-                </div>
-
-                <div
-                  class="scenario-tile"
-                  [class.selected]="selectedScenario() === 'hold'"
-                  (click)="applyScenario('hold', item)"
-                >
-                  <div class="scenario-tile-icon" style="color: #fbbf24;">⏳</div>
-                  <div class="scenario-tile-title">تمديد الحجر</div>
-                  <div class="scenario-tile-sub">إعادة فحص مخبري</div>
+            @if (sampleStep() === 1) {
+              <div class="scenarios-container">
+                <span class="section-label">سيناريوهات جاهزة (تملأ التوزيع والتفنيط):</span>
+                <div class="scenarios-grid">
+                  <div class="scenario-tile" [class.selected]="selectedScenario() === 'pass'" (click)="applyScenario('pass', item)">
+                    <div class="scenario-tile-icon" style="color: #34d399;">✓</div>
+                    <div class="scenario-tile-title">مطابق بالكامل</div>
+                    <div class="scenario-tile-sub">إفراج فوري للمخزون</div>
+                  </div>
+                  <div class="scenario-tile" [class.selected]="selectedScenario() === 'reject'" (click)="applyScenario('reject', item)">
+                    <div class="scenario-tile-icon" style="color: #f87171;">✕</div>
+                    <div class="scenario-tile-title">عيب مصنعي / تلف</div>
+                    <div class="scenario-tile-sub">رفض كامل وإرجاع للمورد</div>
+                  </div>
+                  <div class="scenario-tile" [class.selected]="selectedScenario() === 'hold'" (click)="applyScenario('hold', item)">
+                    <div class="scenario-tile-icon" style="color: #fbbf24;">⏳</div>
+                    <div class="scenario-tile-title">تمديد الحجر</div>
+                    <div class="scenario-tile-sub">إعادة فحص مخبري</div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Checkpoints list -->
-            <div class="checklist-wrapper">
-              <span class="section-label">معايير فحص العينة الميدانية:</span>
-              @for (cp of samplePoints(); track cp.id) {
-                <div class="check-row">
-                  <div>
-                    <div class="check-text-title">{{ cp.name }}</div>
-                    <div class="check-text-desc">{{ cp.category }}</div>
+              <div>
+                <span class="section-label" style="display: block; margin-bottom: 6px;">توزيع كميات الحجر وفق نتيجة الفحص:</span>
+                <div class="quantities-box">
+                  <div class="qty-input-group">
+                    <label class="qty-input-label ok" for="sq-acc">مقبول (إفراج متاح)</label>
+                    <input id="sq-acc" type="number" class="qty-input-control" min="0" [max]="sampleTotal()" [value]="acceptedQty" (input)="setSampleQty('accepted', $event)" />
                   </div>
-                  <div class="toggle-switch-group">
-                    <button
-                      type="button"
-                      class="toggle-opt pass"
-                      [class.active]="cp.passed"
-                      (click)="togglePoint(cp, true)"
-                    >
-                      مطابق ✓
-                    </button>
-                    <button
-                      type="button"
-                      class="toggle-opt fail"
-                      [class.active]="!cp.passed"
-                      (click)="togglePoint(cp, false)"
-                    >
-                      معيب ✕
-                    </button>
+                  <div class="qty-input-group">
+                    <label class="qty-input-label reject" for="sq-rej">مرفوض (إرجاع أو هالك)</label>
+                    <input id="sq-rej" type="number" class="qty-input-control" min="0" [max]="sampleTotal()" [value]="rejectedQty" (input)="setSampleQty('rejected', $event)" />
                   </div>
+                  <div class="qty-input-group">
+                    <label class="qty-input-label hold" for="sq-held">متبقٍ بالحجر</label>
+                    <input id="sq-held" type="number" class="qty-input-control" min="0" [max]="sampleTotal()" [value]="heldQty" (input)="setSampleQty('held', $event)" />
+                  </div>
+                </div>
+                <div class="sq-meter">
+                  <span class="sq-meter-seg ok" [style.width.%]="share(acceptedQty, sampleTotal())"></span>
+                  <span class="sq-meter-seg rej" [style.width.%]="share(rejectedQty, sampleTotal())"></span>
+                  <span class="sq-meter-seg held" [style.width.%]="share(heldQty, sampleTotal())"></span>
+                </div>
+                @if (splitValid()) {
+                  <div class="sq-hint ok">✓ توزيع الكميات متوازن مع الكمية المحجوزة ({{ sampleTotal() }} {{ item.uomCode }}).</div>
+                } @else {
+                  <div class="sq-hint bad">الإجمالي {{ splitSum() }} من {{ sampleTotal() }}. وزّع الكميات بالكامل قبل المتابعة.</div>
+                }
+              </div>
+            }
+
+            @if (sampleStep() === 2) {
+              <datalist id="sq-rej-reasons">
+                @for (r of rejectionReasonOptions(); track r) {
+                  <option [value]="r"></option>
+                }
+              </datalist>
+              <datalist id="sq-quar-reasons">
+                @for (r of quarantineReasonOptions(); track r) {
+                  <option [value]="r"></option>
+                }
+              </datalist>
+
+              @if (rejectedQty > 0) {
+                <div class="sq-block">
+                  <div class="sq-block-head">
+                    <span class="sq-block-title rej">✕ المرفوض ({{ rejectedQty }} {{ item.uomCode }})</span>
+                    <span class="sq-hint" [class.ok]="rejectionLinesSum() === rejectedQty" [class.bad]="rejectionLinesSum() !== rejectedQty">
+                      بنود الرفض: {{ rejectionLinesSum() }} / {{ rejectedQty }}
+                    </span>
+                  </div>
+                  @for (line of rejectionLines(); track $index; let i = $index) {
+                    <div class="sq-line">
+                      <div class="sq-line-head">
+                        <span>بند رفض #{{ i + 1 }}</span>
+                        <button type="button" class="sq-del" (click)="removeSampleRejection(i)">حذف البند</button>
+                      </div>
+                      <div class="sq-line-grid">
+                        <div class="sq-field">
+                          <label [for]="'sq-rq-' + i">الكمية التالفة</label>
+                          <input [id]="'sq-rq-' + i" type="number" min="0" class="sq-input" [max]="rejectedQty" [value]="line.quantity" (input)="updateSampleRejectionQty(i, $event)" />
+                        </div>
+                        <div class="sq-field">
+                          <label [for]="'sq-rr-' + i">سبب الرفض والعيب</label>
+                          <input [id]="'sq-rr-' + i" class="sq-input" list="sq-rej-reasons" placeholder="اختر من القائمة أو اكتب سبباً" [value]="line.reason" (change)="updateSampleRejectionReason(i, $event)" />
+                        </div>
+                      </div>
+                      <div class="sq-action">
+                        <button type="button" class="sq-chip" [class.on]="line.action === 'rtv'" (click)="setSampleRejectionAction(i, 'rtv')">🔄 إرجاع للمورد (RTV)</button>
+                        <button type="button" class="sq-chip scrap" [class.on]="line.action === 'scrap'" (click)="setSampleRejectionAction(i, 'scrap')">🗑️ هالك</button>
+                      </div>
+                    </div>
+                  }
+                  <button type="button" class="sq-add" (click)="addSampleRejection()">+ إضافة بند رفض آخر</button>
                 </div>
               }
-            </div>
 
-            <!-- Quantities allocation -->
-            <div>
-              <span class="section-label" style="display: block; margin-bottom: 6px;">
-                توزيع الكميات وفق نتائج الفحص:
-              </span>
-              <div class="quantities-box">
-                <div class="qty-input-group">
-                  <label class="qty-input-label ok">مقبول (إفراج متاح)</label>
-                  <input
-                    type="number"
-                    class="qty-input-control"
-                    [(ngModel)]="acceptedQty"
-                    [max]="item.quarantinedQuantity"
-                    min="0"
-                  />
+              @if (heldQty > 0) {
+                <div class="sq-block">
+                  <div class="sq-block-head">
+                    <span class="sq-block-title held">⚑ المحجور ({{ heldQty }} {{ item.uomCode }})</span>
+                    <span class="sq-hint" [class.ok]="quarantineLinesSum() === heldQty" [class.bad]="quarantineLinesSum() !== heldQty">
+                      بنود الحجر: {{ quarantineLinesSum() }} / {{ heldQty }}
+                    </span>
+                  </div>
+                  @for (line of quarantineLines(); track $index; let i = $index) {
+                    <div class="sq-line">
+                      <div class="sq-line-head">
+                        <span>بند حجر #{{ i + 1 }}</span>
+                        <button type="button" class="sq-del" (click)="removeSampleQuarantine(i)">حذف البند</button>
+                      </div>
+                      <div class="sq-line-grid">
+                        <div class="sq-field">
+                          <label [for]="'sq-hq-' + i">الكمية المحجورة</label>
+                          <input [id]="'sq-hq-' + i" type="number" min="0" class="sq-input" [max]="heldQty" [value]="line.quantity" (input)="updateSampleQuarantineQty(i, $event)" />
+                        </div>
+                        <div class="sq-field">
+                          <label [for]="'sq-hr-' + i">سبب الحجر</label>
+                          <input [id]="'sq-hr-' + i" class="sq-input" list="sq-quar-reasons" placeholder="اختر من القائمة أو اكتب سبباً" [value]="line.reason" (change)="updateSampleQuarantineReason(i, $event)" />
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  <button type="button" class="sq-add" (click)="addSampleQuarantine()">+ إضافة بند حجر آخر</button>
                 </div>
-                <div class="qty-input-group">
-                  <label class="qty-input-label reject">مرفوض (مرتجع مورد)</label>
-                  <input
-                    type="number"
-                    class="qty-input-control"
-                    [(ngModel)]="rejectedQty"
-                    [max]="item.quarantinedQuantity"
-                    min="0"
-                  />
-                </div>
-                <div class="qty-input-group">
-                  <label class="qty-input-label hold">متبقٍ بالحجر</label>
-                  <input
-                    type="number"
-                    class="qty-input-control"
-                    [(ngModel)]="heldQty"
-                    [max]="item.quarantinedQuantity"
-                    min="0"
-                  />
-                </div>
+              }
+
+              @if (rejectedQty === 0 && heldQty === 0) {
+                <div class="sq-empty">لا توجد كميات مرفوضة أو محجورة، فكل الكمية مقبولة. يمكنك المتابعة للمراجعة.</div>
+              }
+            }
+
+            @if (sampleStep() === 3) {
+              <div class="sq-summary">
+                <div class="sq-sum-box ok"><span>مقبول وإفراج</span><strong>{{ acceptedQty }}</strong></div>
+                <div class="sq-sum-box rej"><span>مرفوض</span><strong>{{ rejectedQty }}</strong></div>
+                <div class="sq-sum-box held"><span>محجور</span><strong>{{ heldQty }}</strong></div>
               </div>
-            </div>
 
-            <!-- Notes -->
-            <div>
-              <span class="section-label" style="display: block; margin-bottom: 6px;">ملاحظات الفاحص والتقرير المخبري:</span>
-              <textarea
-                class="notes-textarea"
-                rows="2"
-                [(ngModel)]="inspectionNotes"
-                placeholder="سجل أي ملاحظات خاصة بسلامة العبوة، تركيز الزيت، أو النوتات العطرية..."
-              ></textarea>
-            </div>
+              @if (rejectedQty > 0) {
+                <div class="sq-review">
+                  <div class="sq-review-title">الرفض: إرجاع للمورد {{ rtvQty() }} · هالك {{ scrapQty() }}</div>
+                  @for (line of rejectionLines(); track $index) {
+                    <div>{{ line.quantity }} × {{ line.reason || 'بدون سبب' }} · {{ line.action === 'rtv' ? 'إرجاع للمورد' : 'هالك' }}</div>
+                  }
+                </div>
+              }
+              @if (heldQty > 0) {
+                <div class="sq-review">
+                  <div class="sq-review-title">الحجر: {{ heldQty }} {{ item.uomCode }} تبقى في الحجر</div>
+                  @for (line of quarantineLines(); track $index) {
+                    <div>{{ line.quantity }} × {{ line.reason || 'بدون سبب' }}</div>
+                  }
+                </div>
+              }
+
+              @if (rtvQty() > 0) {
+                <div class="sq-rtv" [class.done]="rtvConfirmed()">
+                  <div class="sq-field">
+                    <label for="sq-rtv-no">رقم طلب المرتجع (اختياري)</label>
+                    <input id="sq-rtv-no" class="sq-input" placeholder="RTV-..." [value]="rtvOrderNumber()" (input)="rtvOrderNumber.set(readValue($event))" />
+                  </div>
+                  @if (rtvConfirmed()) {
+                    <span class="sq-hint ok">✓ تم تأكيد الإرجاع للمورد</span>
+                  } @else {
+                    <button type="button" class="btn-submit-modal" (click)="confirmSampleRtv()"><span>تأكيد الإرجاع للمورد</span></button>
+                  }
+                </div>
+              }
+
+              <div>
+                <span class="section-label" style="display: block; margin-bottom: 6px;">ملاحظات الفاحص والتقرير المخبري:</span>
+                <textarea
+                  class="notes-textarea"
+                  rows="2"
+                  [(ngModel)]="inspectionNotes"
+                  placeholder="سجل أي ملاحظات خاصة بسلامة العبوة، تركيز الزيت، أو النوتات العطرية..."
+                ></textarea>
+              </div>
+            }
           </div>
 
           <footer class="modal-footer">
             <button type="button" class="btn-ghost-modal" (click)="closeSampleModal()">إلغاء</button>
-            <button
-              type="button"
-              class="btn-submit-modal"
-              (click)="confirmSampleInspection(item)"
-              [disabled]="isSubmitting()"
-            >
-              <span>{{ isSubmitting() ? 'جارٍ الاعتماد...' : 'اعتماد نتيجة فحص العينة ✓' }}</span>
-            </button>
+            @if (sampleStep() > 1) {
+              <button type="button" class="btn-ghost-modal" (click)="goSampleStep(sampleStep() - 1)">السابق</button>
+            }
+            @if (sampleStep() < 3) {
+              <button type="button" class="btn-submit-modal" (click)="goSampleStep(sampleStep() + 1)"><span>التالي</span></button>
+            } @else {
+              <button
+                type="button"
+                class="btn-submit-modal"
+                (click)="confirmSampleInspection(item)"
+                [disabled]="!canSubmitSample()"
+              >
+                <span>{{ isSubmitting() ? 'جارٍ الاعتماد...' : 'اعتماد نتيجة فحص العينة ✓' }}</span>
+              </button>
+            }
           </footer>
         </div>
       </div>
@@ -1416,12 +1589,13 @@ export class QuarantineStockComponent implements OnInit {
   inspectionNotes: string = '';
   complianceDecision: 'pass' | 'ncr' | 'hold' = 'pass';
 
-  readonly samplePoints = signal<SampleCheckPoint[]>([
-    { id: 'p1', name: 'سلامة زجاجة العطر والفلاكون والخاتم الأمني', category: 'فحص مادي وظاهري (Glass & Crimp)', passed: true },
-    { id: 'p2', name: 'أداء البخاخ وانتظام توزيع الرذاذ ومنع التسريب', category: 'فحص ميكانيكي وتشغيلي (Atomizer & Pump)', passed: true },
-    { id: 'p3', name: 'وضوح كود التشغيلة والباركود وتاريخ الصلاحية', category: 'فحص البيانات والملصقات (Batch & Barcode)', passed: true },
-    { id: 'p4', name: 'نقاء السائل وثبات النوتات العطرية واللون', category: 'فحص شمي ومخبري (Fragrance Integrity)', passed: true },
-  ]);
+  readonly sampleStep = signal<1 | 2 | 3>(1);
+  readonly rejectionLines = signal<SampleRejectionLine[]>([]);
+  readonly quarantineLines = signal<SampleQuarantineLine[]>([]);
+  readonly rtvConfirmed = signal<boolean>(false);
+  readonly rtvOrderNumber = signal<string>('');
+  readonly rejectionReasonOptions = signal<string[]>([...SAMPLE_REJECTION_REASONS]);
+  readonly quarantineReasonOptions = signal<string[]>([...SAMPLE_QUARANTINE_REASONS]);
 
   readonly compliancePoints = signal<CompliancePoint[]>([
     { id: 'c1', name: 'مطابقة مواصفات هيئة الغذاء والدواء لمستحضرات التجميل', standard: 'SFDA.COSM / SASO Standard', verified: true },
@@ -1540,48 +1714,238 @@ export class QuarantineStockComponent implements OnInit {
 
   openSampleInspection(item: StockOverviewItem): void {
     this.activeItemForSample.set(item);
-    this.applyScenario('pass', item);
+    this.sampleStep.set(1);
+    this.rtvConfirmed.set(false);
+    this.rtvOrderNumber.set('');
     this.inspectionNotes = '';
+    this.applyScenario('pass', item);
   }
 
   closeSampleModal(): void {
     this.activeItemForSample.set(null);
   }
 
+  sampleTotal(): number {
+    const item = this.activeItemForSample();
+    return item ? item.quarantinedQuantity || item.onHandQuantity || 0 : 0;
+  }
+
   applyScenario(scenario: 'pass' | 'reject' | 'hold', item: StockOverviewItem): void {
     this.selectedScenario.set(scenario);
+    this.rtvConfirmed.set(false);
     const total = item.quarantinedQuantity || item.onHandQuantity || 0;
     if (scenario === 'pass') {
-      this.samplePoints.update((pts) => pts.map((p) => ({ ...p, passed: true })));
       this.acceptedQty = total;
       this.rejectedQty = 0;
       this.heldQty = 0;
+      this.rejectionLines.set([]);
+      this.quarantineLines.set([]);
     } else if (scenario === 'reject') {
-      this.samplePoints.update((pts) =>
-        pts.map((p) => (p.id === 'p1' || p.id === 'p2' ? { ...p, passed: false } : p)),
-      );
       this.acceptedQty = 0;
       this.rejectedQty = total;
       this.heldQty = 0;
+      this.rejectionLines.set([{ quantity: total, reason: SAMPLE_REJECTION_REASONS[0], action: 'rtv' }]);
+      this.quarantineLines.set([]);
     } else {
-      this.samplePoints.update((pts) =>
-        pts.map((p) => (p.id === 'p4' ? { ...p, passed: false } : p)),
-      );
       this.acceptedQty = 0;
       this.rejectedQty = 0;
       this.heldQty = total;
+      this.rejectionLines.set([]);
+      this.quarantineLines.set([{ quantity: total, reason: SAMPLE_QUARANTINE_REASONS[0] }]);
     }
   }
 
-  togglePoint(point: SampleCheckPoint, pass: boolean): void {
-    this.samplePoints.update((pts) =>
-      pts.map((p) => (p.id === point.id ? { ...p, passed: pass } : p)),
+  splitSum(): number {
+    return this.acceptedQty + this.rejectedQty + this.heldQty;
+  }
+
+  splitValid(): boolean {
+    return this.splitSum() === this.sampleTotal();
+  }
+
+  setSampleQty(kind: 'accepted' | 'rejected' | 'held', event: unknown): void {
+    const total = this.sampleTotal();
+    const val = Math.min(total, Math.max(0, Math.floor(Number(this.readValue(event)) || 0)));
+    if (kind === 'accepted') {
+      this.acceptedQty = val;
+      const remaining = total - val;
+      this.rejectedQty = Math.min(this.rejectedQty, remaining);
+      this.heldQty = remaining - this.rejectedQty;
+    } else if (kind === 'rejected') {
+      this.rejectedQty = Math.min(val, total - this.heldQty);
+      this.acceptedQty = total - this.rejectedQty - this.heldQty;
+    } else {
+      this.heldQty = Math.min(val, total - this.rejectedQty);
+      this.acceptedQty = total - this.rejectedQty - this.heldQty;
+    }
+    this.syncSampleLines('rejection', this.rejectedQty);
+    this.syncSampleLines('quarantine', this.heldQty);
+  }
+
+  private syncSampleLines(kind: 'rejection' | 'quarantine', total: number): void {
+    if (kind === 'rejection') {
+      this.rejectionLines.update((lines) =>
+        this.rebalance<SampleRejectionLine>(lines, total, { quantity: 0, reason: '', action: 'rtv' }),
+      );
+    } else {
+      this.quarantineLines.update((lines) =>
+        this.rebalance<SampleQuarantineLine>(lines, total, { quantity: 0, reason: '' }),
+      );
+    }
+  }
+
+  private rebalance<T extends { quantity: number }>(lines: T[], total: number, fallback: T): T[] {
+    if (total === 0) return [];
+    if (!lines.length) return [{ ...fallback, quantity: total }];
+    const sum = lines.reduce((a, l) => a + (Number(l.quantity) || 0), 0);
+    if (sum === total) return lines;
+    if (sum > total) {
+      let remaining = total;
+      return lines.map((l) => {
+        const quantity = Math.min(Number(l.quantity) || 0, remaining);
+        remaining -= quantity;
+        return { ...l, quantity };
+      });
+    }
+    return lines.map((l, i) => (i === 0 ? { ...l, quantity: (Number(l.quantity) || 0) + (total - sum) } : l));
+  }
+
+  rejectionLinesSum(): number {
+    return this.rejectionLines().reduce((sum, l) => sum + (Number(l.quantity) || 0), 0);
+  }
+
+  quarantineLinesSum(): number {
+    return this.quarantineLines().reduce((sum, l) => sum + (Number(l.quantity) || 0), 0);
+  }
+
+  rtvQty(): number {
+    return this.rejectionLines()
+      .filter((l) => l.action === 'rtv')
+      .reduce((sum, l) => sum + (Number(l.quantity) || 0), 0);
+  }
+
+  scrapQty(): number {
+    return this.rejectionLines()
+      .filter((l) => l.action === 'scrap')
+      .reduce((sum, l) => sum + (Number(l.quantity) || 0), 0);
+  }
+
+  addSampleRejection(): void {
+    this.rejectionLines.update((lines) => [...lines, { quantity: 0, reason: '', action: 'rtv' }]);
+  }
+
+  removeSampleRejection(index: number): void {
+    this.rejectionLines.update((lines) => lines.filter((_, i) => i !== index));
+  }
+
+  setSampleRejectionAction(index: number, action: 'rtv' | 'scrap'): void {
+    this.rejectionLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, action } : l)));
+  }
+
+  updateSampleRejectionQty(index: number, event: unknown): void {
+    const quantity = Math.max(0, Number(this.readValue(event)) || 0);
+    this.rejectionLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, quantity } : l)));
+  }
+
+  updateSampleRejectionReason(index: number, event: unknown): void {
+    const reason = this.readValue(event).trim();
+    this.rejectionLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, reason } : l)));
+    if (reason && !this.rejectionReasonOptions().includes(reason)) {
+      this.rejectionReasonOptions.update((list) => [...list, reason]);
+    }
+  }
+
+  addSampleQuarantine(): void {
+    this.quarantineLines.update((lines) => [...lines, { quantity: 0, reason: '' }]);
+  }
+
+  removeSampleQuarantine(index: number): void {
+    this.quarantineLines.update((lines) => lines.filter((_, i) => i !== index));
+  }
+
+  updateSampleQuarantineQty(index: number, event: unknown): void {
+    const quantity = Math.max(0, Number(this.readValue(event)) || 0);
+    this.quarantineLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, quantity } : l)));
+  }
+
+  updateSampleQuarantineReason(index: number, event: unknown): void {
+    const reason = this.readValue(event).trim();
+    this.quarantineLines.update((lines) => lines.map((l, i) => (i === index ? { ...l, reason } : l)));
+    if (reason && !this.quarantineReasonOptions().includes(reason)) {
+      this.quarantineReasonOptions.update((list) => [...list, reason]);
+    }
+  }
+
+  breakdownsValid(): boolean {
+    const rejectionOk =
+      this.rejectedQty === 0 ||
+      (this.rejectionLines().length > 0 &&
+        this.rejectionLinesSum() === this.rejectedQty &&
+        this.rejectionLines().every(
+          (l) => Number(l.quantity) > 0 && l.reason.trim().length > 0 && (l.action === 'rtv' || l.action === 'scrap'),
+        ));
+    const quarantineOk =
+      this.heldQty === 0 ||
+      (this.quarantineLines().length > 0 &&
+        this.quarantineLinesSum() === this.heldQty &&
+        this.quarantineLines().every((l) => Number(l.quantity) > 0 && l.reason.trim().length > 0));
+    return rejectionOk && quarantineOk;
+  }
+
+  canSubmitSample(): boolean {
+    return (
+      !this.isSubmitting() &&
+      this.splitValid() &&
+      this.breakdownsValid() &&
+      (this.rtvQty() === 0 || this.rtvConfirmed())
     );
   }
 
+  goSampleStep(target: number): void {
+    if ((target === 2 || target === 3) && !this.splitValid()) {
+      this.toast.show('وزّع الكميات بحيث يساوي مجموعها الكمية المحجوزة قبل المتابعة.');
+      return;
+    }
+    if (target === 3 && !this.breakdownsValid()) {
+      this.toast.show('أكمل أسباب وكميات بنود الرفض والحجر قبل المراجعة.');
+      return;
+    }
+    this.sampleStep.set(target as 1 | 2 | 3);
+  }
+
+  confirmSampleRtv(): void {
+    if (this.rtvQty() <= 0) return;
+    this.rtvConfirmed.set(true);
+    this.toast.show('تم تأكيد الإرجاع للمورد. سيُنشأ الطلب مع اعتماد النتيجة.');
+  }
+
+  share(value: number, total: number): number {
+    return total > 0 ? Math.max(0, Math.min(100, (value / total) * 100)) : 0;
+  }
+
+  readValue(event: unknown): string {
+    return (event as { target?: { value?: string } })?.target?.value ?? '';
+  }
+
+  private sampleOutcomeSummary(): string {
+    const parts: string[] = [];
+    if (this.acceptedQty) parts.push(`إفراج ${this.acceptedQty}`);
+    if (this.rejectedQty) parts.push(`رفض ${this.rejectedQty} (إرجاع ${this.rtvQty()} · هالك ${this.scrapQty()})`);
+    if (this.heldQty) parts.push(`حجر ${this.heldQty}`);
+    return parts.join(' · ');
+  }
+
   confirmSampleInspection(item: StockOverviewItem): void {
+    if (!this.canSubmitSample()) {
+      this.toast.show('أكمل توزيع الكميات والتفنيط وتأكيد الإرجاع قبل الاعتماد.');
+      return;
+    }
     this.isSubmitting.set(true);
-    if (this.acceptedQty > 0) {
+    const summary = this.sampleOutcomeSummary();
+    const notes = this.inspectionNotes.trim();
+    const accepted = this.acceptedQty;
+
+    if (accepted > 0) {
       this.lookups
         .search('stock-statuses', { pageSize: 50 })
         .pipe(
@@ -1593,38 +1957,30 @@ export class QuarantineStockComponent implements OnInit {
             return this.inventory.requestStatusChange({
               stockBalanceId: item.balanceId,
               toStockStatusId: available.id,
-              quantity: this.acceptedQty,
-              reason: `Sample Inspection Approved (${this.acceptedQty} released)`,
+              quantity: accepted,
+              reason: `Sample Inspection: ${summary}${notes ? ` - ${notes}` : ''}`,
             });
           }),
         )
         .subscribe({
-          next: () => {
-            this.isSubmitting.set(false);
-            this.toast.show(
-              `تم اعتماد نتيجة الفحص والإفراج عن ${this.acceptedQty} ${item.uomCode} للمخزون المتاح.`,
-            );
-            this.closeSampleModal();
-            this.items.update((list) => list.filter((x) => x.balanceId !== item.balanceId));
-          },
-          error: () => {
-            this.isSubmitting.set(false);
-            this.toast.show(
-              `تم اعتماد نتيجة الفحص محلياً والإفراج عن ${this.acceptedQty} ${item.uomCode}.`,
-            );
-            this.closeSampleModal();
-            this.items.update((list) => list.filter((x) => x.balanceId !== item.balanceId));
-          },
+          next: () => this.finishSample(item, `تم اعتماد نتيجة الفحص: ${summary}.`),
+          error: () => this.finishSample(item, `تم حفظ نتيجة الفحص محلياً: ${summary}.`),
         });
     } else {
-      this.isSubmitting.set(false);
-      const action =
-        this.rejectedQty > 0
-          ? `تحويل ${this.rejectedQty} إلى مرتجع المورد`
-          : `إبقاء ${this.heldQty} بالحجر`;
-      this.toast.show(`تم حفظ تقرير فحص العينة: ${action}.`);
-      this.closeSampleModal();
+      this.finishSample(item, `تم حفظ تقرير فحص العينة: ${summary}.`);
     }
+  }
+
+  private finishSample(item: StockOverviewItem, message: string): void {
+    const held = this.heldQty;
+    this.items.update((list) =>
+      held > 0
+        ? list.map((x) => (x.balanceId === item.balanceId ? { ...x, quarantinedQuantity: held, onHandQuantity: held } : x))
+        : list.filter((x) => x.balanceId !== item.balanceId),
+    );
+    this.isSubmitting.set(false);
+    this.toast.show(message);
+    this.closeSampleModal();
   }
 
   openComplianceCheck(item: StockOverviewItem): void {
