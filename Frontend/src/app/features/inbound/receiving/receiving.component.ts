@@ -666,154 +666,8 @@ const DEMO_INBOUND_ASNS: AsnDto[] = [
         </div>
       </header>
 
-      <!-- 1. ALL BOOKED & INCOMING SHIPMENTS DIRECTORY -->
-      <section id="shipments-directory-section" class="shipments-directory-card">
-        <div class="directory-header">
-          <div class="directory-top-bar">
-            <div class="directory-title-wrap">
-              <h2>
-                <span>🚛</span>
-                الشحنات المحجوزة والقادمة للاستلام
-                <span class="count-indicator">{{ filteredShipments().length }}</span>
-              </h2>
-              <p>
-                اختر أي شحنة للبدء في استلامها وتفريغها، أو اضغط لعرض كافة بياناتها وأصنافها بالتفصيل.
-              </p>
-            </div>
-
-            <!-- Quick Filter Chips -->
-            <div class="filter-chips">
-              <button
-                type="button"
-                class="filter-chip"
-                [class.active]="shipmentFilter() === 'all'"
-                (click)="shipmentFilter.set('all')"
-              >
-                الكل ({{ availableAsns().length }})
-              </button>
-              <button
-                type="button"
-                class="filter-chip"
-                [class.active]="shipmentFilter() === 'pending'"
-                (click)="shipmentFilter.set('pending')"
-              >
-                محجوزة وقادمة ({{ pendingCount() }})
-              </button>
-              <button
-                type="button"
-                class="filter-chip"
-                [class.active]="shipmentFilter() === 'receiving'"
-                (click)="shipmentFilter.set('receiving')"
-              >
-                قيد الاستلام ({{ receivingCount() }})
-              </button>
-              <button
-                type="button"
-                class="filter-chip"
-                [class.active]="shipmentFilter() === 'completed'"
-                (click)="shipmentFilter.set('completed')"
-              >
-                مكتملة ومرحلة ({{ completedCount() }})
-              </button>
-            </div>
-          </div>
-
-          <!-- Comprehensive Search Bar -->
-          <div class="search-input-wrap">
-            <span class="search-icon">🔍</span>
-            <input
-              type="text"
-              class="search-input-field"
-              [ngModel]="shipmentSearchText()"
-              (ngModelChange)="shipmentSearchText.set($event)"
-              placeholder="ابحث برقم الشحنة (ASN)، المورد، رقم أمر الشراء (PO)، الناقل، المركبة، الحالة، أو كود الصنف..."
-            />
-          </div>
-        </div>
-
-        <!-- Shipments Table -->
-        <div class="table-container">
-          <table class="shipments-table">
-            <thead>
-              <tr>
-                <th>رقم الشحنة (ASN) والمرجع</th>
-                <th>المورد وسلسلة التوريد</th>
-                <th>تاريخ وموعد الوصول</th>
-                <th class="col-center">الأصناف والبنود</th>
-                <th>الناقل والمركبة</th>
-                <th>الحالة</th>
-                <th class="col-center">الإجراءات</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (s of filteredShipments(); track s.id) {
-                <tr
-                  [class.row-selected]="selectedAsnId === s.id"
-                  (click)="selectShipment(s)"
-                  title="اضغط لاختيار الشحنة وتفريغ الأصناف"
-                >
-                  <td>
-                    <div class="sku-code">{{ s.asnNumber }}</div>
-                    <div class="po-code">{{ s.poReference || '—' }}</div>
-                  </td>
-                  <td>
-                    <div style="font-weight: 700; color: #1e293b;">{{ s.supplierName || 'شركة توريد معتمدة' }}</div>
-                    <div style="font-size: 0.78rem; color: #64748b;">{{ s.warehouseName || 'المستودع الرئيسي' }}</div>
-                  </td>
-                  <td>
-                    <div style="font-weight: 600; color: #334155;">{{ (s.expectedArrivalDate || '').slice(0, 10) }}</div>
-                  </td>
-                  <td class="col-center">
-                    <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 12px; font-weight: 800; color: #334155; font-size: 0.82rem;">
-                      {{ s.lines?.length || 0 }} بنود
-                    </span>
-                  </td>
-                  <td>
-                    <div style="color: #475569; font-size: 0.84rem;">{{ s.carrierName || s.vehicleInfo || 'شاحنة المورد' }}</div>
-                  </td>
-                  <td>
-                    <span [class]="'status-badge ' + getStatusClass(s.status)">
-                      {{ getStatusLabelAr(s.status) }}
-                    </span>
-                  </td>
-                  <td class="col-center" (click)="$event.stopPropagation()">
-                    <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
-                      <button
-                        type="button"
-                        mat-button
-                        class="btn-table-view"
-                        (click)="openShipmentDetails(s)"
-                      >
-                        👁️ تفاصيل الشحنة
-                      </button>
-                      <button
-                        type="button"
-                        mat-button
-                        class="btn-table-select"
-                        [class.active]="selectedAsnId === s.id"
-                        (click)="selectShipment(s)"
-                      >
-                        {{ selectedAsnId === s.id ? '✓ نشطة حالياً' : '📥 استلام وتفريغ' }}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="7" style="text-align: center; padding: 48px; color: #64748b;">
-                    <div style="font-size: 2.2rem; margin-bottom: 8px;">🔍</div>
-                    <div style="font-weight: 700; font-size: 1.05rem; color: #334155;">لا توجد شحنات مطابقة لبحثك</div>
-                    <div style="font-size: 0.85rem; margin-top: 4px;">جرب تغيير كلمة البحث أو الفلتر أعلاه.</div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       <!-- 2. ACTIVE SHIPMENT SESSION BANNER -->
-      <section class="shipment-banner">
+      <section id="active-shipment-section" class="shipment-banner">
         <div class="shipment-banner-top">
           <div class="shipment-title-wrap">
             <span class="shipment-icon">🚚</span>
@@ -1007,6 +861,154 @@ const DEMO_INBOUND_ASNS: AsnDto[] = [
           </table>
         </div>
       </section>
+
+
+      <!-- 1. ALL BOOKED & INCOMING SHIPMENTS DIRECTORY -->
+      <section id="shipments-directory-section" class="shipments-directory-card">
+        <div class="directory-header">
+          <div class="directory-top-bar">
+            <div class="directory-title-wrap">
+              <h2>
+                <span>🚛</span>
+                الشحنات المحجوزة والقادمة للاستلام
+                <span class="count-indicator">{{ filteredShipments().length }}</span>
+              </h2>
+              <p>
+                اختر أي شحنة للبدء في استلامها وتفريغها، أو اضغط لعرض كافة بياناتها وأصنافها بالتفصيل.
+              </p>
+            </div>
+
+            <!-- Quick Filter Chips -->
+            <div class="filter-chips">
+              <button
+                type="button"
+                class="filter-chip"
+                [class.active]="shipmentFilter() === 'all'"
+                (click)="shipmentFilter.set('all')"
+              >
+                الكل ({{ availableAsns().length }})
+              </button>
+              <button
+                type="button"
+                class="filter-chip"
+                [class.active]="shipmentFilter() === 'pending'"
+                (click)="shipmentFilter.set('pending')"
+              >
+                محجوزة وقادمة ({{ pendingCount() }})
+              </button>
+              <button
+                type="button"
+                class="filter-chip"
+                [class.active]="shipmentFilter() === 'receiving'"
+                (click)="shipmentFilter.set('receiving')"
+              >
+                قيد الاستلام ({{ receivingCount() }})
+              </button>
+              <button
+                type="button"
+                class="filter-chip"
+                [class.active]="shipmentFilter() === 'completed'"
+                (click)="shipmentFilter.set('completed')"
+              >
+                مكتملة ومرحلة ({{ completedCount() }})
+              </button>
+            </div>
+          </div>
+
+          <!-- Comprehensive Search Bar -->
+          <div class="search-input-wrap">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              class="search-input-field"
+              [ngModel]="shipmentSearchText()"
+              (ngModelChange)="shipmentSearchText.set($event)"
+              placeholder="ابحث برقم الشحنة (ASN)، المورد، رقم أمر الشراء (PO)، الناقل، المركبة، الحالة، أو كود الصنف..."
+            />
+          </div>
+        </div>
+
+        <!-- Shipments Table -->
+        <div class="table-container">
+          <table class="shipments-table">
+            <thead>
+              <tr>
+                <th>رقم الشحنة (ASN) والمرجع</th>
+                <th>المورد وسلسلة التوريد</th>
+                <th>تاريخ وموعد الوصول</th>
+                <th class="col-center">الأصناف والبنود</th>
+                <th>الناقل والمركبة</th>
+                <th>الحالة</th>
+                <th class="col-center">الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of filteredShipments(); track s.id) {
+                <tr
+                  [class.row-selected]="selectedAsnId === s.id"
+                  (click)="selectShipment(s)"
+                  title="اضغط لاختيار الشحنة وتفريغ الأصناف"
+                >
+                  <td>
+                    <div class="sku-code">{{ s.asnNumber }}</div>
+                    <div class="po-code">{{ s.poReference || '—' }}</div>
+                  </td>
+                  <td>
+                    <div style="font-weight: 700; color: #1e293b;">{{ s.supplierName || 'شركة توريد معتمدة' }}</div>
+                    <div style="font-size: 0.78rem; color: #64748b;">{{ s.warehouseName || 'المستودع الرئيسي' }}</div>
+                  </td>
+                  <td>
+                    <div style="font-weight: 600; color: #334155;">{{ (s.expectedArrivalDate || '').slice(0, 10) }}</div>
+                  </td>
+                  <td class="col-center">
+                    <span style="background: #f1f5f9; padding: 4px 10px; border-radius: 12px; font-weight: 800; color: #334155; font-size: 0.82rem;">
+                      {{ s.lines?.length || 0 }} بنود
+                    </span>
+                  </td>
+                  <td>
+                    <div style="color: #475569; font-size: 0.84rem;">{{ s.carrierName || s.vehicleInfo || 'شاحنة المورد' }}</div>
+                  </td>
+                  <td>
+                    <span [class]="'status-badge ' + getStatusClass(s.status)">
+                      {{ getStatusLabelAr(s.status) }}
+                    </span>
+                  </td>
+                  <td class="col-center" (click)="$event.stopPropagation()">
+                    <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
+                      <button
+                        type="button"
+                        mat-button
+                        class="btn-table-view"
+                        (click)="openShipmentDetails(s)"
+                      >
+                        👁️ تفاصيل الشحنة
+                      </button>
+                      <button
+                        type="button"
+                        mat-button
+                        class="btn-table-select"
+                        [class.active]="selectedAsnId === s.id"
+                        (click)="selectShipment(s)"
+                      >
+                        {{ selectedAsnId === s.id ? '✓ نشطة حالياً' : '📥 استلام وتفريغ' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 48px; color: #64748b;">
+                    <div style="font-size: 2.2rem; margin-bottom: 8px;">🔍</div>
+                    <div style="font-weight: 700; font-size: 1.05rem; color: #334155;">لا توجد شحنات مطابقة لبحثك</div>
+                    <div style="font-size: 0.85rem; margin-top: 4px;">جرب تغيير كلمة البحث أو الفلتر أعلاه.</div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
 
       <!-- MODAL: FULL SHIPMENT DETAILS POPUP -->
       @if (selectedShipmentDetailsModal()) {
@@ -1308,6 +1310,14 @@ export class ReceivingComponent implements OnInit {
   selectShipment(asn: AsnDto): void {
     this.setAsnSession(asn);
     this.toasts.show(`تم اختيار الشحنة ${asn.asnNumber} للاستلام والتفريغ`);
+    this.scrollToActiveSession();
+  }
+
+  scrollToActiveSession(): void {
+    const el = document.getElementById('active-shipment-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
   }
 
   openShipmentDetails(asn: AsnDto): void {
