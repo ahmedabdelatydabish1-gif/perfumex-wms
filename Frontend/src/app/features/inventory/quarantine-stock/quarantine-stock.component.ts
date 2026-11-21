@@ -348,12 +348,6 @@ interface CompliancePoint {
     .luxury-table tbody tr {
     transition: background 0.18s ease;
     }
-    .luxury-table tbody tr:hover td {
-    background: rgba(212, 175, 55, 0.05);
-    }
-    .luxury-table tbody tr:hover td:first-child {
-    box-shadow: inset -3px 0 0 #d4af37;
-    }
     .sku-badge {
     display: inline-flex;
     align-items: center;
@@ -972,17 +966,56 @@ interface CompliancePoint {
     .sq-combo-opt:hover { background: rgba(212, 175, 55, 0.1); color: #f1f5f9; border-color: rgba(212, 175, 55, 0.2); }
     .sq-combo-opt.on { background: rgba(212, 175, 55, 0.16); color: #dfc282; font-weight: 700; }
     .sq-combo-opt.on::after { content: '✓'; color: #dfc282; font-weight: 800; }
+    .sq-intro { font-size: 0.84rem; color: #94a3b8; margin: 0 0 14px; line-height: 1.6; }
+    .sq-block.rej { border-color: rgba(248, 113, 113, 0.22); background: linear-gradient(180deg, rgba(248, 113, 113, 0.06), #0b1017 70%); }
+    .sq-block.held { border-color: rgba(251, 191, 36, 0.22); background: linear-gradient(180deg, rgba(251, 191, 36, 0.06), #0b1017 70%); }
+    .sq-block-id { display: flex; align-items: center; gap: 12px; }
+    .sq-block-ico { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+    .sq-block.rej .sq-block-ico { background: rgba(248, 113, 113, 0.15); color: #fca5a5; }
+    .sq-block.held .sq-block-ico { background: rgba(251, 191, 36, 0.15); color: #fcd34d; }
+    .sq-block-sub { font-size: 0.76rem; color: #64748b; margin-top: 2px; }
+    .sq-block-count { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #94a3b8; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.1); background: #0f151d; white-space: nowrap; }
+    .sq-block-count strong { color: #f1f5f9; font-size: 0.95rem; }
+    .sq-block-count.ok { color: #34d399; border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.08); }
+    .sq-block-count.ok strong { color: #34d399; }
+    .sq-block-count.bad { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); }
+    .sq-block-count.bad strong { color: #fbbf24; }
+    .sq-alloc { height: 4px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+    .sq-alloc span { display: block; height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .sq-block.rej .sq-alloc span { background: linear-gradient(90deg, #f87171, #fca5a5); }
+    .sq-block.held .sq-alloc span { background: linear-gradient(90deg, #fbbf24, #fde68a); }
+    .sq-line:hover { border-color: rgba(212, 175, 55, 0.2); }
+    .sq-line-badge { width: 24px; height: 24px; border-radius: 50%; background: rgba(212, 175, 55, 0.15); color: #dfc282; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 800; flex-shrink: 0; }
+    .sq-line-head { justify-content: flex-start; gap: 10px; color: #e2e8f0; }
+    .sq-line-name { font-weight: 700; font-size: 0.86rem; color: #e2e8f0; }
+    .sq-line-tag { margin-inline-start: auto; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(212, 175, 55, 0.1); color: #dfc282; border: 1px solid rgba(212, 175, 55, 0.25); white-space: nowrap; }
+    .sq-line-tag.scrap { background: rgba(248, 113, 113, 0.1); color: #fca5a5; border-color: rgba(248, 113, 113, 0.3); }
+    .sq-del-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(248, 113, 113, 0.25); background: rgba(248, 113, 113, 0.06); color: #fca5a5; cursor: pointer; font-family: inherit; font-size: 0.78rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: all 0.18s ease; }
+    .sq-del-btn:hover { background: rgba(248, 113, 113, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+    .sq-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #0a0e14; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; }
+    .sq-seg-btn { padding: 9px 12px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: #94a3b8; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.18s ease; }
+    .sq-seg-btn:hover { color: #e2e8f0; }
+    .sq-seg-btn.on { background: rgba(212, 175, 55, 0.16); border-color: rgba(212, 175, 55, 0.45); color: #dfc282; }
+    .sq-seg-btn.scrap.on { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+    .sq-add-wide { width: 100%; text-align: center; justify-self: stretch; }
+    .sq-empty-step { padding: 28px 20px; text-align: center; color: #94a3b8; border: 1px dashed rgba(52, 211, 153, 0.35); border-radius: 14px; background: rgba(52, 211, 153, 0.04); font-size: 0.88rem; line-height: 1.7; }
     @media (max-width: 680px) {
     .sq-steps, .sq-summary { grid-template-columns: 1fr; }
     .sq-line-grid { grid-template-columns: 1fr; }
     }
-    /* Table rows: the global light hover (#fdfcfa) was painting white behind light text */
-    .table-container .luxury-table tbody tr:hover { background: #111923 !important; }
-    .table-container .luxury-table tbody tr:hover td {
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.02)) !important;
-      color: #f8fafc;
+    }`, `
+    /* Flat (non-nested) rules: the global table hover is a light tint, so rows need an explicit dark hover */
+    .table-container .luxury-table tbody tr:hover {
+      background-color: #111923 !important;
     }
-    }`],
+    .table-container .luxury-table tbody tr:hover > td {
+      background-color: #151f2b !important;
+      color: #f8fafc !important;
+    }
+    .table-container .luxury-table tbody tr:hover > td:first-child {
+      box-shadow: inset -3px 0 0 #d4af37;
+    }
+  `],
   template: `
     <!-- 1. LUXURY HERO BANNER -->
     <header class="qc-hero">
@@ -1304,20 +1337,30 @@ interface CompliancePoint {
             }
 
             @if (sampleStep() === 2) {
+              <p class="sq-intro">وزّع الكميات المرفوضة والمحجورة على بنود. كل بند له كمية وسبب، والمرفوض يحتاج مصيراً: إرجاع للمورد أو هالك.</p>
 
               @if (rejectedQty > 0) {
-                <div class="sq-block">
+                <section class="sq-block rej">
                   <div class="sq-block-head">
-                    <span class="sq-block-title rej">✕ المرفوض ({{ rejectedQty }} {{ item.uomCode }})</span>
-                    <span class="sq-hint" [class.ok]="rejectionLinesSum() === rejectedQty" [class.bad]="rejectionLinesSum() !== rejectedQty">
-                      بنود الرفض: {{ rejectionLinesSum() }} / {{ rejectedQty }}
+                    <div class="sq-block-id">
+                      <span class="sq-block-ico">✕</span>
+                      <div>
+                        <div class="sq-block-title rej">المرفوض</div>
+                        <div class="sq-block-sub">الكمية التالفة والعيب ومصير كل بند</div>
+                      </div>
+                    </div>
+                    <span class="sq-block-count" [class.ok]="rejectionLinesSum() === rejectedQty" [class.bad]="rejectionLinesSum() !== rejectedQty">
+                      <strong>{{ rejectionLinesSum() }}</strong> / {{ rejectedQty }} {{ item.uomCode }}
                     </span>
                   </div>
+                  <div class="sq-alloc"><span [style.width.%]="allocPct(rejectionLinesSum(), rejectedQty)"></span></div>
                   @for (line of rejectionLines(); track $index; let i = $index) {
-                    <div class="sq-line">
+                    <article class="sq-line">
                       <div class="sq-line-head">
-                        <span>بند رفض #{{ i + 1 }}</span>
-                        <button type="button" class="sq-del" (click)="removeSampleRejection(i)">حذف البند</button>
+                        <span class="sq-line-badge">{{ i + 1 }}</span>
+                        <span class="sq-line-name">بند رفض</span>
+                        <span class="sq-line-tag" [class.scrap]="line.action === 'scrap'">{{ line.action === 'rtv' ? 'إرجاع للمورد' : 'هالك' }}</span>
+                        <button type="button" class="sq-del-btn" (click)="removeSampleRejection(i)" aria-label="حذف البند">✕</button>
                       </div>
                       <div class="sq-line-grid">
                         <div class="sq-field">
@@ -1343,29 +1386,37 @@ interface CompliancePoint {
                           </div>
                         </div>
                       </div>
-                      <div class="sq-action">
-                        <button type="button" class="sq-chip" [class.on]="line.action === 'rtv'" (click)="setSampleRejectionAction(i, 'rtv')">🔄 إرجاع للمورد (RTV)</button>
-                        <button type="button" class="sq-chip scrap" [class.on]="line.action === 'scrap'" (click)="setSampleRejectionAction(i, 'scrap')">🗑️ هالك</button>
+                      <div class="sq-seg" role="group" aria-label="مصير الكمية المرفوضة">
+                        <button type="button" class="sq-seg-btn" [class.on]="line.action === 'rtv'" (click)="setSampleRejectionAction(i, 'rtv')">🔄 إرجاع للمورد (RTV)</button>
+                        <button type="button" class="sq-seg-btn scrap" [class.on]="line.action === 'scrap'" (click)="setSampleRejectionAction(i, 'scrap')">🗑️ هالك</button>
                       </div>
-                    </div>
+                    </article>
                   }
-                  <button type="button" class="sq-add" (click)="addSampleRejection()">+ إضافة بند رفض آخر</button>
-                </div>
+                  <button type="button" class="sq-add sq-add-wide" (click)="addSampleRejection()">+ إضافة بند رفض</button>
+                </section>
               }
 
               @if (heldQty > 0) {
-                <div class="sq-block">
+                <section class="sq-block held">
                   <div class="sq-block-head">
-                    <span class="sq-block-title held">⚑ المحجور ({{ heldQty }} {{ item.uomCode }})</span>
-                    <span class="sq-hint" [class.ok]="quarantineLinesSum() === heldQty" [class.bad]="quarantineLinesSum() !== heldQty">
-                      بنود الحجر: {{ quarantineLinesSum() }} / {{ heldQty }}
+                    <div class="sq-block-id">
+                      <span class="sq-block-ico">⚑</span>
+                      <div>
+                        <div class="sq-block-title held">المحجور</div>
+                        <div class="sq-block-sub">الكمية المحجورة وسبب الحجر لكل بند</div>
+                      </div>
+                    </div>
+                    <span class="sq-block-count" [class.ok]="quarantineLinesSum() === heldQty" [class.bad]="quarantineLinesSum() !== heldQty">
+                      <strong>{{ quarantineLinesSum() }}</strong> / {{ heldQty }} {{ item.uomCode }}
                     </span>
                   </div>
+                  <div class="sq-alloc"><span [style.width.%]="allocPct(quarantineLinesSum(), heldQty)"></span></div>
                   @for (line of quarantineLines(); track $index; let i = $index) {
-                    <div class="sq-line">
+                    <article class="sq-line">
                       <div class="sq-line-head">
-                        <span>بند حجر #{{ i + 1 }}</span>
-                        <button type="button" class="sq-del" (click)="removeSampleQuarantine(i)">حذف البند</button>
+                        <span class="sq-line-badge">{{ i + 1 }}</span>
+                        <span class="sq-line-name">بند حجر</span>
+                        <button type="button" class="sq-del-btn" (click)="removeSampleQuarantine(i)" aria-label="حذف البند">✕</button>
                       </div>
                       <div class="sq-line-grid">
                         <div class="sq-field">
@@ -1391,14 +1442,14 @@ interface CompliancePoint {
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </article>
                   }
-                  <button type="button" class="sq-add" (click)="addSampleQuarantine()">+ إضافة بند حجر آخر</button>
-                </div>
+                  <button type="button" class="sq-add sq-add-wide" (click)="addSampleQuarantine()">+ إضافة بند حجر</button>
+                </section>
               }
 
               @if (rejectedQty === 0 && heldQty === 0) {
-                <div class="sq-empty">لا توجد كميات مرفوضة أو محجورة، فكل الكمية مقبولة. يمكنك المتابعة للمراجعة.</div>
+                <div class="sq-empty-step">لا توجد كميات مرفوضة أو محجورة، فكل الكمية مقبولة.<br />يمكنك المتابعة مباشرة للمراجعة.</div>
               }
             }
 
@@ -1960,6 +2011,10 @@ export class QuarantineStockComponent implements OnInit {
         this.quarantineReasonOptions.update((list) => [...list, reason]);
       }
     }
+  }
+
+  allocPct(sum: number, total: number): number {
+    return total > 0 ? Math.min(100, Math.round((sum / total) * 100)) : 0;
   }
 
   pickReason(kind: 'rej' | 'quar', index: number, reason: string): void {
