@@ -579,9 +579,9 @@ const DEMO_NCRS: NonConformanceReportDto[] = [
                       <div style="margin-top: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 8px; border-radius: 6px; font-size: 0.76rem; color: #166534;">
                         <strong>دليل الإغلاق:</strong> {{ n.closureEvidence }}
                       </div>
-                    } @else if (n.correctiveActions?.length) {
+                    } @else if (n.correctiveActions.length) {
                       <div style="margin-top: 6px; font-size: 0.78rem; color: #92400e; background: #fffbeb; padding: 4px 8px; border-radius: 6px; border: 1px solid #fef3c7;">
-                        <strong>إجراء:</strong> {{ n.correctiveActions![0].actionDescription }}
+                        <strong>إجراء:</strong> {{ n.correctiveActions[0].actionDescription }}
                       </div>
                     }
                   </td>

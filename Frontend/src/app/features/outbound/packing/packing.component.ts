@@ -293,8 +293,9 @@ export class PackingComponent implements OnInit {
           id: `po-${o.id}`,
           packingOrderNumber: `PO-PAC-${o.orderNumber.replace(/[^0-9]/g, '') || '901'}`,
           salesOrderId: o.id,
+          salesOrderNumber: o.orderNumber || 'SO-2026-001',
           status: 'InProgress',
-          station: this.station,
+          totalPackages: 1,
           totalWeight: 3.5,
           packages: [
             {

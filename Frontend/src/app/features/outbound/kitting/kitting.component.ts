@@ -321,6 +321,7 @@ export class KittingComponent implements OnInit {
         name: 'طقم العطور الملكي الفاخر (Royal Perfume Gift Set)',
         outputItemId: 'item-set-01',
         outputItemSku: 'SET-ROYAL-BOX',
+        outputItemName: 'طقم العطور الملكي الفاخر 3 قطع',
         assemblyInstructions: 'توضع زجاجة العطر 100 مل في المنتصف، ومعطر الجسم وزيت الورد على الجانبين مع بطاقة الإهداء في الصندوق المخملي.',
         components: [
           {
@@ -352,6 +353,7 @@ export class KittingComponent implements OnInit {
         name: 'مجموعة العود والبخور الشرقية (Oriental Oud Assortment)',
         outputItemId: 'item-set-02',
         outputItemSku: 'SET-ORIENT-OUD',
+        outputItemName: 'مجموعة العود والبخور الشرقية الفاخرة',
         assemblyInstructions: 'تثبيت زجاجة العطر في القاعدة المخصصة وإحكام غلق الغطاء الخشبي الفاخر.',
         components: [
           {
