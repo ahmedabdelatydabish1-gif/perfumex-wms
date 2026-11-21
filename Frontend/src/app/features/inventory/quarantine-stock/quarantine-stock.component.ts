@@ -55,18 +55,16 @@ interface CompliancePoint {
     SlicePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [`:host {
-    display: block;
-    direction: rtl;
-    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-    color: #f1f5f9;
-    background: transparent;
-    padding-bottom: 32px;
-    }
-    /* ==========================================================================
-    1. Luxury Header (Dark Gold Palette)
-    ========================================================================== */
-    .qc-hero {
+  styles: [`
+:host {
+display: block;
+direction: rtl;
+font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+color: #f1f5f9;
+background: transparent;
+padding-bottom: 32px;
+}
+.qc-hero {
     position: relative;
     background: linear-gradient(135deg, #0a0e14 0%, #121820 55%, #182230 100%);
     border: 1px solid rgba(212, 175, 55, 0.35);
@@ -76,7 +74,7 @@ interface CompliancePoint {
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(212, 175, 55, 0.2);
     overflow: hidden;
     }
-    .qc-hero::before {
+.qc-hero::before {
     content: '';
     position: absolute;
     top: -60px;
@@ -86,14 +84,14 @@ interface CompliancePoint {
     background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
     pointer-events: none;
     }
-    .qc-hero-top {
+.qc-hero-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 20px;
     flex-wrap: wrap;
     }
-    .qc-eyebrow {
+.qc-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -108,7 +106,7 @@ interface CompliancePoint {
     border: 1px solid rgba(212, 175, 55, 0.28);
     margin-bottom: 8px;
     }
-    .qc-title {
+.qc-title {
     font-size: 1.65rem;
     font-weight: 800;
     color: #ffffff;
@@ -118,25 +116,25 @@ interface CompliancePoint {
     gap: 12px;
     letter-spacing: -0.02em;
     }
-    .qc-title-icon {
+.qc-title-icon {
     font-size: 1.8rem;
     color: #dfc282;
     filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.5));
     }
-    .qc-desc {
+.qc-desc {
     font-size: 0.9rem;
     color: #94a3b8;
     line-height: 1.6;
     margin: 0;
     max-width: 720px;
     }
-    .qc-actions {
+.qc-actions {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
     }
-    .btn-gold-action {
+.btn-gold-action {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -152,14 +150,14 @@ interface CompliancePoint {
     transition: all 0.2s ease;
     font-family: inherit;
     }
-    .btn-gold-action:hover {
+.btn-gold-action:hover {
     background: rgba(212, 175, 55, 0.22);
     border-color: #dfc282;
     color: #ffffff;
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(212, 175, 55, 0.2);
     }
-    .btn-refresh {
+.btn-refresh {
     background: rgba(255, 255, 255, 0.05);
     color: #e2e8f0;
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -173,20 +171,17 @@ interface CompliancePoint {
     gap: 6px;
     transition: all 0.2s;
     }
-    .btn-refresh:hover {
+.btn-refresh:hover {
     background: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.25);
     }
-    /* ==========================================================================
-    2. KPI Stat Cards
-    ========================================================================== */
-    .kpi-grid {
+.kpi-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 16px;
     margin-bottom: 24px;
     }
-    .kpi-card {
+.kpi-card {
     background: #0f151d;
     border: 1px solid rgba(212, 175, 55, 0.22);
     border-radius: 14px;
@@ -199,11 +194,11 @@ interface CompliancePoint {
     overflow: hidden;
     transition: transform 0.2s, border-color 0.2s;
     }
-    .kpi-card:hover {
+.kpi-card:hover {
     transform: translateY(-2px);
     border-color: rgba(212, 175, 55, 0.45);
     }
-    .kpi-icon {
+.kpi-icon {
     width: 48px;
     height: 48px;
     border-radius: 12px;
@@ -213,22 +208,22 @@ interface CompliancePoint {
     font-size: 1.45rem;
     flex-shrink: 0;
     }
-    .kpi-icon.quarantine { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .kpi-icon.quantity { background: rgba(212, 175, 55, 0.15); color: #dfc282; border: 1px solid rgba(212, 175, 55, 0.35); }
-    .kpi-icon.sample { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
-    .kpi-icon.locations { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-    .kpi-content {
+.kpi-icon.quarantine { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+.kpi-icon.quantity { background: rgba(212, 175, 55, 0.15); color: #dfc282; border: 1px solid rgba(212, 175, 55, 0.35); }
+.kpi-icon.sample { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+.kpi-icon.locations { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+.kpi-content {
     display: flex;
     flex-direction: column;
     }
-    .kpi-label {
+.kpi-label {
     font-size: 0.78rem;
     font-weight: 700;
     color: #94a3b8;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     }
-    .kpi-value {
+.kpi-value {
     font-family: 'JetBrains Mono', monospace;
     font-size: 1.7rem;
     font-weight: 800;
@@ -236,12 +231,9 @@ interface CompliancePoint {
     margin-top: 4px;
     color: #ffffff;
     }
-    .kpi-value.gold { color: #dfc282; text-shadow: 0 0 16px rgba(212, 175, 55, 0.3); }
-    .kpi-value.amber { color: #fbbf24; }
-    /* ==========================================================================
-    3. Toolbar (Search & Filter Tabs)
-    ========================================================================== */
-    .qc-toolbar {
+.kpi-value.gold { color: #dfc282; text-shadow: 0 0 16px rgba(212, 175, 55, 0.3); }
+.kpi-value.amber { color: #fbbf24; }
+.qc-toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -249,13 +241,13 @@ interface CompliancePoint {
     margin-bottom: 16px;
     flex-wrap: wrap;
     }
-    .search-box {
+.search-box {
     position: relative;
     flex: 1;
     min-width: 260px;
     max-width: 420px;
     }
-    .search-input {
+.search-input {
     width: 100%;
     background: #0f151d;
     border: 1px solid rgba(212, 175, 55, 0.25);
@@ -267,12 +259,12 @@ interface CompliancePoint {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     transition: all 0.2s;
     }
-    .search-input:focus {
+.search-input:focus {
     outline: none;
     border-color: #dfc282;
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
     }
-    .search-icon {
+.search-icon {
     position: absolute;
     right: 12px;
     top: 50%;
@@ -281,7 +273,7 @@ interface CompliancePoint {
     pointer-events: none;
     font-size: 0.95rem;
     }
-    .filter-tabs {
+.filter-tabs {
     display: flex;
     gap: 6px;
     background: #0f151d;
@@ -289,7 +281,7 @@ interface CompliancePoint {
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .filter-tab {
+.filter-tab {
     padding: 6px 14px;
     border-radius: 7px;
     border: none;
@@ -301,33 +293,30 @@ interface CompliancePoint {
     transition: all 0.18s;
     font-family: inherit;
     }
-    .filter-tab:hover {
+.filter-tab:hover {
     color: #f1f5f9;
     }
-    .filter-tab.active {
+.filter-tab.active {
     background: rgba(212, 175, 55, 0.18);
     color: #dfc282;
     border: 1px solid rgba(212, 175, 55, 0.35);
     }
-    /* ==========================================================================
-    4. Table Wrapper & Luxury Dark Gold Table
-    ========================================================================== */
-    .table-container {
+.table-container {
     background: #0f151d;
     border: 1px solid rgba(212, 175, 55, 0.25);
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
-    .table-responsive {
+.table-responsive {
     overflow-x: auto;
     }
-    .luxury-table {
+.luxury-table {
     width: 100%;
     border-collapse: collapse;
     text-align: right;
     }
-    .luxury-table th {
+.luxury-table th {
     background: #090d12;
     color: #dfc282;
     font-size: 0.78rem;
@@ -338,7 +327,7 @@ interface CompliancePoint {
     border-bottom: 1px solid rgba(212, 175, 55, 0.25);
     white-space: nowrap;
     }
-    .luxury-table td {
+.luxury-table td {
     padding: 16px 18px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     font-size: 0.88rem;
@@ -346,16 +335,16 @@ interface CompliancePoint {
     color: #f1f5f9;
     background: #0f151d;
     }
-    .luxury-table tbody tr {
+.luxury-table tbody tr {
     transition: background 0.18s ease;
     }
-    .luxury-table tbody tr:hover td {
+.luxury-table tbody tr:hover td {
     background: #152030;
     }
-    .luxury-table tbody tr:hover td:first-child {
+.luxury-table tbody tr:hover td:first-child {
     box-shadow: inset -3px 0 0 #d4af37;
     }
-    .sku-badge {
+.sku-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -369,7 +358,7 @@ interface CompliancePoint {
     border-radius: 6px;
     direction: ltr;
     }
-    .item-brand {
+.item-brand {
     display: inline-block;
     font-size: 0.74rem;
     font-weight: 700;
@@ -379,30 +368,30 @@ interface CompliancePoint {
     border-radius: 4px;
     margin-bottom: 4px;
     }
-    .item-name {
+.item-name {
     font-weight: 700;
     color: #ffffff;
     font-size: 0.92rem;
     margin-top: 2px;
     }
-    .item-subtitle {
+.item-subtitle {
     font-size: 0.78rem;
     color: #94a3b8;
     margin-top: 2px;
     }
-    .wh-box {
+.wh-box {
     display: flex;
     flex-direction: column;
     gap: 4px;
     }
-    .wh-name {
+.wh-name {
     font-weight: 600;
     color: #e2e8f0;
     display: flex;
     align-items: center;
     gap: 6px;
     }
-    .loc-capsule {
+.loc-capsule {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -417,7 +406,7 @@ interface CompliancePoint {
     direction: ltr;
     width: fit-content;
     }
-    .batch-tag {
+.batch-tag {
     display: inline-flex;
     align-items: center;
     font-family: 'JetBrains Mono', monospace;
@@ -430,7 +419,7 @@ interface CompliancePoint {
     border-radius: 6px;
     direction: ltr;
     }
-    .expiry-date {
+.expiry-date {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
     color: #94a3b8;
@@ -440,12 +429,12 @@ interface CompliancePoint {
     align-items: center;
     gap: 4px;
     }
-    .qty-display {
+.qty-display {
     display: flex;
     flex-direction: column;
     align-items: center;
     }
-    .qty-num {
+.qty-num {
     font-family: 'JetBrains Mono', monospace;
     font-size: 1.25rem;
     font-weight: 800;
@@ -453,13 +442,13 @@ interface CompliancePoint {
     line-height: 1.1;
     text-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
     }
-    .qty-uom {
+.qty-uom {
     font-size: 0.74rem;
     color: #94a3b8;
     font-weight: 600;
     margin-top: 2px;
     }
-    .status-pill {
+.status-pill {
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -469,7 +458,7 @@ interface CompliancePoint {
     border-radius: 999px;
     white-space: nowrap;
     }
-    .status-pill::before {
+.status-pill::before {
     content: '';
     width: 7px;
     height: 7px;
@@ -477,20 +466,19 @@ interface CompliancePoint {
     background: currentColor;
     box-shadow: 0 0 8px currentColor;
     }
-    .status-pill.hold {
+.status-pill.hold {
     background: rgba(245, 158, 11, 0.14);
     color: #fbbf24;
     border: 1px solid rgba(245, 158, 11, 0.35);
     }
-    /* Action buttons inside rows */
-    .actions-cluster {
+.actions-cluster {
     display: flex;
     gap: 8px;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
     }
-    .btn-inspect-sample {
+.btn-inspect-sample {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -507,12 +495,12 @@ interface CompliancePoint {
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     font-family: inherit;
     }
-    .btn-inspect-sample:hover {
+.btn-inspect-sample:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 18px rgba(212, 175, 55, 0.45);
     filter: brightness(1.08);
     }
-    .btn-inspect-compliance {
+.btn-inspect-compliance {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -528,39 +516,35 @@ interface CompliancePoint {
     transition: all 0.2s ease;
     font-family: inherit;
     }
-    .btn-inspect-compliance:hover {
+.btn-inspect-compliance:hover {
     background: rgba(212, 175, 55, 0.22);
     border-color: #dfc282;
     color: #ffffff;
     transform: translateY(-2px);
     }
-    /* Empty state */
-    .empty-state {
+.empty-state {
     padding: 60px 24px;
     text-align: center;
     }
-    .empty-icon {
+.empty-icon {
     font-size: 3rem;
     margin-bottom: 12px;
     opacity: 0.8;
     }
-    .empty-title {
+.empty-title {
     font-size: 1.15rem;
     font-weight: 800;
     color: #f1f5f9;
     margin-bottom: 6px;
     }
-    .empty-desc {
+.empty-desc {
     font-size: 0.88rem;
     color: #94a3b8;
     max-width: 440px;
     margin: 0 auto;
     line-height: 1.6;
     }
-    /* ==========================================================================
-    5. Modals Styling (Luxury Dark Glassmorphism)
-    ========================================================================== */
-    .modal-backdrop {
+.modal-backdrop {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.82);
@@ -572,11 +556,11 @@ interface CompliancePoint {
     padding: 20px;
     animation: fadeIn 0.2s ease;
     }
-    @keyframes fadeIn {
+@keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
     }
-    .modal-card {
+.modal-card {
     background: #0f151d;
     border: 1px solid rgba(212, 175, 55, 0.4);
     border-radius: 18px;
@@ -588,11 +572,11 @@ interface CompliancePoint {
     overflow: hidden;
     animation: slideUp 0.22s ease;
     }
-    @keyframes slideUp {
+@keyframes slideUp {
     from { transform: translateY(20px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
     }
-    .modal-header {
+.modal-header {
     padding: 18px 24px;
     background: linear-gradient(135deg, #090d12 0%, #151d28 100%);
     border-bottom: 1px solid rgba(212, 175, 55, 0.25);
@@ -600,7 +584,7 @@ interface CompliancePoint {
     justify-content: space-between;
     align-items: center;
     }
-    .modal-title {
+.modal-title {
     font-size: 1.18rem;
     font-weight: 800;
     color: #dfc282;
@@ -609,7 +593,7 @@ interface CompliancePoint {
     align-items: center;
     gap: 10px;
     }
-    .modal-close-btn {
+.modal-close-btn {
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #94a3b8;
@@ -623,19 +607,19 @@ interface CompliancePoint {
     cursor: pointer;
     transition: all 0.2s;
     }
-    .modal-close-btn:hover {
+.modal-close-btn:hover {
     background: rgba(239, 68, 68, 0.2);
     border-color: rgba(239, 68, 68, 0.4);
     color: #f87171;
     }
-    .modal-content {
+.modal-content {
     padding: 22px 24px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 18px;
     }
-    .item-summary-card {
+.item-summary-card {
     background: rgba(0, 0, 0, 0.4);
     border: 1px solid rgba(212, 175, 55, 0.2);
     border-radius: 12px;
@@ -644,7 +628,7 @@ interface CompliancePoint {
     flex-direction: column;
     gap: 6px;
     }
-    .item-summary-title {
+.item-summary-title {
     font-size: 1rem;
     font-weight: 800;
     color: #ffffff;
@@ -652,36 +636,35 @@ interface CompliancePoint {
     align-items: center;
     gap: 10px;
     }
-    .item-summary-meta {
+.item-summary-meta {
     font-size: 0.82rem;
     color: #94a3b8;
     display: flex;
     gap: 16px;
     flex-wrap: wrap;
     }
-    .meta-val {
+.meta-val {
     color: #f1f5f9;
     font-weight: 700;
     }
-    /* Quick Scenarios */
-    .scenarios-container {
+.scenarios-container {
     display: flex;
     flex-direction: column;
     gap: 8px;
     }
-    .section-label {
+.section-label {
     font-size: 0.82rem;
     font-weight: 700;
     color: #dfc282;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     }
-    .scenarios-grid {
+.scenarios-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     }
-    .scenario-tile {
+.scenario-tile {
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 10px;
@@ -690,36 +673,35 @@ interface CompliancePoint {
     cursor: pointer;
     transition: all 0.2s;
     }
-    .scenario-tile:hover {
+.scenario-tile:hover {
     border-color: rgba(212, 175, 55, 0.4);
     background: rgba(212, 175, 55, 0.06);
     }
-    .scenario-tile.selected {
+.scenario-tile.selected {
     border-color: #dfc282;
     background: rgba(212, 175, 55, 0.16);
     box-shadow: 0 0 14px rgba(212, 175, 55, 0.2);
     }
-    .scenario-tile-icon {
+.scenario-tile-icon {
     font-size: 1.3rem;
     margin-bottom: 4px;
     }
-    .scenario-tile-title {
+.scenario-tile-title {
     font-size: 0.82rem;
     font-weight: 800;
     color: #f1f5f9;
     }
-    .scenario-tile-sub {
+.scenario-tile-sub {
     font-size: 0.72rem;
     color: #94a3b8;
     margin-top: 2px;
     }
-    /* Checklist */
-    .checklist-wrapper {
+.checklist-wrapper {
     display: flex;
     flex-direction: column;
     gap: 8px;
     }
-    .check-row {
+.check-row {
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 10px;
@@ -730,20 +712,20 @@ interface CompliancePoint {
     gap: 12px;
     transition: border-color 0.18s;
     }
-    .check-row:hover {
+.check-row:hover {
     border-color: rgba(212, 175, 55, 0.25);
     }
-    .check-text-title {
+.check-text-title {
     font-size: 0.86rem;
     font-weight: 700;
     color: #ffffff;
     }
-    .check-text-desc {
+.check-text-desc {
     font-size: 0.76rem;
     color: #94a3b8;
     margin-top: 2px;
     }
-    .toggle-switch-group {
+.toggle-switch-group {
     display: flex;
     gap: 4px;
     background: rgba(0, 0, 0, 0.4);
@@ -751,7 +733,7 @@ interface CompliancePoint {
     border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .toggle-opt {
+.toggle-opt {
     padding: 5px 12px;
     border-radius: 6px;
     border: none;
@@ -763,18 +745,17 @@ interface CompliancePoint {
     transition: all 0.18s;
     font-family: inherit;
     }
-    .toggle-opt.pass.active {
+.toggle-opt.pass.active {
     background: rgba(16, 185, 129, 0.25);
     color: #34d399;
     border: 1px solid rgba(16, 185, 129, 0.4);
     }
-    .toggle-opt.fail.active {
+.toggle-opt.fail.active {
     background: rgba(239, 68, 68, 0.25);
     color: #f87171;
     border: 1px solid rgba(239, 68, 68, 0.4);
     }
-    /* Qty distribution */
-    .quantities-box {
+.quantities-box {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
@@ -783,20 +764,20 @@ interface CompliancePoint {
     border-radius: 12px;
     padding: 14px;
     }
-    .qty-input-group {
+.qty-input-group {
     display: flex;
     flex-direction: column;
     gap: 4px;
     }
-    .qty-input-label {
+.qty-input-label {
     font-size: 0.76rem;
     font-weight: 800;
     letter-spacing: 0.03em;
     }
-    .qty-input-label.ok { color: #34d399; }
-    .qty-input-label.reject { color: #f87171; }
-    .qty-input-label.hold { color: #fbbf24; }
-    .qty-input-control {
+.qty-input-label.ok { color: #34d399; }
+.qty-input-label.reject { color: #f87171; }
+.qty-input-label.hold { color: #fbbf24; }
+.qty-input-control {
     background: rgba(0, 0, 0, 0.5);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 8px;
@@ -808,12 +789,12 @@ interface CompliancePoint {
     text-align: center;
     transition: all 0.2s;
     }
-    .qty-input-control:focus {
+.qty-input-control:focus {
     outline: none;
     border-color: #dfc282;
     box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
     }
-    .notes-textarea {
+.notes-textarea {
     width: 100%;
     background: rgba(0, 0, 0, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -826,11 +807,11 @@ interface CompliancePoint {
     box-sizing: border-box;
     transition: border-color 0.2s;
     }
-    .notes-textarea:focus {
+.notes-textarea:focus {
     outline: none;
     border-color: #dfc282;
     }
-    .modal-footer {
+.modal-footer {
     padding: 16px 24px;
     background: #090d12;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -839,7 +820,7 @@ interface CompliancePoint {
     align-items: center;
     gap: 12px;
     }
-    .btn-ghost-modal {
+.btn-ghost-modal {
     background: rgba(255, 255, 255, 0.06);
     color: #e2e8f0;
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -851,11 +832,11 @@ interface CompliancePoint {
     transition: all 0.2s;
     font-family: inherit;
     }
-    .btn-ghost-modal:hover {
+.btn-ghost-modal:hover {
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
     }
-    .btn-submit-modal {
+.btn-submit-modal {
     background: linear-gradient(135deg, #dfc282 0%, #c9a961 50%, #997839 100%);
     color: #0c1015;
     border: 1px solid #dfc282;
@@ -871,22 +852,21 @@ interface CompliancePoint {
     transition: all 0.2s;
     font-family: inherit;
     }
-    .btn-submit-modal:hover:not(:disabled) {
+.btn-submit-modal:hover:not(:disabled) {
     filter: brightness(1.1);
     transform: translateY(-1px);
     box-shadow: 0 6px 18px rgba(212, 175, 55, 0.5);
     }
-    .btn-submit-modal:disabled {
+.btn-submit-modal:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     }
-    /* Decision Radio Cards */
-    .decision-options {
+.decision-options {
     display: flex;
     flex-direction: column;
     gap: 10px;
     }
-    .decision-card {
+.decision-card {
     background: rgba(0, 0, 0, 0.35);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
@@ -897,20 +877,20 @@ interface CompliancePoint {
     cursor: pointer;
     transition: all 0.2s;
     }
-    .decision-card:hover {
+.decision-card:hover {
     border-color: rgba(212, 175, 55, 0.3);
     background: rgba(212, 175, 55, 0.05);
     }
-    .decision-card.active {
+.decision-card.active {
     border-color: #dfc282;
     background: rgba(212, 175, 55, 0.12);
     }
-    .decision-radio {
+.decision-radio {
     accent-color: #dfc282;
     width: 18px;
     height: 18px;
 
-    /* Sample inspection wizard (mirrors the QC inspection flow) */
+    
     .sq-card { max-width: 860px; }
     .sq-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 22px 14px; }
     .sq-step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.18); background: #0b1017; color: #94a3b8; cursor: pointer; font-family: inherit; text-align: start; }
@@ -1010,7 +990,8 @@ interface CompliancePoint {
     .sq-steps, .sq-summary { grid-template-columns: 1fr; }
     .sq-line-grid { grid-template-columns: 1fr; }
     }
-    }`],
+    }
+  `],
   template: `
     <!-- 1. LUXURY HERO BANNER -->
     <header class="qc-hero">
