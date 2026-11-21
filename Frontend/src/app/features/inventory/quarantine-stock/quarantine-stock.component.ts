@@ -9,6 +9,7 @@ import { LookupService } from '../../../shared/forms/lookup.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { InboundService } from '../../inbound/services/inbound.service';
+import { SearchableSelectComponent } from '../../../shared/forms/searchable-select.component';
 
 interface SampleRejectionLine {
   quantity: number;
@@ -50,6 +51,7 @@ interface CompliancePoint {
   imports: [
     CommonModule,
     FormsModule,
+    SearchableSelectComponent,
     TranslatePipe,
     MatButtonModule,
     RouterLink,
@@ -1456,13 +1458,14 @@ padding-bottom: 32px;
               @if (rtvQty() > 0) {
                 <div class="sq-rtv" [class.done]="rtvConfirmed()">
                   <div class="sq-field">
-                    <label for="sq-rtv-supplier">المورد (مطلوب)</label>
-                    <select id="sq-rtv-supplier" class="sq-input" [disabled]="rtvConfirmed()" [value]="rtvSupplierId()" (change)="rtvSupplierId.set(readValue($event))">
-                      <option value="">اختر المورد</option>
-                      @for (s of supplierOptions(); track s.id) {
-                        <option [value]="s.id">{{ s.name }}</option>
-                      }
-                    </select>
+                    <app-searchable-select
+                      lookup="suppliers"
+                      label="المورد (مطلوب)"
+                      placeholder="ابحث باسم المورد أو كوده"
+                      [readOnly]="rtvConfirmed()"
+                      [ngModel]="rtvSupplierId()"
+                      (ngModelChange)="rtvSupplierId.set($event ?? '')"
+                    />
                   </div>
                   <div class="sq-field">
                     <label for="sq-rtv-no">ملاحظة للمورد (اختياري)</label>
@@ -1670,7 +1673,6 @@ export class QuarantineStockComponent implements OnInit {
   readonly rtvOrderNumber = signal<string>('');
   readonly rtvSupplierId = signal<string>('');
   readonly rtvReturnNumber = signal<string>('');
-  readonly supplierOptions = signal<{ id: string; name: string }[]>([]);
   readonly rejectionReasonOptions = signal<string[]>([...SAMPLE_REJECTION_REASONS]);
   readonly quarantineReasonOptions = signal<string[]>([...SAMPLE_QUARANTINE_REASONS]);
 
@@ -1716,9 +1718,23 @@ export class QuarantineStockComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadQuarantine();
-    this.lookups.search('suppliers', { pageSize: 200 }).subscribe({
-      next: (page) => this.supplierOptions.set(page.items.map((s) => ({ id: s.id, name: s.name }))),
-      error: () => this.supplierOptions.set([]),
+  }
+
+  /** Preselects the supplier who delivered this batch (from its goods receipt), when one is found. */
+  private presetSupplierForItem(item: StockOverviewItem): void {
+    this.rtvSupplierId.set('');
+    if (!item.warehouseId) return;
+    this.inbound.getGrns(item.warehouseId).subscribe({
+      next: (grns) => {
+        const receipts = (grns ?? []).filter((g) => !!g.supplierId);
+        const byBatch = item.batchId
+          ? receipts.find((g) => (g.lines ?? []).some((l) => l.batchId === item.batchId))
+          : undefined;
+        const byItem = receipts.find((g) => (g.lines ?? []).some((l) => l.itemId === item.itemId));
+        const match = byBatch ?? byItem;
+        if (match?.supplierId) this.rtvSupplierId.set(match.supplierId);
+      },
+      error: () => this.rtvSupplierId.set(''),
     });
   }
 
@@ -1799,6 +1815,7 @@ export class QuarantineStockComponent implements OnInit {
     this.rtvConfirmed.set(false);
     this.rtvOrderNumber.set('');
     this.rtvReturnNumber.set('');
+    this.presetSupplierForItem(item);
     this.inspectionNotes = '';
     this.applyScenario('pass', item);
   }
