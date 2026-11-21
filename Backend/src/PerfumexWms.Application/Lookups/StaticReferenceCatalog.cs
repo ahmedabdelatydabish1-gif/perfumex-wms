@@ -5,14 +5,6 @@ public static class StaticReferenceCatalog
 {
     public static IReadOnlyList<ILookupProvider> Providers() =>
     [
-        new StaticReferenceLookupProvider("stock-statuses",
-        [
-            new StaticReferenceEntry("AVAILABLE", "Available", "متاح"),
-            new StaticReferenceEntry("RESERVED", "Reserved", "محجوز"),
-            new StaticReferenceEntry("UNDER_INSPECTION", "Under inspection", "قيد الفحص"),
-            new StaticReferenceEntry("DAMAGED", "Damaged", "تالف"),
-            new StaticReferenceEntry("BLOCKED", "Blocked", "محظور"),
-        ]),
         new StaticReferenceLookupProvider("qc-results",
         [
             new StaticReferenceEntry("PASS", "Passed", "مقبول"),
