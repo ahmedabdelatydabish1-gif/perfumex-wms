@@ -588,7 +588,7 @@ const LOCAL_STYLES = `
             <!-- Lines list -->
             <div style="display:flex; flex-direction:column; gap:8px;">
               <div style="font-size:12px; font-weight:600; color:#cbd5e1;">أصناف الشحنة ({{ newLines().length }} صنف):</div>
-              <div *ngFor="let line of newLines(); let i = $index" class="tr-line">
+              <div *ngFor="let line of newLines(); let i = index" class="tr-line">
                 <div>
                   <div style="font-family:monospace; font-weight:700; color:#38bdf8;">{{ line.item.sku }}</div>
                   <div style="font-size:12px; color:#cbd5e1;">{{ line.item.nameEn || line.item.nameAr }}</div>
@@ -1080,7 +1080,10 @@ export class TransfersComponent implements OnInit {
   ];
 
   sourceWarehouseName(): string {
-    return this.activeContext.context().warehouseName || 'المستودع الرئيسي (Main Hub)';
+    const ctx = this.activeContext.context();
+    const match = this.warehouses().find((w) => w.id === ctx.warehouseId);
+    if (match) return match.name;
+    return ctx.warehouseName || 'المستودع الرئيسي (Main Hub)';
   }
 
   destinationWarehouses(): { id: string; name: string }[] {
@@ -1180,7 +1183,7 @@ export class TransfersComponent implements OnInit {
   }
 
   loadTransfers(): void {
-    const warehouseId = this.activeContext.context().warehouseId;
+    const warehouseId = this.activeContext.context().warehouseId ?? undefined;
     this.taskService.getInterWarehouseTransfers(warehouseId).subscribe({
       next: (res) => {
         if (res && res.length > 0) {

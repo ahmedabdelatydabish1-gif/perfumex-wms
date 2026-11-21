@@ -785,7 +785,8 @@ export class RelocationComponent implements OnInit {
   }
 
   currentWarehouseName(): string {
-    return this.activeContext.context().warehouseName || 'المستودع الرئيسي (Main Hub)';
+    const ctx = this.activeContext.context();
+    return ctx.warehouseName || (ctx.warehouseId ? `مستودع (${ctx.warehouseId})` : 'المستودع الرئيسي (Main Hub)');
   }
 
   ngOnInit(): void {

@@ -7,6 +7,7 @@ export interface ActiveContext {
   companyId: string | null;
   branchId: string | null;
   warehouseId: string | null;
+  warehouseName?: string | null;
 }
 
 const STORAGE_KEY = 'perfumex.activeContext';

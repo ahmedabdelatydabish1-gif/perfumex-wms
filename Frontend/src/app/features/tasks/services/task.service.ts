@@ -163,7 +163,7 @@ export class TaskService {
   }
 
   // Putaway
-  getPutawayTasks(warehouseId?: string, status?: string): Observable<PutawayTaskDto[]> {
+  getPutawayTasks(warehouseId?: string | null, status?: string): Observable<PutawayTaskDto[]> {
     let params = new HttpParams();
     if (warehouseId) params = params.set('warehouseId', warehouseId);
     if (status) params = params.set('status', status);
@@ -203,7 +203,7 @@ export class TaskService {
     return this.http.get<InternalTransferDto[]>(`${this.base}/transfers/internal`, { params: new HttpParams().set('warehouseId', warehouseId) });
   }
 
-  getInterWarehouseTransfers(warehouseId?: string, status?: string): Observable<InterWarehouseTransferDto[]> {
+  getInterWarehouseTransfers(warehouseId?: string | null, status?: string): Observable<InterWarehouseTransferDto[]> {
     let params = new HttpParams();
     if (warehouseId) params = params.set('sourceWarehouseId', warehouseId);
     if (status) params = params.set('status', status);

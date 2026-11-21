@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { describedByIds, nextFormId, valueAccessor } from './form-control';
 import { LookupItem } from './lookup.models';
 import { LookupService } from './lookup.service';
@@ -45,7 +44,6 @@ const CHOICE_STYLES = `
 @Component({
   selector: 'app-toggle-switch',
   standalone: true,
-  imports: [TranslatePipe],
   providers: [valueAccessor(ToggleSwitchComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -133,7 +131,6 @@ export class ToggleSwitchComponent implements ControlValueAccessor {
 @Component({
   selector: 'app-checkbox',
   standalone: true,
-  imports: [TranslatePipe],
   providers: [valueAccessor(CheckboxComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -211,7 +208,6 @@ export class CheckboxComponent implements ControlValueAccessor {
 @Component({
   selector: 'app-checkbox-group',
   standalone: true,
-  imports: [TranslatePipe],
   providers: [valueAccessor(CheckboxGroupComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
