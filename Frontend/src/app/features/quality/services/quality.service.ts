@@ -67,6 +67,8 @@ export interface QcInspectionDto {
   quarantineLines?: QcQuarantineLine[];
   rtvOrderNumber?: string;
   scrapOrderNumber?: string;
+  supplierId?: string;
+  supplierName?: string;
   lines: Array<{
     id: string;
     checklistItemId: string;

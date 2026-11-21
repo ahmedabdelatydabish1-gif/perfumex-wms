@@ -87,7 +87,8 @@ public record RecordInspectionResultsRequest(
     string Outcome,
     bool RequiresApproval = false,
     string? Notes = null,
-    List<RecordSupplierReturnLine>? SupplierReturnLines = null);
+    List<RecordSupplierReturnLine>? SupplierReturnLines = null,
+    Guid? SupplierId = null);
 
 public record RecordSupplierReturnLine(decimal Quantity, string? Reason = null);
 
@@ -121,7 +122,9 @@ public record QcInspectionDto(
     string? ApprovedByUserId,
     DateTime? ApprovedAt,
     string? Notes,
-    List<QcInspectionLineDto> Lines);
+    List<QcInspectionLineDto> Lines,
+    Guid? SupplierId = null,
+    string? SupplierName = null);
 
 public record QcInspectionLineDto(
     Guid Id,

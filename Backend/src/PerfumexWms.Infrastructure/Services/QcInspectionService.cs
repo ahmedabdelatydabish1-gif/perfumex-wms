@@ -186,7 +186,8 @@ public sealed class QcInspectionService : IQcInspectionService
                 .ToList() ?? new List<RecordSupplierReturnLine>();
             if (returnLines.Count > 0)
             {
-                if (!grn.SupplierId.HasValue)
+                var targetSupplierId = request.SupplierId ?? grn.SupplierId;
+                if (!targetSupplierId.HasValue || targetSupplierId.Value == Guid.Empty)
                     throw new AppException("supplier_return_missing_supplier", "The original GRN has no supplier; a supplier return cannot be created.", 400);
 
                 var grnLine = grn.Lines.FirstOrDefault(line =>
@@ -195,9 +196,22 @@ public sealed class QcInspectionService : IQcInspectionService
                 if (grnLine is null)
                     throw new AppException("supplier_return_missing_grn_line", "The inspected item was not found on the original GRN.", 400);
 
+                var sourceLocationId = grnLine.DestinationLocationId;
+                if (!sourceLocationId.HasValue)
+                {
+                    sourceLocationId = await _db.StockBalances
+                        .Where(b => b.WarehouseId == grn.WarehouseId
+                            && b.ItemId == inspection.ItemId
+                            && (!inspection.BatchId.HasValue || b.BatchId == inspection.BatchId)
+                            && b.Quantity > 0)
+                        .OrderByDescending(b => b.Quantity)
+                        .Select(b => (Guid?)b.LocationId)
+                        .FirstOrDefaultAsync(cancellationToken);
+                }
+
                 var returnNotes = $"Created automatically from QC inspection {inspection.InspectionNumber}";
                 await _supplierReturns.RequestReturnAsync(new CreateSupplierReturnRequest(
-                    grn.SupplierId.Value,
+                    targetSupplierId.Value,
                     grn.WarehouseId,
                     grn.Id,
                     "FAILED_QC",
@@ -207,6 +221,7 @@ public sealed class QcInspectionService : IQcInspectionService
                         line.Quantity,
                         grnLine.UomId,
                         inspection.BatchId,
+                        SourceLocationId: sourceLocationId,
                         Reason: line.Reason)).ToList()),
                     cancellationToken);
             }
@@ -332,7 +347,7 @@ public sealed class QcInspectionService : IQcInspectionService
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
             ?? throw new AppException("inspection_not_found", "Inspection not found.", 404);
 
-        var grn = await _db.Grns.FirstOrDefaultAsync(g => g.Id == insp.GrnId, cancellationToken);
+        var grn = await _db.Grns.Include(g => g.Supplier).FirstOrDefaultAsync(g => g.Id == insp.GrnId, cancellationToken);
         var tmpl = await _db.QcInspectionTemplates.FirstOrDefaultAsync(t => t.Id == insp.TemplateId, cancellationToken);
         var item = await _db.Items.FirstOrDefaultAsync(i => i.Id == insp.ItemId, cancellationToken);
         var batch = insp.BatchId.HasValue ? await _db.Batches.FirstOrDefaultAsync(b => b.Id == insp.BatchId.Value, cancellationToken) : null;
@@ -344,12 +359,15 @@ public sealed class QcInspectionService : IQcInspectionService
             lineDtos.Add(new QcInspectionLineDto(l.Id, l.InspectionId, l.ChecklistItemId, chk?.CheckpointName, l.Passed, l.Notes, l.PhotoUrl));
         }
 
+        var supplierDisplayName = grn?.Supplier?.NameAr ?? grn?.Supplier?.NameEn ?? grn?.Supplier?.Code;
+
         return new QcInspectionDto(
             insp.Id, insp.InspectionNumber, insp.GrnId, grn?.GrnNumber, insp.TemplateId, tmpl?.Name,
             insp.ItemId, item?.Sku, item?.NameEn, insp.BatchId, batch?.Number,
             insp.TotalReceivedQuantity, insp.SampleSize, insp.AcceptedQuantity, insp.RejectedQuantity,
             insp.QuarantinedQuantity, insp.Outcome, insp.InspectorUserId, insp.CompletedAt,
-            insp.RequiresApprovalForRelease, insp.ApprovedByUserId, insp.ApprovedAt, insp.Notes, lineDtos);
+            insp.RequiresApprovalForRelease, insp.ApprovedByUserId, insp.ApprovedAt, insp.Notes, lineDtos,
+            grn?.SupplierId, supplierDisplayName);
     }
 
     public async Task<IReadOnlyList<QcInspectionDto>> GetInspectionsAsync(Guid? grnId = null, string? outcome = null, CancellationToken cancellationToken = default)

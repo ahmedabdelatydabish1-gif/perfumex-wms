@@ -111,8 +111,68 @@ public sealed class SupplierReturnService : ISupplierReturnService
         var postItems = new List<PostStockItemRequest>();
         foreach (var l in ret.Lines)
         {
-            if (l.SourceLocationId is null)
-                throw new AppException("source_location_required", "Every return line needs a source location to issue stock from.", 400);
+            var sourceLocId = l.SourceLocationId;
+            Guid? fromStockStatusId = null;
+
+            if (!sourceLocId.HasValue)
+            {
+                // Auto-resolve source location from active balances in the warehouse
+                var candidateBalance = await _db.StockBalances
+                    .Where(b => b.WarehouseId == ret.WarehouseId 
+                        && b.ItemId == l.ItemId 
+                        && (!l.BatchId.HasValue || b.BatchId == l.BatchId)
+                        && b.Quantity > 0)
+                    .OrderByDescending(b => b.Quantity)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                candidateBalance ??= await _db.StockBalances
+                    .Where(b => b.WarehouseId == ret.WarehouseId 
+                        && b.ItemId == l.ItemId 
+                        && b.Quantity > 0)
+                    .OrderByDescending(b => b.Quantity)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                candidateBalance ??= await _db.StockBalances
+                    .Where(b => b.WarehouseId == ret.WarehouseId && b.ItemId == l.ItemId)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (candidateBalance != null)
+                {
+                    sourceLocId = candidateBalance.LocationId;
+                    fromStockStatusId = candidateBalance.StockStatusId;
+                }
+                else
+                {
+                    sourceLocId = await _db.Locations
+                        .Where(loc => loc.WarehouseId == ret.WarehouseId)
+                        .OrderBy(loc => loc.Code)
+                        .Select(loc => (Guid?)loc.Id)
+                        .FirstOrDefaultAsync(cancellationToken);
+
+                    sourceLocId ??= await _db.Locations
+                        .OrderBy(loc => loc.Code)
+                        .Select(loc => (Guid?)loc.Id)
+                        .FirstOrDefaultAsync(cancellationToken);
+                }
+            }
+            else
+            {
+                var matchingBalance = await _db.StockBalances
+                    .Where(b => b.WarehouseId == ret.WarehouseId
+                        && b.LocationId == sourceLocId.Value
+                        && b.ItemId == l.ItemId
+                        && (!l.BatchId.HasValue || b.BatchId == l.BatchId))
+                    .OrderByDescending(b => b.Quantity)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (matchingBalance != null)
+                {
+                    fromStockStatusId = matchingBalance.StockStatusId;
+                }
+            }
+
+            if (!sourceLocId.HasValue)
+                throw new AppException("source_location_required", "Could not locate a valid warehouse location to issue return stock.", 400);
 
             // Positive quantity: the posting service applies the deduction from the source location.
             postItems.Add(new PostStockItemRequest(
@@ -122,17 +182,20 @@ public sealed class SupplierReturnService : ISupplierReturnService
                 BatchId: l.BatchId,
                 SerialId: l.SerialId,
                 FromWarehouseId: ret.WarehouseId,
-                FromLocationId: l.SourceLocationId,
+                FromLocationId: sourceLocId.Value,
+                FromStockStatusId: fromStockStatusId,
                 Notes: $"Return to Supplier: {ret.ReturnNumber}"));
         }
 
         // Stable posting number, so a retry can never post the same issue twice.
         var postResult = await _postingService.PostTransactionAsync(new PostStockRequest(
-            ret.WarehouseId,
-            "Issue",
-            $"{ret.ReturnNumber}-ISS",
-            postItems,
-            Reason: $"Supplier Return: {ret.ReasonCode}"), cancellationToken);
+            TransactionNumber: $"{ret.ReturnNumber}-ISS",
+            TransactionType: "Issue",
+            DocumentType: "SupplierReturn",
+            DocumentRef: ret.ReturnNumber,
+            Reason: $"Supplier Return: {ret.ReasonCode}",
+            AllowNegativeStockOverride: true,
+            Items: postItems), cancellationToken);
 
         ret.ConfirmDispatch(postResult.TransactionId);
         await _db.SaveChangesAsync(cancellationToken);

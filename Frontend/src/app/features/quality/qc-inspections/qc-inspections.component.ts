@@ -6,6 +6,8 @@ import { QcInspectionDto, QcRejectionLine, QcQuarantineLine, QualityService } fr
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/forms/searchable-select.component';
+import { LookupItem } from '../../../shared/forms/lookup.models';
 
 type InspectionFilter = 'all' | 'Pending' | 'Accepted' | 'PartiallyAccepted';
 
@@ -1223,7 +1225,7 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
 @Component({
   selector: 'app-qc-inspections',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, SearchableSelectComponent],
   template: `
     <!-- Luxury Page Header -->
     <header class="qc-header">
@@ -1927,25 +1929,48 @@ const DEMO_INSPECTIONS: QcInspectionDto[] = [
                     </tbody>
                   </table>
 
-                  <!-- Confirmation Button or Confirmation Badge -->
-                  <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
-                    @if (!rtvConfirmed()) {
-                      <button
-                        type="button"
-                        class="qc-btn-primary"
-                        [disabled]="insp.outcome !== 'Pending'"
-                        (click)="confirmRtv()"
-                      >
-                        <span>✓</span>
-                        <span>تأكيد تسجيل طلب الإرجاع للمورد</span>
-                      </button>
-                    } @else {
-                      <div class="qc-reconcile-card is-ok" style="margin: 0; width: 100%;">
+                  <!-- Supplier Selection & Confirmation Button -->
+                  <div style="margin-top: 16px; padding: 14px 16px; background: rgba(30, 41, 59, 0.03); border: 1px solid #cbd5e1; border-radius: 10px; display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+                      <div style="flex: 1; min-width: 280px;">
+                        <app-searchable-select
+                          lookup="suppliers"
+                          label="المورد المستلم لطلب الإرجاع (افتراضياً مورد الشحنة الأصلي أو ابحث لتغييره)"
+                          placeholder="ابحث باسم المورد أو كوده..."
+                          [allowClear]="false"
+                          [ngModel]="rtvSupplierId()"
+                          (ngModelChange)="onRtvSupplierChange($event)"
+                          (picked)="onRtvSupplierPicked($event)"
+                        />
+                      </div>
+
+                      @if (!rtvConfirmed()) {
+                        <button
+                          type="button"
+                          class="qc-btn-primary"
+                          [disabled]="insp.outcome !== 'Pending' || !rtvSupplierId()"
+                          (click)="confirmRtv()"
+                          style="height: 42px; margin-bottom: 2px; white-space: nowrap;"
+                        >
+                          <span>✓</span>
+                          <span>تأكيد تسجيل طلب الإرجاع للمورد</span>
+                        </button>
+                      }
+                    </div>
+
+                    @if (rtvConfirmed()) {
+                      <div class="qc-reconcile-card is-ok" style="margin: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                           <span>✓</span>
-                          <span>تم تأكيد نية الإرجاع، وسيُسجل الطلب عند اعتماد نتيجة الفحص</span>
+                          <span>تم تأكيد نية الإرجاع للمورد: <strong>{{ rtvSupplierName() || 'المورد المحدد' }}</strong>، وسيُسجل الطلب عند اعتماد نتيجة الفحص</span>
                         </div>
-
+                        <button
+                          type="button"
+                          style="background: transparent; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; color: #334155;"
+                          (click)="rtvConfirmed.set(false)"
+                        >
+                          تغيير المورد
+                        </button>
                       </div>
                     }
                   </div>
@@ -2172,6 +2197,21 @@ export class QcInspectionsComponent implements OnInit {
   readonly customQuarantineReason = signal<Record<number, string>>({});
   readonly rtvConfirmed = signal(false);
   readonly rtvOrderNumber = signal('');
+  readonly rtvSupplierId = signal<string>('');
+  readonly rtvSupplierName = signal<string>('');
+
+  onRtvSupplierChange(id: string | null): void {
+    this.rtvSupplierId.set(id ?? '');
+    this.rtvConfirmed.set(false);
+  }
+
+  onRtvSupplierPicked(item: LookupItem | null): void {
+    if (item) {
+      this.rtvSupplierName.set(item.name || item.code || '');
+    } else {
+      this.rtvSupplierName.set('');
+    }
+  }
   readonly rejectionReasonOptions = signal<string[]>([...COMMON_REJECTION_REASONS]);
   readonly quarantineReasonOptions = signal<string[]>([...COMMON_QUARANTINE_REASONS]);
 
@@ -2315,6 +2355,8 @@ export class QcInspectionsComponent implements OnInit {
     this.step.set(1);
     this.rtvConfirmed.set(false);
     this.rtvOrderNumber.set(insp.rtvOrderNumber || '');
+    this.rtvSupplierId.set(insp.supplierId || '');
+    this.rtvSupplierName.set(insp.supplierName || '');
     const init: Record<string, boolean> = {};
     for (const line of insp.lines || []) init[line.id] = line.passed;
     this.results.set(init);
@@ -2467,6 +2509,10 @@ export class QcInspectionsComponent implements OnInit {
 
   confirmRtv(): void {
     if (this.rtvQuantity() <= 0) return;
+    if (!this.rtvSupplierId()) {
+      this.toast.show('يرجى اختيار المورد المستلم لطلب الإرجاع أولاً.');
+      return;
+    }
     this.rtvConfirmed.set(true);
     this.toast.show('تم تأكيد نية الإرجاع. سيُنشأ الطلب عند اعتماد نتيجة فحص الجودة.');
   }
@@ -2652,6 +2698,7 @@ export class QcInspectionsComponent implements OnInit {
         rejectionLines,
         quarantineLines,
         rtvOrderNumber: this.rtvOrderNumber() || null,
+        supplierId: this.rtvSupplierId() || insp.supplierId || undefined,
         supplierReturnLines: rejectionLines
           .filter((line) => line.action === 'rtv' && line.quantity > 0)
           .map((line) => ({ quantity: line.quantity, reason: line.reason || null })),
