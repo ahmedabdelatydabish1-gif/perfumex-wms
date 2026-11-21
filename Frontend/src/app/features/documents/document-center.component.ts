@@ -18,6 +18,15 @@ export type DocCategory =
   | 'nda'
   | 'sds';
 
+export interface DocumentAttachment {
+  id: string;
+  name: string;
+  sizeBytes: number;
+  mimeType: string;
+  dataUrl: string;
+  kind: 'image' | 'pdf' | 'word' | 'excel' | 'file';
+}
+
 export interface DocumentContractItem {
   id: string;
   title: string;
@@ -42,6 +51,7 @@ export interface DocumentContractItem {
   notes?: string;
   summaryTerms?: string[];
   signatories?: { party1: string; party2: string; dateSigned: string };
+  attachments?: DocumentAttachment[];
 }
 
 const LOCAL_DOC_STYLES = `
@@ -802,6 +812,33 @@ const LOCAL_DOC_STYLES = `
   color: #94a3b8;
   margin-bottom: 12px;
 }
+
+.doc-upload-list, .doc-attachments-grid { display: grid; gap: 10px; margin-top: 12px; }
+.doc-upload-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.doc-upload-item, .doc-attachment-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border: 1px solid #e2e8f0; border-radius: 9px; background: #fff; }
+.doc-upload-item img { width: 38px; height: 38px; object-fit: cover; border-radius: 6px; }
+.doc-upload-item > .material-icons, .doc-file-icon .material-icons { color: #d97706; }
+.doc-upload-name, .doc-attachment-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; font-size: 12px; }
+.doc-upload-size, .doc-attachment-info small { color: #64748b; font-size: 11px; }
+.doc-upload-item button { border: 0; border-radius: 50%; width: 24px; height: 24px; color: #b91c1c; background: #fee2e2; cursor: pointer; }
+.doc-attachments-panel { margin: 0 0 16px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+.doc-attachments-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.doc-attachments-heading h3 { margin: 0; color: #0f172a; font-size: 15px; }
+.doc-attachments-heading p { margin: 3px 0 0; color: #64748b; font-size: 12px; }
+.doc-add-files { position: relative; overflow: hidden; cursor: pointer; }
+.doc-add-files input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.doc-attachments-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.doc-attachment-card { padding: 8px; }
+.doc-attachment-preview { width: 56px; height: 48px; padding: 0; overflow: hidden; border: 0; border-radius: 6px; cursor: zoom-in; background: #f1f5f9; }
+.doc-attachment-preview img { width: 100%; height: 100%; object-fit: cover; }
+.doc-file-icon { width: 42px; text-align: center; }
+.doc-attachment-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.doc-download-button { border: 0; color: #475569; background: transparent; cursor: pointer; }
+.doc-attachments-empty { color: #64748b; font-size: 13px; margin: 14px 0 0; }
+.doc-image-preview { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: rgba(15,23,42,.88); color: white; }
+.doc-image-preview img { max-width: min(90vw, 1100px); max-height: 82vh; object-fit: contain; }
+.doc-image-preview button { position: absolute; top: 20px; left: 24px; border: 0; background: transparent; color: white; font-size: 34px; cursor: pointer; }
+@media (max-width: 640px) { .doc-attachments-heading { align-items: flex-start; flex-direction: column; } }
 `;
 
 @Component({
@@ -919,11 +956,33 @@ const LOCAL_DOC_STYLES = `
           <label>ملاحظات وبنود التعاقد الأساسية</label>
           <input type="text" class="form-control" [(ngModel)]="newDocNotes" placeholder="أدخل أية تفاصيل أو اشتراطات لوجستية إضافية..." />
         </div>
+
+        <div class="form-group" style="grid-column: span 2;">
+          <label>صور وملفات العقد (يمكن اختيار أكثر من ملف)</label>
+          <input #newFiles type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" (change)="onNewFilesSelected($event)" />
+          <small style="display:block;color:#64748b;margin-top:6px">يمكنك رفع صورة أو أكثر، وملف أو أكثر، أو الجمع بين الصور والملفات.</small>
+          @if (newDocAttachments().length > 0) {
+            <div class="doc-upload-list">
+              @for (file of newDocAttachments(); track file.id) {
+                <div class="doc-upload-item">
+                  @if (file.kind === 'image') {
+                    <img [src]="file.dataUrl" [alt]="file.name" />
+                  } @else {
+                    <span class="material-icons">{{ file.kind === 'pdf' ? 'picture_as_pdf' : 'description' }}</span>
+                  }
+                  <span class="doc-upload-name" [title]="file.name">{{ file.name }}</span>
+                  <span class="doc-upload-size">{{ formatAttachmentSize(file.sizeBytes) }}</span>
+                  <button type="button" aria-label="إزالة الملف" (click)="removeNewAttachment(file.id)">×</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; border-top: 1px solid #f1f5f9; padding-top: 14px;">
         <button type="button" class="btn-secondary-action" style="color: #64748b;" (click)="toggleCreateDrawer()">إلغاء</button>
-        <button type="button" class="btn-gold-action" (click)="saveNewDocument()">
+        <button type="button" class="btn-gold-action" [disabled]="pendingFileReads() > 0" (click)="saveNewDocument()">
           <span class="material-icons" style="font-size: 18px;">save</span>
           حفظ وتوثيق العقد فوراً
         </button>
@@ -1428,6 +1487,43 @@ const LOCAL_DOC_STYLES = `
 
         <!-- Main Dossier Content (Tabs + Live Official Document Sheet) -->
         <main class="dossier-main-pane">
+          <!-- Files attached to this contract, shown in-page (no popup) -->
+          <section class="doc-attachments-panel">
+            <div class="doc-attachments-heading">
+              <div>
+                <h3>صور وملفات العقد</h3>
+                <p>{{ doc.attachments?.length || 0 }} مرفق</p>
+              </div>
+              <label class="btn-secondary-action doc-add-files">
+                <span class="material-icons">upload_file</span>
+                إضافة صور أو ملفات
+                <input type="file" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" (change)="onExistingFilesSelected($event, doc.id)" />
+              </label>
+            </div>
+            @if ((doc.attachments?.length || 0) > 0) {
+              <div class="doc-attachments-grid">
+                @for (file of (doc.attachments ?? []); track file.id) {
+                  <article class="doc-attachment-card">
+                    @if (file.kind === 'image') {
+                      <button type="button" class="doc-attachment-preview" (click)="previewAttachment.set(file)" [attr.aria-label]="'معاينة ' + file.name">
+                        <img [src]="file.dataUrl" [alt]="file.name" />
+                      </button>
+                    } @else {
+                      <div class="doc-file-icon"><span class="material-icons">{{ file.kind === 'pdf' ? 'picture_as_pdf' : file.kind === 'excel' ? 'table_chart' : 'description' }}</span></div>
+                    }
+                    <div class="doc-attachment-info">
+                      <strong [title]="file.name">{{ file.name }}</strong>
+                      <small>{{ formatAttachmentSize(file.sizeBytes) }}</small>
+                    </div>
+                    <button type="button" class="doc-download-button" (click)="downloadAttachment(file)" aria-label="تحميل الملف"><span class="material-icons">download</span></button>
+                  </article>
+                }
+              </div>
+            } @else {
+              <p class="doc-attachments-empty">لم تُرفع ملفات لهذا العقد بعد.</p>
+            }
+          </section>
+
           <!-- In-Page Tab Navigation -->
           <div class="dossier-tabs">
             <button
@@ -1631,6 +1727,14 @@ const LOCAL_DOC_STYLES = `
     </section>
   }
 
+  @if (previewAttachment(); as preview) {
+    <div class="doc-image-preview" role="dialog" aria-modal="true" (click)="previewAttachment.set(null)">
+      <button type="button" aria-label="إغلاق المعاينة" (click)="previewAttachment.set(null); $event.stopPropagation()">×</button>
+      <img [src]="preview.dataUrl" [alt]="preview.name" (click)="$event.stopPropagation()" />
+      <span>{{ preview.name }}</span>
+    </div>
+  }
+
 </div>
 `,
   styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_DOC_STYLES],
@@ -1651,6 +1755,9 @@ export class DocumentCenterComponent implements OnInit {
   readonly selectedDoc = signal<DocumentContractItem | null>(null);
   readonly showCreateDrawer = signal<boolean>(false);
   readonly activeDossierTab = signal<'sheet' | 'terms' | 'audit'>('sheet');
+  readonly newDocAttachments = signal<DocumentAttachment[]>([]);
+  readonly previewAttachment = signal<DocumentAttachment | null>(null);
+  readonly pendingFileReads = signal(0);
 
   // New Document form state
   newDocTitle = '';
@@ -2063,8 +2170,9 @@ export class DocumentCenterComponent implements OnInit {
       remainingDays: 365,
       contractValue: this.newDocValue ? `${this.newDocValue} ر.س` : 'غير محدد',
       accessScope: this.newDocScope,
-      fileFormat: 'PDF',
-      fileSizeBytes: 2400000,
+      fileFormat: this.newDocAttachments().map(file => file.name.split('.').pop()?.toUpperCase() || 'FILE').join(', ') || 'PDF',
+      fileSizeBytes: this.newDocAttachments().reduce((total, file) => total + file.sizeBytes, 0) || 2400000,
+      attachments: [...this.newDocAttachments()],
       verifiedBy: 'المستخدم الحالي',
       verifiedAt: new Date().toISOString().substring(0, 10),
       notes: this.newDocNotes.trim() || 'عقد مسجل حديثاً في منظومة الوثائق والعقود.',
@@ -2091,9 +2199,75 @@ export class DocumentCenterComponent implements OnInit {
     this.newDocPartyCode = '';
     this.newDocValue = '';
     this.newDocNotes = '';
+    this.newDocAttachments.set([]);
 
     // Automatically open the new document in-page
     this.selectDoc(newItem);
+  }
+
+  onNewFilesSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.readAttachments(input.files, (files) => this.newDocAttachments.update(current => [...current, ...files]));
+    input.value = '';
+  }
+
+  onExistingFilesSelected(event: Event, docId: string): void {
+    const input = event.target as HTMLInputElement;
+    this.readAttachments(input.files, (files) => {
+      this.docs.update(list => list.map(doc => doc.id === docId ? { ...doc, attachments: [...(doc.attachments || []), ...files] } : doc));
+      this.selectedDoc.update(doc => doc?.id === docId ? { ...doc, attachments: [...(doc.attachments || []), ...files] } : doc);
+      this.toast.success(`تمت إضافة ${files.length} مرفق إلى الوثيقة`);
+    });
+    input.value = '';
+  }
+
+  private readAttachments(fileList: FileList | null, onLoaded: (files: DocumentAttachment[]) => void): void {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const maxFileSize = 15 * 1024 * 1024;
+    const tooLarge = files.filter(file => file.size > maxFileSize);
+    const allowed = files.filter(file => file.size <= maxFileSize);
+    if (tooLarge.length) this.toast.error('تم تجاهل الملفات الأكبر من 15 ميجابايت');
+    const loaded: DocumentAttachment[] = [];
+    let pending = allowed.length;
+    if (!pending) return;
+    this.pendingFileReads.update(count => count + pending);
+    for (const file of allowed) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const ext = file.name.split('.').pop()?.toLowerCase() || '';
+        const kind: DocumentAttachment['kind'] = file.type.startsWith('image/') ? 'image'
+          : ext === 'pdf' ? 'pdf'
+          : ['doc', 'docx'].includes(ext) ? 'word'
+          : ['xls', 'xlsx', 'csv'].includes(ext) ? 'excel' : 'file';
+        loaded.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, name: file.name, sizeBytes: file.size, mimeType: file.type || 'application/octet-stream', dataUrl: String(reader.result || ''), kind });
+        pending -= 1;
+        this.pendingFileReads.update(count => Math.max(0, count - 1));
+        if (pending === 0) onLoaded(loaded);
+      };
+      reader.onerror = () => {
+        pending -= 1;
+        this.pendingFileReads.update(count => Math.max(0, count - 1));
+        if (pending === 0 && loaded.length) onLoaded(loaded);
+        this.toast.error(`تعذر قراءة الملف: ${file.name}`);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeNewAttachment(id: string): void {
+    this.newDocAttachments.update(files => files.filter(file => file.id !== id));
+  }
+
+  formatAttachmentSize(bytes: number): string {
+    return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} ك.ب` : `${(bytes / (1024 * 1024)).toFixed(1)} م.ب`;
+  }
+
+  downloadAttachment(file: DocumentAttachment): void {
+    const link = document.createElement('a');
+    link.href = file.dataUrl;
+    link.download = file.name;
+    link.click();
   }
 
   verifyDocument(doc: DocumentContractItem): void {
