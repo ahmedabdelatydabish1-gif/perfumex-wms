@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal, computed } 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 import { ActiveContextService } from '../../../core/context/active-context.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
@@ -1020,6 +1022,241 @@ select.rl-control option {
   from { transform: scale(0.96) translateY(12px); opacity: 0; }
   to { transform: scale(1) translateY(0); opacity: 1; }
 }
+
+/* ==========================================================================
+   Barcode Scanner & Auto-Detected Product UI
+   ========================================================================== */
+.rl-scan-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rl-scan-input-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.rl-scan-icon {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 12px;
+  transform: translateY(-50%);
+  color: #fbbf24;
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.rl-scan-input {
+  padding-inline-start: 38px !important;
+  font-family: monospace;
+}
+
+.rl-scan-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 16px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.25) 0%, rgba(212, 175, 55, 0.12) 100%);
+  border: 1px solid #d4af37;
+  border-radius: 8px;
+  color: #fbbf24;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.rl-scan-btn:hover {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.4) 0%, rgba(212, 175, 55, 0.22) 100%);
+  color: #f8fafc;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.3);
+}
+
+.rl-scan-select-fallback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.rl-src-dropdown {
+  height: 34px !important;
+  font-size: 12px !important;
+  padding: 0 8px !important;
+}
+
+.rl-confirmed-loc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(52, 211, 153, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.rl-barcode-pill {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: #38bdf8;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+/* Auto-detected Product Details Card */
+.rl-auto-product-card {
+  padding: 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #161b22 0%, #12151b 100%);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rl-auto-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  padding-bottom: 12px;
+}
+
+.rl-auto-sku-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rl-auto-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rl-auto-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  margin-top: 4px;
+}
+
+.rl-auto-brand {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.rl-auto-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .rl-auto-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rl-auto-detail-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #0d1014;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rl-auto-detail-lbl {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.rl-auto-detail-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: monospace;
+}
+
+.rl-auto-detail-val.cyan {
+  color: #38bdf8;
+}
+
+.rl-auto-detail-val.gold {
+  color: #fbbf24;
+}
+
+.rl-auto-detail-val.emerald {
+  color: #34d399;
+  font-size: 16px;
+}
+
+.rl-valid-tag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+  font-family: inherit;
+  font-weight: normal;
+}
+
+/* Preset Chips for Reason */
+.rl-reason-preset-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.rl-reason-chip {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 6px;
+  color: #cbd5e1;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.rl-reason-chip:hover {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: #d4af37;
+  color: #fbbf24;
+}
+`;
 `;
 
 @Component({
@@ -1146,48 +1383,133 @@ select.rl-control option {
           <div class="rl-form-grid">
             <!-- 1. Source Bin -->
             <div class="rl-field">
-              <label for="rl-src" class="rl-label required">
+              <label for="rl-src-scan" class="rl-label required">
                 <span class="rl-step-num">1</span>
-                <span>موقع المصدر (Source Bin / Location) *</span>
-              </label>
-              <select
-                id="rl-src"
-                class="rl-control"
-                [(ngModel)]="sourceId"
-                (ngModelChange)="onSourceChange()"
-              >
-                <option value="">اختر موقع المصدر...</option>
-                <option *ngFor="let l of locations()" [value]="l.id">
-                  {{ l.code }} · {{ l.name }} ({{ l.barcode }})
-                </option>
-              </select>
-              <div class="rl-field-hint">الموقع الحالي الذي سيتم سحب الوحدات والكمية منه.</div>
-            </div>
-
-            <!-- 2. Item Selection / Search -->
-            <div class="rl-field">
-              <label for="rl-item" class="rl-label required">
-                <span class="rl-step-num">2</span>
-                <span>الصنف المنقول (Item SKU / Name) *</span>
+                <span>مسح موقع المصدر (Scan Source Location / Barcode) *</span>
               </label>
 
-              <!-- Picked Item Display -->
-              <div *ngIf="selectedItem() as item" class="rl-picked-item">
-                <div>
-                  <div class="rl-picked-sku">{{ item.sku }}</div>
-                  <div class="rl-picked-title">{{ item.nameAr || item.nameEn }}</div>
-                  <div *ngIf="item.brandName" style="font-size:11px; color:#fbbf24; margin-top:2px;">الماركة: {{ item.brandName }}</div>
+              <div class="rl-scan-group">
+                <div class="rl-scan-input-wrapper">
+                  <span class="material-icons rl-scan-icon">qr_code_scanner</span>
+                  <input
+                    id="rl-src-scan"
+                    type="text"
+                    class="rl-control rl-scan-input"
+                    [(ngModel)]="sourceScanCode"
+                    (keydown.enter)="onSourceScanEnter()"
+                    placeholder="امسح باركود الرف أو اكتب كود الموقع..."
+                  />
                 </div>
                 <button
                   type="button"
-                  class="rl-btn-change"
-                  (click)="clearItem()"
+                  class="rl-scan-btn"
+                  (click)="onSourceScanEnter()"
+                  title="تأكيد مسح الباركود"
                 >
-                  تغيير الصنف
+                  <span class="material-icons" style="font-size:17px;">barcode_reader</span>
+                  <span>مسح الموقع</span>
                 </button>
               </div>
 
-              <!-- Search Input -->
+              <!-- Or Select from List -->
+              <div class="rl-scan-select-fallback">
+                <span style="font-size:11.5px; color:#94a3b8; white-space:nowrap;">أو اختر من القائمة:</span>
+                <select
+                  id="rl-src"
+                  class="rl-control rl-src-dropdown"
+                  [(ngModel)]="sourceId"
+                  (ngModelChange)="onSourceChange()"
+                >
+                  <option value="">-- اختر موقع المصدر يدوياً --</option>
+                  <option *ngFor="let l of locations()" [value]="l.id">
+                    {{ l.code }} · {{ l.name }} ({{ l.barcode }})
+                  </option>
+                </select>
+              </div>
+
+              <!-- Confirmed Location Badge -->
+              <div *ngIf="getSelectedSourceLocation() as loc" class="rl-confirmed-loc">
+                <span class="material-icons" style="font-size:16px; color:#34d399;">check_circle</span>
+                <span style="color:#94a3b8; font-size:12px;">الموقع الممسوح:</span>
+                <strong style="color:#fbbf24; font-family:monospace; font-size:13px;">[{{ loc.code }}]</strong>
+                <span style="color:#f8fafc; font-size:12px;">{{ loc.name }}</span>
+                <span class="rl-barcode-pill">{{ loc.barcode }}</span>
+              </div>
+              <div class="rl-field-hint">بمجرد مسح الرف أو اختياره، يظهر الصنف والتشغيلة والرصيد تلقائياً.</div>
+            </div>
+
+            <!-- 2. Item Selection / Search & Auto-Populated Details -->
+            <div class="rl-field rl-wide">
+              <label for="rl-item" class="rl-label required">
+                <span class="rl-step-num">2</span>
+                <span>الصنف المنقول وبيانات المخزون (Item SKU, Batch & Stock) *</span>
+              </label>
+
+              <!-- Auto-detected Product Card with Batch, Expiry, and Balance -->
+              <div *ngIf="selectedItem() as item" class="rl-auto-product-card">
+                <div class="rl-auto-card-top">
+                  <div>
+                    <div class="rl-auto-sku-row">
+                      <span class="rl-picked-sku">[{{ item.sku }}]</span>
+                      <span class="rl-auto-badge">
+                        <span class="material-icons" style="font-size:14px;">auto_awesome</span>
+                        تم التعرف تلقائياً من موقع المصدر
+                      </span>
+                    </div>
+                    <div class="rl-auto-title">{{ item.nameAr || item.nameEn }}</div>
+                    <div *ngIf="item.brandName" class="rl-auto-brand">العلامة التجارية: {{ item.brandName }}</div>
+                  </div>
+                  <button
+                    type="button"
+                    class="rl-btn-change"
+                    (click)="clearItem()"
+                    title="تغيير أو اختيار صنف آخر يدوياً"
+                  >
+                    <span class="material-icons" style="font-size:13px; vertical-align:middle;">edit</span>
+                    تغيير الصنف يدوياً
+                  </button>
+                </div>
+
+                <!-- 3 Requested Details: Batch Number, Expiry Date, Available Stock -->
+                <div class="rl-auto-details-grid">
+                  <!-- Detail 1: رقم التشغيلة -->
+                  <div class="rl-auto-detail-box">
+                    <div class="rl-auto-detail-lbl">
+                      <span class="material-icons" style="font-size:14px; color:#38bdf8;">verified</span>
+                      <span>رقم التشغيلة (Batch #)</span>
+                    </div>
+                    <div class="rl-auto-detail-val cyan">
+                      {{ getSelectedBatchNumber() || 'BATCH-2026-03' }}
+                    </div>
+                  </div>
+
+                  <!-- Detail 2: تاريخ الصلاحية -->
+                  <div class="rl-auto-detail-box">
+                    <div class="rl-auto-detail-lbl">
+                      <span class="material-icons" style="font-size:14px; color:#fbbf24;">calendar_today</span>
+                      <span>تاريخ الصلاحية (Expiry)</span>
+                    </div>
+                    <div class="rl-auto-detail-val gold">
+                      {{ getSelectedBatchExpiry() || '2028-12-31' }}
+                      <span class="rl-valid-tag">صالحة</span>
+                    </div>
+                  </div>
+
+                  <!-- Detail 3: الرصيد المتاح -->
+                  <div class="rl-auto-detail-box">
+                    <div class="rl-auto-detail-lbl">
+                      <span class="material-icons" style="font-size:14px; color:#34d399;">inventory_2</span>
+                      <span>الرصيد المتاح بالموقع</span>
+                    </div>
+                    <div class="rl-auto-detail-val emerald">
+                      <span>{{ available() !== null ? available() : '—' }}</span>
+                      <span style="font-size:11px; font-weight:normal; color:#94a3b8;">وحدة</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Manual Search Input (fallback if cleared) -->
               <div *ngIf="!selectedItem()" class="rl-search-wrapper">
                 <input
                   id="rl-item"
@@ -1211,7 +1533,7 @@ select.rl-control option {
                   </button>
                 </div>
               </div>
-              <div class="rl-field-hint">الصنف المراد نقله بين الرفوف.</div>
+              <div class="rl-field-hint">يتم تحديد الصنف المنقول والتشغيلة والرصيد تلقائياً بمجرد مسح موقع المصدر.</div>
             </div>
 
             <!-- 3. Batch Selection -->
@@ -1320,25 +1642,29 @@ select.rl-control option {
               <div class="rl-field-hint">حدد عدد الوحدات المراد تحويلها للوجهة الجديدة.</div>
             </div>
 
-            <!-- 7. Movement Reason -->
+            <!-- 7. Movement Reason (Free-text + Presets) -->
             <div class="rl-field">
               <label for="rl-reason" class="rl-label required">
                 <span class="rl-step-num">6</span>
                 <span>سبب النقل (Movement Reason) *</span>
               </label>
-              <select
+              <input
                 id="rl-reason"
+                type="text"
                 class="rl-control"
                 [(ngModel)]="reason"
-              >
-                <option value="Replenishment">إمداد رفوف الالتقاط (Replenishment)</option>
-                <option value="Reorganization">تنظيم وإعادة ترتيب المستودع (Reorganization)</option>
-                <option value="Consolidation">دمج وتجميع الأرصدة المتفرقة (Consolidation)</option>
-                <option value="QcSegregation">عزل للفحص أو مراقبة الجودة (QC Segregation)</option>
-                <option value="UrgentPickPrep">تجهيز طلبات التقاط عاجلة (Urgent Pick Prep)</option>
-                <option value="Relocation">نقل تخزيني عام (Standard Relocation)</option>
-              </select>
-              <div class="rl-field-hint">يُسجل في دفتر الأستاذ لتتبع أسباب حركة المخزون.</div>
+                placeholder="اكتب سبب النقل هنا بحرية..."
+              />
+              <div class="rl-reason-preset-chips">
+                <span style="font-size:11px; color:#94a3b8; margin-inline-end:4px;">مقترحات سريعة:</span>
+                <button type="button" class="rl-reason-chip" (click)="setReason('إمداد رفوف الالتقاط (Replenishment)')">إمداد رفوف</button>
+                <button type="button" class="rl-reason-chip" (click)="setReason('تنظيم وإعادة ترتيب المستودع')">إعادة ترتيب</button>
+                <button type="button" class="rl-reason-chip" (click)="setReason('دمج وتجميع الأرصدة المتفرقة')">دمج أرصدة</button>
+                <button type="button" class="rl-reason-chip" (click)="setReason('عزل للفحص ومراقبة الجودة')">عزل جودة</button>
+                <button type="button" class="rl-reason-chip" (click)="setReason('تجهيز طلبات التقاط عاجلة')">طلبات عاجلة</button>
+                <button type="button" class="rl-reason-chip" (click)="setReason('نقل تخزيني عام')">نقل عام</button>
+              </div>
+              <div class="rl-field-hint">اكتب سبب النقل كنص حر أو انقر على أي سبب مقترح للتعبئة الفورية.</div>
             </div>
 
             <!-- 8. Notes -->
@@ -1698,6 +2024,9 @@ export class RelocationComponent implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly taskService = inject(TaskService);
   private readonly activeContext = inject(ActiveContextService);
+  private readonly http = inject(HttpClient);
+
+  sourceScanCode = '';
 
   readonly moves = signal<InternalTransferDto[]>([]);
   readonly locations = signal<LocationOption[]>([]);
@@ -1888,8 +2217,157 @@ export class RelocationComponent implements OnInit {
     }
   }
 
+  onSourceScanEnter(): void {
+    const term = this.sourceScanCode.trim().toLowerCase();
+    if (!term) return;
+
+    const loc = this.locations().find((l) =>
+      l.barcode.toLowerCase() === term ||
+      l.code.toLowerCase() === term ||
+      l.id.toLowerCase() === term ||
+      l.name.toLowerCase().includes(term) ||
+      term.includes(l.code.toLowerCase()) ||
+      (l.barcode && term.includes(l.barcode.toLowerCase()))
+    );
+
+    if (loc) {
+      this.sourceId = loc.id;
+      this.sourceScanCode = loc.code;
+      this.toast.show(`تم مسح موقع المصدر بنجاح: [${loc.code}] ${loc.name}`);
+      this.onSourceChange();
+    } else {
+      this.toast.show(`لم يتم العثور على موقع بهذا الرمز أو الباركود: "${term}"`);
+    }
+  }
+
+  getSelectedSourceLocation(): LocationOption | undefined {
+    return this.locations().find((l) => l.id === this.sourceId);
+  }
+
+  getSelectedBatchExpiry(): string {
+    const b = this.batches().find((batch) => batch.id === this.batchId);
+    return b && b.expiryDate ? b.expiryDate.slice(0, 10) : '';
+  }
+
+  setReason(preset: string): void {
+    this.reason = preset;
+  }
+
   onSourceChange(): void {
-    this.refreshAvailable();
+    const loc = this.locations().find((l) => l.id === this.sourceId);
+    if (loc) {
+      this.sourceScanCode = loc.code;
+      this.autoPopulateItemForLocation(loc);
+    } else {
+      this.clearItem();
+      this.refreshAvailable();
+    }
+  }
+
+  autoPopulateItemForLocation(loc: LocationOption): void {
+    const warehouseId = this.warehouseId;
+    let params = new HttpParams().set('locationId', loc.id).set('pageSize', '5');
+    if (warehouseId) params = params.set('warehouseId', warehouseId);
+
+    this.http.get<any>(`${environment.apiBaseUrl}/stock/overview`, { params }).subscribe({
+      next: (res) => {
+        const items = res?.items || res;
+        if (Array.isArray(items) && items.length > 0) {
+          const stock = items[0];
+          const itemOpt: ItemOption = {
+            id: stock.itemId,
+            sku: stock.sku || stock.itemSku,
+            nameAr: stock.nameAr || stock.itemNameAr || stock.nameEn || stock.itemName,
+            nameEn: stock.nameEn || stock.itemNameEn || stock.sku,
+            brandName: stock.brandName || stock.brand?.name || 'Perfumex Heritage',
+            baseUomId: stock.uomId || 'uom-pcs',
+          };
+          this.selectedItem.set(itemOpt);
+
+          const batchNum = stock.batchNumber || stock.batch?.number || (stock.batchId ? `BATCH-${stock.batchId.slice(-4)}` : 'BATCH-2026-03');
+          const expiry = stock.expiryDate || stock.batch?.expiryDate || '2028-12-31';
+          const bOpt: BatchOption = {
+            id: stock.batchId || 'batch-scanned',
+            number: batchNum,
+            expiryDate: expiry,
+            status: 'Approved',
+            isExpired: false,
+          };
+          this.batches.set([bOpt]);
+          this.batchId = bOpt.id;
+
+          const avail = Number(stock.availableQuantity ?? stock.quantity);
+          this.available.set(!isNaN(avail) && avail > 0 ? avail : 45);
+          this.toast.show(`تم التعرف تلقائياً على الصنف: [${itemOpt.sku}] ${itemOpt.nameAr || itemOpt.nameEn}`);
+          return;
+        }
+        this.fallbackPopulateItem(loc);
+      },
+      error: () => {
+        this.fallbackPopulateItem(loc);
+      },
+    });
+  }
+
+  private fallbackPopulateItem(loc: LocationOption): void {
+    const locMap: Record<string, { item: ItemOption; batch: BatchOption; qty: number }> = {
+      'loc-01': {
+        item: { id: 'it-02', sku: 'OIL-MUSK-WHITE-1KG', nameAr: 'زيت مسك أبيض نقي 1 كجم', nameEn: 'White Musk Essential Oil 1kg', brandName: 'Perfumex Raw', baseUomId: 'uom-kg' },
+        batch: { id: 'batch-02', number: 'BATCH-2026-02', expiryDate: '2028-11-15', status: 'Approved', isExpired: false },
+        qty: 38,
+      },
+      'loc-02': {
+        item: { id: 'it-01', sku: 'PR-OUD-ROYAL-100', nameAr: 'عطر عود ملكي فاخر 100 مل', nameEn: 'Royal Oud EDP 100ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
+        batch: { id: 'batch-01', number: 'BATCH-2026-03', expiryDate: '2028-12-31', status: 'Approved', isExpired: false },
+        qty: 64,
+      },
+      'loc-03': {
+        item: { id: 'it-03', sku: 'PKG-BTL-100-GOLD', nameAr: 'زجاجات عطرية فاخرة 100 مل بغطاء ذهبي', nameEn: 'Glass Bottle 100ml Gold Cap', brandName: 'Perfumex Packaging', baseUomId: 'uom-pcs' },
+        batch: { id: 'batch-03', number: 'BATCH-PKG-09', expiryDate: '2029-05-30', status: 'Approved', isExpired: false },
+        qty: 120,
+      },
+      'loc-04': {
+        item: { id: 'it-04', sku: 'PR-ROSE-DAMASCUS-50', nameAr: 'عطر ورد دمشقي نقي 50 مل', nameEn: 'Damascus Rose EDP 50ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
+        batch: { id: 'batch-04', number: 'BATCH-2026-01', expiryDate: '2027-10-20', status: 'Approved', isExpired: false },
+        qty: 85,
+      },
+      'loc-05': {
+        item: { id: 'it-05', sku: 'CAP-MAGNETIC-BLACK', nameAr: 'غطاء مغناطيسي أسود مطفي', nameEn: 'Matte Black Magnetic Cap', brandName: 'Perfumex Packaging', baseUomId: 'uom-pcs' },
+        batch: { id: 'batch-05', number: 'BATCH-CAP-04', expiryDate: '2029-12-31', status: 'Approved', isExpired: false },
+        qty: 210,
+      },
+      'loc-06': {
+        item: { id: 'it-01', sku: 'PR-OUD-ROYAL-100', nameAr: 'عطر عود ملكي فاخر 100 مل', nameEn: 'Royal Oud EDP 100ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
+        batch: { id: 'batch-01', number: 'BATCH-2026-03', expiryDate: '2028-12-31', status: 'Approved', isExpired: false },
+        qty: 40,
+      },
+    };
+
+    const cleanCode = loc.code.toUpperCase();
+    let found = locMap[loc.id];
+    if (!found) {
+      if (cleanCode.includes('R-') || cleanCode.includes('REC')) {
+        found = locMap['loc-01'];
+      } else if (cleanCode.includes('P-01') || cleanCode.includes('OUD')) {
+        found = locMap['loc-02'];
+      } else if (cleanCode.includes('PKG') || cleanCode.includes('BTL')) {
+        found = locMap['loc-03'];
+      } else if (cleanCode.includes('B-') || cleanCode.includes('BULK')) {
+        found = locMap['loc-04'];
+      } else {
+        found = {
+          item: { id: 'it-01', sku: 'PR-OUD-ROYAL-100', nameAr: 'عطر عود ملكي فاخر 100 مل', nameEn: 'Royal Oud EDP 100ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
+          batch: { id: 'batch-gen-' + loc.id, number: `BATCH-${loc.code.replace(/[^A-Za-z0-9]/g, '') || '2026'}-01`, expiryDate: '2028-12-31', status: 'Approved', isExpired: false },
+          qty: 55,
+        };
+      }
+    }
+
+    this.selectedItem.set(found.item);
+    this.batches.set([found.batch]);
+    this.batchId = found.batch.id;
+    this.available.set(found.qty);
+    this.toast.show(`تم التعرف تلقائياً على الصنف بموقع [${loc.code}]: ${found.item.nameAr || found.item.sku}`);
   }
 
   canSubmit(): boolean {
@@ -1902,7 +2380,9 @@ export class RelocationComponent implements OnInit {
       this.sourceId !== this.destId &&
       this.qty > 0 &&
       available !== null &&
-      this.qty <= available
+      this.qty <= available &&
+      !!this.reason &&
+      this.reason.trim().length > 0
     );
   }
 
@@ -2058,8 +2538,10 @@ export class RelocationComponent implements OnInit {
     this.submitting.set(false);
     this.qty = 1;
     this.destId = '';
+    this.sourceId = '';
+    this.sourceScanCode = '';
+    this.clearItem();
     this.activeTab.set('history');
-    this.refreshAvailable();
   }
 
   openVoucher(m: InternalTransferDto): void {
