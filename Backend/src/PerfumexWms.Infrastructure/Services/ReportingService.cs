@@ -7,6 +7,10 @@ namespace PerfumexWms.Infrastructure.Services;
 
 public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) : IReportingService
 {
+    private const int MaximumReportRows = 5000;
+
+    private static int GetPageSize(ReportFilterDto filter) =>
+        filter.PageSize > 0 ? Math.Min(filter.PageSize, MaximumReportRows) : 100;
     public async Task<IReadOnlyList<InventoryReportRowDto>> GetInventoryReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
         var query = db.StockBalances
@@ -31,7 +35,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
         var list = await query
             .OrderBy(sb => sb.Item.Sku)
-            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
+            .Take(GetPageSize(filter))
             .ToListAsync(ct);
 
         return list.Select(sb => new InventoryReportRowDto(
@@ -71,7 +75,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
         var batches = await batchQuery
             .OrderBy(b => b.ExpiryDate)
-            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
+            .Take(GetPageSize(filter))
             .ToListAsync(ct);
 
         var today = DateTime.UtcNow.Date;
@@ -92,7 +96,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
     public async Task<IReadOnlyList<BrandAuthenticityReportRowDto>> GetBrandAuthenticityReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var brands = await db.Brands.AsNoTracking().Include(b => b.Items).ToListAsync(ct);
+        var brands = await db.Brands.AsNoTracking().Include(b => b.Items).OrderBy(b => b.NameEn).Take(GetPageSize(filter)).ToListAsync(ct);
         return brands.Select(b => new BrandAuthenticityReportRowDto(
             b.NameEn,
             b.CountryOfOrigin ?? "غير محدد",
@@ -118,7 +122,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
         var grns = await grnQuery
             .OrderByDescending(g => g.ReceivedAt)
-            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
+            .Take(GetPageSize(filter))
             .ToListAsync(ct);
 
         return grns.Select(g => new InboundReportRowDto(
@@ -152,7 +156,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
         var orders = await orderQuery
             .OrderByDescending(o => o.OrderDate)
-            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
+            .Take(GetPageSize(filter))
             .ToListAsync(ct);
 
         return orders.Select(o => new OutboundReportRowDto(
@@ -182,7 +186,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
         var transfers = await transferQuery
             .OrderByDescending(t => t.CreatedAt)
-            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
+            .Take(GetPageSize(filter))
             .ToListAsync(ct);
 
         return transfers.Select(t => new TransferReportRowDto(
@@ -210,7 +214,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
         var decantings = await decantingQuery
             .OrderByDescending(d => d.CreatedAt)
-            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
+            .Take(GetPageSize(filter))
             .ToListAsync(ct);
 
         return decantings.Select(d => new PerfumeOpsReportRowDto(
@@ -228,6 +232,8 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
     {
         var warehouses = await db.Warehouses.AsNoTracking()
             .Include(w => w.Locations)
+            .OrderBy(w => w.Name)
+            .Take(GetPageSize(filter))
             .ToListAsync(ct);
 
         return warehouses.Select(w => new WarehouseReportRowDto(
@@ -255,7 +261,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
         var counts = await countQuery
             .OrderByDescending(c => c.CreatedAt)
-            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
+            .Take(GetPageSize(filter))
             .ToListAsync(ct);
 
         return counts.Select(c => new CountingReportRowDto(
@@ -270,7 +276,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
     public async Task<IReadOnlyList<LaborReportRowDto>> GetLaborReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var users = await db.Users.AsNoTracking().Take(50).ToListAsync(ct);
+        var users = await db.Users.AsNoTracking().OrderBy(u => u.Username).Take(GetPageSize(filter)).ToListAsync(ct);
         return users.Select(u => new LaborReportRowDto(
             u.Username,
             null,

@@ -5,6 +5,7 @@ import { ReportsService } from './reports.service';
 import { ToastService } from '../../shared/feedback/toast.service';
 import { PAGE_STYLES } from '../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../shared/ui/page-polish';
+import { downloadReportAsXlsx } from './xlsx-export';
 
 interface ReportColumn { key: string; label: string; }
 interface ReportDefinition {
@@ -77,6 +78,7 @@ const LOCAL_STYLES = `
 .reports-hero__actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; }
 .reports-action { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 13px; border: 1px solid rgba(255,255,255,.2); border-radius: 9px; color: #f8fafc; background: rgba(255,255,255,.07); font: inherit; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s ease, transform .15s ease; }
 .reports-action:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
+.reports-action:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 .reports-action--gold { color: #201b11; background: #e0c17d; border-color: #e0c17d; }
 .reports-action--gold:hover { background: #efd28f; }
 .reports-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -115,6 +117,11 @@ const LOCAL_STYLES = `
 .rpt-table-wrap { overflow-x: auto; }
 .rpt-table { width: 100%; min-width: 950px; border-collapse: collapse; font-size: 12px; }
 .rpt-table th { padding: 12px 15px; text-align: start; color: #78716c; background: #fafaf9; border-bottom: 1px solid #e7e5e4; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.rpt-table__filters th { padding: 7px 9px; background: #fff; }
+.rpt-column-filter { width: 100%; min-width: 100px; min-height: 34px; box-sizing: border-box; padding: 0 8px; border: 1px solid #e7e5e4; border-radius: 7px; color: #292524; background: #fff; font: inherit; font-size: 11px; }
+.rpt-column-filter:focus { outline: none; border-color: #8a6d3b; box-shadow: 0 0 0 2px rgba(138,109,59,.12); }
+.rpt-clear-filters { padding: 0; border: 0; color: #8a6d3b; background: transparent; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.rpt-clear-filters:disabled { color: #a8a29e; cursor: default; }
 .rpt-table td { padding: 13px 15px; border-bottom: 1px solid #f1efec; vertical-align: middle; color: #44403c; }
 .rpt-table tbody tr:last-child td { border-bottom: 0; }
 .rpt-table tbody tr:hover { background: #fdfcf9; }
@@ -149,7 +156,7 @@ const LOCAL_STYLES = `
 .rpt-state__copy { margin: 6px 0 0; font-size: 12px; }
 @media (max-width: 1000px) { .rpt-insights__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .rpt-insights__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .rpt-insight { padding: 12px; } .rpt-insight__value { font-size: 17px; } }
-@media print { .reports-hero__actions, .rpt-category-grid, .rpt-filter-panel, .reports-overview, .reports-section-head { display: none !important; } .reports-page { gap: 10px; } .reports-hero { color: #111; background: #fff; box-shadow: none; padding: 0; } .reports-hero__title, .reports-hero__subtitle { color: #111; } .rpt-table { min-width: 0; } }
+@media print { .reports-hero__actions, .rpt-category-grid, .rpt-filter-panel, .reports-overview, .reports-section-head, .rpt-table__filters { display: none !important; } .reports-page { gap: 10px; } .reports-hero { color: #111; background: #fff; box-shadow: none; padding: 0; } .reports-hero__title, .reports-hero__subtitle { color: #111; } .rpt-table { min-width: 0; } }
 `;
 
 @Component({
@@ -168,8 +175,8 @@ const LOCAL_STYLES = `
         </div>
         <div class="reports-hero__actions">
           <a class="reports-action" routerLink="/reports/kpi-dashboard">لوحة مؤشرات الأداء <span aria-hidden="true">↗</span></a>
-          <button type="button" class="reports-action" (click)="exportCurrent()">تنزيل CSV</button>
-          <button type="button" class="reports-action reports-action--gold" (click)="printReport()">طباعة / حفظ PDF</button>
+          <button type="button" class="reports-action" [disabled]="isLoading() || hasUnappliedDateFilters() || filteredItems().length === 0" (click)="exportCurrent()">تنزيل Excel</button>
+          <button type="button" class="reports-action reports-action--gold" [disabled]="isLoading() || hasUnappliedDateFilters()" (click)="printReport()">طباعة / حفظ PDF</button>
         </div>
       </header>
 
@@ -194,10 +201,10 @@ const LOCAL_STYLES = `
       </section>
 
       <section class="rpt-filter-panel" aria-labelledby="report-filters-title">
-        <div class="rpt-filter-panel__head"><h2 class="rpt-filter-panel__title" id="report-filters-title">تصفية التقرير</h2><span class="rpt-filter-panel__hint">البحث بيتم داخل السجلات المحمّلة، والفترة متاحة للتقارير الزمنية.</span></div>
+        <div class="rpt-filter-panel__head"><div><h2 class="rpt-filter-panel__title" id="report-filters-title">تصفية التقرير</h2><span class="rpt-filter-panel__hint">فلتر أي عمود من صف الفلاتر أعلى الجدول؛ يتم تحميل حتى ٥٬٠٠٠ سجل لكل تقرير.</span></div><button type="button" class="rpt-clear-filters" [disabled]="!hasSearchFilters()" (click)="clearSearchFilters()">مسح فلاتر البحث والأعمدة</button></div>
         <div class="rpt-controls">
           <div class="rpt-field">
-            <label class="rpt-field__label" for="report-search">بحث سريع</label>
+            <label class="rpt-field__label" for="report-search">بحث سريع في كل الأعمدة</label>
             <input id="report-search" class="rpt-input pp-input" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="ابحث في بيانات التقرير" aria-label="تصفية سجلات التقرير" />
           </div>
           @if (activeReport().supportsDateFilter) {
@@ -232,7 +239,10 @@ const LOCAL_STYLES = `
         <div class="rpt-table-wrap">
           <table class="rpt-table">
             <caption class="visually-hidden">سجلات تقرير {{ activeReport().label }}</caption>
-            <thead><tr>@for (column of activeReport().columns; track column.key) { <th>{{ column.label }}</th> }</tr></thead>
+            <thead>
+              <tr>@for (column of activeReport().columns; track column.key) { <th scope="col">{{ column.label }}</th> }</tr>
+              <tr class="rpt-table__filters">@for (column of activeReport().columns; track column.key) { <th><input class="rpt-column-filter" type="search" [value]="columnFilters()[column.key] || ''" (input)="setColumnFilter(column.key, $any($event.target).value)" [attr.aria-label]="'تصفية حسب ' + column.label" [placeholder]="'تصفية ' + column.label" /></th> }</tr>
+            </thead>
             <tbody>
               @if (isLoading()) {
                 <tr><td [attr.colspan]="activeReport().columns.length"><div class="rpt-state"><h3 class="rpt-state__title">جاري تحميل التقرير</h3><p class="rpt-state__copy">بنجيب أحدث السجلات من النظام.</p></div></td></tr>
@@ -242,7 +252,7 @@ const LOCAL_STYLES = `
                 @for (row of filteredItems(); track $index) {
                   <tr>@for (column of activeReport().columns; track column.key) { <td>{{ formatCell(row[column.key], column.key) }}</td> }</tr>
                 } @empty {
-                  <tr><td [attr.colspan]="activeReport().columns.length"><div class="rpt-empty"><div class="rpt-empty__mark" aria-hidden="true">⌕</div><h3 class="rpt-empty__title">مفيش سجلات مطابقة</h3><p class="rpt-empty__copy">جرّب تغيّر البحث أو الفترة الزمنية. مش هنعرض بيانات تجريبية بدل البيانات الفعلية.</p></div></td></tr>
+                  <tr><td [attr.colspan]="activeReport().columns.length"><div class="rpt-empty"><div class="rpt-empty__mark" aria-hidden="true">⌕</div><h3 class="rpt-empty__title">مفيش سجلات مطابقة</h3><p class="rpt-empty__copy">جرّب تغيّر البحث العام أو فلتر العمود أو الفترة الزمنية. مش هنعرض بيانات تجريبية بدل البيانات الفعلية.</p></div></td></tr>
                 }
               }
             </tbody>
@@ -259,18 +269,33 @@ export class ReportsCenterComponent implements OnInit {
   readonly categories = REPORTS;
   readonly selectedCategory = signal('inventory');
   readonly searchQuery = signal('');
+  readonly columnFilters = signal<Record<string, string>>({});
   readonly startDate = signal('');
+  readonly appliedDates = signal({ startDate: '', endDate: '' });
   readonly endDate = signal('');
   readonly items = signal<ReportRow[]>([]);
   readonly isLoading = signal(false);
   readonly loadError = signal('');
 
   readonly activeReport = computed(() => REPORTS.find((report) => report.value === this.selectedCategory()) ?? REPORTS[0]!);
+  readonly hasUnappliedDateFilters = computed(() => {
+    const applied = this.appliedDates();
+    return this.activeReport().supportsDateFilter && (applied.startDate !== this.startDate() || applied.endDate !== this.endDate());
+  });
   readonly filteredItems = computed(() => {
     const query = this.searchQuery().trim().toLocaleLowerCase();
-    const rows = this.items();
-    if (!query) return rows;
-    return rows.filter((row) => Object.values(row).some((value) => String(value ?? '').toLocaleLowerCase().includes(query)));
+    const filters = this.columnFilters();
+    return this.items().filter((row) => {
+      if (query && !Object.values(row).some((value) => String(value ?? '').toLocaleLowerCase().includes(query))) return false;
+      return this.activeReport().columns.every((column) => {
+        const columnQuery = (filters[column.key] ?? '').trim().toLocaleLowerCase();
+        if (!columnQuery) return true;
+        const value = row[column.key];
+        const raw = String(value ?? '').toLocaleLowerCase();
+        const displayed = this.formatCell(value, column.key).toLocaleLowerCase();
+        return raw.includes(columnQuery) || displayed.includes(columnQuery);
+      });
+    });
   });
   readonly analysisMetrics = computed(() => this.isLoading() || this.loadError() ? [] : this.buildAnalysis(this.selectedCategory(), this.filteredItems()));
 
@@ -279,6 +304,7 @@ export class ReportsCenterComponent implements OnInit {
   selectCategory(category: string): void {
     this.selectedCategory.set(category);
     this.searchQuery.set('');
+    this.columnFilters.set({});
     this.startDate.set('');
     this.endDate.set('');
     this.loadReport();
@@ -289,7 +315,12 @@ export class ReportsCenterComponent implements OnInit {
     this.isLoading.set(true);
     this.loadError.set('');
     this.items.set([]);
-    const filters = report.supportsDateFilter ? { startDate: this.startDate(), endDate: this.endDate() } : {};
+    this.appliedDates.set({ startDate: this.startDate(), endDate: this.endDate() });
+    const filters: Record<string, string | number> = { pageSize: 5000 };
+    if (report.supportsDateFilter) {
+      if (this.startDate()) filters['startDate'] = this.startDate();
+      if (this.endDate()) filters['endDate'] = this.endDate();
+    }
     this.reportsService.getReport(report.value, filters).subscribe({
       next: (data) => {
         this.items.set(Array.isArray(data) ? data as ReportRow[] : []);
@@ -375,24 +406,43 @@ export class ReportsCenterComponent implements OnInit {
     return labels[key] ?? value;
   }
 
-  exportCurrent(): void {
-    const report = this.activeReport();
-    const filter = report.supportsDateFilter ? { startDate: this.startDate() || null, endDate: this.endDate() || null } : {};
-    this.reportsService.exportReport({ reportType: report.value, format: 'CSV', filter }).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = `${report.value}_report_${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        window.setTimeout(() => window.URL.revokeObjectURL(url), 0);
-        this.toast.show(`تم تنزيل تقرير ${report.label} بصيغة CSV.`);
-      },
-      error: () => this.toast.show(`تعذر تنزيل تقرير ${report.label}؛ جرّب مرة تانية.`),
-    });
+  hasSearchFilters(): boolean {
+    return !!this.searchQuery().trim() || Object.values(this.columnFilters()).some((value) => !!value.trim());
   }
 
-  printReport(): void { window.print(); }
+  setColumnFilter(key: string, value: string): void {
+    this.columnFilters.update((filters) => ({ ...filters, [key]: value }));
+  }
+
+  clearSearchFilters(): void {
+    this.searchQuery.set('');
+    this.columnFilters.set({});
+  }
+
+  exportCurrent(): void {
+    if (this.hasUnappliedDateFilters()) {
+      this.toast.show('اضغط «عرض التقرير» لتطبيق الفترة قبل التصدير.');
+      return;
+    }
+    const report = this.activeReport();
+    try {
+      downloadReportAsXlsx(
+        report.label,
+        report.columns,
+        this.filteredItems(),
+        `${report.value}_report_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      );
+      this.toast.show(`تم تنزيل تقرير ${report.label} بصيغة Excel.`);
+    } catch {
+      this.toast.show(`تعذر تجهيز ملف Excel لتقرير ${report.label}.`);
+    }
+  }
+
+  printReport(): void {
+    if (this.hasUnappliedDateFilters()) {
+      this.toast.show('اضغط «عرض التقرير» لتطبيق الفترة قبل الطباعة.');
+      return;
+    }
+    window.print();
+  }
 }
