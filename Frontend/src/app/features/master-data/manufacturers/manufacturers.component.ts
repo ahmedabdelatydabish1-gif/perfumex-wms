@@ -11,7 +11,6 @@ import { applyServerErrors } from '../../../core/http/apply-server-errors';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { HasPermissionDirective } from '../../../shared/auth/has-permission.directive';
-import { SearchableSelectComponent } from '../../../shared/forms';
 import { QuickAddComponent, MANUFACTURER_QUICK_ADD } from '../../../shared/forms/quick-add.component';
 import { ManufacturerDto, MasterDataApi } from '../master-data.api';
 
@@ -25,7 +24,6 @@ import { ManufacturerDto, MasterDataApi } from '../master-data.api';
     MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
-    SearchableSelectComponent,
     QuickAddComponent,
     HasPermissionDirective,
     TranslatePipe,
