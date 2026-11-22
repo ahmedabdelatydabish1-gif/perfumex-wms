@@ -4,11 +4,15 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ImportExportService {
-  private http = inject(HttpClient);
-  private baseUrl = '/api/v1/import-export';
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = '/api/v1/import-export';
 
   downloadTemplate(entity: string): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/template/${entity}`, { responseType: 'blob' });
+    return this.http.get(`${this.baseUrl}/template/${encodeURIComponent(entity)}`, { responseType: 'blob' });
+  }
+
+  downloadExport(entity: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/export/${encodeURIComponent(entity)}`, { responseType: 'blob' });
   }
 
   previewImport(payload: any): Observable<any> {
