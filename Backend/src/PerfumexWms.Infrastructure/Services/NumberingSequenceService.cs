@@ -22,7 +22,7 @@ public sealed class NumberingSequenceService(AppDbContext db) : INumberingSequen
             sequence.YearPattern,
             sequence.ResetFrequency,
             sequence.LastResetDate,
-            sequence.PreviewNext(now)
+            PreviewNext(sequence, now)
         )).ToList();
     }
 
@@ -50,9 +50,52 @@ public sealed class NumberingSequenceService(AppDbContext db) : INumberingSequen
             db.NumberingSequences.Add(sequence);
         }
 
-        var next = sequence.FormatNext(DateTime.UtcNow);
+        var now = DateTime.UtcNow;
+        if (ShouldReset(sequence, now))
+        {
+            sequence.CurrentValue = 0;
+            sequence.LastResetDate = now;
+        }
+        else if (!sequence.LastResetDate.HasValue)
+        {
+            sequence.LastResetDate = now;
+        }
+
+        sequence.CurrentValue++;
+        var next = FormatValue(sequence, sequence.CurrentValue, now);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return next;
+    }
+
+    private static string PreviewNext(NumberingSequence sequence, DateTime now)
+    {
+        var nextValue = ShouldReset(sequence, now) ? 1 : sequence.CurrentValue + 1;
+        return FormatValue(sequence, nextValue, now);
+    }
+
+    private static bool ShouldReset(NumberingSequence sequence, DateTime now)
+    {
+        if (!sequence.LastResetDate.HasValue) return false;
+        return (sequence.ResetFrequency ?? string.Empty).Trim().ToLowerInvariant() switch
+        {
+            "yearly" => sequence.LastResetDate.Value.Year != now.Year,
+            "monthly" => sequence.LastResetDate.Value.Year != now.Year || sequence.LastResetDate.Value.Month != now.Month,
+            _ => false
+        };
+    }
+
+    private static string FormatValue(NumberingSequence sequence, long value, DateTime now)
+    {
+        var year = (sequence.YearPattern ?? "YYYY").Trim().ToUpperInvariant() switch
+        {
+            "YY" => now.ToString("yy", System.Globalization.CultureInfo.InvariantCulture),
+            "NONE" => string.Empty,
+            _ => now.ToString("yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        };
+        var yearSegment = year.Length == 0 ? string.Empty : $"{year}-";
+        var padding = Math.Clamp(sequence.PaddingLength, 1, 20);
+        var number = value.ToString(System.Globalization.CultureInfo.InvariantCulture).PadLeft(padding, '0');
+        return $"{sequence.Prefix}{yearSegment}{number}{sequence.Suffix}".Trim();
     }
 }
