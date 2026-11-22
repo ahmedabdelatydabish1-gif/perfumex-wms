@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, debounceTime, distinctUntilChanged, finalize, map, of, Subject, switchMap } from 'rxjs';
-import { LanguageService } from '../../../core/i18n/language.service';
-import { translateText, TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { applyServerErrors } from '../../../core/http/apply-server-errors';
 import { HasPermissionDirective } from '../../../shared/auth/has-permission.directive';
 import { LookupService } from '../../../shared/forms';
@@ -15,6 +13,8 @@ import { AdministrationApi, BranchScope, RoleDto, UserDetail, UserListItem, User
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { OPS_STYLES } from '../../../shared/ui/ops-styles';
+import { ADMIN_AR_PAGE_STYLES } from '../../../shared/ui/admin-ar-page-styles';
+import { arabicRoleLabel } from '../administration-labels';
 
 const LOCAL_STYLES = `
 .user-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -40,42 +40,42 @@ const LOCAL_STYLES = `
     MultiSelectComponent,
     SearchableSelectComponent,
     WizardComponent,
-    TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES, ADMIN_AR_PAGE_STYLES],
   template: `
+    <main class="admin-page admin-page--ar" lang="ar" dir="rtl">
     <header class="pp-header">
       <div>
-        <div class="pp-eyebrow">Identity & Access · المستخدمين وإدارة الوصول</div>
-        <h1 class="pp-title">{{ 'users.title' | t }}</h1>
+        <div class="pp-eyebrow">إدارة الهوية والصلاحيات</div>
+        <h1 class="pp-title">المستخدمون</h1>
         <p class="pp-subtitle">
-          Manage warehouse personnel, QC inspectors, shift supervisors, assigned role permissions, and branch/warehouse scopes.
+          إدارة حسابات العاملين، والأدوار والصلاحيات، والشركات والفروع والمستودعات المسموح لهم بالوصول إليها.
         </p>
       </div>
       <div class="pp-actions">
         <button type="button" class="pp-btn pp-btn--primary" *hasPermission="'User.Create'" (click)="startCreate()">
-          + {{ 'users.new' | t }}
+          + إضافة مستخدم
         </button>
       </div>
     </header>
 
     <section class="pp-stats">
       <div class="pp-stat">
-        <div class="pp-stat__label">Accounts in Loaded Results</div>
+        <div class="pp-stat__label">المستخدمون المعروضون</div>
         <div class="pp-stat__value">{{ totalUsers() }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Active in Loaded Results</div>
+        <div class="pp-stat__label">المستخدمون النشطون</div>
         <div class="pp-stat__value pp-stat__value--ok">{{ activeUsers() }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Configured RBAC Roles</div>
+        <div class="pp-stat__label">الأدوار المتاحة</div>
         <div class="pp-stat__value pp-stat__value--accent">{{ roles().length }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Security Status</div>
-        <div class="pp-stat__value">Protected (MFA)</div>
+        <div class="pp-stat__label">إعداد الصلاحيات</div>
+        <div class="pp-stat__value">صلاحيات حسب الدور</div>
       </div>
     </section>
 
@@ -84,54 +84,54 @@ const LOCAL_STYLES = `
         <input
           class="pp-input"
           style="max-width:340px"
-          [placeholder]="'form.searchPlaceholder' | t"
+          placeholder="ابحث بالاسم أو اسم المستخدم أو البريد الإلكتروني"
           (input)="searchInput$.next($any($event.target).value)"
-          aria-label="Filter users"
+          aria-label="ابحث في المستخدمين"
         />
         <div class="ops-muted" style="margin-inline-start:auto; font-size:12px">
-          {{ rows().length }} accounts registered
+          {{ rows().length }} مستخدم معروض
         </div>
       </div>
 
       <div class="pp-table-wrap">
         @if (rows().length === 0) {
-          <div class="pp-empty">{{ 'form.noResults' | t }}</div>
+          <div class="pp-empty">مفيش مستخدمين مطابقين للبحث.</div>
         } @else {
           <table class="user-table">
             <thead>
               <tr>
-                <th>{{ 'users.userName' | t }}</th>
-                <th>{{ 'users.displayName' | t }}</th>
-                <th>{{ 'users.email' | t }}</th>
-                <th>{{ 'org.status' | t }}</th>
-                <th style="text-align:end">{{ 'org.actions' | t }}</th>
+                <th>اسم المستخدم</th>
+                <th>الاسم الظاهر</th>
+                <th>البريد الإلكتروني</th>
+                <th>الحالة</th>
+                <th style="text-align:start">إجراءات</th>
               </tr>
             </thead>
             <tbody>
               @for (row of rows(); track row.id) {
                 <tr [style.opacity]="row.isActive ? '1' : '0.6'">
                   <td>
-                    <span class="ops-mono" style="font-weight:700">{{ row.userName }}</span>
+                    <span class="ops-mono" style="font-weight:700"><bdi dir="ltr">{{ row.userName }}</bdi></span>
                   </td>
                   <td>
                     <div style="font-weight:600; color:#1c1917">{{ row.displayName }}</div>
                   </td>
                   <td>
-                    <span class="ops-muted">{{ row.email }}</span>
+                    <span class="ops-muted"><bdi dir="ltr">{{ row.email }}</bdi></span>
                   </td>
                   <td>
                     <span [class]="row.isActive ? 'user-badge user-badge--active' : 'user-badge user-badge--inactive'">
-                      {{ (row.isActive ? 'form.active' : 'form.inactive') | t }}
+                      {{ row.isActive ? 'نشط' : 'غير نشط' }}
                     </span>
                   </td>
-                  <td style="text-align:end">
+                  <td style="text-align:start">
                     <button
                       type="button"
                       class="pp-btn pp-btn--ghost pp-btn--sm"
                       *hasPermission="'User.Edit'"
                       (click)="edit(row.id)"
                     >
-                      {{ 'org.edit' | t }}
+                      تعديل
                     </button>
                   </td>
                 </tr>
@@ -148,8 +148,8 @@ const LOCAL_STYLES = `
         <div class="pp-modal" style="max-width:800px" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
           <div class="pp-modal__head">
             <div>
-              <h2 class="pp-modal__title">{{ (editingId() ? 'users.edit' : 'users.new') | t }}</h2>
-              <div class="pp-sub">Step-by-step identity, role permissions, and branch scoping wizard</div>
+              <h2 class="pp-modal__title">{{ editingId() ? 'تعديل بيانات المستخدم' : 'إضافة مستخدم جديد' }}</h2>
+              <div class="pp-sub">أدخل بيانات المستخدم، وحدد دوره ونطاق وصوله، ثم راجع الإعدادات الافتراضية.</div>
             </div>
             <button type="button" class="pp-icon-btn" (click)="cancel()">×</button>
           </div>
@@ -167,28 +167,28 @@ const LOCAL_STYLES = `
                 @case (0) {
                   <div class="user-grid-2" [formGroup]="form" style="margin-top:14px">
                     <div class="pp-field">
-                      <label>{{ 'users.userName' | t }} *</label>
-                      <input class="pp-input" formControlName="userName" maxlength="100" [readonly]="!!editingId()" placeholder="username" />
+                      <label>اسم المستخدم *</label>
+                      <input class="pp-input" formControlName="userName" maxlength="100" [readonly]="!!editingId()" placeholder="اسم المستخدم" />
                     </div>
                     <div class="pp-field">
-                      <label>{{ 'users.displayName' | t }} *</label>
-                      <input class="pp-input" formControlName="displayName" maxlength="200" placeholder="Full Display Name" />
+                      <label>الاسم الظاهر *</label>
+                      <input class="pp-input" formControlName="displayName" maxlength="200" placeholder="الاسم بالكامل" />
                     </div>
                     <div class="pp-field">
-                      <label>{{ 'users.email' | t }} *</label>
-                      <input class="pp-input" formControlName="email" type="email" maxlength="320" placeholder="user@perfumex.com" />
+                      <label>البريد الإلكتروني *</label>
+                      <input class="pp-input" formControlName="email" type="email" maxlength="320" placeholder="name@example.com" dir="ltr" />
                     </div>
                     @if (!editingId()) {
                       <div class="pp-field">
-                        <label>{{ 'users.password' | t }} *</label>
-                        <input class="pp-input" formControlName="initialPassword" type="password" autocomplete="new-password" placeholder="Initial temporary password" />
-                        <div class="ops-muted" style="font-size:11px; margin-top:2px">{{ 'users.passwordHint' | t }}</div>
+                        <label>كلمة المرور الأولية *</label>
+                        <input class="pp-input" formControlName="initialPassword" type="password" autocomplete="new-password" placeholder="أدخل كلمة مرور مؤقتة" />
+                        <div class="ops-muted" style="font-size:11px; margin-top:2px">12 حرفًا على الأقل، مع حرف كبير وحرف صغير ورقم ورمز.</div>
                       </div>
                     }
                     <div class="pp-field" style="display:flex; align-items:center; margin-top:20px">
                       <label style="display:flex; align-items:center; gap:8px; cursor:pointer">
                         <input type="checkbox" formControlName="isActive" />
-                        <span>{{ 'form.active' | t }} Account</span>
+                        <span>الحساب نشط</span>
                       </label>
                     </div>
                   </div>
@@ -196,19 +196,19 @@ const LOCAL_STYLES = `
                 @case (1) {
                   <div [formGroup]="form" style="margin-top:14px">
                     <div style="font-size:12px; font-weight:700; color:#78716c; text-transform:uppercase; margin-bottom:8px">
-                      {{ 'users.roles' | t }}
+                      الأدوار المتاحة للمستخدم
                     </div>
                     <div class="user-roles-grid">
                       @for (role of roles(); track role.id) {
                         <label class="user-role-card">
                           <input type="checkbox" [checked]="hasRole(role.id)" (change)="toggleRole(role.id, $any($event.target).checked)" />
                           <div>
-                            <div style="font-weight:600; color:#1c1917">{{ role.name }}</div>
-                            <div class="ops-mono ops-muted" style="font-size:11px">{{ role.code }}</div>
+                            <div style="font-weight:600; color:#1c1917">{{ roleName(role) }}</div>
+                            <div class="ops-mono ops-muted" style="font-size:11px"><bdi dir="ltr">{{ role.code }}</bdi></div>
                           </div>
                         </label>
                       } @empty {
-                        <div class="pp-empty">{{ 'users.noRoles' | t }}</div>
+                        <div class="pp-empty">مفيش أدوار نشطة متاحة حاليًا.</div>
                       }
                     </div>
                   </div>
@@ -216,32 +216,32 @@ const LOCAL_STYLES = `
                 @case (2) {
                   <div class="user-grid-2" [formGroup]="form" style="margin-top:14px">
                     <div class="pp-field">
-                      <app-multi-select formControlName="companyIds" lookup="companies" [label]="'users.companies' | t" />
+                      <app-multi-select formControlName="companyIds" lookup="companies" [label]="'الشركات المسموح بها'" />
                     </div>
                     <div class="pp-field">
-                      <app-multi-select formControlName="branchIds" lookup="branches" [label]="'users.branches' | t" />
+                      <app-multi-select formControlName="branchIds" lookup="branches" [label]="'الفروع المسموح بها'" />
                     </div>
                     <div class="pp-field" style="grid-column: 1 / -1">
-                      <app-multi-select formControlName="warehouseIds" lookup="warehouses" [label]="'users.warehouses' | t" />
+                      <app-multi-select formControlName="warehouseIds" lookup="warehouses" [label]="'المستودعات المسموح بها'" />
                     </div>
                   </div>
                 }
                 @case (3) {
                   <div class="user-grid-2" [formGroup]="form" style="margin-top:14px">
                     <div class="pp-field">
-                      <app-searchable-select formControlName="defaultCompanyId" lookup="companies" [label]="'users.defaultCompany' | t" />
+                      <app-searchable-select formControlName="defaultCompanyId" lookup="companies" [label]="'الشركة الافتراضية'" />
                     </div>
                     <div class="pp-field">
-                      <app-searchable-select formControlName="defaultBranchId" lookup="branches" [parentId]="form.controls.defaultCompanyId.value" [label]="'users.defaultBranch' | t" />
+                      <app-searchable-select formControlName="defaultBranchId" lookup="branches" [parentId]="form.controls.defaultCompanyId.value" [label]="'الفرع الافتراضي'" />
                     </div>
                     <div class="pp-field">
-                      <app-searchable-select formControlName="defaultWarehouseId" lookup="warehouses" [parentId]="form.controls.defaultBranchId.value" [label]="'users.defaultWarehouse' | t" />
+                      <app-searchable-select formControlName="defaultWarehouseId" lookup="warehouses" [parentId]="form.controls.defaultBranchId.value" [label]="'المستودع الافتراضي'" />
                     </div>
                     <div class="pp-field">
-                      <label>{{ 'users.language' | t }}</label>
+                      <label>لغة واجهة المستخدم</label>
                       <select class="pp-input" formControlName="language">
-                        <option value="en">English (LTR)</option>
-                        <option value="ar">العربية (RTL)</option>
+                        <option value="en">الإنجليزية (من اليسار لليمين)</option>
+                        <option value="ar">العربية (من اليمين لليسار)</option>
                       </select>
                     </div>
                   </div>
@@ -251,11 +251,13 @@ const LOCAL_STYLES = `
           </div>
 
           <div class="pp-modal__foot">
-            <button type="button" class="pp-btn" (click)="cancel()">{{ 'form.cancel' | t }}</button>
+            <button type="button" class="pp-btn" (click)="cancel()">إلغاء</button>
           </div>
         </div>
       </div>
     }
+  
+    </main>
   `,
 })
 export class UsersComponent {
@@ -265,7 +267,6 @@ export class UsersComponent {
   private readonly api = inject(AdministrationApi);
   private readonly lookup = inject(LookupService);
   private readonly toasts = inject(ToastService);
-  private readonly language = inject(LanguageService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly rows = signal<UserListItem[]>([]);
@@ -293,16 +294,12 @@ export class UsersComponent {
     language: ['en' as 'en' | 'ar'],
   });
 
-  /** Labels follow the UI language; the errors are read when the step is checked, so they see current values. */
-  protected readonly steps = computed<WizardStep[]>(() => {
-    this.language.lang();
-    return [
-      { id: 'basic', label: this.t('users.step.basic'), errors: () => this.basicErrors() },
-      { id: 'roles', label: this.t('users.step.roles'), errors: () => [] },
-      { id: 'scope', label: this.t('users.step.scope'), errors: () => this.scopeErrors() },
-      { id: 'defaults', label: this.t('users.step.defaults'), errors: () => [] },
-    ];
-  });
+  protected readonly steps = computed<WizardStep[]>(() => [
+    { id: 'basic', label: 'البيانات الأساسية', errors: () => this.basicErrors() },
+    { id: 'roles', label: 'الأدوار', errors: () => [] },
+    { id: 'scope', label: 'نطاق الوصول', errors: () => this.scopeErrors() },
+    { id: 'defaults', label: 'الإعدادات الافتراضية', errors: () => [] },
+  ]);
 
   constructor() {
     this.api.listRoles().subscribe({
@@ -340,6 +337,10 @@ export class UsersComponent {
 
   protected hasRole(id: string): boolean {
     return this.form.controls.roleIds.value.includes(id);
+  }
+
+  protected roleName(role: Pick<RoleDto, 'code' | 'name'>): string {
+    return arabicRoleLabel(role.code, role.name);
   }
 
   protected toggleRole(id: string, checked: boolean): void {
@@ -426,15 +427,15 @@ export class UsersComponent {
   private basicErrors(): string[] {
     const controls = this.form.controls;
     const errors: string[] = [];
-    if (!this.editingId() && controls.userName.invalid) errors.push(this.t('users.err.userName'));
-    if (controls.displayName.invalid) errors.push(this.t('users.err.displayName'));
-    if (controls.email.invalid) errors.push(this.t('users.err.email'));
-    if (!this.editingId() && controls.initialPassword.invalid) errors.push(this.t('users.err.password'));
+    if (!this.editingId() && controls.userName.invalid) errors.push('اكتب اسم المستخدم.');
+    if (controls.displayName.invalid) errors.push('اكتب الاسم الظاهر للمستخدم.');
+    if (controls.email.invalid) errors.push('أدخل بريدًا إلكترونيًا صحيحًا.');
+    if (!this.editingId() && controls.initialPassword.invalid) errors.push('أدخل كلمة مرور أولية مستوفية للشروط.');
     return errors;
   }
 
   private scopeErrors(): string[] {
-    return this.form.controls.companyIds.value.length > 0 ? [] : [this.t('users.err.companies')];
+    return this.form.controls.companyIds.value.length > 0 ? [] : ['اختر شركة واحدة على الأقل.'];
   }
 
   private load(search: string): void {
@@ -444,8 +445,4 @@ export class UsersComponent {
     });
   }
 
-  /** Text for the current UI language, read at the moment it is needed. */
-  private t(key: string): string {
-    return translateText(this.language.lang(), key);
-  }
 }

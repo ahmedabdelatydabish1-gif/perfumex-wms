@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { HasPermissionDirective } from '../../../shared/auth/has-permission.directive';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { AdministrationApi, PermissionDto, RoleDetail, RoleDto } from '../administration.api';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { OPS_STYLES } from '../../../shared/ui/ops-styles';
+import { ADMIN_AR_PAGE_STYLES } from '../../../shared/ui/admin-ar-page-styles';
+import { arabicModuleLabel, arabicOperationLabel, arabicRoleLabel } from '../administration-labels';
 
 const LOCAL_STYLES = `
 .roles-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
@@ -29,16 +30,17 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-roles-matrix',
   standalone: true,
-  imports: [HasPermissionDirective, TranslatePipe],
+  imports: [HasPermissionDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES, ADMIN_AR_PAGE_STYLES],
   template: `
+    <main class="admin-page admin-page--ar" lang="ar" dir="rtl">
     <header class="pp-header">
       <div>
-        <div class="pp-eyebrow">Security Governance · الأدوار والصلاحيات</div>
-        <h1 class="pp-title">{{ 'roles.title' | t }}</h1>
+        <div class="pp-eyebrow">إدارة الوصول للنظام</div>
+        <h1 class="pp-title">الأدوار والصلاحيات</h1>
         <p class="pp-subtitle">
-          Fine-grained Role-Based Access Control (RBAC) matrix governing permissions across inventory, inbound, outbound, perfume ops, and system administration.
+          حدد بدقة الشاشات والعمليات المسموح بها لكل دور، وراجع الصلاحيات قبل حفظ أي تغيير.
         </p>
       </div>
       @if (selected(); as role) {
@@ -50,7 +52,7 @@ const LOCAL_STYLES = `
             [disabled]="role.isSeeded || saving()"
             (click)="save()"
           >
-            {{ saving() ? 'Saving...' : ('form.save' | t) }}
+            {{ saving() ? 'جارٍ الحفظ...' : 'حفظ الصلاحيات' }}
           </button>
         </div>
       }
@@ -58,28 +60,28 @@ const LOCAL_STYLES = `
 
     <section class="pp-stats">
       <div class="pp-stat">
-        <div class="pp-stat__label">Configured System Roles</div>
+        <div class="pp-stat__label">الأدوار المتاحة</div>
         <div class="pp-stat__value">{{ roles().length }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Protected System Seeded</div>
+        <div class="pp-stat__label">الأدوار الافتراضية</div>
         <div class="pp-stat__value pp-stat__value--accent">{{ seededCount() }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Total Permission Nodes</div>
+        <div class="pp-stat__label">الصلاحيات المسجلة</div>
         <div class="pp-stat__value">{{ permissions().length }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Active Role Selected</div>
-        <div class="pp-stat__value pp-stat__value--ok">{{ selected()?.name || 'None' }}</div>
+        <div class="pp-stat__label">الدور المحدد</div>
+        <div class="pp-stat__value pp-stat__value--ok">{{ selectedRoleName() }}</div>
       </div>
     </section>
 
     <div class="roles-layout">
       <!-- Roles Selection Sidebar -->
-      <aside class="roles-sidebar" [attr.aria-label]="'roles.title' | t">
+      <aside class="roles-sidebar" [attr.aria-label]="'قائمة الأدوار'">
         <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#78716c; padding:4px 8px">
-          Select Security Role
+          اختار الدور المطلوب
         </div>
         @for (role of roles(); track role.id) {
           <button
@@ -90,12 +92,12 @@ const LOCAL_STYLES = `
             (click)="select(role)"
           >
             <div style="display:flex; justify-content:space-between; align-items:center; width:100%">
-              <strong style="color:#1c1917">{{ role.name }}</strong>
+              <strong style="color:#1c1917">{{ roleName(role) }}</strong>
               @if (role.isSeeded) {
-                <span class="ops-badge" style="font-size:10px; background:#f4efe6; color:#785e2f">Seeded</span>
+                <span class="ops-badge role-seeded">دور افتراضي</span>
               }
             </div>
-            <div class="ops-mono ops-muted" style="font-size:11px">{{ role.code }}</div>
+            <div class="ops-mono ops-muted" style="font-size:11px"><bdi dir="ltr">{{ role.code }}</bdi></div>
           </button>
         }
       </aside>
@@ -105,15 +107,15 @@ const LOCAL_STYLES = `
         @if (selected(); as role) {
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px">
             <div>
-              <h2 style="font-size:17px; font-weight:700; color:#1c1917; margin:0">{{ role.name }}</h2>
+              <h2 style="font-size:17px; font-weight:700; color:#1c1917; margin:0">{{ roleName(role) }}</h2>
               <div class="ops-mono ops-muted" style="font-size:12px; margin-top:2px">
-                Code: {{ role.code }} · {{ role.description || 'Enterprise role definition' }}
+                رمز الدور: <bdi dir="ltr"><bdi dir="ltr">{{ role.code }}</bdi></bdi>
               </div>
             </div>
             @if (role.isSeeded) {
               <div class="pp-guard" style="margin:0; padding:6px 12px">
                 <span class="pp-guard__mark">!</span>
-                <span style="font-size:12px">{{ 'roles.readOnly' | t }}</span>
+                <span style="font-size:12px">الأدوار الافتراضية للقراءة فقط.</span>
               </div>
             }
           </div>
@@ -122,9 +124,9 @@ const LOCAL_STYLES = `
             <table class="role-matrix-table">
               <thead>
                 <tr>
-                  <th class="col-module" scope="col">{{ 'roles.module' | t }}</th>
+                  <th class="col-module" scope="col">الوحدة</th>
                   @for (operation of operations(); track operation) {
-                    <th scope="col">{{ operation }}</th>
+                    <th scope="col">{{ operationName(operation) }}</th>
                   }
                 </tr>
               </thead>
@@ -132,7 +134,7 @@ const LOCAL_STYLES = `
                 @for (module of modules(); track module) {
                   <tr>
                     <td class="col-module" style="text-align:start; font-weight:600; color:#1c1917">
-                      {{ module }}
+                      {{ moduleName(module) }}
                     </td>
                     @for (operation of operations(); track operation) {
                       <td>
@@ -141,7 +143,7 @@ const LOCAL_STYLES = `
                             type="checkbox"
                             [checked]="granted().has(permission.id)"
                             [disabled]="role.isSeeded || !canEdit()"
-                            [attr.aria-label]="permission.code"
+                            [attr.aria-label]="moduleName(module) + ' - ' + operationName(operation)"
                             (change)="toggle(permission.id, $any($event.target).checked)"
                           />
                         } @else {
@@ -155,7 +157,7 @@ const LOCAL_STYLES = `
             </table>
           </div>
 
-          <div style="display:flex; justify-content:flex-end; margin-top:16px">
+          <div style="display:flex; justify-content:flex-start; margin-top:16px">
             <button
               type="button"
               class="pp-btn pp-btn--primary"
@@ -163,14 +165,16 @@ const LOCAL_STYLES = `
               [disabled]="role.isSeeded || saving()"
               (click)="save()"
             >
-              {{ saving() ? 'Saving...' : ('form.save' | t) }}
+              {{ saving() ? 'جارٍ الحفظ...' : 'حفظ الصلاحيات' }}
             </button>
           </div>
         } @else {
-          <div class="pp-empty">Select a role from the left sidebar to inspect and configure permissions.</div>
+          <div class="pp-empty">اختار دورًا من القائمة لعرض صلاحياته وإدارتها.</div>
         }
       </section>
     </div>
+  
+    </main>
   `,
 })
 export class RolesMatrixComponent {
@@ -208,6 +212,24 @@ export class RolesMatrixComponent {
 
   protected cell(module: string, operation: string): PermissionDto | undefined {
     return this.permissions().find((permission) => permission.module === module && permission.operation === operation);
+  }
+
+
+  protected roleName(role: Pick<RoleDto, 'code' | 'name'>): string {
+    return arabicRoleLabel(role.code, role.name);
+  }
+
+  protected selectedRoleName(): string {
+    const role = this.selected();
+    return role ? this.roleName(role) : 'لم يتم اختيار دور';
+  }
+
+  protected moduleName(module: string): string {
+    return arabicModuleLabel(module);
+  }
+
+  protected operationName(operation: string): string {
+    return arabicOperationLabel(operation);
   }
 
   protected toggle(permissionId: string, checked: boolean): void {

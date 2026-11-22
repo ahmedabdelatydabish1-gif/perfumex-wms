@@ -2,87 +2,67 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { DateRange, DateRangePickerComponent, SearchableSelectComponent } from '../../../shared/forms';
 import { HasPermissionDirective } from '../../../shared/auth/has-permission.directive';
 import { ToastService } from '../../../shared/feedback/toast.service';
-import { AdministrationApi, AuditEntryDto, PermissionDto, SessionDto } from '../administration.api';
+import { AdministrationApi, AuditEntryDto, SessionDto } from '../administration.api';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
+import { ADMIN_AR_PAGE_STYLES } from '../../../shared/ui/admin-ar-page-styles';
+import { arabicModuleLabel, arabicOperationLabel } from '../administration-labels';
 
 /** Active sessions for one user (with revoke), and the audit trail filtered by date range, user and module. */
 @Component({
   selector: 'app-security',
-  imports: [DatePipe, ReactiveFormsModule, MatButtonModule, DateRangePickerComponent, SearchableSelectComponent, HasPermissionDirective, TranslatePipe],
+  imports: [DatePipe, ReactiveFormsModule, DateRangePickerComponent, SearchableSelectComponent, HasPermissionDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH, `
-    .sec-tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid rgba(201, 169, 97, 0.22); padding-bottom: 10px; }
-    .sec-tab {
-      padding: 9px 18px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: transparent;
-      color: #959ba2;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 140ms ease;
-    }
-    .sec-tab[aria-selected="true"] {
-      background: rgba(201, 169, 97, 0.16);
-      border-color: rgba(201, 169, 97, 0.4);
-      color: #dfc282;
-    }
-    .sec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .sec-table th { padding: 12px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #dfc282; border-bottom: 1px solid rgba(201, 169, 97, 0.22); background: rgba(0, 0, 0, 0.2); }
-    .sec-table td { padding: 12px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #f0ece1; }
-    .sec-table tr:hover td { background: rgba(201, 169, 97, 0.04); }
-  `],
+  styles: [PAGE_STYLES, PAGE_POLISH, ADMIN_AR_PAGE_STYLES],
   template: `
+    <main class="admin-page admin-page--ar admin-page--security" lang="ar" dir="rtl">
     <header class="pp-header">
       <div>
-        <div class="pp-eyebrow">Enterprise Administration</div>
-        <h1 class="pp-title">{{ 'security.title' | t }}</h1>
-        <p class="pp-sub">Real-time device sessions, credential revocations, and immutable security audit trail.</p>
+        <div class="pp-eyebrow">إدارة أمان الحسابات</div>
+        <h1 class="pp-title">الأمان</h1>
+        <p class="pp-subtitle">تابع جلسات المستخدمين، وأنهِ الجلسات عند الحاجة، وراجع سجل العمليات المسجلة.</p>
       </div>
     </header>
 
-    <div class="sec-tabs" role="tablist">
-      <button type="button" class="sec-tab" role="tab" [attr.aria-selected]="tab() === 'sessions'" (click)="tab.set('sessions')">{{ 'security.sessions' | t }}</button>
-      <button type="button" class="sec-tab" role="tab" [attr.aria-selected]="tab() === 'audit'" (click)="tab.set('audit')">{{ 'security.audit' | t }}</button>
+    <div class="sec-tabs" role="tablist" aria-label="أقسام الأمان">
+      <button type="button" class="sec-tab" role="tab" [attr.aria-selected]="tab() === 'sessions'" (click)="tab.set('sessions')">الجلسات النشطة</button>
+      <button type="button" class="sec-tab" role="tab" [attr.aria-selected]="tab() === 'audit'" (click)="tab.set('audit')">سجل التدقيق</button>
     </div>
 
     @if (tab() === 'sessions') {
       <div class="pp-panel" style="margin-bottom: 20px;">
-        <app-searchable-select [formControl]="sessionUser" lookup="users" [label]="'security.user' | t" />
+        <app-searchable-select [formControl]="sessionUser" lookup="users" [label]="'اختار المستخدم'" />
       </div>
 
-      @if (sessions().length === 0) {
-        <div class="pp-panel" style="text-align: center; padding: 40px; color: #959ba2;">{{ 'security.noSessions' | t }}</div>
+      @if (!sessionUser.value) {
+        <div class="pp-panel admin-empty"><span class="admin-empty__icon" aria-hidden="true">◉</span><strong>اختار مستخدمًا لعرض الجلسات</strong><span>بعد اختيار المستخدم، هتظهر هنا الجلسات النشطة المسجلة له.</span></div>
+      } @else if (sessions().length === 0) {
+        <div class="pp-panel admin-empty"><span class="admin-empty__icon" aria-hidden="true">✓</span><strong>مفيش جلسات نشطة</strong><span>لا توجد جلسات مسجلة للمستخدم المختار حاليًا.</span></div>
       } @else {
         <div class="pp-panel" style="padding: 0; overflow-x: auto;">
           <table class="sec-table">
             <thead>
               <tr>
-                <th scope="col">{{ 'security.device' | t }}</th>
-                <th scope="col">{{ 'security.ip' | t }}</th>
-                <th scope="col">{{ 'security.lastSeen' | t }}</th>
-                <th scope="col">{{ 'security.expires' | t }}</th>
-                <th scope="col"><span class="sr-only">{{ 'common.actions' | t }}</span></th>
+                <th scope="col">الجهاز</th>
+                <th scope="col">عنوان IP</th>
+                <th scope="col">آخر نشاط</th>
+                <th scope="col">تنتهي الجلسة</th>
+                <th scope="col"><span class="sr-only">الإجراءات</span></th>
               </tr>
             </thead>
             <tbody>
               @for (s of sessions(); track s.id) {
                 <tr>
-                  <td style="font-weight: 600; color: #fff;">{{ s.deviceName || ('security.unknownDevice' | t) }}</td>
-                  <td style="font-family: ui-monospace, monospace; color: #dfc282;">{{ s.ipAddress || '—' }}</td>
-                  <td>{{ s.lastSeenAtUtc | date:'short' }}</td>
-                  <td>{{ s.expiresAtUtc | date:'short' }}</td>
-                  <td style="text-align: end;">
+                  <td class="sec-primary">{{ s.deviceName || 'جهاز غير معروف' }}</td>
+                  <td class="sec-code"><bdi dir="ltr">{{ s.ipAddress || '—' }}</bdi></td>
+                  <td>{{ s.lastSeenAtUtc | date:'yyyy/MM/dd HH:mm' }}</td>
+                  <td>{{ s.expiresAtUtc | date:'yyyy/MM/dd HH:mm' }}</td>
+                  <td style="text-align: start;">
                     @if (s.isCurrent) {
-                      <span class="pp-badge pp-badge-success">{{ 'security.current' | t }}</span>
+                      <span class="sec-current">الجلسة الحالية</span>
                     } @else {
                       <button
                         *appHasPermission="'Administration.RevokeSession'"
@@ -90,7 +70,7 @@ import { PAGE_POLISH } from '../../../shared/ui/page-polish';
                         class="pp-btn pp-btn-danger"
                         style="padding: 4px 10px; font-size: 11px;"
                         (click)="revoke(s.id)">
-                        {{ 'security.revoke' | t }}
+                        إنهاء الجلسة
                       </button>
                     }
                   </td>
@@ -101,36 +81,36 @@ import { PAGE_POLISH } from '../../../shared/ui/page-polish';
         </div>
       }
     } @else {
-      <form class="pp-panel" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px;" [formGroup]="filterForm" (ngSubmit)="applyAuditFilter()">
-        <app-date-range-picker formControlName="dateRange" [label]="'security.dateRange' | t" />
-        <app-searchable-select formControlName="userId" lookup="users" [label]="'security.user' | t" />
+      <form class="pp-panel sec-filter" [formGroup]="filterForm" (ngSubmit)="applyAuditFilter()">
+        <app-date-range-picker formControlName="dateRange" [label]="'الفترة الزمنية'" />
+        <app-searchable-select formControlName="userId" lookup="users" [label]="'اختار المستخدم'" />
         <div style="display: flex; align-items: flex-end;">
-          <button type="submit" class="pp-btn pp-btn-primary" style="width: 100%;">{{ 'common.filter' | t }}</button>
+          <button type="submit" class="pp-btn pp-btn-primary" style="width: 100%;">تطبيق الفلاتر</button>
         </div>
       </form>
 
       @if (audit().length === 0) {
-        <div class="pp-panel" style="text-align: center; padding: 40px; color: #959ba2;">{{ 'security.noAudit' | t }}</div>
+        <div class="pp-panel admin-empty"><span class="admin-empty__icon" aria-hidden="true">⌕</span><strong>مفيش نتائج في سجل التدقيق</strong><span>جرّب تغيير الفترة أو المستخدم المحدد.</span></div>
       } @else {
         <div class="pp-panel" style="padding: 0; overflow-x: auto;">
           <table class="sec-table">
             <thead>
               <tr>
-                <th scope="col">{{ 'security.time' | t }}</th>
-                <th scope="col">{{ 'security.actor' | t }}</th>
-                <th scope="col">{{ 'security.module' | t }}</th>
-                <th scope="col">{{ 'security.action' | t }}</th>
-                <th scope="col">{{ 'security.entity' | t }}</th>
+                <th scope="col">التاريخ والوقت</th>
+                <th scope="col">المستخدم</th>
+                <th scope="col">الوحدة</th>
+                <th scope="col">العملية</th>
+                <th scope="col">نوع السجل</th>
               </tr>
             </thead>
             <tbody>
               @for (entry of audit(); track entry.id) {
                 <tr>
-                  <td style="white-space: nowrap; font-size: 12px; color: #959ba2;">{{ (entry.occurredAtUtc || entry.timestampUtc) | date:'medium' }}</td>
-                  <td style="font-weight: 600; color: #fff;">{{ entry.userName || entry.actorUserId || ('security.system' | t) }}</td>
-                  <td><span class="pp-badge" style="background: rgba(201, 169, 97, 0.12); color: #dfc282;">{{ entry.module }}</span></td>
-                  <td>{{ entry.operation || entry.action }}</td>
-                  <td style="font-family: ui-monospace, monospace; font-size: 12px;">{{ entry.entityName }} #{{ entry.recordId || entry.entityId }}</td>
+                  <td style="white-space: nowrap; font-size: 12px; color: #71685f;">{{ (entry.occurredAtUtc || entry.timestampUtc) | date:'yyyy/MM/dd HH:mm' }}</td>
+                  <td class="sec-primary">{{ entry.userName || 'النظام' }} <bdi dir="ltr">{{ entry.userName ? '' : (entry.actorUserId || '') }}</bdi></td>
+                  <td><span class="pp-badge sec-module-badge">{{ moduleName(entry.module) }}</span></td>
+                  <td>{{ operationName(entry.operation || entry.action) }}</td>
+                  <td style="font-family: ui-monospace, monospace; font-size: 12px;">{{ moduleName(entry.entityName) }} <bdi dir="ltr">#{{ entry.recordId || entry.entityId }}</bdi></td>
                 </tr>
               }
             </tbody>
@@ -138,6 +118,8 @@ import { PAGE_POLISH } from '../../../shared/ui/page-polish';
         </div>
       }
     }
+  
+    </main>
   `
 })
 export class SecurityComponent {
@@ -164,6 +146,14 @@ export class SecurityComponent {
         this.sessions.set([]);
       }
     });
+  }
+
+  protected moduleName(module: string | null | undefined): string {
+    return arabicModuleLabel(module);
+  }
+
+  protected operationName(operation: string | null | undefined): string {
+    return arabicOperationLabel(operation);
   }
 
   loadSessions(userId: string): void {

@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, finalize, Subject } from 'rxjs';
 import { applyServerErrors } from '../../../core/http/apply-server-errors';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { HasPermissionDirective } from '../../../shared/auth/has-permission.directive';
 import { SearchableSelectComponent } from '../../../shared/forms';
 import { ToastService } from '../../../shared/feedback/toast.service';
@@ -11,6 +10,7 @@ import { BranchDto, OrganizationApi } from '../organization.api';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { OPS_STYLES } from '../../../shared/ui/ops-styles';
+import { ADMIN_AR_PAGE_STYLES } from '../../../shared/ui/admin-ar-page-styles';
 
 const LOCAL_STYLES = `
 .branch-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -26,16 +26,17 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-branches',
   standalone: true,
-  imports: [ReactiveFormsModule, SearchableSelectComponent, HasPermissionDirective, TranslatePipe],
+  imports: [ReactiveFormsModule, SearchableSelectComponent, HasPermissionDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
+  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES, ADMIN_AR_PAGE_STYLES],
   template: `
+    <main class="admin-page admin-page--ar" lang="ar" dir="rtl">
     <header class="pp-header">
       <div>
-        <div class="pp-eyebrow">Distribution Nodes · الفروع والمراكز الإقليمية</div>
-        <h1 class="pp-title">{{ 'org.branches.title' | t }}</h1>
+        <div class="pp-eyebrow">إدارة الفروع</div>
+        <h1 class="pp-title">الفروع</h1>
         <p class="pp-subtitle">
-          Manage operational branches, regional fulfillment hubs, designated station managers, and company-assigned logistics nodes.
+          إدارة فروع الشركة، وعناوينها، ومديريها، وبيانات التواصل الخاصة بكل فرع.
         </p>
       </div>
       <div class="pp-actions">
@@ -46,27 +47,27 @@ const LOCAL_STYLES = `
           [disabled]="!companyFilter.value"
           (click)="startCreate()"
         >
-          + {{ 'org.new' | t }}
+          + إضافة فرع
         </button>
       </div>
     </header>
 
     <section class="pp-stats">
       <div class="pp-stat">
-        <div class="pp-stat__label">Branches Loaded for Selected Company</div>
+        <div class="pp-stat__label">الفروع المعروضة للشركة</div>
         <div class="pp-stat__value">{{ totalBranches() }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Active in Loaded Branches</div>
+        <div class="pp-stat__label">الفروع النشطة</div>
         <div class="pp-stat__value pp-stat__value--ok">{{ activeBranches() }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Managers Assigned in Loaded Branches</div>
+        <div class="pp-stat__label">مديرو الفروع المحددون</div>
         <div class="pp-stat__value pp-stat__value--accent">{{ managerCount() }}</div>
       </div>
       <div class="pp-stat">
-        <div class="pp-stat__label">Company Scope Selected</div>
-        <div class="pp-stat__value">{{ companyFilter.value ? 'Configured' : 'Select Company' }}</div>
+        <div class="pp-stat__label">نطاق الشركة</div>
+        <div class="pp-stat__value">{{ companyFilter.value ? 'تم اختيار شركة' : 'اختر شركة' }}</div>
       </div>
     </section>
 
@@ -76,7 +77,7 @@ const LOCAL_STYLES = `
           <app-searchable-select
             [formControl]="companyFilter"
             lookup="companies"
-            [label]="'org.branches.company' | t"
+            [label]="'الشركة'"
             [allowClear]="false"
           />
         </div>
@@ -84,42 +85,42 @@ const LOCAL_STYLES = `
         <input
           class="pp-input"
           style="max-width:320px"
-          [placeholder]="'form.searchPlaceholder' | t"
+          placeholder="ابحث باسم الفرع أو الرمز أو العنوان"
           [disabled]="!companyFilter.value"
           (input)="searchInput$.next($any($event.target).value)"
-          aria-label="Filter branches"
+          aria-label="ابحث في الفروع"
         />
 
         <div class="ops-muted" style="margin-inline-start:auto; font-size:12px">
-          {{ companyFilter.value ? (rows().length + ' branch nodes registered') : 'Select a company to view branches' }}
+          {{ companyFilter.value ? rows().length + ' فرع معروض' : 'اختر شركة لعرض فروعها' }}
         </div>
       </div>
 
       <div class="pp-table-wrap">
         @if (!companyFilter.value) {
-          <div class="pp-empty">{{ 'org.branches.pickCompany' | t }}</div>
+          <div class="pp-empty">اختار شركة الأول علشان تعرض فروعها.</div>
         } @else if (loading()) {
-          <div class="pp-empty">{{ 'form.loading' | t }}</div>
+          <div class="pp-empty">جارٍ تحميل الفروع...</div>
         } @else if (rows().length === 0) {
-          <div class="pp-empty">{{ 'form.noResults' | t }}</div>
+          <div class="pp-empty">مفيش فروع مطابقة للبحث.</div>
         } @else {
           <table class="branch-table">
             <thead>
               <tr>
-                <th>{{ 'org.code' | t }}</th>
-                <th>{{ 'org.name' | t }}</th>
-                <th>{{ 'org.address' | t }}</th>
-                <th>Station Manager</th>
-                <th>Contact Phone & Email</th>
-                <th>{{ 'org.status' | t }}</th>
-                <th style="text-align:end">{{ 'org.actions' | t }}</th>
+                <th>الرمز</th>
+                <th>اسم الفرع</th>
+                <th>العنوان</th>
+                <th>مدير الفرع</th>
+                <th>الهاتف والبريد الإلكتروني</th>
+                <th>الحالة</th>
+                <th style="text-align:start">إجراءات</th>
               </tr>
             </thead>
             <tbody>
               @for (row of rows(); track row.id) {
                 <tr [style.opacity]="row.isActive ? '1' : '0.6'">
                   <td>
-                    <span class="ops-mono" style="font-weight:700">{{ row.code }}</span>
+                    <span class="ops-mono" style="font-weight:700"><bdi dir="ltr">{{ row.code }}</bdi></span>
                   </td>
                   <td>
                     <div style="font-weight:600; color:#1c1917">{{ row.name }}</div>
@@ -129,28 +130,28 @@ const LOCAL_STYLES = `
                   </td>
                   <td>
                     <div class="ops-mono" style="font-size:12px; color:#78716c">
-                      {{ row.managerUserId ? ('User ID: ' + row.managerUserId.substring(0, 8)) : '— Unassigned —' }}
+                      {{ row.managerUserId ? 'معرّف المستخدم: ' : 'غير مُسند' }}<bdi dir="ltr">{{ row.managerUserId ? row.managerUserId.substring(0, 8) : '' }}</bdi>
                     </div>
                   </td>
                   <td>
-                    <div style="font-size:12px">{{ row.contactPhone || '—' }}</div>
+                    <div style="font-size:12px"><bdi dir="ltr">{{ row.contactPhone || '—' }}</bdi></div>
                     @if (row.contactEmail) {
-                      <div class="ops-muted" style="font-size:11.5px">{{ row.contactEmail }}</div>
+                      <div class="ops-muted" style="font-size:11.5px"><bdi dir="ltr">{{ row.contactEmail }}</bdi></div>
                     }
                   </td>
                   <td>
                     <span [class]="row.isActive ? 'branch-badge branch-badge--active' : 'branch-badge branch-badge--inactive'">
-                      {{ (row.isActive ? 'form.active' : 'form.inactive') | t }}
+                      {{ row.isActive ? 'نشط' : 'غير نشط' }}
                     </span>
                   </td>
-                  <td style="text-align:end">
+                  <td style="text-align:start">
                     <button
                       type="button"
                       class="pp-btn pp-btn--ghost pp-btn--sm"
                       *hasPermission="'Branch.Edit'"
                       (click)="edit(row)"
                     >
-                      {{ 'org.edit' | t }}
+                      تعديل
                     </button>
                   </td>
                 </tr>
@@ -167,8 +168,8 @@ const LOCAL_STYLES = `
         <div class="pp-modal" style="max-width:700px" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
           <div class="pp-modal__head">
             <div>
-              <h2 class="pp-modal__title">{{ (editingId() ? 'org.branches.edit' : 'org.branches.new') | t }}</h2>
-              <div class="pp-sub">Regional Logistics Branch & Station Manager Configuration</div>
+              <h2 class="pp-modal__title">{{ editingId() ? 'تعديل بيانات الفرع' : 'إضافة فرع' }}</h2>
+              <div class="pp-sub">بيانات الفرع ومدير التشغيل المسؤول عنه</div>
             </div>
             <button type="button" class="pp-icon-btn" (click)="cancel()">×</button>
           </div>
@@ -184,59 +185,61 @@ const LOCAL_STYLES = `
 
               <div class="branch-grid-2">
                 <div class="pp-field">
-                  <label>{{ 'org.code' | t }} *</label>
-                  <input class="pp-input" formControlName="code" required maxlength="50" placeholder="e.g. BR-RUH-01" />
+                  <label>رمز الفرع *</label>
+                  <input class="pp-input" formControlName="code" required maxlength="50" placeholder="مثال: BR-RUH-01" />
                 </div>
                 <div class="pp-field">
-                  <label>{{ 'org.name' | t }} *</label>
-                  <input class="pp-input" formControlName="name" required maxlength="200" placeholder="Branch Display Name" />
+                  <label>اسم الفرع *</label>
+                  <input class="pp-input" formControlName="name" required maxlength="200" placeholder="اسم الفرع الظاهر" />
                 </div>
               </div>
 
               <div class="pp-field">
-                <label>{{ 'org.address' | t }}</label>
-                <input class="pp-input" formControlName="address" maxlength="1000" placeholder="Warehouse address, zone, postal code" />
+                <label>العنوان</label>
+                <input class="pp-input" formControlName="address" maxlength="1000" placeholder="العنوان والمنطقة والرمز البريدي" />
               </div>
 
               <div class="pp-field">
-                <app-searchable-select formControlName="managerUserId" lookup="users" [label]="'org.branches.manager' | t" />
+                <app-searchable-select formControlName="managerUserId" lookup="users" [label]="'مدير الفرع'" />
               </div>
 
               <div class="branch-grid-2">
                 <div class="pp-field">
-                  <label>{{ 'org.contactName' | t }}</label>
-                  <input class="pp-input" formControlName="contactName" maxlength="200" placeholder="Branch Contact" />
+                  <label>اسم مسؤول التواصل</label>
+                  <input class="pp-input" formControlName="contactName" maxlength="200" placeholder="اسم المسؤول" />
                 </div>
                 <div class="pp-field">
-                  <label>{{ 'org.contactEmail' | t }}</label>
-                  <input class="pp-input" formControlName="contactEmail" type="email" maxlength="320" placeholder="branch@perfumex.com" />
+                  <label>البريد الإلكتروني للتواصل</label>
+                  <input class="pp-input" formControlName="contactEmail" type="email" maxlength="320" placeholder="branch@example.com" />
                 </div>
               </div>
 
               <div class="branch-grid-2">
                 <div class="pp-field">
-                  <label>{{ 'org.contactPhone' | t }}</label>
+                  <label>رقم الهاتف للتواصل</label>
                   <input class="pp-input" formControlName="contactPhone" maxlength="50" placeholder="+966 50 000 0000" />
                 </div>
                 <div class="pp-field" style="display:flex; align-items:center; margin-top:22px">
                   <label style="display:flex; align-items:center; gap:8px; cursor:pointer">
                     <input type="checkbox" formControlName="isActive" />
-                    <span>{{ 'form.active' | t }} Operational Hub</span>
+                    <span>الفرع نشط</span>
                   </label>
                 </div>
               </div>
             </div>
 
             <div class="pp-modal__foot">
-              <button type="button" class="pp-btn" (click)="cancel()">{{ 'form.cancel' | t }}</button>
+              <button type="button" class="pp-btn" (click)="cancel()">إلغاء</button>
               <button type="submit" class="pp-btn pp-btn--primary" [disabled]="saving()">
-                {{ saving() ? 'Saving...' : ('form.save' | t) }}
+                {{ saving() ? 'جارٍ الحفظ...' : 'حفظ الفرع' }}
               </button>
             </div>
           </form>
         </div>
       </div>
     }
+  
+    </main>
   `,
 })
 export class BranchesComponent {
