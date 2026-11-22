@@ -7,6 +7,7 @@ export interface WarehouseTaskDto {
   id: string;
   taskNumber: string;
   warehouseId: string;
+  zoneName?: string;
   type: string;
   status: string;
   priority: string;
