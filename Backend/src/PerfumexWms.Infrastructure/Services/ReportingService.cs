@@ -38,8 +38,8 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
             sb.ItemId,
             sb.Item.Sku,
             sb.Item.NameEn,
-            sb.Item.Brand?.NameEn ?? "Unknown",
-            sb.Item.Category?.NameEn ?? "Uncategorized",
+            sb.Item.Brand?.NameEn ?? "غير محدد",
+            sb.Item.Category?.NameEn ?? "غير مصنف",
             sb.Warehouse.Name,
             sb.Location.Code,
             sb.Batch?.BatchNumber,
@@ -54,13 +54,24 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
     public async Task<IReadOnlyList<InventoryAgingReportRowDto>> GetInventoryAgingReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var batches = await db.Batches
+        var batchQuery = db.Batches
             .AsNoTracking()
             .Include(b => b.Item)
-            
             .Where(b => b.ExpiryDate.HasValue)
+            .AsQueryable();
+
+        if (filter.StartDate.HasValue)
+            batchQuery = batchQuery.Where(b => b.ExpiryDate!.Value >= filter.StartDate.Value.Date);
+        if (filter.EndDate.HasValue)
+            batchQuery = batchQuery.Where(b => b.ExpiryDate!.Value < filter.EndDate.Value.Date.AddDays(1));
+        if (!string.IsNullOrWhiteSpace(filter.Sku))
+            batchQuery = batchQuery.Where(b => b.Item.Sku.Contains(filter.Sku.Trim()));
+        if (!string.IsNullOrWhiteSpace(filter.BatchNumber))
+            batchQuery = batchQuery.Where(b => b.BatchNumber.Contains(filter.BatchNumber.Trim()));
+
+        var batches = await batchQuery
             .OrderBy(b => b.ExpiryDate)
-            .Take(100)
+            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
             .ToListAsync(ct);
 
         var today = DateTime.UtcNow.Date;
@@ -74,7 +85,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
                 b.ExpiryDate,
                 days,
                 b.TotalQuantity,
-                "Main",
+                "غير محدد",
                 risk);
         }).ToList();
     }
@@ -84,66 +95,100 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
         var brands = await db.Brands.AsNoTracking().Include(b => b.Items).ToListAsync(ct);
         return brands.Select(b => new BrandAuthenticityReportRowDto(
             b.NameEn,
-            b.CountryOfOrigin ?? "N/A",
+            b.CountryOfOrigin ?? "غير محدد",
             b.Items.Count,
-            b.Items.Count(i => i.TrackingMethod != null && i.TrackingMethod.Code == "Batch"),
-            0,
-            0)).ToList();
+            null,
+            null,
+            null)).ToList();
     }
 
     public async Task<IReadOnlyList<InboundReportRowDto>> GetInboundReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var grns = await db.Grns.AsNoTracking()
+        var grnQuery = db.Grns.AsNoTracking()
             .Include(g => g.Asn)
             .Include(g => g.Supplier)
-            .OrderByDescending(g => g.CreatedAt)
-            .Take(100)
+            .AsQueryable();
+
+        if (filter.StartDate.HasValue)
+            grnQuery = grnQuery.Where(g => g.ReceivedAt >= filter.StartDate.Value.Date);
+        if (filter.EndDate.HasValue)
+            grnQuery = grnQuery.Where(g => g.ReceivedAt < filter.EndDate.Value.Date.AddDays(1));
+        if (filter.SupplierId.HasValue)
+            grnQuery = grnQuery.Where(g => g.SupplierId == filter.SupplierId.Value);
+
+        var grns = await grnQuery
+            .OrderByDescending(g => g.ReceivedAt)
+            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
             .ToListAsync(ct);
 
         return grns.Select(g => new InboundReportRowDto(
             g.Asn?.AsnNumber ?? "DIRECT",
             g.GrnNumber,
-            g.Supplier?.NameEn ?? "Unknown",
-            g.CreatedAt,
+            g.Supplier?.NameEn ?? "غير محدد",
+            g.ReceivedAt,
             g.TotalExpectedQuantity,
             g.TotalReceivedQuantity,
             g.TotalVarianceQuantity,
-            "Accepted",
+            null,
             g.TotalExpectedQuantity > 0 ? (g.TotalVarianceQuantity / g.TotalExpectedQuantity) * 100 : 0)).ToList();
     }
 
     public async Task<IReadOnlyList<OutboundReportRowDto>> GetOutboundReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var orders = await db.SalesOrders.AsNoTracking()
+        var orderQuery = db.SalesOrders.AsNoTracking()
             .Include(o => o.Customer)
-            .OrderByDescending(o => o.CreatedAt)
-            .Take(100)
+            .AsQueryable();
+
+        if (filter.StartDate.HasValue)
+        {
+            var start = new DateTimeOffset(DateTime.SpecifyKind(filter.StartDate.Value.Date, DateTimeKind.Utc));
+            orderQuery = orderQuery.Where(o => o.OrderDate >= start);
+        }
+        if (filter.EndDate.HasValue)
+        {
+            var end = new DateTimeOffset(DateTime.SpecifyKind(filter.EndDate.Value.Date.AddDays(1), DateTimeKind.Utc));
+            orderQuery = orderQuery.Where(o => o.OrderDate < end);
+        }
+
+        var orders = await orderQuery
+            .OrderByDescending(o => o.OrderDate)
+            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
             .ToListAsync(ct);
 
         return orders.Select(o => new OutboundReportRowDto(
             o.OrderNumber,
-            o.Customer?.NameEn ?? "B2B Customer",
+            o.Customer?.NameEn ?? "غير محدد",
             o.OrderDate.UtcDateTime,
             o.Status.ToString(),
             o.TotalLinesCount,
-            o.TotalLinesCount,
-            0,
-            (o.RequestedDeliveryDate.HasValue ? o.RequestedDeliveryDate.Value.UtcDateTime : (DateTime?)null))).ToList();
+            null,
+            null,
+            null)).ToList();
     }
 
     public async Task<IReadOnlyList<TransferReportRowDto>> GetTransferReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var transfers = await db.InterWarehouseTransfers.AsNoTracking()
+        var transferQuery = db.InterWarehouseTransfers.AsNoTracking()
             .Include(t => t.SourceWarehouse)
             .Include(t => t.DestinationWarehouse)
+            .AsQueryable();
+
+        if (filter.StartDate.HasValue)
+            transferQuery = transferQuery.Where(t => t.CreatedAt >= filter.StartDate.Value.Date);
+        if (filter.EndDate.HasValue)
+            transferQuery = transferQuery.Where(t => t.CreatedAt < filter.EndDate.Value.Date.AddDays(1));
+        if (!string.IsNullOrWhiteSpace(filter.Status))
+            transferQuery = transferQuery.Where(t => t.Status == filter.Status);
+
+        var transfers = await transferQuery
             .OrderByDescending(t => t.CreatedAt)
-            .Take(100)
+            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
             .ToListAsync(ct);
 
         return transfers.Select(t => new TransferReportRowDto(
             t.TransferNumber,
-            t.SourceWarehouse?.Name ?? "Source",
-            t.DestinationWarehouse?.Name ?? "Dest",
+            t.SourceWarehouse?.Name ?? "غير محدد",
+            t.DestinationWarehouse?.Name ?? "غير محدد",
             t.Status,
             t.TotalQuantity,
             t.VarianceQuantity,
@@ -152,16 +197,26 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
     public async Task<IReadOnlyList<PerfumeOpsReportRowDto>> GetPerfumeOpsReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var decantings = await db.DecantingOrders.AsNoTracking()
+        var decantingQuery = db.DecantingOrders.AsNoTracking()
             .Include(d => d.SourceItem)
+            .AsQueryable();
+
+        if (filter.StartDate.HasValue)
+            decantingQuery = decantingQuery.Where(d => d.CreatedAt >= filter.StartDate.Value.Date);
+        if (filter.EndDate.HasValue)
+            decantingQuery = decantingQuery.Where(d => d.CreatedAt < filter.EndDate.Value.Date.AddDays(1));
+        if (!string.IsNullOrWhiteSpace(filter.Sku))
+            decantingQuery = decantingQuery.Where(d => d.SourceItem != null && d.SourceItem.Sku.Contains(filter.Sku.Trim()));
+
+        var decantings = await decantingQuery
             .OrderByDescending(d => d.CreatedAt)
-            .Take(100)
+            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
             .ToListAsync(ct);
 
         return decantings.Select(d => new PerfumeOpsReportRowDto(
             "Decanting",
             d.OrderNumber,
-            d.SourceItem?.Sku ?? "BULK-PERFUME",
+            d.SourceItem?.Sku ?? "غير محدد",
             d.PlannedSourceQuantity,
             d.ActualSourceQuantity - d.TotalLossQuantity,
             d.TotalLossQuantity,
@@ -180,22 +235,32 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
             w.Locations.Count,
             w.Locations.Count(l => l.OccupancyStatus == "Occupied"),
             w.Locations.Count > 0 ? (decimal)w.Locations.Count(l => l.OccupancyStatus == "Occupied") / w.Locations.Count * 100 : 0,
-            21.5m,
-            45.0m,
-            0)).ToList();
+            null,
+            null,
+            null)).ToList();
     }
 
     public async Task<IReadOnlyList<CountingReportRowDto>> GetCountingReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var counts = await db.CycleCounts.AsNoTracking()
+        var countQuery = db.CycleCounts.AsNoTracking()
             .Include(c => c.Warehouse)
+            .AsQueryable();
+
+        if (filter.StartDate.HasValue)
+            countQuery = countQuery.Where(c => c.CreatedAt >= filter.StartDate.Value.Date);
+        if (filter.EndDate.HasValue)
+            countQuery = countQuery.Where(c => c.CreatedAt < filter.EndDate.Value.Date.AddDays(1));
+        if (filter.WarehouseId.HasValue)
+            countQuery = countQuery.Where(c => c.WarehouseId == filter.WarehouseId.Value);
+
+        var counts = await countQuery
             .OrderByDescending(c => c.CreatedAt)
-            .Take(100)
+            .Take(filter.PageSize > 0 ? filter.PageSize : 100)
             .ToListAsync(ct);
 
         return counts.Select(c => new CountingReportRowDto(
             c.CountNumber,
-            c.Warehouse?.Name ?? "Main",
+            c.Warehouse?.Name ?? "غير محدد",
             c.ScopeType.ToString(),
             c.TotalItemsCounted,
             c.VarianceCount,
@@ -208,10 +273,10 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
         var users = await db.Users.AsNoTracking().Take(50).ToListAsync(ct);
         return users.Select(u => new LaborReportRowDto(
             u.Username,
-            124,
-            40.0,
-            14.2,
-            99.2m,
-            0)).ToList();
+            null,
+            null,
+            null,
+            null,
+            null)).ToList();
     }
 }

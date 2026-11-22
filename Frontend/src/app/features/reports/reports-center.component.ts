@@ -6,50 +6,64 @@ import { ToastService } from '../../shared/feedback/toast.service';
 import { PAGE_STYLES } from '../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../shared/ui/page-polish';
 
-export interface ReportItemDto {
-  sku: string;
-  reference: string;
-  categoryOrBrand: string;
-  batchOrLot: string;
-  quantityDisplay: string;
-  status: string;
-  warehouse: string;
-  date?: string;
-  flag?: string;
+interface ReportColumn { key: string; label: string; }
+interface ReportDefinition {
+  value: string;
+  label: string;
+  description: string;
+  supportsDateFilter: boolean;
+  columns: ReportColumn[];
+  note?: string;
 }
+interface ReportMetric { label: string; value: string; detail: string; }
+type ReportRow = Record<string, unknown>;
 
-const CATEGORIES = [
-  { value: 'inventory', label: 'المخزون المتاح ومدة بقائه في المخزن', count: 184 },
-  { value: 'brand', label: 'مراجعة أصالة العلامات التجارية والالتزام', count: 42 },
-  { value: 'inbound', label: 'الاستلام وفروق الكميات', count: 28 },
-  { value: 'outbound', label: 'تجهيز الطلبات للشحن', count: 65 },
-  { value: 'transfers', label: 'نقل البضاعة بين المخازن', count: 19 },
-  { value: 'perfume-ops', label: 'تعبئة العطور والزيوت', count: 34 },
-  { value: 'counting', label: 'فرق الجرد عن الكمية المسجلة', count: 12 },
-  { value: 'labor', label: 'أداء العاملين وإنجاز المهام', count: 8 },
+const REPORTS: ReportDefinition[] = [
+  { value: 'inventory', label: 'المخزون المتاح', description: 'رصيد الأصناف حسب المخزن والموقع والدفعة، مع الكمية الموجودة والمحجوزة والمتاحة.', supportsDateFilter: false, columns: [
+    { key: 'sku', label: 'كود الصنف' }, { key: 'itemName', label: 'اسم الصنف' }, { key: 'brandName', label: 'العلامة التجارية' },
+    { key: 'warehouseName', label: 'المخزن' }, { key: 'locationCode', label: 'الموقع' }, { key: 'batchNumber', label: 'رقم الدفعة' },
+    { key: 'onHandQuantity', label: 'الموجود' }, { key: 'reservedQuantity', label: 'المحجوز' }, { key: 'availableQuantity', label: 'المتاح' },
+    { key: 'uom', label: 'الوحدة' }, { key: 'status', label: 'الحالة' },
+  ] },
+  { value: 'inventory-aging', label: 'صلاحية المنتجات', description: 'الدفعات التي لها تاريخ صلاحية، وعدد الأيام المتبقية أو المنقضية حتى تاريخ الصلاحية.', supportsDateFilter: true, note: 'الفترة المحددة بتفلتر على تاريخ الصلاحية، مش مدة بقاء الصنف في المخزن.', columns: [
+    { key: 'sku', label: 'كود الصنف' }, { key: 'itemName', label: 'اسم الصنف' }, { key: 'batchNumber', label: 'رقم الدفعة' },
+    { key: 'expiryDate', label: 'تاريخ الصلاحية' }, { key: 'daysUntilExpiry', label: 'أيام حتى الصلاحية' },
+    { key: 'quantity', label: 'الكمية' }, { key: 'warehouseName', label: 'المخزن' }, { key: 'riskLevel', label: 'مستوى التنبيه' },
+  ] },
+  { value: 'brand', label: 'المنتجات الأصلية', description: 'عدد العلامات التجارية والأصناف المسجلة لكل علامة.', supportsDateFilter: false, note: 'التقرير الحالي يعرض بيانات العلامة والأصناف المرتبطة بها، لكنه لا يثبت أصالة المنتج أو يراجع مستندات التوريد.', columns: [
+    { key: 'brandName', label: 'العلامة التجارية' }, { key: 'countryOfOrigin', label: 'بلد المنشأ' }, { key: 'totalItems', label: 'عدد الأصناف' },
+  ] },
+  { value: 'inbound', label: 'الاستلام وفروق الكميات', description: 'إشعارات الاستلام، الكميات المتوقعة والمستلمة، والفرق المسجل في كل استلام.', supportsDateFilter: true, note: 'حالة فحص الجودة لا تظهر هنا؛ مصدر التقرير الحالي لا يربطها بنتائج فحص معتمدة.', columns: [
+    { key: 'asnNumber', label: 'إشعار الشحن' }, { key: 'grnNumber', label: 'إشعار الاستلام' }, { key: 'supplierName', label: 'المورد' },
+    { key: 'receivedDate', label: 'تاريخ الاستلام' }, { key: 'expectedQty', label: 'المتوقع' }, { key: 'receivedQty', label: 'المستلم' },
+    { key: 'varianceQty', label: 'الفرق' }, { key: 'variancePercent', label: 'نسبة الفرق' },
+  ] },
+  { value: 'outbound', label: 'طلبات الصرف والشحن', description: 'الطلبات والعملاء وحالة الطلب وعدد البنود المطلوبة.', supportsDateFilter: true, note: 'بيانات الالتقاط والشحن الفعلي غير معروضة لأنها غير موثقة في مصدر التقرير الحالي.', columns: [
+    { key: 'orderNumber', label: 'رقم الطلب' }, { key: 'customerName', label: 'العميل' }, { key: 'orderDate', label: 'تاريخ الطلب' },
+    { key: 'fulfillmentStatus', label: 'حالة الطلب' }, { key: 'orderedLines', label: 'بنود مطلوبة' },
+  ] },
+  { value: 'transfers', label: 'نقل البضاعة بين المخازن', description: 'حركات النقل بين المخازن، وجهة النقل، الحالة والفرق المسجل.', supportsDateFilter: true, columns: [
+    { key: 'transferNumber', label: 'رقم التحويل' }, { key: 'sourceWarehouse', label: 'من مخزن' }, { key: 'destinationWarehouse', label: 'إلى مخزن' },
+    { key: 'status', label: 'الحالة' }, { key: 'totalQuantity', label: 'الكمية المحولة' }, { key: 'varianceQuantity', label: 'فرق الكمية' }, { key: 'createdAt', label: 'التاريخ' },
+  ] },
+  { value: 'perfume-ops', label: 'عمليات تعبئة العطور', description: 'أوامر التعبئة، كمية الزيت المستخدمة، الناتج، الفاقد ونسبة الفاقد.', supportsDateFilter: true, columns: [
+    { key: 'operationType', label: 'نوع العملية' }, { key: 'referenceNumber', label: 'رقم العملية' }, { key: 'sourceSku', label: 'كود الصنف المصدر' },
+    { key: 'sourceQuantity', label: 'الكمية المستخدمة' }, { key: 'outputQuantity', label: 'الناتج' }, { key: 'lossQuantity', label: 'الفاقد' },
+    { key: 'lossPercentage', label: 'نسبة الفاقد' }, { key: 'executedAt', label: 'تاريخ التنفيذ' },
+  ] },
+  { value: 'warehouse', label: 'إشغال المخازن', description: 'عدد المواقع التخزينية المشغولة وإجمالي المواقع ونسبة الإشغال لكل مخزن.', supportsDateFilter: false, note: 'التحليل هنا عن إشغال المواقع فقط؛ قراءات الحرارة والرطوبة والاستثناءات غير متاحة من مصدر فعلي.', columns: [
+    { key: 'warehouseName', label: 'المخزن' }, { key: 'totalLocations', label: 'إجمالي المواقع' },
+    { key: 'occupiedLocations', label: 'المواقع المشغولة' }, { key: 'utilizationPercentage', label: 'نسبة الإشغال' },
+  ] },
+  { value: 'counting', label: 'نتائج الجرد', description: 'عمليات الجرد، عدد الأصناف التي تم عدّها، الفروقات ودقة الجرد.', supportsDateFilter: true, columns: [
+    { key: 'countNumber', label: 'رقم الجرد' }, { key: 'warehouseName', label: 'المخزن' }, { key: 'countType', label: 'نطاق الجرد' },
+    { key: 'totalItemsCounted', label: 'أصناف تم عدّها' }, { key: 'discrepancyCount', label: 'عدد الفروقات' },
+    { key: 'inventoryAccuracyRate', label: 'دقة الجرد' }, { key: 'completedAt', label: 'تاريخ الإكمال' },
+  ] },
+  { value: 'labor', label: 'نشاط العاملين', description: 'قائمة أسماء المستخدمين المسجلين في النظام.', supportsDateFilter: false, note: 'تفاصيل الإنتاجية والوقت والدقة لا تأتي حاليًا من مصدر تشغيل فعلي، لذلك لا يتم عرضها كمؤشرات.', columns: [
+    { key: 'employeeName', label: 'اسم المستخدم' },
+  ] },
 ];
-
-const DEMO_REPORTS: Record<string, ReportItemDto[]> = {
-  inventory: [
-    { sku: 'PERF-CHAN-001', reference: 'Bleu de Chanel Eau de Parfum 100ml', categoryOrBrand: 'Chanel · منتجات تامة', batchOrLot: 'LOT-CH-9921', quantityDisplay: '450 وحدة', status: 'مخزون مثالي', warehouse: 'المنتجات التامة الرئيسية (المنطقة A)', date: '2026-11-18' },
-    { sku: 'PERF-TF-008', reference: 'Tom Ford Oud Wood 50ml · عبوة فاخرة', categoryOrBrand: 'Tom Ford · عطور متخصصة فاخرة', batchOrLot: 'LOT-TF-4481', quantityDisplay: '120 وحدة', status: 'مخزون مثالي', warehouse: 'مخزن مكيّف (المنطقة V)', date: '2026-11-19' },
-    { sku: 'PERF-DIOR-003', reference: 'Sauvage Elixir 60ml · تركيز عالٍ', categoryOrBrand: 'Dior · مجموعة فاخرة', batchOrLot: 'LOT-DI-1102', quantityDisplay: '310 وحدة', status: 'مخزون متقادم لأكثر من 120 يومًا', warehouse: 'المنتجات التامة الرئيسية (المنطقة B)', date: '2026-07-15', flag: 'Aging' },
-    { sku: 'OIL-OUDH-009', reference: 'زيت عود كمبودي نقي (مركز)', categoryOrBrand: 'مواد خام · زيوت سائبة', batchOrLot: 'OIL-CB-004', quantityDisplay: '25.4 لتر', status: 'مخزون مثالي', warehouse: 'مخزن الزيوت السائبة (حرارة مضبوطة عند 18°م)', date: '2026-11-14' },
-    { sku: 'PERF-BYR-012', reference: 'Byredo Gypsy Water EDP 100ml', categoryOrBrand: 'Byredo · عطور متخصصة مختارة', batchOrLot: 'LOT-BY-7801', quantityDisplay: '85 وحدة', status: 'تنبيه: مخزون منخفض', warehouse: 'المنتجات التامة الرئيسية (المنطقة A)', date: '2026-11-17', flag: 'Low' },
-    { sku: 'PERF-MFK-005', reference: 'Maison Francis Kurkdjian Baccarat 540', categoryOrBrand: 'MFK · فخامة عالية', batchOrLot: 'LOT-MF-3329', quantityDisplay: '64 وحدة', status: 'مخزون مثالي', warehouse: 'مخزن مكيّف (المنطقة V)', date: '2026-11-20' },
-  ],
-  brand: [
-    { sku: 'PERF-CHAN-001', reference: 'Bleu de Chanel EDP 100ml', categoryOrBrand: 'Chanel', batchOrLot: 'LOT-CH-9921', quantityDisplay: '450 وحدة', status: 'أصالة مؤكدة', warehouse: 'مخزن المنتجات التامة الرئيسي', date: '2026-11-18' },
-    { sku: 'PERF-TF-008', reference: 'Tom Ford Oud Wood 50ml', categoryOrBrand: 'Tom Ford', batchOrLot: 'LOT-TF-4481', quantityDisplay: '120 وحدة', status: 'أصالة مؤكدة', warehouse: 'مخزن مكيّف', date: '2026-11-19' },
-    { sku: 'PERF-ROJA-002', reference: 'Roja Parfums Elysium Parfum Cologne 100ml', categoryOrBrand: 'Roja Parfums', batchOrLot: 'LOT-RJ-8802', quantityDisplay: '30 وحدة', status: 'بانتظار مراجعة المختبر', warehouse: 'مخزن الحجر', date: '2026-11-20', flag: 'Review' },
-    { sku: 'PERF-CREED-001', reference: 'Creed Aventus EDP 100ml (ملصق هولوغرام)', categoryOrBrand: 'Creed · تراث العلامة', batchOrLot: 'LOT-CR-5541', quantityDisplay: '210 وحدة', status: 'أصالة مؤكدة', warehouse: 'مخزن مكيّف', date: '2026-11-16' },
-  ],
-  'perfume-ops': [
-    { sku: 'DEC-DEC-001', reference: 'تجزئة: Oudh Infusion 10ml · بخاخات سفر', categoryOrBrand: 'عمليات العطور · تجزئة', batchOrLot: 'DCN-2026-110', quantityDisplay: '500 قارورة', status: 'مكتمل (مردود 98.4%)', warehouse: 'غرفة التجزئة النظيفة 1', date: '2026-11-20' },
-    { sku: 'OIL-ROSE-003', reference: 'مستخلص ورد الطائف العطري · درجة A', categoryOrBrand: 'مواد خام · زيوت سائبة', batchOrLot: 'OIL-TR-019', quantityDisplay: '12.8 لتر', status: 'ناضج وجاهز', warehouse: 'غرفة التعتيق (16°م)', date: '2026-11-10' },
-    { sku: 'DEC-DEC-002', reference: 'تجزئة: Ambergris Royal 5ml · قوارير عينات', categoryOrBrand: 'عمليات العطور · عينات', batchOrLot: 'DCN-2026-112', quantityDisplay: '350 قارورة', status: 'قيد التنفيذ', warehouse: 'غرفة التجزئة النظيفة 2', date: '2026-11-20', flag: 'Active' },
-  ],
-};
 
 const LOCAL_STYLES = `
 :host { display: block; color: #1c1917; }
@@ -122,6 +136,20 @@ const LOCAL_STYLES = `
 .rpt-empty__copy { margin: 5px 0 0; font-size: 12px; }
 @media (max-width: 1000px) { .reports-overview, .rpt-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rpt-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rpt-controls__submit { width: 100%; } }
 @media (max-width: 640px) { .reports-page { gap: 16px; } .reports-hero { padding: 22px 20px; border-radius: 16px; } .reports-hero__actions { width: 100%; } .reports-action { flex: 1; } .reports-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .reports-overview__card { padding: 12px; } .reports-overview__value { font-size: 15px; } .rpt-category-grid, .rpt-controls { grid-template-columns: 1fr; } .rpt-category { padding: 11px 12px; } .rpt-filter-panel__head, .rpt-controls, .rpt-results__head { padding-inline: 14px; } }
+.rpt-insights { display: grid; gap: 12px; }
+.rpt-insights__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.rpt-insight { min-width: 0; padding: 15px 17px; border: 1px solid #e7e5e4; border-radius: 13px; background: #fff; }
+.rpt-insight__label { color: #78716c; font-size: 11px; font-weight: 700; }
+.rpt-insight__value { margin-top: 7px; color: #1c1917; font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rpt-insight__detail { margin-top: 4px; color: #a8a29e; font-size: 10px; line-height: 1.5; }
+.rpt-report-note { padding: 12px 15px; border: 1px solid #eadfca; border-radius: 11px; color: #705524; background: #faf7f0; font-size: 12px; line-height: 1.65; }
+.rpt-state { padding: 42px 20px; color: #78716c; text-align: center; }
+.rpt-state--error { color: #9f2d20; }
+.rpt-state__title { margin: 0; color: #292524; font-size: 14px; font-weight: 750; }
+.rpt-state__copy { margin: 6px 0 0; font-size: 12px; }
+@media (max-width: 1000px) { .rpt-insights__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .rpt-insights__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .rpt-insight { padding: 12px; } .rpt-insight__value { font-size: 17px; } }
+@media print { .reports-hero__actions, .rpt-category-grid, .rpt-filter-panel, .reports-overview, .reports-section-head { display: none !important; } .reports-page { gap: 10px; } .reports-hero { color: #111; background: #fff; box-shadow: none; padding: 0; } .reports-hero__title, .reports-hero__subtitle { color: #111; } .rpt-table { min-width: 0; } }
 `;
 
 @Component({
@@ -136,70 +164,86 @@ const LOCAL_STYLES = `
         <div class="reports-hero__copy">
           <div class="reports-hero__eyebrow"><span class="reports-hero__dot"></span> التقارير والتحليلات · مركز تقارير المستودع</div>
           <h1 class="reports-hero__title">مركز تقارير المستودع</h1>
-          <p class="reports-hero__subtitle">اختر تقريرًا تشغيليًا، وحدد النتائج بالبحث أو التاريخ، ثم صدّر العرض الحالي.</p>
+          <p class="reports-hero__subtitle">اختر نوع التقرير لعرض بياناته الفعلية وتحليلاتها، ثم نزّل النتائج أو اطبعها.</p>
         </div>
         <div class="reports-hero__actions">
           <a class="reports-action" routerLink="/reports/kpi-dashboard">لوحة مؤشرات الأداء <span aria-hidden="true">↗</span></a>
-          <button type="button" class="reports-action" (click)="exportCurrent('Excel')">تصدير Excel</button>
-          <button type="button" class="reports-action reports-action--gold" (click)="exportCurrent('PDF')">تصدير PDF</button>
+          <button type="button" class="reports-action" (click)="exportCurrent()">تنزيل CSV</button>
+          <button type="button" class="reports-action reports-action--gold" (click)="printReport()">طباعة / حفظ PDF</button>
         </div>
       </header>
 
-      <section class="reports-overview" aria-label="نظرة عامة على التقارير">
-        <article class="reports-overview__card"><div class="reports-overview__label">التقرير المحدد</div><div class="reports-overview__value reports-overview__value--accent">{{ activeCategoryLabel() }}</div><div class="reports-overview__sub">فئة التقرير الحالية</div></article>
-        <article class="reports-overview__card"><div class="reports-overview__label">الصفوف المعروضة</div><div class="reports-overview__value">{{ filteredItems().length }}</div><div class="reports-overview__sub">بعد تطبيق البحث الحالي</div></article>
-        <article class="reports-overview__card"><div class="reports-overview__label">النطاق الزمني</div><div class="reports-overview__value">{{ startDate() || 'أي تاريخ' }} – {{ endDate() || 'أي تاريخ' }}</div><div class="reports-overview__sub">مرشحا تاريخ البداية والنهاية</div></article>
-        <article class="reports-overview__card"><div class="reports-overview__label">خيارات التصدير</div><div class="reports-overview__value">Excel · PDF</div><div class="reports-overview__sub">متاحة من الأزرار أعلاه</div></article>
+      <section class="reports-overview" aria-label="ملخص التقرير الحالي">
+        <article class="reports-overview__card"><div class="reports-overview__label">التقرير الحالي</div><div class="reports-overview__value reports-overview__value--accent">{{ activeReport().label }}</div><div class="reports-overview__sub">{{ activeReport().description }}</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">السجلات المحمّلة</div><div class="reports-overview__value">{{ items().length }}</div><div class="reports-overview__sub">من بيانات التقرير الفعلية</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">حالة البيانات</div><div class="reports-overview__value">{{ isLoading() ? 'جاري التحميل' : loadError() ? 'تعذر التحميل' : 'محدّثة' }}</div><div class="reports-overview__sub">{{ isLoading() ? 'يتم جلب سجلات التقرير' : 'آخر نتيجة من خدمة التقارير' }}</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">طريقة التحليل</div><div class="reports-overview__value">مباشر</div><div class="reports-overview__sub">المؤشرات محسوبة من السجلات المعروضة</div></article>
       </section>
 
       <section aria-labelledby="report-categories-title">
         <div class="reports-section-head">
-          <div><h2 class="reports-section-head__title" id="report-categories-title">تصفح فئات التقارير</h2><p class="reports-section-head__sub">اختر تقريرًا لعرض سجلات المستودع المطابقة له.</p></div>
+          <div><h2 class="reports-section-head__title" id="report-categories-title">تصفح فئات التقارير</h2><p class="reports-section-head__sub">اختار التقرير المناسب، وكل فئة بتعرض بيانات وتحليلات مختلفة.</p></div>
         </div>
         <div class="rpt-category-grid" role="group" aria-label="فئات التقارير">
-          @for (c of categories; track c.value) {
-            <button type="button" class="rpt-category" [class.rpt-category--active]="selectedCategory() === c.value" [attr.aria-pressed]="selectedCategory() === c.value" (click)="selectCategory(c.value)">
-              <span class="rpt-category__label">{{ c.label }}</span><span class="rpt-category__count">{{ c.count }}</span>
+          @for (report of categories; track report.value) {
+            <button type="button" class="rpt-category" [class.rpt-category--active]="selectedCategory() === report.value" [attr.aria-pressed]="selectedCategory() === report.value" (click)="selectCategory(report.value)">
+              <span class="rpt-category__label">{{ report.label }}</span><span class="rpt-category__count">{{ selectedCategory() === report.value ? 'محدد' : 'عرض' }}</span>
             </button>
           }
         </div>
       </section>
 
       <section class="rpt-filter-panel" aria-labelledby="report-filters-title">
-        <div class="rpt-filter-panel__head"><h2 class="rpt-filter-panel__title" id="report-filters-title">تصفية التقرير</h2><span class="rpt-filter-panel__hint">استخدم البحث والنطاق الزمني، ثم اعرض النتائج.</span></div>
+        <div class="rpt-filter-panel__head"><h2 class="rpt-filter-panel__title" id="report-filters-title">تصفية التقرير</h2><span class="rpt-filter-panel__hint">البحث بيتم داخل السجلات المحمّلة، والفترة متاحة للتقارير الزمنية.</span></div>
         <div class="rpt-controls">
           <div class="rpt-field">
             <label class="rpt-field__label" for="report-search">بحث سريع</label>
-            <input id="report-search" class="rpt-input pp-input" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="ابحث برمز الصنف أو العطر أو العلامة التجارية أو الدفعة" aria-label="تصفية سجلات التقرير" />
+            <input id="report-search" class="rpt-input pp-input" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="ابحث في بيانات التقرير" aria-label="تصفية سجلات التقرير" />
           </div>
-          <div class="rpt-field"><label class="rpt-field__label" for="report-start-date">تاريخ البداية</label><input id="report-start-date" type="date" class="rpt-input pp-input" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" /></div>
-          <div class="rpt-field"><label class="rpt-field__label" for="report-end-date">تاريخ النهاية</label><input id="report-end-date" type="date" class="rpt-input pp-input" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" /></div>
-          <button type="button" class="rpt-controls__submit" (click)="loadReport()">عرض التقرير <span aria-hidden="true">→</span></button>
+          @if (activeReport().supportsDateFilter) {
+            <div class="rpt-field"><label class="rpt-field__label" for="report-start-date">من تاريخ</label><input id="report-start-date" type="date" class="rpt-input pp-input" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" /></div>
+            <div class="rpt-field"><label class="rpt-field__label" for="report-end-date">لحد تاريخ</label><input id="report-end-date" type="date" class="rpt-input pp-input" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" /></div>
+          }
+          <button type="button" class="rpt-controls__submit" [disabled]="isLoading()" (click)="loadReport()">{{ isLoading() ? 'جاري التحميل…' : 'عرض التقرير' }} <span aria-hidden="true">→</span></button>
         </div>
+      </section>
+
+      <section class="rpt-insights" aria-labelledby="report-analysis-title">
+        <div class="reports-section-head"><div><h2 class="reports-section-head__title" id="report-analysis-title">تحليل سريع</h2><p class="reports-section-head__sub">ملخص محسوب من النتائج الحالية، من غير أرقام افتراضية.</p></div></div>
+        @if (isLoading()) {
+          <div class="rpt-report-note">بنحسب التحليل بعد ما السجلات تتحمل.</div>
+        } @else if (loadError()) {
+          <div class="rpt-report-note">التحليل مش متاح لحد ما التقرير يتحمّل بنجاح.</div>
+        } @else {
+          <div class="rpt-insights__grid">
+            @for (metric of analysisMetrics(); track metric.label) {
+              <article class="rpt-insight"><div class="rpt-insight__label">{{ metric.label }}</div><div class="rpt-insight__value">{{ metric.value }}</div><div class="rpt-insight__detail">{{ metric.detail }}</div></article>
+            }
+          </div>
+        }
+        @if (activeReport().note) { <div class="rpt-report-note">{{ activeReport().note }}</div> }
       </section>
 
       <section class="rpt-results" aria-labelledby="report-results-title">
         <div class="rpt-results__head">
-          <div><h2 class="rpt-results__title" id="report-results-title">{{ activeCategoryLabel() }}</h2><div class="rpt-results__meta">نتائج تقرير المستودع</div></div>
-          <span class="rpt-results__count"><strong>{{ filteredItems().length }}</strong> صفوف</span>
+          <div><h2 class="rpt-results__title" id="report-results-title">{{ activeReport().label }}</h2><div class="rpt-results__meta">{{ activeReport().description }}</div></div>
+          <span class="rpt-results__count"><strong>{{ filteredItems().length }}</strong> سجل ظاهر</span>
         </div>
         <div class="rpt-table-wrap">
           <table class="rpt-table">
-            <caption class="visually-hidden">سجلات تقرير {{ activeCategoryLabel() }}</caption>
-            <thead><tr><th>رمز الصنف / المعرّف</th><th>اسم المنتج</th><th>الفئة والعلامة التجارية</th><th>الدفعة / التشغيلة</th><th>الكمية المتاحة</th><th>المستودع</th><th>الحالة</th></tr></thead>
+            <caption class="visually-hidden">سجلات تقرير {{ activeReport().label }}</caption>
+            <thead><tr>@for (column of activeReport().columns; track column.key) { <th>{{ column.label }}</th> }</tr></thead>
             <tbody>
-              @for (row of filteredItems(); track row.sku + row.batchOrLot) {
-                <tr>
-                  <td><span class="rpt-table__sku">{{ row.sku }}</span>@if (row.date) { <span class="rpt-table__date">{{ row.date }}</span> }</td>
-                  <td><span class="rpt-table__reference">{{ row.reference }}</span></td>
-                  <td><span class="rpt-badge rpt-badge--gold">{{ row.categoryOrBrand }}</span></td>
-                  <td><span class="rpt-table__code">{{ row.batchOrLot }}</span></td>
-                  <td><span class="rpt-table__qty">{{ row.quantityDisplay }}</span></td>
-                  <td><span class="rpt-table__secondary">{{ row.warehouse }}</span></td>
-                  <td><span [class]="statusClass(row.status)">{{ row.status }}</span></td>
-                </tr>
-              } @empty {
-                <tr><td colspan="7"><div class="rpt-empty"><div class="rpt-empty__mark" aria-hidden="true">⌕</div><h3 class="rpt-empty__title">لا توجد سجلات مطابقة</h3><p class="rpt-empty__copy">جرّب عبارة بحث مختلفة أو اختر فئة تقرير أخرى.</p></div></td></tr>
+              @if (isLoading()) {
+                <tr><td [attr.colspan]="activeReport().columns.length"><div class="rpt-state"><h3 class="rpt-state__title">جاري تحميل التقرير</h3><p class="rpt-state__copy">بنجيب أحدث السجلات من النظام.</p></div></td></tr>
+              } @else if (loadError()) {
+                <tr><td [attr.colspan]="activeReport().columns.length"><div class="rpt-state rpt-state--error"><h3 class="rpt-state__title">{{ loadError() }}</h3><p class="rpt-state__copy">راجع الاتصال وحاول تحميل التقرير تاني.</p></div></td></tr>
+              } @else {
+                @for (row of filteredItems(); track $index) {
+                  <tr>@for (column of activeReport().columns; track column.key) { <td>{{ formatCell(row[column.key], column.key) }}</td> }</tr>
+                } @empty {
+                  <tr><td [attr.colspan]="activeReport().columns.length"><div class="rpt-empty"><div class="rpt-empty__mark" aria-hidden="true">⌕</div><h3 class="rpt-empty__title">مفيش سجلات مطابقة</h3><p class="rpt-empty__copy">جرّب تغيّر البحث أو الفترة الزمنية. مش هنعرض بيانات تجريبية بدل البيانات الفعلية.</p></div></td></tr>
+                }
               }
             </tbody>
           </table>
@@ -212,118 +256,143 @@ export class ReportsCenterComponent implements OnInit {
   private readonly reportsService = inject(ReportsService);
   private readonly toast = inject(ToastService);
 
-  readonly categories = CATEGORIES;
+  readonly categories = REPORTS;
   readonly selectedCategory = signal('inventory');
   readonly searchQuery = signal('');
   readonly startDate = signal('');
   readonly endDate = signal('');
-  readonly items = signal<ReportItemDto[]>(DEMO_REPORTS['inventory']);
+  readonly items = signal<ReportRow[]>([]);
+  readonly isLoading = signal(false);
+  readonly loadError = signal('');
 
-  readonly activeCategoryLabel = computed(() => {
-    const c = CATEGORIES.find((cat) => cat.value === this.selectedCategory());
-    return c ? c.label : this.selectedCategory();
-  });
-
+  readonly activeReport = computed(() => REPORTS.find((report) => report.value === this.selectedCategory()) ?? REPORTS[0]!);
   readonly filteredItems = computed(() => {
-    const q = this.searchQuery().trim().toLowerCase();
-    const list = this.items();
-    if (!q) return list;
-    return list.filter((item) =>
-      [item.sku, item.reference, item.categoryOrBrand, item.batchOrLot, item.warehouse, item.status].some((val) =>
-        (val ?? '').toLowerCase().includes(q)
-      )
-    );
+    const query = this.searchQuery().trim().toLocaleLowerCase();
+    const rows = this.items();
+    if (!query) return rows;
+    return rows.filter((row) => Object.values(row).some((value) => String(value ?? '').toLocaleLowerCase().includes(query)));
   });
+  readonly analysisMetrics = computed(() => this.isLoading() || this.loadError() ? [] : this.buildAnalysis(this.selectedCategory(), this.filteredItems()));
 
-  ngOnInit(): void {
-    this.loadReport();
-  }
+  ngOnInit(): void { this.loadReport(); }
 
-  selectCategory(cat: string): void {
-    this.selectedCategory.set(cat);
+  selectCategory(category: string): void {
+    this.selectedCategory.set(category);
+    this.searchQuery.set('');
+    this.startDate.set('');
+    this.endDate.set('');
     this.loadReport();
   }
 
   loadReport(): void {
-    const cat = this.selectedCategory();
-    const fallback = DEMO_REPORTS[cat] ?? DEMO_REPORTS['inventory'];
-
-    this.reportsService
-      .getInventoryReport({ category: cat, startDate: this.startDate(), endDate: this.endDate() })
-      .subscribe({
-        next: (data) => {
-          if (Array.isArray(data) && data.length > 0) {
-            const mapped: ReportItemDto[] = data.map((d: any) => ({
-              sku: d.itemSku || d.sku || 'SKU-GEN',
-              reference: d.itemName || d.reference || d.name || 'صنف من دفعة عطرية',
-              categoryOrBrand: d.brandName || d.category || 'منتجات فاخرة',
-              batchOrLot: d.batchNumber || d.batchOrLot || 'LOT-AUTO',
-              quantityDisplay: `${d.availableQuantity ?? d.onHandQuantity ?? d.quantityOnHand ?? d.quantity ?? 0} ${d.uom || 'وحدة'}`,
-              status: this.localizeStatus(d.status || 'Active On-Hand'),
-              warehouse: d.warehouseName || 'مخزن المنتجات التامة الرئيسي',
-              date: d.lastActivityDate ? String(d.lastActivityDate).slice(0, 10) : undefined,
-            }));
-            this.items.set(mapped);
-          } else {
-            this.items.set(fallback);
-          }
-        },
-        error: () => {
-          this.items.set(fallback);
-        },
-      });
-  }
-
-  exportCurrent(format: string): void {
-    const cat = this.selectedCategory();
-    this.reportsService.exportReport({ reportType: cat, format, filter: {} }).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${cat}_report_${new Date().toISOString().slice(0, 10)}.${format === 'PDF' ? 'pdf' : 'csv'}`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-        this.toast.show(`تم تصدير التقرير بصيغة ${format} بنجاح.`);
+    const report = this.activeReport();
+    this.isLoading.set(true);
+    this.loadError.set('');
+    this.items.set([]);
+    const filters = report.supportsDateFilter ? { startDate: this.startDate(), endDate: this.endDate() } : {};
+    this.reportsService.getReport(report.value, filters).subscribe({
+      next: (data) => {
+        this.items.set(Array.isArray(data) ? data as ReportRow[] : []);
+        this.isLoading.set(false);
       },
       error: () => {
-        this.toast.show(`تعذر التصدير؛ عُرضت معاينة تقرير ${this.activeCategoryLabel()} بصيغة ${format}.`);
+        this.items.set([]);
+        this.loadError.set('تعذر تحميل التقرير من النظام.');
+        this.isLoading.set(false);
       },
     });
   }
 
-  localizeStatus(status: string): string {
-    const normalized = status.trim().toLowerCase();
-    const known: Record<string, string> = {
-      'optimal stock': 'مخزون مثالي',
-      'aging > 120d': 'مخزون متقادم لأكثر من 120 يومًا',
-      'low stock alert': 'تنبيه: مخزون منخفض',
-      'verified authentic': 'أصالة مؤكدة',
-      'pending lab review': 'بانتظار مراجعة المختبر',
-      'completed (98.4% yield)': 'مكتمل (مردود 98.4%)',
-      'matured & ready': 'ناضج وجاهز',
-      'in progress (active)': 'قيد التنفيذ',
-      'active on-hand': 'متاح بالمخزون',
-      'active': 'نشط',
-      'pending': 'قيد الانتظار',
-      'completed': 'مكتمل',
-      'rejected': 'مرفوض',
-      'quarantined': 'بالحجر',
+  private buildAnalysis(category: string, rows: ReportRow[]): ReportMetric[] {
+    const number = (row: ReportRow, key: string): number => {
+      const value = Number(row[key] ?? 0);
+      return Number.isFinite(value) ? value : 0;
     };
-    return known[normalized] ?? status;
+    const count = (predicate: (row: ReportRow) => boolean) => rows.filter(predicate).length;
+    const total = (label: string, detail: string, value = rows.length): ReportMetric => ({ label, value: this.formatNumber(value), detail });
+    switch (category) {
+      case 'inventory':
+        return [total('سجلات الرصيد', 'كل سجل لصنف في موقع أو دفعة'), total('لها رصيد متاح', 'سجلات الكمية المتاحة فيها أكبر من صفر', count((r) => number(r, 'availableQuantity') > 0)), total('من غير رصيد متاح', 'سجلات الكمية المتاحة فيها صفر', count((r) => number(r, 'availableQuantity') <= 0))];
+      case 'inventory-aging':
+        return [total('دفعات بالصلاحية', 'عدد الدفعات اللي لها تاريخ صلاحية'), total('منتهية الصلاحية', 'تاريخ الصلاحية عدى', count((r) => number(r, 'daysUntilExpiry') < 0)), total('هتنتهي خلال 60 يوم', 'من النهارده لحد 60 يوم', count((r) => number(r, 'daysUntilExpiry') >= 0 && number(r, 'daysUntilExpiry') <= 60))];
+      case 'brand':
+        return [total('علامات تجارية', 'عدد العلامات الظاهرة'), total('أصناف مسجلة', 'إجمالي الأصناف المرتبطة بالعلامات', rows.reduce((sum, r) => sum + number(r, 'totalItems'), 0))];
+      case 'inbound': {
+        const withVariance = count((r) => number(r, 'varianceQty') !== 0);
+        const averageVariance = rows.length ? rows.reduce((sum, r) => sum + number(r, 'variancePercent'), 0) / rows.length : 0;
+        return [total('إشعارات استلام', 'عدد عمليات الاستلام الظاهرة'), total('فيها فرق كميات', 'استلامات الفرق المسجل فيها مش صفر', withVariance), { label: 'متوسط نسبة الفرق', value: `${this.formatNumber(averageVariance)}%`, detail: 'متوسط النسبة المسجلة في إشعارات الاستلام' }];
+      }
+      case 'outbound':
+        return [total('طلبات', 'عدد الطلبات الظاهرة'), total('بنود مطلوبة', 'إجمالي البنود المسجلة على الطلبات', rows.reduce((sum, r) => sum + number(r, 'orderedLines'), 0)), total('حالات الطلب', 'عدد الحالات المختلفة', new Set(rows.map((r) => String(r['fulfillmentStatus'] ?? '').trim()).filter(Boolean)).size)];
+      case 'transfers':
+        return [total('تحويلات', 'عدد التحويلات الظاهرة'), total('فيها فرق كمية', 'تحويلات الفرق المسجل فيها مش صفر', count((r) => number(r, 'varianceQuantity') !== 0)), total('حالات مختلفة', 'عدد حالات التحويل الظاهرة', new Set(rows.map((r) => String(r['status'] ?? '').trim()).filter(Boolean)).size)];
+      case 'perfume-ops': {
+        const averageLoss = rows.length ? rows.reduce((sum, r) => sum + number(r, 'lossPercentage'), 0) / rows.length : 0;
+        return [total('عمليات تعبئة', 'عدد العمليات الظاهرة'), total('فيها فاقد', 'عمليات كمية الفاقد فيها أكبر من صفر', count((r) => number(r, 'lossQuantity') > 0)), { label: 'متوسط نسبة الفاقد', value: `${this.formatNumber(averageLoss)}%`, detail: 'متوسط نسبة الفاقد المسجلة في العمليات' }];
+      }
+      case 'warehouse': {
+        const totalLocations = rows.reduce((sum, r) => sum + number(r, 'totalLocations'), 0);
+        const occupied = rows.reduce((sum, r) => sum + number(r, 'occupiedLocations'), 0);
+        const utilization = totalLocations ? occupied / totalLocations * 100 : 0;
+        return [total('مخازن', 'عدد المخازن الظاهرة'), total('مواقع تخزين', 'إجمالي المواقع المسجلة', totalLocations), total('مواقع مشغولة', 'المواقع المصنفة كمشغولة', occupied), { label: 'إشغال إجمالي', value: `${this.formatNumber(utilization)}%`, detail: 'المواقع المشغولة من إجمالي المواقع' }];
+      }
+      case 'counting': {
+        const averageAccuracy = rows.length ? rows.reduce((sum, r) => sum + number(r, 'inventoryAccuracyRate'), 0) / rows.length : 0;
+        return [total('عمليات جرد', 'عدد عمليات الجرد الظاهرة'), total('أصناف تم عدّها', 'إجمالي الأصناف المسجلة في عمليات الجرد', rows.reduce((sum, r) => sum + number(r, 'totalItemsCounted'), 0)), total('فروقات مسجلة', 'إجمالي الفروقات المسجلة', rows.reduce((sum, r) => sum + number(r, 'discrepancyCount'), 0)), { label: 'متوسط دقة الجرد', value: `${this.formatNumber(averageAccuracy)}%`, detail: 'متوسط الدقة المسجلة في عمليات الجرد' }];
+      }
+      case 'labor':
+        return [total('سجلات مستخدمين', 'عدد الأسماء اللي رجعت من خدمة التقرير')];
+      default:
+        return [total('سجلات التقرير', 'عدد السجلات الظاهرة')];
+    }
   }
 
-  statusClass(status: string): string {
-    const s = status.toLowerCase();
-    if (s.includes('optimal') || s.includes('verified') || s.includes('completed') || s.includes('مثالي') || s.includes('مؤكد') || s.includes('مكتمل')) {
-      return 'rpt-badge rpt-badge--ok';
-    }
-    if (s.includes('aging') || s.includes('low') || s.includes('progress') || s.includes('review') || s.includes('متقادم') || s.includes('منخفض') || s.includes('قيد التنفيذ') || s.includes('مراجعة') || s.includes('انتظار')) {
-      return 'rpt-badge rpt-badge--warn';
-    }
-    if (s.includes('quarantin') || s.includes('defect') || s.includes('reject') || s.includes('حجر') || s.includes('مرفوض') || s.includes('تلف')) {
-      return 'rpt-badge rpt-badge--bad';
-    }
-    return 'rpt-badge rpt-badge--gold';
+  private formatNumber(value: number): string {
+    return new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 1 }).format(Number.isFinite(value) ? value : 0);
   }
+
+  formatCell(value: unknown, key: string): string {
+    if (value === null || value === undefined || value === '') return '—';
+    if (typeof value === 'number') {
+      const formatted = this.formatNumber(value);
+      return /percent|rate/i.test(key) ? `${formatted}%` : formatted;
+    }
+    if (/date|at$/i.test(key)) {
+      const date = new Date(String(value));
+      if (!Number.isNaN(date.getTime())) return new Intl.DateTimeFormat('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }).format(date);
+    }
+    return this.localizeStatus(String(value));
+  }
+
+  private localizeStatus(value: string): string {
+    const key = value.trim().toLowerCase();
+    const labels: Record<string, string> = {
+      'expired': 'منتهي الصلاحية', 'critical (<60d)': 'حرج: أقل من 60 يوم', 'medium (<180d)': 'تنبيه: أقل من 180 يوم', 'low': 'منخفض',
+      'accepted': 'مقبول', 'completed': 'مكتمل', 'inprogress': 'قيد التنفيذ', 'in progress': 'قيد التنفيذ', 'pending': 'قيد الانتظار',
+      'rejected': 'مرفوض', 'cancelled': 'ملغي', 'canceled': 'ملغي', 'good': 'سليم', 'quarantined': 'بالحجر',
+      'unknown': 'غير محدد', 'n/a': 'غير محدد', 'uncategorized': 'غير مصنف', 'not recorded': 'غير مسجل', 'direct': 'استلام مباشر', 'b2b customer': 'عميل غير محدد', 'source': 'مصدر غير محدد', 'dest': 'وجهة غير محددة',
+    };
+    return labels[key] ?? value;
+  }
+
+  exportCurrent(): void {
+    const report = this.activeReport();
+    const filter = report.supportsDateFilter ? { startDate: this.startDate() || null, endDate: this.endDate() || null } : {};
+    this.reportsService.exportReport({ reportType: report.value, format: 'CSV', filter }).subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = `${report.value}_report_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => window.URL.revokeObjectURL(url), 0);
+        this.toast.show(`تم تنزيل تقرير ${report.label} بصيغة CSV.`);
+      },
+      error: () => this.toast.show(`تعذر تنزيل تقرير ${report.label}؛ جرّب مرة تانية.`),
+    });
+  }
+
+  printReport(): void { window.print(); }
 }

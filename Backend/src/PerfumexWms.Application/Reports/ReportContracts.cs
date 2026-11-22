@@ -44,9 +44,9 @@ public record BrandAuthenticityReportRowDto(
     string BrandName,
     string CountryOfOrigin,
     int TotalItems,
-    int VerifiedBatches,
-    int SuspiciousItems,
-    int MissingDocumentsCount);
+    int? VerifiedBatches,
+    int? SuspiciousItems,
+    int? MissingDocumentsCount);
 
 public record InboundReportRowDto(
     string AsnNumber,
@@ -56,7 +56,7 @@ public record InboundReportRowDto(
     decimal ExpectedQty,
     decimal ReceivedQty,
     decimal VarianceQty,
-    string QcStatus,
+    string? QcStatus,
     decimal VariancePercent);
 
 public record OutboundReportRowDto(
@@ -65,8 +65,8 @@ public record OutboundReportRowDto(
     DateTime OrderDate,
     string FulfillmentStatus,
     int OrderedLines,
-    int PickedLines,
-    int ShortPickedLines,
+    int? PickedLines,
+    int? ShortPickedLines,
     DateTime? DispatchedAt);
 
 public record TransferReportRowDto(
@@ -93,9 +93,9 @@ public record WarehouseReportRowDto(
     int TotalLocations,
     int OccupiedLocations,
     decimal UtilizationPercentage,
-    decimal TemperatureAvg,
-    decimal HumidityAvg,
-    int ActiveExceptions);
+    decimal? TemperatureAvg,
+    decimal? HumidityAvg,
+    int? ActiveExceptions);
 
 public record CountingReportRowDto(
     string CountNumber,
@@ -108,11 +108,11 @@ public record CountingReportRowDto(
 
 public record LaborReportRowDto(
     string EmployeeName,
-    int TasksCompleted,
-    double TotalHoursWorked,
-    double AverageTaskMinutes,
-    decimal AccuracyRate,
-    int OverdueTasks);
+    int? TasksCompleted,
+    double? TotalHoursWorked,
+    double? AverageTaskMinutes,
+    decimal? AccuracyRate,
+    int? OverdueTasks);
 
 public record KpiSummaryDto(
     decimal InventoryAccuracyRate,
@@ -131,5 +131,5 @@ public record KpiSummaryDto(
 
 public record ReportExportRequest(
     string ReportType,
-    string Format, // Excel, PDF, CSV
+    string Format, // CSV only; PDF is produced by browser print
     ReportFilterDto Filter);

@@ -59,9 +59,10 @@ public class ReportsController : ControllerBase
     [HttpPost("export")]
     public async Task<IActionResult> ExportReport([FromBody] ReportExportRequest request, CancellationToken ct)
     {
+        if (!string.Equals(request.Format, "CSV", StringComparison.OrdinalIgnoreCase))
+            return BadRequest(new { message = "التصدير المتاح حاليًا CSV فقط. لحفظ PDF استخدم طباعة المتصفح." });
+
         var bytes = await _export.ExportReportAsync(request, ct);
-        var mime = request.Format.Equals("PDF", StringComparison.OrdinalIgnoreCase) ? "application/pdf" : "text/csv";
-        var ext = request.Format.Equals("PDF", StringComparison.OrdinalIgnoreCase) ? "pdf" : "csv";
-        return File(bytes, mime, $"{request.ReportType}_{DateTime.UtcNow:yyyyMMdd_HHmmss}.{ext}");
+        return File(bytes, "text/csv; charset=utf-8", $"{request.ReportType}_{DateTime.UtcNow:yyyyMMdd_HHmmss}.csv");
     }
 }
