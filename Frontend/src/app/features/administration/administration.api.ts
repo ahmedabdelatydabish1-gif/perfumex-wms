@@ -60,6 +60,18 @@ export interface RoleDetail extends RoleDto {
   permissions: { id: string; code: string; name: string }[];
 }
 
+export interface RoleCreateRequest {
+  code: string;
+  name: string;
+  description: string | null;
+}
+
+export interface RoleUpdateRequest {
+  name: string;
+  description: string | null;
+  isActive: boolean;
+}
+
 export interface PermissionDto {
   id: string;
   code: string;
@@ -90,6 +102,9 @@ export interface AuditEntryDto {
   operation: string;
   timestampUtc?: string;
   userName?: string | null;
+  ipAddress?: string | null;
+  sessionId?: string | null;
+  reason?: string | null;
   action?: string;
   entityId?: string | null;
 }
@@ -125,6 +140,14 @@ export class AdministrationApi {
 
   listRoles(): Observable<RoleDto[]> {
     return this.http.get<RoleDto[]>(`${this.base}/roles`);
+  }
+
+  createRole(body: RoleCreateRequest): Observable<RoleDto> {
+    return this.http.post<RoleDto>(`${this.base}/roles`, body);
+  }
+
+  updateRole(id: string, body: RoleUpdateRequest): Observable<void> {
+    return this.http.put<void>(`${this.base}/roles/${id}`, body);
   }
 
   getRole(id: string): Observable<RoleDetail> {

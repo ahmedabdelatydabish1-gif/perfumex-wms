@@ -36,7 +36,7 @@ public sealed class DefaultRoleSeeder : IdempotentSeeder
             var grantAllOperations=definition.Code is "SYSTEM_ADMIN" or "COMPANY_ADMIN";
             foreach(var permission in available.Where(x=>definition.Modules.Contains(x.Module,StringComparer.Ordinal)&&(grantAllOperations||x.Operation=="View")))
             {
-                var assigned=await context.RolePermissions.IgnoreQueryFilters().AnyAsync(x=>x.RoleId==role.Id&&x.PermissionId==permission.Id&&!x.IsDeleted,cancellationToken);
+                var assigned=await context.RolePermissions.IgnoreQueryFilters().AnyAsync(x=>x.RoleId==role.Id&&x.PermissionId==permission.Id,cancellationToken);
                 if(!assigned)context.RolePermissions.Add(new RolePermission(role.Id,permission.Id));
             }
             await context.SaveChangesAsync(cancellationToken);
