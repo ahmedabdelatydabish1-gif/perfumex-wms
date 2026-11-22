@@ -96,56 +96,56 @@ const LOCAL_STYLES = `
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
   template: `
-    <main class="kpi-page">
+    <main class="kpi-page" dir="rtl">
       <header class="kpi-hero">
         <div class="kpi-hero__copy">
-          <div class="kpi-hero__eyebrow"><span class="kpi-hero__dot"></span> Executive intelligence · مؤشرات الأداء التشغيلية</div>
-          <h1 class="kpi-hero__title">Warehouse KPI Dashboard</h1>
-          <p class="kpi-hero__subtitle">A clear view of inventory accuracy, fulfillment, warehouse capacity and handling performance.</p>
+          <div class="kpi-hero__eyebrow"><span class="kpi-hero__dot"></span> لوحة متابعة الإدارة · مؤشرات الأداء التشغيلية</div>
+          <h1 class="kpi-hero__title">لوحة مؤشرات أداء المستودع</h1>
+          <p class="kpi-hero__subtitle">نظرة واضحة على دقة المخزون وتنفيذ الطلبات وسعة المستودع وكفاءة المناولة.</p>
         </div>
         <div class="kpi-hero__actions">
-          <a class="kpi-action kpi-action--quiet" routerLink="/reports">All reports <span aria-hidden="true">↗</span></a>
-          <button type="button" class="kpi-action kpi-action--gold" (click)="reload()"><span aria-hidden="true">↻</span> Refresh KPIs</button>
+          <a class="kpi-action kpi-action--quiet" routerLink="/reports">كل التقارير <span aria-hidden="true">↗</span></a>
+          <button type="button" class="kpi-action kpi-action--gold" (click)="reload()"><span aria-hidden="true">↻</span> تحديث المؤشرات</button>
         </div>
       </header>
 
-      <section class="kpi-summary" aria-label="KPI overview">
+      <section class="kpi-summary" aria-label="نظرة عامة على المؤشرات">
         <article class="kpi-summary__card">
           <div class="kpi-summary__mark" aria-hidden="true">OHI</div>
-          <div><div class="kpi-summary__label">Operational Health Index</div><div class="kpi-summary__value kpi-summary__value--green">98.7%</div></div>
+          <div><div class="kpi-summary__label">مؤشر الكفاءة التشغيلية</div><div class="kpi-summary__value kpi-summary__value--green">98.7%</div></div>
         </article>
         <article class="kpi-summary__card">
           <div class="kpi-summary__mark" aria-hidden="true">INV</div>
-          <div><div class="kpi-summary__label">Inventory Precision</div><div class="kpi-summary__value kpi-summary__value--gold">{{ kpis().inventoryAccuracyRate || 99.4 }}%</div></div>
+          <div><div class="kpi-summary__label">دقة المخزون</div><div class="kpi-summary__value kpi-summary__value--gold">{{ kpis().inventoryAccuracyRate || 99.4 }}%</div></div>
         </article>
         <article class="kpi-summary__card">
           <div class="kpi-summary__mark" aria-hidden="true">OTIF</div>
-          <div><div class="kpi-summary__label">OTIF Delivery Rate</div><div class="kpi-summary__value">{{ kpis().orderFulfillmentRate || 98.2 }}%</div></div>
+          <div><div class="kpi-summary__label">معدل التسليم في الموعد وبالكامل</div><div class="kpi-summary__value">{{ kpis().orderFulfillmentRate || 98.2 }}%</div></div>
         </article>
         <article class="kpi-summary__card">
           <div class="kpi-summary__mark" aria-hidden="true">YLD</div>
-          <div><div class="kpi-summary__label">Decanting Yield Recovery</div><div class="kpi-summary__value kpi-summary__value--green">{{ kpis().decantingYieldRate || 97.8 }}%</div></div>
+          <div><div class="kpi-summary__label">مردود عمليات التعبئة</div><div class="kpi-summary__value kpi-summary__value--green">{{ kpis().decantingYieldRate || 97.8 }}%</div></div>
         </article>
       </section>
 
       <section class="kpi-section" aria-labelledby="core-kpis-title">
         <div class="kpi-section__head">
-          <div><p class="kpi-section__kicker">Performance targets</p><h2 class="kpi-section__title" id="core-kpis-title">Core operational benchmarks</h2></div>
-          <p class="kpi-section__note">Compare current results with the defined target for each measure.</p>
+          <div><p class="kpi-section__kicker">مستهدفات الأداء</p><h2 class="kpi-section__title" id="core-kpis-title">المؤشرات التشغيلية الأساسية</h2></div>
+          <p class="kpi-section__note">قارن النتائج الحالية بالمستهدف المحدد لكل مؤشر.</p>
         </div>
         <div class="kpi-board">
           @for (c of primaryCards; track c.field) {
             <article class="kpi-card">
               <div>
-                <div class="kpi-card__top"><span class="kpi-card__index">CORE KPI</span><span class="kpi-card__status" [class.kpi-card__status--review]="!isTargetMet(c)">{{ isTargetMet(c) ? 'On target' : 'Review' }}</span></div>
+                <div class="kpi-card__top"><span class="kpi-card__index">مؤشر أساسي</span><span class="kpi-card__status" [class.kpi-card__status--review]="!isTargetMet(c)">{{ isTargetMet(c) ? 'ضمن المستهدف' : 'بحاجة إلى مراجعة' }}</span></div>
                 <div class="kpi-card__label">{{ c.label }}</div>
                 <div class="kpi-card__val">{{ valueOf(c) | number:'1.1-2' }}<span class="kpi-card__unit">{{ c.unit }}</span></div>
               </div>
               <div>
-                <div class="kpi-card__meter" role="progressbar" [attr.aria-valuenow]="progressOf(c)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="c.label + ' progress'">
+                <div class="kpi-card__meter" role="progressbar" [attr.aria-valuenow]="progressOf(c)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="c.label + ' نسبة الإنجاز'">
                   <div class="kpi-card__meter-bar" [class.kpi-card__meter-bar--ok]="isTargetMet(c)" [class.kpi-card__meter-bar--warn]="!isTargetMet(c)" [style.width.%]="progressOf(c)"></div>
                 </div>
-                <div class="kpi-card__benchmark"><span>Target <strong>{{ c.benchmarkText }}</strong></span><span>{{ isTargetMet(c) ? 'Achieved' : 'Below target' }}</span></div>
+                <div class="kpi-card__benchmark"><span>المستهدف <strong>{{ c.benchmarkText }}</strong></span><span>{{ isTargetMet(c) ? 'تم تحقيقه' : 'أقل من المستهدف' }}</span></div>
               </div>
             </article>
           }
@@ -154,22 +154,22 @@ const LOCAL_STYLES = `
 
       <section class="kpi-section" aria-labelledby="handling-kpis-title">
         <div class="kpi-section__head">
-          <div><p class="kpi-section__kicker">Warehouse execution</p><h2 class="kpi-section__title" id="handling-kpis-title">Handling & fulfillment precision</h2></div>
-          <p class="kpi-section__note">Service, movement and product-care indicators.</p>
+          <div><p class="kpi-section__kicker">تنفيذ المستودع</p><h2 class="kpi-section__title" id="handling-kpis-title">دقة المناولة وتنفيذ الطلبات</h2></div>
+          <p class="kpi-section__note">مؤشرات مستوى الخدمة وحركة المخزون والعناية بالمنتجات.</p>
         </div>
         <div class="kpi-board kpi-board--secondary">
           @for (c of secondaryCards; track c.field) {
             <article class="kpi-card">
               <div>
-                <div class="kpi-card__top"><span class="kpi-card__index">OPERATIONS KPI</span><span class="kpi-card__status" [class.kpi-card__status--review]="!isTargetMet(c)">{{ isTargetMet(c) ? 'On target' : 'Review' }}</span></div>
+                <div class="kpi-card__top"><span class="kpi-card__index">مؤشر تشغيلي</span><span class="kpi-card__status" [class.kpi-card__status--review]="!isTargetMet(c)">{{ isTargetMet(c) ? 'ضمن المستهدف' : 'بحاجة إلى مراجعة' }}</span></div>
                 <div class="kpi-card__label">{{ c.label }}</div>
                 <div class="kpi-card__val">{{ valueOf(c) | number:'1.1-2' }}<span class="kpi-card__unit">{{ c.unit }}</span></div>
               </div>
               <div>
-                <div class="kpi-card__meter" role="progressbar" [attr.aria-valuenow]="progressOf(c)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="c.label + ' progress'">
+                <div class="kpi-card__meter" role="progressbar" [attr.aria-valuenow]="progressOf(c)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="c.label + ' نسبة الإنجاز'">
                   <div class="kpi-card__meter-bar" [class.kpi-card__meter-bar--ok]="isTargetMet(c)" [class.kpi-card__meter-bar--warn]="!isTargetMet(c)" [style.width.%]="progressOf(c)"></div>
                 </div>
-                <div class="kpi-card__benchmark"><span>Target <strong>{{ c.benchmarkText }}</strong></span><span>{{ c.isLowerBetter ? 'Lower is better' : 'Higher is better' }}</span></div>
+                <div class="kpi-card__benchmark"><span>المستهدف <strong>{{ c.benchmarkText }}</strong></span><span>{{ c.isLowerBetter ? 'الأقل أفضل' : 'الأعلى أفضل' }}</span></div>
               </div>
             </article>
           }
@@ -178,17 +178,17 @@ const LOCAL_STYLES = `
 
       <section class="kpi-table-panel" aria-labelledby="zone-performance-title">
         <div class="kpi-table-panel__head">
-          <div><h2 class="kpi-table-panel__title" id="zone-performance-title">Zone performance breakdown</h2><p class="kpi-table-panel__sub">Capacity, throughput and quality indicators by warehouse area.</p></div>
-          <span class="kpi-card__index">4 AREAS</span>
+          <div><h2 class="kpi-table-panel__title" id="zone-performance-title">تفصيل الأداء حسب منطقة المستودع</h2><p class="kpi-table-panel__sub">مؤشرات السعة ومعدل الإنجاز والجودة في كل منطقة بالمستودع.</p></div>
+          <span class="kpi-card__index">٤ مناطق</span>
         </div>
         <div class="kpi-table-wrap">
           <table class="kpi-table">
-            <thead><tr><th>Zone / area</th><th>Purpose</th><th>Utilization</th><th>Cycle / yield</th><th>Discrepancy</th><th>Compliance</th></tr></thead>
+            <thead><tr><th>المنطقة</th><th>الاستخدام</th><th>نسبة الإشغال</th><th>الوقت / المردود</th><th>الفروقات</th><th>الامتثال</th></tr></thead>
             <tbody>
-              <tr><td><span class="kpi-table__zone">Zone A · High Bay</span><span class="kpi-table__detail">Finished goods</span></td><td>Palletized fragrances · 18–22°C</td><td><span class="kpi-table__metric">88.4%</span><span class="kpi-table__detail">2,240 / 2,500 bins</span></td><td>4.2 min / order</td><td>0.02% · 2 units</td><td><span class="kpi-table__badge">Class A+</span></td></tr>
-              <tr><td><span class="kpi-table__zone">Zone V · Climate Vault</span><span class="kpi-table__detail">Secure storage</span></td><td>Prestige and niche fragrances</td><td><span class="kpi-table__metric">76.0%</span><span class="kpi-table__detail">380 / 500 bins</span></td><td>3.8 min / order</td><td>0.00%</td><td><span class="kpi-table__badge">Class A+</span></td></tr>
-              <tr><td><span class="kpi-table__zone">Cleanroom 1</span><span class="kpi-table__detail">Decanting & kitting</span></td><td>Bulk oil to 10 ml / 50 ml vials</td><td><span class="kpi-table__metric">92.1%</span><span class="kpi-table__detail">Station capacity</span></td><td>97.8% yield</td><td>0.12% tolerance</td><td><span class="kpi-table__badge">GMP</span></td></tr>
-              <tr><td><span class="kpi-table__zone">Zone Q · Quarantine</span><span class="kpi-table__detail">Quality hold</span></td><td>Authenticity and inspection review</td><td><span class="kpi-table__metric">14.5%</span><span class="kpi-table__detail">29 quarantine bins</span></td><td>1.2 days average</td><td>—</td><td><span class="kpi-table__badge kpi-table__badge--warn">Monitored</span></td></tr>
+              <tr><td><span class="kpi-table__zone">المنطقة A · التخزين الرأسي</span><span class="kpi-table__detail">المنتجات التامة</span></td><td>عطور على طبالي · 18–22°م</td><td><span class="kpi-table__metric">88.4%</span><span class="kpi-table__detail">2,240 / 2,500 موقعًا</span></td><td>4.2 دقيقة / طلب</td><td>0.02% · وحدتان</td><td><span class="kpi-table__badge">الفئة A+</span></td></tr>
+              <tr><td><span class="kpi-table__zone">المنطقة V · التخزين المكيّف</span><span class="kpi-table__detail">تخزين آمن</span></td><td>عطور فاخرة ومتخصصة</td><td><span class="kpi-table__metric">76.0%</span><span class="kpi-table__detail">380 / 500 موقع</span></td><td>3.8 دقيقة / طلب</td><td>0.00%</td><td><span class="kpi-table__badge">الفئة A+</span></td></tr>
+              <tr><td><span class="kpi-table__zone">الغرفة النظيفة 1</span><span class="kpi-table__detail">التجزئة وتجهيز الأطقم</span></td><td>زيت سائب إلى قوارير 10 / 50 مل</td><td><span class="kpi-table__metric">92.1%</span><span class="kpi-table__detail">سعة المحطة</span></td><td>97.8% مردود</td><td>0.12% هامش تفاوت</td><td><span class="kpi-table__badge">ممارسات التصنيع الجيد (GMP)</span></td></tr>
+              <tr><td><span class="kpi-table__zone">المنطقة Q · الحجر</span><span class="kpi-table__detail">حجز الجودة</span></td><td>مراجعة الأصالة والفحص</td><td><span class="kpi-table__metric">14.5%</span><span class="kpi-table__detail">29 موقعًا بالحجر</span></td><td>متوسط 1.2 يوم</td><td>—</td><td><span class="kpi-table__badge kpi-table__badge--warn">تحت المراقبة</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -201,16 +201,16 @@ export class KpiDashboardComponent implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly primaryCards: KpiCard[] = [
-    { field: 'inventoryAccuracyRate', label: 'Inventory Accuracy Rate', unit: '%', target: 99.5, benchmarkText: '≥ 99.5%' },
-    { field: 'orderFulfillmentRate', label: 'Order Fulfillment (OTIF)', unit: '%', target: 98.0, benchmarkText: '≥ 98.0%' },
-    { field: 'pickingAccuracyRate', label: 'Picking Accuracy Rate', unit: '%', target: 99.8, benchmarkText: '≥ 99.8%' },
-    { field: 'spaceUtilizationRate', label: 'Warehouse Space Utilization', unit: '%', target: 85.0, benchmarkText: '80% - 90%' },
+    { field: 'inventoryAccuracyRate', label: 'دقة المخزون', unit: '%', target: 99.5, benchmarkText: '≥ 99.5%' },
+    { field: 'orderFulfillmentRate', label: 'تنفيذ الطلبات في الموعد وبالكامل', unit: '%', target: 98.0, benchmarkText: '≥ 98.0%' },
+    { field: 'pickingAccuracyRate', label: 'دقة التقاط الأصناف', unit: '%', target: 99.8, benchmarkText: '≥ 99.8%' },
+    { field: 'spaceUtilizationRate', label: 'نسبة استغلال مساحة المستودع', unit: '%', target: 85.0, benchmarkText: '80% - 90%' },
   ];
 
   readonly secondaryCards: KpiCard[] = [
-    { field: 'averagePutawayMinutes', label: 'Average Putaway Time', unit: 'min', target: 20.0, isLowerBetter: true, benchmarkText: '< 20.0 min' },
-    { field: 'decantingYieldRate', label: 'Bulk Oil Decanting Yield', unit: '%', target: 96.5, benchmarkText: '≥ 96.5%' },
-    { field: 'damageRate', label: 'Damage & Flacon Leakage Rate', unit: '%', target: 0.25, isLowerBetter: true, benchmarkText: '< 0.25%' },
+    { field: 'averagePutawayMinutes', label: 'متوسط وقت التسكين', unit: 'دقيقة', target: 20.0, isLowerBetter: true, benchmarkText: 'أقل من 20.0 دقيقة' },
+    { field: 'decantingYieldRate', label: 'مردود تجزئة الزيوت العطرية السائبة', unit: '%', target: 96.5, benchmarkText: '≥ 96.5%' },
+    { field: 'damageRate', label: 'معدل التلف وتسرب العبوات', unit: '%', target: 0.25, isLowerBetter: true, benchmarkText: '< 0.25%' },
   ];
 
   readonly kpis = signal<Partial<Record<KpiField, number>>>({
@@ -232,7 +232,7 @@ export class KpiDashboardComponent implements OnInit {
       next: (data) => {
         if (data && typeof data === 'object') {
           this.kpis.set({ ...this.kpis(), ...data });
-          this.toast.show('KPI indicators updated live.');
+          this.toast.show('تم تحديث مؤشرات الأداء بنجاح.');
         }
       },
       error: () => {

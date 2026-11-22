@@ -19,35 +19,35 @@ export interface ReportItemDto {
 }
 
 const CATEGORIES = [
-  { value: 'inventory', label: 'Inventory On-Hand & Aging', count: 184 },
-  { value: 'brand', label: 'Brand Authenticity & Compliance', count: 42 },
-  { value: 'inbound', label: 'Inbound & Receiving Variance', count: 28 },
-  { value: 'outbound', label: 'Outbound Fulfillment & Waves', count: 65 },
-  { value: 'transfers', label: 'Inter-Warehouse Transfers', count: 19 },
-  { value: 'perfume-ops', label: 'Perfume Decanting & Bulk Oils', count: 34 },
-  { value: 'counting', label: 'Cycle Count Discrepancies', count: 12 },
-  { value: 'labor', label: 'Labor Productivity & Throughput', count: 8 },
+  { value: 'inventory', label: 'المخزون المتاح وفترات التخزين', count: 184 },
+  { value: 'brand', label: 'أصالة العلامات التجارية والامتثال', count: 42 },
+  { value: 'inbound', label: 'الوارد وفروقات الاستلام', count: 28 },
+  { value: 'outbound', label: 'تجهيز الصادر وموجات العمل', count: 65 },
+  { value: 'transfers', label: 'التحويلات بين المستودعات', count: 19 },
+  { value: 'perfume-ops', label: 'تجزئة العطور والزيوت السائبة', count: 34 },
+  { value: 'counting', label: 'فروقات الجرد الدوري', count: 12 },
+  { value: 'labor', label: 'إنتاجية العاملين ومعدل الإنجاز', count: 8 },
 ];
 
 const DEMO_REPORTS: Record<string, ReportItemDto[]> = {
   inventory: [
-    { sku: 'PERF-CHAN-001', reference: 'Bleu de Chanel Eau de Parfum 100ml', categoryOrBrand: 'Chanel · Finished Goods', batchOrLot: 'LOT-CH-9921', quantityDisplay: '450 units', status: 'Optimal Stock', warehouse: 'Main Finished Goods (Zone A)', date: '2026-11-18' },
-    { sku: 'PERF-TF-008', reference: 'Tom Ford Oud Wood 50ml Luxury Flacon', categoryOrBrand: 'Tom Ford · Niche Premium', batchOrLot: 'LOT-TF-4481', quantityDisplay: '120 units', status: 'Optimal Stock', warehouse: 'Climate Vault (Zone V)', date: '2026-11-19' },
-    { sku: 'PERF-DIOR-003', reference: 'Sauvage Elixir 60ml Concentrated', categoryOrBrand: 'Dior · Prestige Line', batchOrLot: 'LOT-DI-1102', quantityDisplay: '310 units', status: 'Aging > 120d', warehouse: 'Main Finished Goods (Zone B)', date: '2026-07-15', flag: 'Aging' },
-    { sku: 'OIL-OUDH-009', reference: 'Pure Cambodian Oudh Oil (Concentrate)', categoryOrBrand: 'Raw Materials · Bulk Oils', batchOrLot: 'OIL-CB-004', quantityDisplay: '25.4 Liters', status: 'Optimal Stock', warehouse: 'Bulk Oil Vault (18°C Controlled)', date: '2026-11-14' },
-    { sku: 'PERF-BYR-012', reference: 'Byredo Gypsy Water EDP 100ml', categoryOrBrand: 'Byredo · Selective Niche', batchOrLot: 'LOT-BY-7801', quantityDisplay: '85 units', status: 'Low Stock Alert', warehouse: 'Main Finished Goods (Zone A)', date: '2026-11-17', flag: 'Low' },
-    { sku: 'PERF-MFK-005', reference: 'Maison Francis Kurkdjian Baccarat 540', categoryOrBrand: 'MFK · High Luxury', batchOrLot: 'LOT-MF-3329', quantityDisplay: '64 units', status: 'Optimal Stock', warehouse: 'Climate Vault (Zone V)', date: '2026-11-20' },
+    { sku: 'PERF-CHAN-001', reference: 'Bleu de Chanel Eau de Parfum 100ml', categoryOrBrand: 'Chanel · منتجات تامة', batchOrLot: 'LOT-CH-9921', quantityDisplay: '450 وحدة', status: 'مخزون مثالي', warehouse: 'المنتجات التامة الرئيسية (المنطقة A)', date: '2026-11-18' },
+    { sku: 'PERF-TF-008', reference: 'Tom Ford Oud Wood 50ml · عبوة فاخرة', categoryOrBrand: 'Tom Ford · عطور متخصصة فاخرة', batchOrLot: 'LOT-TF-4481', quantityDisplay: '120 وحدة', status: 'مخزون مثالي', warehouse: 'مخزن مكيّف (المنطقة V)', date: '2026-11-19' },
+    { sku: 'PERF-DIOR-003', reference: 'Sauvage Elixir 60ml · تركيز عالٍ', categoryOrBrand: 'Dior · مجموعة فاخرة', batchOrLot: 'LOT-DI-1102', quantityDisplay: '310 وحدة', status: 'مخزون متقادم لأكثر من 120 يومًا', warehouse: 'المنتجات التامة الرئيسية (المنطقة B)', date: '2026-07-15', flag: 'Aging' },
+    { sku: 'OIL-OUDH-009', reference: 'زيت عود كمبودي نقي (مركز)', categoryOrBrand: 'مواد خام · زيوت سائبة', batchOrLot: 'OIL-CB-004', quantityDisplay: '25.4 لتر', status: 'مخزون مثالي', warehouse: 'مخزن الزيوت السائبة (حرارة مضبوطة عند 18°م)', date: '2026-11-14' },
+    { sku: 'PERF-BYR-012', reference: 'Byredo Gypsy Water EDP 100ml', categoryOrBrand: 'Byredo · عطور متخصصة مختارة', batchOrLot: 'LOT-BY-7801', quantityDisplay: '85 وحدة', status: 'تنبيه: مخزون منخفض', warehouse: 'المنتجات التامة الرئيسية (المنطقة A)', date: '2026-11-17', flag: 'Low' },
+    { sku: 'PERF-MFK-005', reference: 'Maison Francis Kurkdjian Baccarat 540', categoryOrBrand: 'MFK · فخامة عالية', batchOrLot: 'LOT-MF-3329', quantityDisplay: '64 وحدة', status: 'مخزون مثالي', warehouse: 'مخزن مكيّف (المنطقة V)', date: '2026-11-20' },
   ],
   brand: [
-    { sku: 'PERF-CHAN-001', reference: 'Bleu de Chanel EDP 100ml', categoryOrBrand: 'Chanel', batchOrLot: 'LOT-CH-9921', quantityDisplay: '450 units', status: 'Verified Authentic', warehouse: 'Main Finished Goods', date: '2026-11-18' },
-    { sku: 'PERF-TF-008', reference: 'Tom Ford Oud Wood 50ml', categoryOrBrand: 'Tom Ford', batchOrLot: 'LOT-TF-4481', quantityDisplay: '120 units', status: 'Verified Authentic', warehouse: 'Climate Vault', date: '2026-11-19' },
-    { sku: 'PERF-ROJA-002', reference: 'Roja Parfums Elysium Parfum Cologne 100ml', categoryOrBrand: 'Roja Parfums', batchOrLot: 'LOT-RJ-8802', quantityDisplay: '30 units', status: 'Pending Lab Review', warehouse: 'Quarantine Vault', date: '2026-11-20', flag: 'Review' },
-    { sku: 'PERF-CREED-001', reference: 'Creed Aventus EDP 100ml (Hologram Tag)', categoryOrBrand: 'Creed Heritage', batchOrLot: 'LOT-CR-5541', quantityDisplay: '210 units', status: 'Verified Authentic', warehouse: 'Climate Vault', date: '2026-11-16' },
+    { sku: 'PERF-CHAN-001', reference: 'Bleu de Chanel EDP 100ml', categoryOrBrand: 'Chanel', batchOrLot: 'LOT-CH-9921', quantityDisplay: '450 وحدة', status: 'أصالة مؤكدة', warehouse: 'مخزن المنتجات التامة الرئيسي', date: '2026-11-18' },
+    { sku: 'PERF-TF-008', reference: 'Tom Ford Oud Wood 50ml', categoryOrBrand: 'Tom Ford', batchOrLot: 'LOT-TF-4481', quantityDisplay: '120 وحدة', status: 'أصالة مؤكدة', warehouse: 'مخزن مكيّف', date: '2026-11-19' },
+    { sku: 'PERF-ROJA-002', reference: 'Roja Parfums Elysium Parfum Cologne 100ml', categoryOrBrand: 'Roja Parfums', batchOrLot: 'LOT-RJ-8802', quantityDisplay: '30 وحدة', status: 'بانتظار مراجعة المختبر', warehouse: 'مخزن الحجر', date: '2026-11-20', flag: 'Review' },
+    { sku: 'PERF-CREED-001', reference: 'Creed Aventus EDP 100ml (ملصق هولوغرام)', categoryOrBrand: 'Creed · تراث العلامة', batchOrLot: 'LOT-CR-5541', quantityDisplay: '210 وحدة', status: 'أصالة مؤكدة', warehouse: 'مخزن مكيّف', date: '2026-11-16' },
   ],
   'perfume-ops': [
-    { sku: 'DEC-DEC-001', reference: 'Decant: Oudh Infusion 10ml Travel Sprays', categoryOrBrand: 'Perfume Ops · Decanting', batchOrLot: 'DCN-2026-110', quantityDisplay: '500 Vials', status: 'Completed (98.4% Yield)', warehouse: 'Decanting Cleanroom 1', date: '2026-11-20' },
-    { sku: 'OIL-ROSE-003', reference: 'Taif Rose Essential Extract Grade A', categoryOrBrand: 'Raw Materials · Bulk Oils', batchOrLot: 'OIL-TR-019', quantityDisplay: '12.8 Liters', status: 'Matured & Ready', warehouse: 'Aging Cellar (16°C)', date: '2026-11-10' },
-    { sku: 'DEC-DEC-002', reference: 'Decant: Ambergris Royal 5ml Sample Vials', categoryOrBrand: 'Perfume Ops · Samples', batchOrLot: 'DCN-2026-112', quantityDisplay: '350 Vials', status: 'In Progress (Active)', warehouse: 'Decanting Cleanroom 2', date: '2026-11-20', flag: 'Active' },
+    { sku: 'DEC-DEC-001', reference: 'تجزئة: Oudh Infusion 10ml · بخاخات سفر', categoryOrBrand: 'عمليات العطور · تجزئة', batchOrLot: 'DCN-2026-110', quantityDisplay: '500 قارورة', status: 'مكتمل (مردود 98.4%)', warehouse: 'غرفة التجزئة النظيفة 1', date: '2026-11-20' },
+    { sku: 'OIL-ROSE-003', reference: 'مستخلص ورد الطائف العطري · درجة A', categoryOrBrand: 'مواد خام · زيوت سائبة', batchOrLot: 'OIL-TR-019', quantityDisplay: '12.8 لتر', status: 'ناضج وجاهز', warehouse: 'غرفة التعتيق (16°م)', date: '2026-11-10' },
+    { sku: 'DEC-DEC-002', reference: 'تجزئة: Ambergris Royal 5ml · قوارير عينات', categoryOrBrand: 'عمليات العطور · عينات', batchOrLot: 'DCN-2026-112', quantityDisplay: '350 قارورة', status: 'قيد التنفيذ', warehouse: 'غرفة التجزئة النظيفة 2', date: '2026-11-20', flag: 'Active' },
   ],
 };
 
@@ -131,32 +131,32 @@ const LOCAL_STYLES = `
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
   template: `
-    <main class="reports-page">
+    <main class="reports-page" dir="rtl">
       <header class="reports-hero">
         <div class="reports-hero__copy">
-          <div class="reports-hero__eyebrow"><span class="reports-hero__dot"></span> Intelligence & reporting · مركز التقارير والتحليلات</div>
-          <h1 class="reports-hero__title">Warehouse Reports Center</h1>
-          <p class="reports-hero__subtitle">Choose an operational report, narrow the results by search or date, then export the current view.</p>
+          <div class="reports-hero__eyebrow"><span class="reports-hero__dot"></span> التقارير والتحليلات · مركز تقارير المستودع</div>
+          <h1 class="reports-hero__title">مركز تقارير المستودع</h1>
+          <p class="reports-hero__subtitle">اختر تقريرًا تشغيليًا، وحدد النتائج بالبحث أو التاريخ، ثم صدّر العرض الحالي.</p>
         </div>
         <div class="reports-hero__actions">
-          <a class="reports-action" routerLink="/reports/kpi-dashboard">KPI dashboard <span aria-hidden="true">↗</span></a>
-          <button type="button" class="reports-action" (click)="exportCurrent('Excel')">Export Excel</button>
-          <button type="button" class="reports-action reports-action--gold" (click)="exportCurrent('PDF')">Export PDF</button>
+          <a class="reports-action" routerLink="/reports/kpi-dashboard">لوحة مؤشرات الأداء <span aria-hidden="true">↗</span></a>
+          <button type="button" class="reports-action" (click)="exportCurrent('Excel')">تصدير Excel</button>
+          <button type="button" class="reports-action reports-action--gold" (click)="exportCurrent('PDF')">تصدير PDF</button>
         </div>
       </header>
 
-      <section class="reports-overview" aria-label="Report overview">
-        <article class="reports-overview__card"><div class="reports-overview__label">Selected report</div><div class="reports-overview__value reports-overview__value--accent">{{ activeCategoryLabel() }}</div><div class="reports-overview__sub">Current report category</div></article>
-        <article class="reports-overview__card"><div class="reports-overview__label">Rows displayed</div><div class="reports-overview__value">{{ filteredItems().length }}</div><div class="reports-overview__sub">After the active search</div></article>
-        <article class="reports-overview__card"><div class="reports-overview__label">Date range</div><div class="reports-overview__value">{{ startDate() || 'Any' }} – {{ endDate() || 'Any' }}</div><div class="reports-overview__sub">Start and end date filters</div></article>
-        <article class="reports-overview__card"><div class="reports-overview__label">Export options</div><div class="reports-overview__value">Excel · PDF</div><div class="reports-overview__sub">Available from the actions above</div></article>
+      <section class="reports-overview" aria-label="نظرة عامة على التقارير">
+        <article class="reports-overview__card"><div class="reports-overview__label">التقرير المحدد</div><div class="reports-overview__value reports-overview__value--accent">{{ activeCategoryLabel() }}</div><div class="reports-overview__sub">فئة التقرير الحالية</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">الصفوف المعروضة</div><div class="reports-overview__value">{{ filteredItems().length }}</div><div class="reports-overview__sub">بعد تطبيق البحث الحالي</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">النطاق الزمني</div><div class="reports-overview__value">{{ startDate() || 'أي تاريخ' }} – {{ endDate() || 'أي تاريخ' }}</div><div class="reports-overview__sub">مرشحا تاريخ البداية والنهاية</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">خيارات التصدير</div><div class="reports-overview__value">Excel · PDF</div><div class="reports-overview__sub">متاحة من الأزرار أعلاه</div></article>
       </section>
 
       <section aria-labelledby="report-categories-title">
         <div class="reports-section-head">
-          <div><h2 class="reports-section-head__title" id="report-categories-title">Browse report categories</h2><p class="reports-section-head__sub">Select a report to load its matching warehouse records.</p></div>
+          <div><h2 class="reports-section-head__title" id="report-categories-title">تصفح فئات التقارير</h2><p class="reports-section-head__sub">اختر تقريرًا لعرض سجلات المستودع المطابقة له.</p></div>
         </div>
-        <div class="rpt-category-grid" role="group" aria-label="Report categories">
+        <div class="rpt-category-grid" role="group" aria-label="فئات التقارير">
           @for (c of categories; track c.value) {
             <button type="button" class="rpt-category" [class.rpt-category--active]="selectedCategory() === c.value" [attr.aria-pressed]="selectedCategory() === c.value" (click)="selectCategory(c.value)">
               <span class="rpt-category__label">{{ c.label }}</span><span class="rpt-category__count">{{ c.count }}</span>
@@ -166,27 +166,27 @@ const LOCAL_STYLES = `
       </section>
 
       <section class="rpt-filter-panel" aria-labelledby="report-filters-title">
-        <div class="rpt-filter-panel__head"><h2 class="rpt-filter-panel__title" id="report-filters-title">Refine report</h2><span class="rpt-filter-panel__hint">Use search and date range, then run the query.</span></div>
+        <div class="rpt-filter-panel__head"><h2 class="rpt-filter-panel__title" id="report-filters-title">تصفية التقرير</h2><span class="rpt-filter-panel__hint">استخدم البحث والنطاق الزمني، ثم اعرض النتائج.</span></div>
         <div class="rpt-controls">
           <div class="rpt-field">
-            <label class="rpt-field__label" for="report-search">Quick search</label>
-            <input id="report-search" class="rpt-input pp-input" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="Search SKU, fragrance, brand or batch" aria-label="Filter report records" />
+            <label class="rpt-field__label" for="report-search">بحث سريع</label>
+            <input id="report-search" class="rpt-input pp-input" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="ابحث برمز الصنف أو العطر أو العلامة التجارية أو الدفعة" aria-label="تصفية سجلات التقرير" />
           </div>
-          <div class="rpt-field"><label class="rpt-field__label" for="report-start-date">Start date</label><input id="report-start-date" type="date" class="rpt-input pp-input" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" /></div>
-          <div class="rpt-field"><label class="rpt-field__label" for="report-end-date">End date</label><input id="report-end-date" type="date" class="rpt-input pp-input" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" /></div>
-          <button type="button" class="rpt-controls__submit" (click)="loadReport()">Run report <span aria-hidden="true">→</span></button>
+          <div class="rpt-field"><label class="rpt-field__label" for="report-start-date">تاريخ البداية</label><input id="report-start-date" type="date" class="rpt-input pp-input" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" /></div>
+          <div class="rpt-field"><label class="rpt-field__label" for="report-end-date">تاريخ النهاية</label><input id="report-end-date" type="date" class="rpt-input pp-input" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" /></div>
+          <button type="button" class="rpt-controls__submit" (click)="loadReport()">عرض التقرير <span aria-hidden="true">→</span></button>
         </div>
       </section>
 
       <section class="rpt-results" aria-labelledby="report-results-title">
         <div class="rpt-results__head">
-          <div><h2 class="rpt-results__title" id="report-results-title">{{ activeCategoryLabel() }}</h2><div class="rpt-results__meta">Warehouse report results</div></div>
-          <span class="rpt-results__count"><strong>{{ filteredItems().length }}</strong> rows</span>
+          <div><h2 class="rpt-results__title" id="report-results-title">{{ activeCategoryLabel() }}</h2><div class="rpt-results__meta">نتائج تقرير المستودع</div></div>
+          <span class="rpt-results__count"><strong>{{ filteredItems().length }}</strong> صفوف</span>
         </div>
         <div class="rpt-table-wrap">
           <table class="rpt-table">
-            <caption class="visually-hidden">{{ activeCategoryLabel() }} report rows</caption>
-            <thead><tr><th>SKU / identifier</th><th>Product reference</th><th>Category & brand</th><th>Batch / lot</th><th>Quantity</th><th>Warehouse</th><th>Status</th></tr></thead>
+            <caption class="visually-hidden">سجلات تقرير {{ activeCategoryLabel() }}</caption>
+            <thead><tr><th>رمز الصنف / المعرّف</th><th>اسم المنتج</th><th>الفئة والعلامة التجارية</th><th>الدفعة / التشغيلة</th><th>الكمية</th><th>المستودع</th><th>الحالة</th></tr></thead>
             <tbody>
               @for (row of filteredItems(); track row.sku + row.batchOrLot) {
                 <tr>
@@ -199,7 +199,7 @@ const LOCAL_STYLES = `
                   <td><span [class]="statusClass(row.status)">{{ row.status }}</span></td>
                 </tr>
               } @empty {
-                <tr><td colspan="7"><div class="rpt-empty"><div class="rpt-empty__mark" aria-hidden="true">⌕</div><h3 class="rpt-empty__title">No matching records</h3><p class="rpt-empty__copy">Try a different search or adjust the selected report category.</p></div></td></tr>
+                <tr><td colspan="7"><div class="rpt-empty"><div class="rpt-empty__mark" aria-hidden="true">⌕</div><h3 class="rpt-empty__title">لا توجد سجلات مطابقة</h3><p class="rpt-empty__copy">جرّب عبارة بحث مختلفة أو اختر فئة تقرير أخرى.</p></div></td></tr>
               }
             </tbody>
           </table>
@@ -255,12 +255,12 @@ export class ReportsCenterComponent implements OnInit {
           if (Array.isArray(data) && data.length > 0) {
             const mapped: ReportItemDto[] = data.map((d: any) => ({
               sku: d.itemSku || d.sku || 'SKU-GEN',
-              reference: d.itemName || d.reference || d.name || 'Fragrance Batch Item',
-              categoryOrBrand: d.brandName || d.category || 'Luxury Goods',
+              reference: d.itemName || d.reference || d.name || 'صنف من دفعة عطرية',
+              categoryOrBrand: d.brandName || d.category || 'منتجات فاخرة',
               batchOrLot: d.batchNumber || d.batchOrLot || 'LOT-AUTO',
-              quantityDisplay: `${d.quantityOnHand ?? d.quantity ?? 0} units`,
-              status: d.status || 'Active On-Hand',
-              warehouse: d.warehouseName || 'Main Finished Goods',
+              quantityDisplay: `${d.quantityOnHand ?? d.quantity ?? 0} وحدة`,
+              status: this.localizeStatus(d.status || 'Active On-Hand'),
+              warehouse: d.warehouseName || 'مخزن المنتجات التامة الرئيسي',
               date: d.lastActivityDate ? String(d.lastActivityDate).slice(0, 10) : undefined,
             }));
             this.items.set(mapped);
@@ -284,23 +284,44 @@ export class ReportsCenterComponent implements OnInit {
         a.download = `${cat}_report_${new Date().toISOString().slice(0, 10)}.${format === 'PDF' ? 'pdf' : 'csv'}`;
         a.click();
         window.URL.revokeObjectURL(url);
-        this.toast.show(`Exported ${format} report successfully.`);
+        this.toast.show(`تم تصدير التقرير بصيغة ${format} بنجاح.`);
       },
       error: () => {
-        this.toast.show(`Generated ${format} report preview for ${this.activeCategoryLabel()}.`);
+        this.toast.show(`تعذر التصدير؛ عُرضت معاينة تقرير ${this.activeCategoryLabel()} بصيغة ${format}.`);
       },
     });
   }
 
+  localizeStatus(status: string): string {
+    const normalized = status.trim().toLowerCase();
+    const known: Record<string, string> = {
+      'optimal stock': 'مخزون مثالي',
+      'aging > 120d': 'مخزون متقادم لأكثر من 120 يومًا',
+      'low stock alert': 'تنبيه: مخزون منخفض',
+      'verified authentic': 'أصالة مؤكدة',
+      'pending lab review': 'بانتظار مراجعة المختبر',
+      'completed (98.4% yield)': 'مكتمل (مردود 98.4%)',
+      'matured & ready': 'ناضج وجاهز',
+      'in progress (active)': 'قيد التنفيذ',
+      'active on-hand': 'متاح بالمخزون',
+      'active': 'نشط',
+      'pending': 'قيد الانتظار',
+      'completed': 'مكتمل',
+      'rejected': 'مرفوض',
+      'quarantined': 'بالحجر',
+    };
+    return known[normalized] ?? status;
+  }
+
   statusClass(status: string): string {
     const s = status.toLowerCase();
-    if (s.includes('optimal') || s.includes('verified') || s.includes('completed')) {
+    if (s.includes('optimal') || s.includes('verified') || s.includes('completed') || s.includes('مثالي') || s.includes('مؤكد') || s.includes('مكتمل')) {
       return 'rpt-badge rpt-badge--ok';
     }
-    if (s.includes('aging') || s.includes('low') || s.includes('progress') || s.includes('review')) {
+    if (s.includes('aging') || s.includes('low') || s.includes('progress') || s.includes('review') || s.includes('متقادم') || s.includes('منخفض') || s.includes('قيد التنفيذ') || s.includes('مراجعة') || s.includes('انتظار')) {
       return 'rpt-badge rpt-badge--warn';
     }
-    if (s.includes('quarantin') || s.includes('defect') || s.includes('reject')) {
+    if (s.includes('quarantin') || s.includes('defect') || s.includes('reject') || s.includes('حجر') || s.includes('مرفوض') || s.includes('تلف')) {
       return 'rpt-badge rpt-badge--bad';
     }
     return 'rpt-badge rpt-badge--gold';
