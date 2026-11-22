@@ -1,4 +1,3 @@
-import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,7 +5,6 @@ import { ReportsService } from './reports.service';
 import { ToastService } from '../../shared/feedback/toast.service';
 import { PAGE_STYLES } from '../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../shared/ui/page-polish';
-import { OPS_STYLES } from '../../shared/ui/ops-styles';
 
 export interface ReportItemDto {
   sku: string;
@@ -54,17 +52,76 @@ const DEMO_REPORTS: Record<string, ReportItemDto[]> = {
 };
 
 const LOCAL_STYLES = `
-.rpt-controls { display: grid; grid-template-columns: minmax(220px, 1.2fr) 180px 180px 140px; gap: 14px; align-items: end; }
-@media (max-width: 900px) { .rpt-controls { grid-template-columns: 1fr; } }
-.rpt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.rpt-table th { padding: 12px 16px; text-align: start; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #dfc282; background: rgba(0, 0, 0, 0.35); border-bottom: 1px solid rgba(201, 169, 97, 0.22); white-space: nowrap; }
-.rpt-table td { padding: 13px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; color: #f0ece1; }
-.rpt-table tbody tr:hover { background: rgba(201, 169, 97, 0.04); }
-.rpt-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 9999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.rpt-badge--gold { background: rgba(201, 169, 97, 0.15); color: #dfc282; border: 1px solid rgba(201, 169, 97, 0.35); }
-.rpt-badge--ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-.rpt-badge--warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-.rpt-badge--bad { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+:host { display: block; color: #1c1917; }
+.reports-page { display: grid; gap: 20px; padding-bottom: 24px; }
+.reports-hero { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; padding: 28px 30px; border-radius: 20px; color: #fff; background: radial-gradient(circle at 86% 14%, rgba(201,169,97,.18), transparent 27%), linear-gradient(120deg, #111827 0%, #1f2937 68%, #302719 100%); box-shadow: 0 16px 40px rgba(15,23,42,.12); }
+.reports-hero__copy { position: relative; z-index: 1; max-width: 760px; }
+.reports-hero__eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; color: #e0c17d; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.reports-hero__dot { width: 7px; height: 7px; border-radius: 50%; background: #d6b35d; box-shadow: 0 0 0 4px rgba(214,179,93,.15); }
+.reports-hero__title { margin: 0; color: #fff; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -.03em; }
+.reports-hero__subtitle { max-width: 700px; margin: 11px 0 0; color: #cbd5e1; font-size: 14px; line-height: 1.7; }
+.reports-hero__actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; }
+.reports-action { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 13px; border: 1px solid rgba(255,255,255,.2); border-radius: 9px; color: #f8fafc; background: rgba(255,255,255,.07); font: inherit; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.reports-action:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
+.reports-action--gold { color: #201b11; background: #e0c17d; border-color: #e0c17d; }
+.reports-action--gold:hover { background: #efd28f; }
+.reports-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.reports-overview__card { min-width: 0; padding: 15px 17px; border: 1px solid #e7e5e4; border-radius: 13px; background: #fff; }
+.reports-overview__label { color: #78716c; font-size: 11px; font-weight: 700; }
+.reports-overview__value { overflow: hidden; margin-top: 6px; color: #1c1917; font-size: 18px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reports-overview__value--accent { color: #8a6d3b; }
+.reports-overview__sub { margin-top: 4px; color: #a8a29e; font-size: 10px; }
+.reports-section-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; }
+.reports-section-head__title { margin: 0; color: #1c1917; font-size: 17px; font-weight: 750; }
+.reports-section-head__sub { margin: 4px 0 0; color: #78716c; font-size: 12px; }
+.rpt-category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.rpt-category { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border: 1px solid #e7e5e4; border-radius: 12px; color: #44403c; background: #fff; text-align: start; font: inherit; cursor: pointer; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .15s ease; }
+.rpt-category:hover { transform: translateY(-1px); border-color: #cbb889; }
+.rpt-category--active { border-color: #9a7b43; background: #faf7f0; box-shadow: 0 0 0 2px rgba(154,123,67,.11); }
+.rpt-category__label { min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.4; }
+.rpt-category__count { flex: 0 0 auto; min-width: 28px; height: 25px; display: grid; place-items: center; padding: 0 7px; border-radius: 999px; color: #78716c; background: #f5f5f4; font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rpt-category--active .rpt-category__count { color: #705524; background: #efe5ce; }
+.rpt-filter-panel { overflow: hidden; border: 1px solid #e7e5e4; border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(15,23,42,.035); }
+.rpt-filter-panel__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 19px; border-bottom: 1px solid #eeeae4; }
+.rpt-filter-panel__title { margin: 0; color: #1c1917; font-size: 14px; font-weight: 750; }
+.rpt-filter-panel__hint { color: #78716c; font-size: 11px; }
+.rpt-controls { display: grid; grid-template-columns: minmax(240px, 1.5fr) minmax(145px, .8fr) minmax(145px, .8fr) auto; gap: 12px; align-items: end; padding: 16px 19px; }
+.rpt-field { min-width: 0; display: grid; gap: 6px; }
+.rpt-field__label { color: #57534e; font-size: 11px; font-weight: 700; }
+.rpt-input { width: 100%; min-height: 40px; box-sizing: border-box; border: 1px solid #d6d3d1; border-radius: 9px; color: #1c1917; background: #fff; font: inherit; font-size: 12px; }
+.rpt-input:focus { outline: none; border-color: #8a6d3b; box-shadow: 0 0 0 3px rgba(138,109,59,.14); }
+.rpt-controls__submit { min-height: 40px; padding: 0 18px; border: 1px solid #8a6d3b; border-radius: 9px; color: #fff; background: #8a6d3b; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.rpt-controls__submit:hover { background: #735a2f; transform: translateY(-1px); }
+.rpt-results { overflow: hidden; border: 1px solid #e7e5e4; border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(15,23,42,.035); }
+.rpt-results__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 19px; border-bottom: 1px solid #eeeae4; }
+.rpt-results__title { margin: 0; color: #1c1917; font-size: 14px; font-weight: 750; }
+.rpt-results__meta { margin-top: 4px; color: #78716c; font-size: 11px; }
+.rpt-results__count { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid #eeeae4; border-radius: 999px; color: #57534e; background: #fafaf9; font-size: 11px; font-weight: 700; }
+.rpt-results__count strong { color: #8a6d3b; font-variant-numeric: tabular-nums; }
+.rpt-table-wrap { overflow-x: auto; }
+.rpt-table { width: 100%; min-width: 950px; border-collapse: collapse; font-size: 12px; }
+.rpt-table th { padding: 12px 15px; text-align: start; color: #78716c; background: #fafaf9; border-bottom: 1px solid #e7e5e4; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.rpt-table td { padding: 13px 15px; border-bottom: 1px solid #f1efec; vertical-align: middle; color: #44403c; }
+.rpt-table tbody tr:last-child td { border-bottom: 0; }
+.rpt-table tbody tr:hover { background: #fdfcf9; }
+.rpt-table__sku { color: #1c1917; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 750; }
+.rpt-table__date { display: block; margin-top: 4px; color: #a8a29e; font-size: 10px; }
+.rpt-table__reference { color: #1c1917; font-weight: 700; line-height: 1.45; }
+.rpt-table__secondary { display: block; margin-top: 4px; color: #78716c; font-size: 11px; }
+.rpt-table__code { color: #57534e; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; white-space: nowrap; }
+.rpt-table__qty { color: #1c1917; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rpt-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; font-size: 10px; font-weight: 750; white-space: nowrap; }
+.rpt-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.rpt-badge--gold { color: #80632c; background: #faf5e8; }
+.rpt-badge--ok { color: #047857; background: #ecfdf5; }
+.rpt-badge--warn { color: #b45309; background: #fffbeb; }
+.rpt-badge--bad { color: #b91c1c; background: #fef2f2; }
+.rpt-empty { padding: 48px 20px; color: #78716c; text-align: center; }
+.rpt-empty__mark { width: 42px; height: 42px; display: grid; place-items: center; margin: 0 auto 12px; border-radius: 13px; color: #8a6d3b; background: #faf5e8; font-size: 18px; font-weight: 800; }
+.rpt-empty__title { margin: 0; color: #292524; font-size: 14px; font-weight: 750; }
+.rpt-empty__copy { margin: 5px 0 0; font-size: 12px; }
+@media (max-width: 1000px) { .reports-overview, .rpt-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rpt-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rpt-controls__submit { width: 100%; } }
+@media (max-width: 640px) { .reports-page { gap: 16px; } .reports-hero { padding: 22px 20px; border-radius: 16px; } .reports-hero__actions { width: 100%; } .reports-action { flex: 1; } .reports-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .reports-overview__card { padding: 12px; } .reports-overview__value { font-size: 15px; } .rpt-category-grid, .rpt-controls { grid-template-columns: 1fr; } .rpt-category { padding: 11px 12px; } .rpt-filter-panel__head, .rpt-controls, .rpt-results__head { padding-inline: 14px; } }
 `;
 
 @Component({
@@ -72,146 +129,83 @@ const LOCAL_STYLES = `
   standalone: true,
   imports: [FormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
+  styles: [PAGE_STYLES, PAGE_POLISH, LOCAL_STYLES],
   template: `
-    <header class="pp-header">
-      <div>
-        <div class="pp-eyebrow">Intelligence & Reporting · مركز التقارير والتحليلات</div>
-        <h1 class="pp-title">Warehouse Reports Center</h1>
-        <p class="pp-subtitle">
-          Comprehensive operational, inventory aging, brand authenticity verification, batch traceability, and fulfillment analytics across all warehouse zones.
-        </p>
-      </div>
-      <div class="pp-actions">
-        <a class="pp-btn pp-btn--ghost" routerLink="/reports/kpi-dashboard">
-          KPI Dashboard
-        </a>
-        <button type="button" class="pp-btn pp-btn--ghost" (click)="exportCurrent('Excel')">
-          Export Excel
-        </button>
-        <button type="button" class="pp-btn pp-btn--primary" (click)="exportCurrent('PDF')">
-          Export PDF
-        </button>
-      </div>
-    </header>
+    <main class="reports-page">
+      <header class="reports-hero">
+        <div class="reports-hero__copy">
+          <div class="reports-hero__eyebrow"><span class="reports-hero__dot"></span> Intelligence & reporting · مركز التقارير والتحليلات</div>
+          <h1 class="reports-hero__title">Warehouse Reports Center</h1>
+          <p class="reports-hero__subtitle">Choose an operational report, narrow the results by search or date, then export the current view.</p>
+        </div>
+        <div class="reports-hero__actions">
+          <a class="reports-action" routerLink="/reports/kpi-dashboard">KPI dashboard <span aria-hidden="true">↗</span></a>
+          <button type="button" class="reports-action" (click)="exportCurrent('Excel')">Export Excel</button>
+          <button type="button" class="reports-action reports-action--gold" (click)="exportCurrent('PDF')">Export PDF</button>
+        </div>
+      </header>
 
-    <section class="pp-stats">
-      <div class="pp-stat">
-        <div class="pp-stat__label">Active Module</div>
-        <div class="pp-stat__value pp-stat__value--accent" style="font-size:18px; text-transform:capitalize">{{ activeCategoryLabel() }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">Filtered Records</div>
-        <div class="pp-stat__value">{{ filteredItems().length }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">Live Database Sync</div>
-        <div class="pp-stat__value pp-stat__value--ok">Connected</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">Export Formats</div>
-        <div class="pp-stat__value" style="font-size:18px">Excel · PDF · CSV</div>
-      </div>
-    </section>
+      <section class="reports-overview" aria-label="Report overview">
+        <article class="reports-overview__card"><div class="reports-overview__label">Selected report</div><div class="reports-overview__value reports-overview__value--accent">{{ activeCategoryLabel() }}</div><div class="reports-overview__sub">Current report category</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">Rows displayed</div><div class="reports-overview__value">{{ filteredItems().length }}</div><div class="reports-overview__sub">After the active search</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">Date range</div><div class="reports-overview__value">{{ startDate() || 'Any' }} – {{ endDate() || 'Any' }}</div><div class="reports-overview__sub">Start and end date filters</div></article>
+        <article class="reports-overview__card"><div class="reports-overview__label">Export options</div><div class="reports-overview__value">Excel · PDF</div><div class="reports-overview__sub">Available from the actions above</div></article>
+      </section>
 
-    <section class="pp-panel">
-      <div class="pp-toolbar">
-        <div class="pp-chips" role="tablist" aria-label="Select report category">
+      <section aria-labelledby="report-categories-title">
+        <div class="reports-section-head">
+          <div><h2 class="reports-section-head__title" id="report-categories-title">Browse report categories</h2><p class="reports-section-head__sub">Select a report to load its matching warehouse records.</p></div>
+        </div>
+        <div class="rpt-category-grid" role="group" aria-label="Report categories">
           @for (c of categories; track c.value) {
-            <button
-              type="button"
-              class="pp-chip"
-              [class.pp-chip--active]="selectedCategory() === c.value"
-              (click)="selectCategory(c.value)"
-            >
-              {{ c.label }} <span style="opacity:.7; margin-left:4px">({{ c.count }})</span>
+            <button type="button" class="rpt-category" [class.rpt-category--active]="selectedCategory() === c.value" [attr.aria-pressed]="selectedCategory() === c.value" (click)="selectCategory(c.value)">
+              <span class="rpt-category__label">{{ c.label }}</span><span class="rpt-category__count">{{ c.count }}</span>
             </button>
           }
         </div>
-      </div>
+      </section>
 
-      <div style="padding: 16px 18px; border-bottom: 1px solid #f0efed;">
+      <section class="rpt-filter-panel" aria-labelledby="report-filters-title">
+        <div class="rpt-filter-panel__head"><h2 class="rpt-filter-panel__title" id="report-filters-title">Refine report</h2><span class="rpt-filter-panel__hint">Use search and date range, then run the query.</span></div>
         <div class="rpt-controls">
-          <div>
-            <label class="ops-muted" style="display:block; margin-bottom:6px; font-size:12px; font-weight:600">Quick Search</label>
-            <input
-              class="pp-input"
-              [ngModel]="searchQuery()"
-              (ngModelChange)="searchQuery.set($event)"
-              placeholder="Search by SKU, fragrance name, brand, or batch..."
-              aria-label="Filter records"
-            />
+          <div class="rpt-field">
+            <label class="rpt-field__label" for="report-search">Quick search</label>
+            <input id="report-search" class="rpt-input pp-input" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" placeholder="Search SKU, fragrance, brand or batch" aria-label="Filter report records" />
           </div>
-          <div>
-            <label class="ops-muted" style="display:block; margin-bottom:6px; font-size:12px; font-weight:600">Start Date</label>
-            <input type="date" class="pp-input" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" />
-          </div>
-          <div>
-            <label class="ops-muted" style="display:block; margin-bottom:6px; font-size:12px; font-weight:600">End Date</label>
-            <input type="date" class="pp-input" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" />
-          </div>
-          <div>
-            <button type="button" class="pp-btn pp-btn--primary" style="width:100%" (click)="loadReport()">
-              Run Query
-            </button>
-          </div>
+          <div class="rpt-field"><label class="rpt-field__label" for="report-start-date">Start date</label><input id="report-start-date" type="date" class="rpt-input pp-input" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" /></div>
+          <div class="rpt-field"><label class="rpt-field__label" for="report-end-date">End date</label><input id="report-end-date" type="date" class="rpt-input pp-input" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" /></div>
+          <button type="button" class="rpt-controls__submit" (click)="loadReport()">Run report <span aria-hidden="true">→</span></button>
         </div>
-      </div>
+      </section>
 
-      <div class="pp-table-wrap">
-        <table class="rpt-table">
-          <thead>
-            <tr>
-              <th>SKU / Identifier</th>
-              <th>Fragrance Reference</th>
-              <th>Category & Brand</th>
-              <th>Batch / Lot Number</th>
-              <th>Quantity / Stock</th>
-              <th>Location & Warehouse</th>
-              <th>Compliance Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of filteredItems(); track row.sku + row.batchOrLot) {
-              <tr>
-                <td>
-                  <span class="ops-mono">{{ row.sku }}</span>
-                  @if (row.date) {
-                    <div class="ops-muted">{{ row.date }}</div>
-                  }
-                </td>
-                <td>
-                  <div style="font-weight:600; color:#1c1917">{{ row.reference }}</div>
-                </td>
-                <td>
-                  <span class="rpt-badge rpt-badge--gold">{{ row.categoryOrBrand }}</span>
-                </td>
-                <td>
-                  <span class="ops-mono" style="font-size:12px">{{ row.batchOrLot }}</span>
-                </td>
-                <td>
-                  <strong style="font-variant-numeric: tabular-nums">{{ row.quantityDisplay }}</strong>
-                </td>
-                <td>
-                  <div style="font-size:12px; color:#444">{{ row.warehouse }}</div>
-                </td>
-                <td>
-                  <span [class]="statusClass(row.status)">{{ row.status }}</span>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="7">
-                  <div class="pp-empty">
-                    No records found matching the active criteria for "{{ activeCategoryLabel() }}".
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <section class="rpt-results" aria-labelledby="report-results-title">
+        <div class="rpt-results__head">
+          <div><h2 class="rpt-results__title" id="report-results-title">{{ activeCategoryLabel() }}</h2><div class="rpt-results__meta">Warehouse report results</div></div>
+          <span class="rpt-results__count"><strong>{{ filteredItems().length }}</strong> rows</span>
+        </div>
+        <div class="rpt-table-wrap">
+          <table class="rpt-table">
+            <caption class="visually-hidden">{{ activeCategoryLabel() }} report rows</caption>
+            <thead><tr><th>SKU / identifier</th><th>Product reference</th><th>Category & brand</th><th>Batch / lot</th><th>Quantity</th><th>Warehouse</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (row of filteredItems(); track row.sku + row.batchOrLot) {
+                <tr>
+                  <td><span class="rpt-table__sku">{{ row.sku }}</span>@if (row.date) { <span class="rpt-table__date">{{ row.date }}</span> }</td>
+                  <td><span class="rpt-table__reference">{{ row.reference }}</span></td>
+                  <td><span class="rpt-badge rpt-badge--gold">{{ row.categoryOrBrand }}</span></td>
+                  <td><span class="rpt-table__code">{{ row.batchOrLot }}</span></td>
+                  <td><span class="rpt-table__qty">{{ row.quantityDisplay }}</span></td>
+                  <td><span class="rpt-table__secondary">{{ row.warehouse }}</span></td>
+                  <td><span [class]="statusClass(row.status)">{{ row.status }}</span></td>
+                </tr>
+              } @empty {
+                <tr><td colspan="7"><div class="rpt-empty"><div class="rpt-empty__mark" aria-hidden="true">⌕</div><h3 class="rpt-empty__title">No matching records</h3><p class="rpt-empty__copy">Try a different search or adjust the selected report category.</p></div></td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
   `,
 })
 export class ReportsCenterComponent implements OnInit {
