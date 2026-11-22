@@ -32,7 +32,8 @@ import { PAGE_POLISH } from '../../shared/ui/page-polish';
     .seq-table th { padding:12px 16px; text-align:start; color:#dfc282; font-size:11px; font-weight:800; border-bottom:1px solid rgba(201,169,97,.16); background:rgba(0,0,0,.13); white-space:nowrap; }
     .seq-table td { padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.045); color:#d9d7d0; }
     .seq-table tbody tr:hover { background:rgba(201,169,97,.035); }
-    .seq-entity { color:#f1eee6; font-weight:700; }
+    .seq-entity { display:block; color:#f1eee6; font-weight:800; }
+    .seq-entity-code { display:block; margin-top:4px; color:#8e969e; font:10px ui-monospace,monospace; direction:ltr; text-align:right; }
     .seq-format { display:inline-flex; gap:4px; align-items:center; padding:5px 8px; border:1px solid rgba(201,169,97,.2); border-radius:8px; color:#dfc282; background:rgba(201,169,97,.07); font:12px ui-monospace,monospace; direction:ltr; }
     .seq-next { display:inline-block; padding:6px 10px; border:1px solid rgba(80,170,119,.25); border-radius:8px; color:#9bd2af; background:rgba(56,142,91,.1); font:700 12px ui-monospace,monospace; direction:ltr; }
     .seq-muted { color:#8e969e; }
@@ -75,8 +76,8 @@ import { PAGE_POLISH } from '../../shared/ui/page-polish';
               <tbody>
                 @for (sequence of filteredSequences(); track sequence.id) {
                   <tr>
-                    <td class="seq-entity">{{ sequence.entityName }}</td>
-                    <td><span class="seq-format"><span>{{ sequence.prefix || '—' }}</span><span>{{ sequence.prefix || sequence.suffix ? '·' : '' }}</span><span>{{ sequence.suffix || '—' }}</span></span></td>
+                    <td><strong class="seq-entity">{{ entityLabel(sequence.entityName) }}</strong><small class="seq-entity-code">{{ sequence.entityName }}</small></td>
+                    <td><span class="seq-format"><span>{{ sequence.prefix || 'بدون بادئة' }}</span>@if (sequence.suffix) { <span>· {{ sequence.suffix }}</span> }</span></td>
                     <td>{{ sequence.paddingLength }}</td>
                     <td>{{ sequence.currentValue | number }}</td>
                     <td>{{ yearPatternLabel(sequence.yearPattern) }}</td>
@@ -104,8 +105,22 @@ export class NumberingSequencesComponent implements OnInit {
   readonly filteredSequences = computed(() => {
     const term = this.searchTerm().trim().toLocaleLowerCase('ar');
     if (!term) return this.sequences();
-    return this.sequences().filter(item => [item.entityName, item.prefix, item.suffix, item.sampleNextNumber, item.yearPattern, item.resetFrequency].some(value => value?.toLocaleLowerCase('ar').includes(term)));
+    return this.sequences().filter(item => [item.entityName, this.entityLabel(item.entityName), item.prefix, item.suffix, item.sampleNextNumber, item.yearPattern, item.resetFrequency].some(value => value?.toLocaleLowerCase('ar').includes(term)));
   });
+
+  entityLabel(entityName: string): string {
+    const labels: Record<string, string> = {
+      Asn: 'إشعار شحن مسبق',
+      Grn: 'إشعار استلام بضاعة',
+      SalesOrder: 'أمر بيع',
+      Shipment: 'شحنة',
+      InterWarehouseTransfer: 'تحويل بين المخازن',
+      StockAdjustment: 'تسوية مخزون',
+      SupplierReturn: 'مرتجع مورد',
+      CustomerReturn: 'مرتجع عميل'
+    };
+    return labels[entityName] ?? entityName;
+  }
 
   yearPatternLabel(pattern: string): string {
     const value = (pattern ?? '').toUpperCase();

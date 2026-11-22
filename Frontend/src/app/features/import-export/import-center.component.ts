@@ -56,6 +56,39 @@ type ImportPolicy = 'SkipFailed' | 'AbortAll';
     .ie-error-row { padding:9px 10px; border:1px solid rgba(196,87,76,.18); border-radius:9px; color:#e5b2aa; background:rgba(174,63,53,.06); font-size:11px; line-height:1.6; }
     .ie-error-row strong { color:#f0aaa0; }
     .ie-empty { color:#aeb4ba; font-size:12px; line-height:1.7; }
+    .ie-grid--workflow { grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr); align-items:start; }
+    .ie-card--import { position:relative; overflow:hidden; border-color:rgba(201,169,97,.34); }
+    .ie-card--import::before { content:""; position:absolute; inset:0 0 auto; height:2px; background:linear-gradient(90deg,transparent,#dfc282,transparent); }
+    .ie-flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:-2px 0 20px; }
+    .ie-flow-step { display:flex; align-items:center; gap:8px; min-height:38px; padding:7px 9px; border:1px solid rgba(255,255,255,.07); border-radius:10px; color:#89929a; background:rgba(255,255,255,.018); font-size:11px; font-weight:700; }
+    .ie-flow-step span { display:grid; place-items:center; flex:0 0 22px; width:22px; height:22px; border-radius:50%; color:#9ca4aa; background:rgba(255,255,255,.08); font-size:10px; }
+    .ie-flow-step--active { color:#f0e5c7; border-color:rgba(201,169,97,.36); background:rgba(201,169,97,.08); }
+    .ie-flow-step--active span,.ie-flow-step--done span { color:#171a1e; background:linear-gradient(135deg,#e4ca8d,#bd9950); }
+    .ie-flow-step--done { color:#b9d8c2; border-color:rgba(77,170,112,.2); }
+    .ie-dropzone { position:relative; display:grid; justify-items:center; gap:7px; min-height:174px; padding:20px; border:1px dashed rgba(201,169,97,.42); border-radius:16px; text-align:center; background:radial-gradient(circle at 50% 0%,rgba(201,169,97,.09),transparent 70%),rgba(255,255,255,.015); cursor:pointer; transition:.18s ease; }
+    .ie-dropzone:hover,.ie-dropzone--active { border-color:#dfc282; background-color:rgba(201,169,97,.07); box-shadow:inset 0 0 0 1px rgba(201,169,97,.12); }
+    .ie-dropzone--active { transform:scale(1.005); }
+    .ie-dropzone--disabled { opacity:.55; cursor:wait; pointer-events:none; }
+    .ie-file-native { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .ie-file-native:focus-visible + .ie-drop-icon { outline:3px solid rgba(223,194,130,.7); outline-offset:4px; }
+    .ie-drop-icon { display:grid; place-items:center; width:46px; height:46px; border:1px solid rgba(201,169,97,.25); border-radius:14px; color:#dfc282; background:rgba(201,169,97,.1); font-size:22px; }
+    .ie-drop-title { color:#f0ece1; font-size:14px; font-weight:800; }
+    .ie-drop-copy { color:#9da5ab; font-size:11px; }
+    .ie-file-hint { margin-top:3px; padding:5px 9px; border-radius:99px; color:#c7b98f; background:rgba(201,169,97,.08); font-size:10px; }
+    .ie-selected-file { display:flex; align-items:center; gap:11px; padding:11px 13px; border:1px solid rgba(77,170,112,.2); border-radius:12px; background:rgba(56,142,91,.055); }
+    .ie-csv-mark { display:grid; place-items:center; flex:0 0 38px; height:38px; border-radius:10px; color:#abd7b7; background:rgba(56,142,91,.15); font:800 9px ui-monospace,monospace; }
+    .ie-selected-details { display:grid; gap:4px; min-width:0; flex:1; }
+    .ie-selected-details strong { overflow:hidden; color:#e7e3d9; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+    .ie-selected-details small { color:#9ca4aa; font-size:10px; }
+    .ie-file-ready { color:#9bd2af; font-size:10px; white-space:nowrap; }
+    .ie-import-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:13px; }
+    .ie-columns { display:grid; gap:9px; margin-top:14px; padding:12px; border:1px solid rgba(201,169,97,.12); border-radius:12px; background:rgba(0,0,0,.1); }
+    .ie-columns-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .ie-columns-label { margin-inline-end:3px; color:#aeb4ba; font-size:10px; font-weight:700; }
+    .ie-column-chip { padding:4px 7px; border:1px solid rgba(201,169,97,.16); border-radius:7px; color:#ddceaa; background:rgba(201,169,97,.05); font:10px ui-monospace,monospace; direction:ltr; }
+    .ie-card--export { align-self:start; }
+    @media(max-width:760px) { .ie-grid--workflow { grid-template-columns:1fr; } }
+    @media(max-width:520px) { .ie-flow-step { justify-content:center; flex-direction:column; text-align:center; font-size:9px; } .ie-flow { gap:5px; } .ie-selected-file { align-items:flex-start; } .ie-file-ready { display:none; } }
     @media(max-width:760px) { .ie-grid { grid-template-columns:1fr; } .ie-hero-mark { flex-basis:58px; width:58px; height:58px; border-radius:17px; } }
     @media(max-width:520px) { .ie-hero { align-items:flex-start; } .ie-hero-mark { display:none; } .ie-card { padding:17px; } .ie-button-row { flex-direction:column; } .ie-action { width:100%; } .ie-preview-stats { grid-template-columns:1fr; } }
   `],
@@ -68,36 +101,53 @@ type ImportPolicy = 'SkipFailed' | 'AbortAll';
 
       @if (notice()) { <div class="ie-feedback" [class.ie-feedback--ok]="noticeType() === 'success'" [class.ie-feedback--error]="noticeType() === 'error'" role="status">{{ notice() }}</div> }
 
-      <div class="ie-grid">
-        <section class="ie-card">
-          <div class="ie-card-head"><span class="ie-step">١</span><div><h2>تصدير البيانات أو تنزيل قالب</h2><p>التصدير والقالب متاحان للأصناف، وبنفس الأعمدة التي يقبلها الاستيراد.</p></div></div>
-          <label class="ie-field-label" for="entityType">نوع البيانات</label>
-          <select id="entityType" [(ngModel)]="selectedEntity" class="ie-select"><option value="Items">الأصناف</option></select>
-          <div class="ie-button-row">
-            <button class="ie-action" (click)="downloadTemplate()" [disabled]="busy() !== null" type="button">{{ busy() === 'template' ? 'جارٍ تجهيز القالب…' : 'تنزيل قالب CSV' }}</button>
-            <button class="ie-action ie-action--primary" (click)="exportData()" [disabled]="busy() !== null" type="button">{{ busy() === 'export' ? 'جارٍ تصدير البيانات…' : 'تصدير الأصناف CSV' }}</button>
-          </div>
-          <div class="ie-note">القالب يحتوي على عناوين الأعمدة فقط. صدّر الأصناف الحالية إذا أردت الاطلاع على الأكواد الموجودة؛ التصدير يضم حتى 5,000 سجل.</div>
-        </section>
+      <div class="ie-grid ie-grid--workflow">
+        <section class="ie-card ie-card--import">
+          <div class="ie-card-head"><span class="ie-step" aria-hidden="true">⇧</span><div><h2>استيراد الأصناف من ملف</h2><p>اختر ملف CSV، راجع ملخص التحقق والأخطاء، ثم اعتمد الصفوف الصالحة فقط.</p></div></div>
 
-        <section class="ie-card">
-          <div class="ie-card-head"><span class="ie-step">٢</span><div><h2>استيراد ملف أصناف</h2><p>ارفع CSV، راجع الصفوف والأخطاء، ثم اعتمد الاستيراد. لا تُحفظ أي بيانات قبل خطوة الاعتماد.</p></div></div>
+          <div class="ie-flow" aria-label="خطوات استيراد الأصناف">
+            <div class="ie-flow-step" [class.ie-flow-step--active]="!fileName()" [class.ie-flow-step--done]="!!fileName()"><span>١</span>اختيار الملف</div>
+            <div class="ie-flow-step" [class.ie-flow-step--active]="!!fileName() && !previewResult()" [class.ie-flow-step--done]="!!previewResult()"><span>٢</span>المراجعة</div>
+            <div class="ie-flow-step" [class.ie-flow-step--active]="!!previewResult() && !committed()" [class.ie-flow-step--done]="committed()"><span>٣</span>الاعتماد</div>
+          </div>
+
           <div class="ie-file-picker">
-            <label class="ie-field-label" for="importFile">ملف CSV</label>
-            <input id="importFile" class="ie-file-input" type="file" accept=".csv,text/csv" (change)="onFileSelected($event)" [disabled]="busy() !== null || readingFile()" />
-            @if (fileName()) { <div class="ie-file-meta"><span>{{ fileName() }}</span><span>{{ rows().length | number }} صف · {{ fileSizeLabel() }}</span></div> }
+            <label class="ie-field-label" for="importFile">ملف الأصناف بصيغة CSV</label>
+            <label class="ie-dropzone" [class.ie-dropzone--active]="dragActive()" [class.ie-dropzone--disabled]="busy() !== null || readingFile()" for="importFile"
+              (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onFileDrop($event)">
+              <input id="importFile" class="ie-file-native" type="file" accept=".csv,text/csv" (change)="onFileSelected($event)" [disabled]="busy() !== null || readingFile()" />
+              <span class="ie-drop-icon" aria-hidden="true">⇧</span>
+              <span class="ie-drop-title">اسحب ملف الأصناف إلى هنا</span>
+              <span class="ie-drop-copy">أو اضغط لاختيار ملف من جهازك</span>
+              <span class="ie-file-hint">CSV UTF-8 · حتى 2 ميجابايت · 5,000 صف</span>
+            </label>
+            @if (fileName()) {
+              <div class="ie-selected-file" role="status">
+                <span class="ie-csv-mark" aria-hidden="true">CSV</span>
+                <div class="ie-selected-details"><strong>{{ fileName() }}</strong><small>{{ rows().length | number }} صف · {{ fileSizeLabel() }}</small></div>
+                <span class="ie-file-ready">جاهز للمعاينة</span>
+              </div>
+            }
           </div>
-          <div class="ie-button-row">
-            <button class="ie-action" type="button" (click)="preview()" [disabled]="!rows().length || busy() !== null">{{ busy() === 'preview' ? 'جارٍ التحقق…' : 'معاينة والتحقق' }}</button>
+
+          <div class="ie-import-actions">
+            <button class="ie-action ie-action--primary" type="button" (click)="preview()" [disabled]="!rows().length || busy() !== null">{{ busy() === 'preview' ? 'جارٍ التحقق…' : 'معاينة والتحقق' }}</button>
+            <button class="ie-action" type="button" (click)="downloadTemplate()" [disabled]="busy() !== null">{{ busy() === 'template' ? 'جارٍ تجهيز القالب…' : 'تنزيل قالب الأصناف' }}</button>
           </div>
+
+          <div class="ie-columns" aria-label="أعمدة قالب الأصناف">
+            <div class="ie-columns-row"><span class="ie-columns-label">إلزامي</span><span class="ie-column-chip">SKU</span><span class="ie-column-chip">NameEn</span><span class="ie-column-chip">CategoryCode</span><span class="ie-column-chip">BaseUom</span><span class="ie-column-chip">TrackingMethod</span></div>
+            <div class="ie-columns-row"><span class="ie-columns-label">اختياري</span><span class="ie-column-chip">NameAr</span><span class="ie-column-chip">BrandCode</span><span class="ie-column-chip">Barcode</span><span class="ie-column-chip">MinStock</span><span class="ie-column-chip">MaxStock</span></div>
+          </div>
+
           <div class="ie-policy">
-            <label class="ie-field-label" for="importPolicy">طريقة التعامل مع الصفوف غير الصالحة</label>
+            <label class="ie-field-label" for="importPolicy">معالجة الصفوف غير الصالحة</label>
             <select id="importPolicy" class="ie-select" [(ngModel)]="policy" [disabled]="busy() !== null">
               <option value="SkipFailed">استيراد الصفوف السليمة وتجاوز غير الصالح</option>
               <option value="AbortAll">إلغاء الاستيراد كاملًا عند وجود خطأ</option>
             </select>
           </div>
-          <div class="ie-note">الاستيراد الحالي للأصناف فقط، بصيغة CSV UTF-8، بحد أقصى 2 ميجابايت و5,000 صف. تأكد من صحة أكواد الفئة والوحدة وطريقة التتبع.</div>
+          <div class="ie-note">لن تُحفظ أي بيانات قبل الاعتماد. تأكد من تطابق أكواد الفئة والوحدة وطريقة التتبع مع البيانات الموجودة بالنظام.</div>
 
           @if (previewResult(); as result) {
             <div class="ie-preview" aria-live="polite">
@@ -117,6 +167,17 @@ type ImportPolicy = 'SkipFailed' | 'AbortAll';
             </div>
           }
         </section>
+
+        <section class="ie-card ie-card--export">
+          <div class="ie-card-head"><span class="ie-step" aria-hidden="true">⇩</span><div><h2>تصدير البيانات أو تنزيل قالب</h2><p>التصدير والقالب متاحان للأصناف، وبنفس الأعمدة التي يقبلها الاستيراد.</p></div></div>
+          <label class="ie-field-label" for="entityType">نوع البيانات</label>
+          <select id="entityType" [(ngModel)]="selectedEntity" class="ie-select"><option value="Items">الأصناف</option></select>
+          <div class="ie-button-row">
+            <button class="ie-action" (click)="downloadTemplate()" [disabled]="busy() !== null" type="button">{{ busy() === 'template' ? 'جارٍ تجهيز القالب…' : 'تنزيل قالب CSV' }}</button>
+            <button class="ie-action ie-action--primary" (click)="exportData()" [disabled]="busy() !== null" type="button">{{ busy() === 'export' ? 'جارٍ تصدير البيانات…' : 'تصدير الأصناف CSV' }}</button>
+          </div>
+          <div class="ie-note">القالب يحتوي على عناوين الأعمدة فقط. صدّر الأصناف الحالية إذا أردت الاطلاع على الأكواد الموجودة؛ التصدير يضم حتى 5,000 سجل.</div>
+        </section>
       </div>
     </main>
   `
@@ -129,6 +190,7 @@ export class ImportCenterComponent {
   readonly notice = signal('');
   readonly noticeType = signal<'success' | 'error'>('success');
   readonly readingFile = signal(false);
+  readonly dragActive = signal(false);
   readonly fileName = signal('');
   readonly fileSizeLabel = signal('');
   readonly rows = signal<ImportRow[]>([]);
@@ -141,21 +203,46 @@ export class ImportCenterComponent {
   async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
+    if (file) { await this.processFile(file, input); input.value = ''; }
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragActive.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.dragActive.set(false);
+  }
+
+  async onFileDrop(event: DragEvent): Promise<void> {
+    event.preventDefault();
+    this.dragActive.set(false);
+    const files = event.dataTransfer?.files;
+    if (!files?.length) return;
+    if (files.length > 1) {
+      this.showError('اختر ملف CSV واحدًا في كل مرة.');
+      return;
+    }
+    await this.processFile(files[0]);
+  }
+
+  private async processFile(file: File, input?: HTMLInputElement): Promise<void> {
     this.clearNotice();
     this.rows.set([]);
     this.previewResult.set(null);
     this.committed.set(false);
     this.fileName.set('');
     this.fileSizeLabel.set('');
-    if (!file) return;
     if (!file.name.toLowerCase().endsWith('.csv')) {
       this.showError('اختر ملف CSV بامتداد .csv.');
-      input.value = '';
+      if (input) input.value = '';
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
       this.showError('حجم الملف يتجاوز الحد المسموح وهو 2 ميجابايت.');
-      input.value = '';
+      if (input) input.value = '';
       return;
     }
 
@@ -179,7 +266,7 @@ export class ImportCenterComponent {
       this.showSuccess(`تمت قراءة ${mappedRows.length} صفًا. شغّل المعاينة لفحص الأكواد والبيانات قبل الحفظ.`);
     } catch (error) {
       this.showError(error instanceof Error ? error.message : 'تعذر قراءة ملف CSV.');
-      input.value = '';
+      if (input) input.value = '';
     } finally {
       this.readingFile.set(false);
     }

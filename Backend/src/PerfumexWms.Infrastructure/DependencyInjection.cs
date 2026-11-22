@@ -178,6 +178,7 @@ public static class DependencyInjection
         services.AddSeeder<ProductConditionSeeder>();
         services.AddSeeder<StockStatusSeeder>();
         services.AddSeeder<ReferenceDataSeeder>();
+        services.AddSeeder<NumberingSequenceSeeder>();
         services.AddSeeder<DemoDataSeeder>();
         services.AddSeeder<DemoOperationsSeeder>();
         services.AddSeeder<DemoWorkflowSeeder>();
