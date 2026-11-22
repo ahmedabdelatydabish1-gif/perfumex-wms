@@ -53,9 +53,15 @@ public sealed class TemplateGeneratorService : ITemplateGeneratorService
     public byte[] GenerateCsvTemplate(string entityType)
     {
         var def = GetTemplateDefinition(entityType);
-        var sb = new StringBuilder();
-        sb.AppendLine(string.Join(",", def.Columns));
-        sb.AppendLine(string.Join(",", def.Columns.Select(c => def.SampleRow.TryGetValue(c, out var val) ? val : "")));
-        return Encoding.UTF8.GetBytes(sb.ToString());
+        var csv = new StringBuilder();
+        csv.AppendLine(string.Join(",", def.Columns.Select(EscapeCsv)));
+        var encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+        return encoding.GetPreamble().Concat(encoding.GetBytes(csv.ToString())).ToArray();
+    }
+
+    private static string EscapeCsv(string value)
+    {
+        if (!value.Contains(',') && !value.Contains('"') && !value.Contains('\r') && !value.Contains('\n')) return value;
+        return $"\"{value.Replace("\"", "\"\"")}\"";
     }
 }

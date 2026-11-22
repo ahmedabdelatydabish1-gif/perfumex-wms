@@ -9,6 +9,9 @@ export interface NumberingSequenceDto {
   suffix: string;
   currentValue: number;
   paddingLength: number;
+  yearPattern: string;
+  resetFrequency: string;
+  lastResetDate: string | null;
   sampleNextNumber: string;
 }
 
@@ -20,6 +23,14 @@ export interface ConfigSettingDto {
   scopeId: string | null;
   description: string;
   inheritedFrom: string;
+}
+
+export interface UpdateSettingRequest {
+  key: string;
+  value: string;
+  scopeLevel: string;
+  scopeId: string | null;
+  description: string;
 }
 
 export interface ComponentHealthDto {
@@ -35,6 +46,33 @@ export interface SystemHealthOverviewDto {
   components: ComponentHealthDto[];
 }
 
+export interface BackupPolicySummaryDto {
+  id: string;
+  backupType: string;
+  frequency: string;
+  retentionDays: number;
+  isEncrypted: boolean;
+  hasDestination: boolean;
+}
+
+export interface BackupExecutionSummaryDto {
+  id: string;
+  backupType: string;
+  startedAt: string;
+  completedAt: string | null;
+  sizeBytes: number;
+  status: string;
+  verificationResult: string;
+}
+
+export interface BackupOverviewDto {
+  policyCount: number;
+  recentSuccessfulExecutions: number;
+  latestExecution: BackupExecutionSummaryDto | null;
+  policies: BackupPolicySummaryDto[];
+  recentExecutions: BackupExecutionSummaryDto[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class PlatformService {
   private readonly http = inject(HttpClient);
@@ -48,7 +86,11 @@ export class PlatformService {
   }
 
   getEffectiveSetting(key: string): Observable<string> {
-    return this.http.get(`/api/v1/settings/effective`, { params: { key }, responseType: 'text' });
+    return this.http.get('/api/v1/settings/effective', { params: { key }, responseType: 'text' });
+  }
+
+  saveSetting(request: UpdateSettingRequest): Observable<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>('/api/v1/settings', request);
   }
 
   globalSearch(term: string): Observable<any[]> {
@@ -57,5 +99,9 @@ export class PlatformService {
 
   getSystemHealth(): Observable<SystemHealthOverviewDto> {
     return this.http.get<SystemHealthOverviewDto>('/api/v1/platform/health');
+  }
+
+  getBackupOverview(): Observable<BackupOverviewDto> {
+    return this.http.get<BackupOverviewDto>('/api/v1/platform/backups');
   }
 }

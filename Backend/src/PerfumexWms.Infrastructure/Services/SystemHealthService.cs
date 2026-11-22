@@ -8,21 +8,66 @@ public sealed class SystemHealthService(AppDbContext db) : ISystemHealthService
 {
     public async Task<SystemHealthOverviewDto> CheckHealthAsync(CancellationToken ct = default)
     {
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        var dbCanConnect = await db.Database.CanConnectAsync(ct);
-        sw.Stop();
-
-        var components = new List<ComponentHealthDto>
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var databaseConnected = false;
+        try
         {
-            new("SQL Server Database", dbCanConnect ? "Healthy" : "Degraded", sw.ElapsedMilliseconds, "Connection pool active"),
-            new("Background Job Scheduler", "Healthy", 2, "Hangfire/Quartz running"),
-            new("Connector Gateway", "Healthy", 15, "Lovable Gateway responding"),
-            new("Memory & Storage Cache", "Healthy", 1, "In-Memory LRU Cache ok")
-        };
+            databaseConnected = await db.Database.CanConnectAsync(ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            databaseConnected = false;
+        }
+        stopwatch.Stop();
+
+        var component = new ComponentHealthDto(
+            "SQL Server Database",
+            databaseConnected ? "Healthy" : "Unhealthy",
+            stopwatch.ElapsedMilliseconds,
+            databaseConnected ? "Database connection check succeeded." : "Database connection check failed.");
 
         return new SystemHealthOverviewDto(
-            dbCanConnect ? "Operational" : "Degraded",
+            databaseConnected ? "Operational" : "Unhealthy",
             DateTime.UtcNow,
-            components);
+            new[] { component });
+    }
+
+    public async Task<BackupOverviewDto> GetBackupOverviewAsync(CancellationToken ct = default)
+    {
+        var policyRows = await db.BackupPolicies.AsNoTracking()
+            .OrderBy(policy => policy.BackupType)
+            .ToListAsync(ct);
+        var policies = policyRows.Select(policy => new BackupPolicySummaryDto(
+            policy.Id,
+            policy.BackupType,
+            policy.Frequency,
+            policy.RetentionDays,
+            policy.IsEncrypted,
+            !string.IsNullOrWhiteSpace(policy.DestinationPath)))
+            .ToList();
+
+        var recent = await db.BackupExecutionLogs.AsNoTracking()
+            .OrderByDescending(execution => execution.StartedAt)
+            .Take(10)
+            .Select(execution => new BackupExecutionSummaryDto(
+                execution.Id,
+                execution.BackupType,
+                execution.StartedAt,
+                execution.CompletedAt,
+                execution.SizeBytes,
+                execution.Status,
+                execution.VerificationResult))
+            .ToListAsync(ct);
+
+        return new BackupOverviewDto(
+            policies.Count,
+            recent.Count(execution => execution.Status.Equals("Success", StringComparison.OrdinalIgnoreCase)),
+            recent.FirstOrDefault(),
+            policies,
+            recent);
     }
 }

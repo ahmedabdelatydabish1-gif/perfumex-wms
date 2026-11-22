@@ -24,12 +24,53 @@ public class NumberingSequence : BaseEntity
     public string ResetFrequency { get; set; } = "Never"; // Never, Yearly, Monthly
     public DateTime? LastResetDate { get; set; }
 
-    public string FormatNext()
+    public string FormatNext(DateTime? utcNow = null)
     {
+        var now = utcNow ?? DateTime.UtcNow;
+        if (ShouldReset(now))
+        {
+            CurrentValue = 0;
+            LastResetDate = now;
+        }
+        else if (!LastResetDate.HasValue)
+        {
+            LastResetDate = now;
+        }
+
         CurrentValue++;
-        var yearStr = DateTime.UtcNow.Year.ToString();
-        var numStr = CurrentValue.ToString().PadLeft(PaddingLength, '0');
-        return $"{Prefix}{yearStr}-{numStr}{Suffix}".Trim();
+        return FormatValue(this, CurrentValue, now);
+    }
+
+    public string PreviewNext(DateTime? utcNow = null)
+    {
+        var now = utcNow ?? DateTime.UtcNow;
+        var nextValue = ShouldReset(now) ? 1 : CurrentValue + 1;
+        return FormatValue(this, nextValue, now);
+    }
+
+    private bool ShouldReset(DateTime now)
+    {
+        if (!LastResetDate.HasValue) return false;
+        return (ResetFrequency ?? string.Empty).Trim().ToLowerInvariant() switch
+        {
+            "yearly" => LastResetDate.Value.Year != now.Year,
+            "monthly" => LastResetDate.Value.Year != now.Year || LastResetDate.Value.Month != now.Month,
+            _ => false
+        };
+    }
+
+    private static string FormatValue(NumberingSequence sequence, long value, DateTime now)
+    {
+        var year = (sequence.YearPattern ?? "YYYY").Trim().ToUpperInvariant() switch
+        {
+            "YY" => now.ToString("yy", System.Globalization.CultureInfo.InvariantCulture),
+            "NONE" => string.Empty,
+            _ => now.ToString("yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        };
+        var yearSegment = year.Length == 0 ? string.Empty : $"{year}-";
+        var padding = Math.Clamp(sequence.PaddingLength, 1, 20);
+        var number = value.ToString(System.Globalization.CultureInfo.InvariantCulture).PadLeft(padding, '0');
+        return $"{sequence.Prefix}{yearSegment}{number}{sequence.Suffix}".Trim();
     }
 }
 

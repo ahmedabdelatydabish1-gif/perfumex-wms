@@ -28,7 +28,7 @@ import { PAGE_POLISH } from '../../shared/ui/page-polish';
     .seq-search { width:min(100%,280px); min-height:40px; padding:0 12px; border:1px solid rgba(201,169,97,.22); border-radius:10px; outline:none; background:#0d1218; color:#f0ece1; }
     .seq-search:focus { border-color:#dfc282; box-shadow:0 0 0 3px rgba(201,169,97,.1); }
     .seq-wrap { overflow-x:auto; }
-    .seq-table { width:100%; border-collapse:collapse; min-width:700px; font-size:13px; }
+    .seq-table { width:100%; border-collapse:collapse; min-width:980px; font-size:13px; }
     .seq-table th { padding:12px 16px; text-align:start; color:#dfc282; font-size:11px; font-weight:800; border-bottom:1px solid rgba(201,169,97,.16); background:rgba(0,0,0,.13); white-space:nowrap; }
     .seq-table td { padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.045); color:#d9d7d0; }
     .seq-table tbody tr:hover { background:rgba(201,169,97,.035); }
@@ -43,7 +43,7 @@ import { PAGE_POLISH } from '../../shared/ui/page-polish';
   template: `
     <main class="seq-page" dir="rtl" lang="ar">
       <header class="seq-hero">
-        <div><div class="seq-eyebrow">إدارة المنصة</div><h1 class="seq-title">التسلسلات الرقمية</h1><p class="seq-subtitle">تابع بادئات المستندات والعداد الحالي والرقم التالي المتوقع لكل نوع.</p></div>
+        <div><div class="seq-eyebrow">إدارة المنصة</div><h1 class="seq-title">التسلسلات الرقمية</h1><p class="seq-subtitle">تابع صيغة الرقم، قيمة العداد، نمط السنة، ودورية إعادة الضبط من إعدادات النظام الفعلية.</p></div>
         <button class="seq-refresh" type="button" (click)="loadSequences()" [disabled]="loading()">{{ loading() ? 'جارٍ التحديث…' : 'تحديث البيانات' }}</button>
       </header>
 
@@ -65,13 +65,13 @@ import { PAGE_POLISH } from '../../shared/ui/page-polish';
         } @else if (loadError()) {
           <div class="seq-state seq-state--error">تعذر تحميل التسلسلات من النظام. تحقق من الاتصال ثم أعد المحاولة.</div>
         } @else if (sequences().length === 0) {
-          <div class="seq-state">لا توجد تسلسلات رقمية مسجلة حتى الآن.</div>
+          <div class="seq-state">لا توجد تسلسلات محفوظة حتى الآن. ينشئ النظام تسلسلاً تلقائيًا عند طلب أول رقم لهذا النوع؛ لا تُعرض بيانات تجريبية.</div>
         } @else if (filteredSequences().length === 0) {
           <div class="seq-state">لا توجد نتائج مطابقة لعبارة البحث.</div>
         } @else {
           <div class="seq-wrap">
             <table class="seq-table">
-              <thead><tr><th>نوع المستند</th><th>البادئة واللاحقة</th><th>طول الترقيم</th><th>العداد الحالي</th><th>الرقم التالي المتوقع</th></tr></thead>
+              <thead><tr><th>نوع المستند</th><th>البادئة واللاحقة</th><th>طول الترقيم</th><th>العداد الحالي</th><th>نمط السنة</th><th>دورية إعادة الضبط</th><th>آخر إعادة ضبط</th><th>الرقم التالي المتوقع</th></tr></thead>
               <tbody>
                 @for (sequence of filteredSequences(); track sequence.id) {
                   <tr>
@@ -79,6 +79,9 @@ import { PAGE_POLISH } from '../../shared/ui/page-polish';
                     <td><span class="seq-format"><span>{{ sequence.prefix || '—' }}</span><span>{{ sequence.prefix || sequence.suffix ? '·' : '' }}</span><span>{{ sequence.suffix || '—' }}</span></span></td>
                     <td>{{ sequence.paddingLength }}</td>
                     <td>{{ sequence.currentValue | number }}</td>
+                    <td>{{ yearPatternLabel(sequence.yearPattern) }}</td>
+                    <td>{{ resetFrequencyLabel(sequence.resetFrequency) }}</td>
+                    <td>{{ sequence.lastResetDate ? (sequence.lastResetDate | date:'shortDate') : '—' }}</td>
                     <td><span class="seq-next">{{ sequence.sampleNextNumber }}</span></td>
                   </tr>
                 }
@@ -101,8 +104,22 @@ export class NumberingSequencesComponent implements OnInit {
   readonly filteredSequences = computed(() => {
     const term = this.searchTerm().trim().toLocaleLowerCase('ar');
     if (!term) return this.sequences();
-    return this.sequences().filter(item => [item.entityName, item.prefix, item.suffix, item.sampleNextNumber].some(value => value?.toLocaleLowerCase('ar').includes(term)));
+    return this.sequences().filter(item => [item.entityName, item.prefix, item.suffix, item.sampleNextNumber, item.yearPattern, item.resetFrequency].some(value => value?.toLocaleLowerCase('ar').includes(term)));
   });
+
+  yearPatternLabel(pattern: string): string {
+    const value = (pattern ?? '').toUpperCase();
+    if (value === 'YY') return 'سنتان (YY)';
+    if (value === 'NONE') return 'بدون سنة';
+    return 'أربع خانات (YYYY)';
+  }
+
+  resetFrequencyLabel(frequency: string): string {
+    const value = (frequency ?? '').toLowerCase();
+    if (value === 'yearly') return 'سنوي';
+    if (value === 'monthly') return 'شهري';
+    return 'بدون إعادة ضبط';
+  }
 
   ngOnInit(): void { this.loadSequences(); }
 

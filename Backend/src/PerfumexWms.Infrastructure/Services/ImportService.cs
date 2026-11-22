@@ -14,6 +14,7 @@ public sealed class ImportService(AppDbContext db) : IImportService
         Dictionary<string, Brand> Brands,
         Dictionary<string, Uom> Uoms,
         List<TrackingMethod> TrackingMethods,
+        HashSet<string> UsedBarcodes,
         ProductType? DefaultProductType);
 
     public async Task<ImportPreviewResponse> PreviewImportAsync(ImportPreviewRequest request, CancellationToken ct = default)
@@ -41,12 +42,12 @@ public sealed class ImportService(AppDbContext db) : IImportService
     {
         var imported = 0;
         var failed = 0;
+        var errors = new List<ImportRowValidationError>();
 
         if (IsItems(request.EntityType))
         {
             var refs = await LoadItemReferencesAsync(ct);
             var taken = await LoadExistingSkusAsync(ct);
-            var errors = new List<ImportRowValidationError>();
             var valid = new List<(Item Item, int Row)>();
 
             for (var i = 0; i < request.Rows.Count; i++)
@@ -81,8 +82,23 @@ public sealed class ImportService(AppDbContext db) : IImportService
             TotalRows = request.Rows.Count,
             SuccessfulRows = imported,
             FailedRows = failed,
-            Status = failed == 0 ? "Completed" : imported == 0 ? "Failed" : "CompletedWithErrors",
-            PartialImportPolicy = request.Policy
+            Status = failed == 0 ? "Completed" : imported == 0 ? "Failed" : "PartiallyFailed",
+            PartialImportPolicy = request.Policy,
+            Errors = errors.Select(error =>
+            {
+                var rowIndex = error.RowNumber - 2;
+                var rawValue = rowIndex >= 0 && rowIndex < request.Rows.Count && request.Rows[rowIndex].TryGetValue(error.Column, out var value)
+                    ? value
+                    : string.Empty;
+                return new ImportRowError
+                {
+                    RowIndex = error.RowNumber,
+                    ColumnName = error.Column,
+                    RawValue = rawValue,
+                    ErrorMessage = error.Message,
+                    RemediationHint = error.FixHint
+                };
+            }).ToList()
         };
 
         db.ImportBatches.Add(batch);
@@ -111,10 +127,13 @@ public sealed class ImportService(AppDbContext db) : IImportService
         foreach (var u in await db.Uoms.Where(x => x.IsActive).ToListAsync(ct)) uoms.TryAdd(u.Code, u);
 
         var trackingMethods = await db.TrackingMethods.Where(x => x.IsActive).ToListAsync(ct);
+        var usedBarcodes = new HashSet<string>(
+            await db.Items.IgnoreQueryFilters().Where(item => item.Barcode != null).Select(item => item.Barcode!).ToListAsync(ct),
+            StringComparer.OrdinalIgnoreCase);
         var productTypes = await db.ProductTypes.Where(x => x.IsActive).ToListAsync(ct);
         var defaultType = productTypes.FirstOrDefault(p => p.Code.Equals("Perfume", StringComparison.OrdinalIgnoreCase)) ?? productTypes.FirstOrDefault();
 
-        return new ItemReferences(categories, brands, uoms, trackingMethods, defaultType);
+        return new ItemReferences(categories, brands, uoms, trackingMethods, usedBarcodes, defaultType);
     }
 
     /// <summary>Checks one item row, adds its SKU to <paramref name="taken"/> when valid, and returns the normalized SKU (null when invalid).</summary>
@@ -130,25 +149,38 @@ public sealed class ImportService(AppDbContext db) : IImportService
         var nameEn = Value(row, "NameEn");
 
         if (sku.Length == 0) errors.Add(new ImportRowValidationError(rowNumber, "SKU", "SKU is required", "Provide unique product SKU"));
+        else if (sku.Length > 100) errors.Add(new ImportRowValidationError(rowNumber, "SKU", "SKU exceeds the maximum length of 100 characters", "Use a shorter SKU"));
         else if (taken.Contains(sku)) errors.Add(new ImportRowValidationError(rowNumber, "SKU", $"SKU {sku} already exists", "Use a new SKU"));
 
         if (nameEn.Length == 0) errors.Add(new ImportRowValidationError(rowNumber, "NameEn", "English name is required", "Provide item title"));
+        else if (nameEn.Length > 200) errors.Add(new ImportRowValidationError(rowNumber, "NameEn", "English name exceeds 200 characters", "Use a shorter item name"));
+        var nameAr = Value(row, "NameAr");
+        if (nameAr.Length > 200) errors.Add(new ImportRowValidationError(rowNumber, "NameAr", "Arabic name exceeds 200 characters", "Use a shorter Arabic item name"));
 
         var categoryCode = Value(row, "CategoryCode");
-        if (!refs.Categories.ContainsKey(categoryCode))
-            errors.Add(new ImportRowValidationError(rowNumber, "CategoryCode", $"Unknown category '{categoryCode}'", "Use an active category code"));
+        if (categoryCode.Length > 50) errors.Add(new ImportRowValidationError(rowNumber, "CategoryCode", "Category code exceeds 50 characters", "Use a valid category code"));
+        else if (categoryCode.Length == 0 || !refs.Categories.ContainsKey(categoryCode))
+            errors.Add(new ImportRowValidationError(rowNumber, "CategoryCode", $"Unknown or missing category '{categoryCode}'", "Use an active category code"));
 
         var brandCode = Value(row, "BrandCode");
-        if (brandCode.Length > 0 && !refs.Brands.ContainsKey(brandCode))
+        if (brandCode.Length > 50) errors.Add(new ImportRowValidationError(rowNumber, "BrandCode", "Brand code exceeds 50 characters", "Use a valid brand code"));
+        else if (brandCode.Length > 0 && !refs.Brands.ContainsKey(brandCode))
             errors.Add(new ImportRowValidationError(rowNumber, "BrandCode", $"Unknown brand '{brandCode}'", "Use an active brand code or leave empty"));
 
         var uomCode = Value(row, "BaseUom");
-        if (!refs.Uoms.ContainsKey(uomCode))
+        if (uomCode.Length > 50) errors.Add(new ImportRowValidationError(rowNumber, "BaseUom", "Unit code exceeds 50 characters", "Use a valid unit code"));
+        else if (!refs.Uoms.ContainsKey(uomCode))
             errors.Add(new ImportRowValidationError(rowNumber, "BaseUom", $"Unknown unit '{uomCode}'", "Use an active UOM code, for example PCS"));
 
         var barcode = Value(row, "Barcode");
-        var tracking = FindTracking(refs, Value(row, "TrackingMethod"));
-        if (tracking is null)
+        if (barcode.Length > 100) errors.Add(new ImportRowValidationError(rowNumber, "Barcode", "Barcode exceeds 100 characters", "Use a shorter barcode"));
+        else if (barcode.Length > 0 && refs.UsedBarcodes.Contains(barcode))
+            errors.Add(new ImportRowValidationError(rowNumber, "Barcode", $"Barcode {barcode} already exists", "Use a unique barcode or leave empty"));
+        var trackingCode = Value(row, "TrackingMethod");
+        var tracking = trackingCode.Length > 50 ? null : FindTracking(refs, trackingCode);
+        if (trackingCode.Length > 50)
+            errors.Add(new ImportRowValidationError(rowNumber, "TrackingMethod", "Tracking method code exceeds 50 characters", "Use a valid tracking method code"));
+        else if (tracking is null)
             errors.Add(new ImportRowValidationError(rowNumber, "TrackingMethod", "Unknown tracking method", "Use Batch, Serial or None"));
         else if (tracking.RequiresSerial && barcode.Length == 0)
             errors.Add(new ImportRowValidationError(rowNumber, "Barcode", "Serial tracking needs a barcode", "Provide the barcode"));
@@ -156,10 +188,32 @@ public sealed class ImportService(AppDbContext db) : IImportService
         if (refs.DefaultProductType is null)
             errors.Add(new ImportRowValidationError(rowNumber, "SKU", "No active product type exists", "Create a product type first"));
 
+        var minStock = ParseStock(row, "MinStock", rowNumber, errors);
+        var maxStock = ParseStock(row, "MaxStock", rowNumber, errors);
+        if (minStock.HasValue && maxStock.HasValue && maxStock.Value < minStock.Value)
+            errors.Add(new ImportRowValidationError(rowNumber, "MaxStock", "Maximum stock cannot be lower than minimum stock", "Set MaxStock equal to or greater than MinStock"));
+
         if (errors.Count > before) return null;
 
         taken.Add(sku);
+        if (barcode.Length > 0) refs.UsedBarcodes.Add(barcode);
         return sku;
+    }
+
+    private static decimal? ParseStock(
+        IReadOnlyDictionary<string, string> row,
+        string column,
+        int rowNumber,
+        List<ImportRowValidationError> errors)
+    {
+        var value = Value(row, column);
+        if (value.Length == 0) return null;
+        if (!decimal.TryParse(value, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var number) || number < 0 || number > 99999999999999.9999m || decimal.Round(number, 4) != number)
+        {
+            errors.Add(new ImportRowValidationError(rowNumber, column, $"{column} must be between zero and 99999999999999.9999 with at most 4 decimal places", "Enter a valid non-negative number with no more than 4 decimal places"));
+            return null;
+        }
+        return number;
     }
 
     private static Item BuildItem(IReadOnlyDictionary<string, string> row, string sku, ItemReferences refs)

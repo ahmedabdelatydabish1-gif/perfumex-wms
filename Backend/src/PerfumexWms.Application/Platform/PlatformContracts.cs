@@ -23,6 +23,9 @@ public record NumberingSequenceDto(
     string Suffix,
     long CurrentValue,
     int PaddingLength,
+    string YearPattern,
+    string ResetFrequency,
+    DateTime? LastResetDate,
     string SampleNextNumber);
 
 public record GenerateNumberResponse(string GeneratedNumber);
@@ -44,3 +47,27 @@ public record ComponentHealthDto(
     string Status,
     long LatencyMs,
     string Details);
+
+public record BackupPolicySummaryDto(
+    Guid Id,
+    string BackupType,
+    string Frequency,
+    int RetentionDays,
+    bool IsEncrypted,
+    bool HasDestination);
+
+public record BackupExecutionSummaryDto(
+    Guid Id,
+    string BackupType,
+    DateTime StartedAt,
+    DateTime? CompletedAt,
+    long SizeBytes,
+    string Status,
+    string VerificationResult);
+
+public record BackupOverviewDto(
+    int PolicyCount,
+    int RecentSuccessfulExecutions,
+    BackupExecutionSummaryDto? LatestExecution,
+    IReadOnlyList<BackupPolicySummaryDto> Policies,
+    IReadOnlyList<BackupExecutionSummaryDto> RecentExecutions);
