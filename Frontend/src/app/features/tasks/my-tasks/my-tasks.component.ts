@@ -39,8 +39,8 @@ import { TaskService, WarehouseTaskDto } from '../services/task.service';
     .chip { display: inline-flex; align-items: center; min-height: 27px; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 800; line-height: 1.2; }
     .type-chip { color: #57534e; background: #f5f5f4; }
     .priority-chip { color: #57534e; background: #f5f5f4; }
-    .priority-critical { color: #b42318; background: #fff1f0; }
-    .priority-high { color: #92400e; background: #fffbeb; }
+    .priority-chip.priority-critical { color: #b42318; background: #fff1f0; }
+    .priority-chip.priority-high { color: #92400e; background: #fffbeb; }
     .status-chip { color: #57534e; background: #f5f5f4; }
     .status-in-progress { color: #1d4ed8; background: #eff6ff; }
     .status-accepted { color: #6d28d9; background: #f5f3ff; }
