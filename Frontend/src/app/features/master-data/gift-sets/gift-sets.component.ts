@@ -8,7 +8,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { CameraScannerComponent } from '../../../shared/forms/camera-scanner.component';
 import { MasterDataApi, ItemDto } from '../master-data.api';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
 
 interface PackagingOption {
@@ -36,7 +35,6 @@ interface StatusOption {
   selector: 'app-gift-sets',
   standalone: true,
   imports: [
-    TranslatePipe,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,

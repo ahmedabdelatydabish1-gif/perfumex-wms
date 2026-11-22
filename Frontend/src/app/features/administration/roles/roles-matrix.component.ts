@@ -130,62 +130,63 @@ const LOCAL_STYLES = `
           <section class="pp-panel">
             @if (roleLoading()) {
               <div class="pp-empty">جارٍ تحميل بيانات الدور...</div>
-            } @else if (selected(); as role) {
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:16px">
-                <div>
-                  <h2 style="font-size:18px; font-weight:700; color:#1c1917; margin:0 0 4px">{{ roleName(role) }}</h2>
-                  <div class="ops-mono ops-muted" style="font-size:12px">رمز الدور: <bdi dir="ltr">{{ role.code }}</bdi></div>
+            } @else {
+              @if (selected(); as role) {
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:16px">
+                  <div>
+                    <h2 style="font-size:18px; font-weight:700; color:#1c1917; margin:0 0 4px">{{ roleName(role) }}</h2>
+                    <div class="ops-mono ops-muted" style="font-size:12px">رمز الدور: <bdi dir="ltr">{{ role.code }}</bdi></div>
+                  </div>
+                  <div class="role-badges">
+                    @if (role.isSeeded) { <span class="role-badge role-badge--seeded">دور افتراضي قابل للإدارة</span> }
+                    @if (role.isSystemRole) { <span class="role-badge">دور نظام</span> }
+                  </div>
                 </div>
-                <div class="role-badges">
-                  @if (role.isSeeded) { <span class="role-badge role-badge--seeded">دور افتراضي قابل للإدارة</span> }
-                  @if (role.isSystemRole) { <span class="role-badge">دور نظام</span> }
-                </div>
-              </div>
-
-              @if (role.isSeeded) {
-                <p class="role-note">يمكن للأدمن تعديل الدور الافتراضي. للحفاظ على الوصول، لا يمكن تعطيل SYSTEM_ADMIN أو إزالة صلاحيات إدارة الأدوار والمستخدمين الأساسية منه.</p>
-              }
-
-              <form class="role-details" [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
-                <div class="role-fields-grid">
-                  <label class="role-field">اسم الدور
-                    <input class="pp-input" formControlName="name" maxlength="200" />
-                  </label>
-                  <label class="role-field">وصف الدور
-                    <textarea class="pp-input" formControlName="description" maxlength="500"></textarea>
-                  </label>
-                </div>
-                <div class="role-form-actions">
-                  <label class="role-active-field">
-                    <input type="checkbox" formControlName="isActive" />
-                    الدور نشط
-                  </label>
-                  @if (role.code === 'SYSTEM_ADMIN') { <span class="ops-muted" style="font-size:11px">لا يمكن تعطيل دور إدارة النظام.</span> }
-                  <button type="submit" class="pp-btn pp-btn--primary" *hasPermission="'Role.Edit'" [disabled]="detailsSaving() || detailsForm.invalid">
-                    {{ detailsSaving() ? 'جارٍ حفظ بيانات الدور...' : 'حفظ بيانات الدور' }}
+  
+                @if (role.isSeeded) {
+                  <p class="role-note">يمكن للأدمن تعديل الدور الافتراضي. للحفاظ على الوصول، لا يمكن تعطيل SYSTEM_ADMIN أو إزالة صلاحيات إدارة الأدوار والمستخدمين الأساسية منه.</p>
+                }
+  
+                <form class="role-details" [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
+                  <div class="role-fields-grid">
+                    <label class="role-field">اسم الدور
+                      <input class="pp-input" formControlName="name" maxlength="200" />
+                    </label>
+                    <label class="role-field">وصف الدور
+                      <textarea class="pp-input" formControlName="description" maxlength="500"></textarea>
+                    </label>
+                  </div>
+                  <div class="role-form-actions">
+                    <label class="role-active-field">
+                      <input type="checkbox" formControlName="isActive" />
+                      الدور نشط
+                    </label>
+                    @if (role.code === 'SYSTEM_ADMIN') { <span class="ops-muted" style="font-size:11px">لا يمكن تعطيل دور إدارة النظام.</span> }
+                    <button type="submit" class="pp-btn pp-btn--primary" *hasPermission="'Role.Edit'" [disabled]="detailsSaving() || detailsForm.invalid">
+                      {{ detailsSaving() ? 'جارٍ حفظ بيانات الدور...' : 'حفظ بيانات الدور' }}
+                    </button>
+                  </div>
+                  @if (role.isActive && !detailsForm.controls.isActive.value) {
+                    <p class="role-note">تعطيل هذا الدور سيوقف صلاحيات المستخدمين المسند إليهم بعد الحفظ.</p>
+                  }
+                  @if (detailsError()) { <p class="role-error" role="alert">{{ detailsError() }}</p> }
+                </form>
+  
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:22px 0 12px">
+                  <div>
+                    <h3 style="font-size:15px; margin:0 0 3px; color:#1c1917">مصفوفة الصلاحيات</h3>
+                    <span class="ops-muted" style="font-size:11px">حدد العمليات المسموح بها لهذا الدور.</span>
+                  </div>
+                  <button type="button" class="pp-btn pp-btn--primary" *hasPermission="'Role.Edit'" [disabled]="saving()" (click)="savePermissions()">
+                    {{ saving() ? 'جارٍ حفظ الصلاحيات...' : 'حفظ الصلاحيات' }}
                   </button>
                 </div>
-                @if (role.isActive && !detailsForm.controls.isActive.value) {
-                  <p class="role-note">تعطيل هذا الدور سيوقف صلاحيات المستخدمين المسند إليهم بعد الحفظ.</p>
+  
+                @if (role.code === 'SYSTEM_ADMIN') {
+                  <p class="role-note" style="margin-bottom:12px">علامات صلاحيات الإدارة الأساسية مثبتة لحماية قدرة الأدمن على إدارة المستخدمين والأدوار.</p>
                 }
-                @if (detailsError()) { <p class="role-error" role="alert">{{ detailsError() }}</p> }
-              </form>
-
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:22px 0 12px">
-                <div>
-                  <h3 style="font-size:15px; margin:0 0 3px; color:#1c1917">مصفوفة الصلاحيات</h3>
-                  <span class="ops-muted" style="font-size:11px">حدد العمليات المسموح بها لهذا الدور.</span>
-                </div>
-                <button type="button" class="pp-btn pp-btn--primary" *hasPermission="'Role.Edit'" [disabled]="saving()" (click)="savePermissions()">
-                  {{ saving() ? 'جارٍ حفظ الصلاحيات...' : 'حفظ الصلاحيات' }}
-                </button>
-              </div>
-
-              @if (role.code === 'SYSTEM_ADMIN') {
-                <p class="role-note" style="margin-bottom:12px">علامات صلاحيات الإدارة الأساسية مثبتة لحماية قدرة الأدمن على إدارة المستخدمين والأدوار.</p>
-              }
-              @if (permissionsLoading()) {
-                <div class="pp-empty">جارٍ تحميل الصلاحيات...</div>
+                @if (permissionsLoading()) {
+                  <div class="pp-empty">جارٍ تحميل الصلاحيات...</div>
               } @else {
                 <div class="role-matrix-wrap">
                   <table class="role-matrix-table">
@@ -208,8 +209,9 @@ const LOCAL_STYLES = `
                 </div>
               }
               @if (permissionsError()) { <p class="role-error" role="alert" style="margin-top:10px">{{ permissionsError() }}</p> }
-            } @else {
-              <div class="pp-empty">اختار دورًا من القائمة لعرض بياناته وصلاحياته.</div>
+              } @else {
+                <div class="pp-empty">اختار دورًا من القائمة لعرض بياناته وصلاحياته.</div>
+              }
             }
           </section>
         </section>
