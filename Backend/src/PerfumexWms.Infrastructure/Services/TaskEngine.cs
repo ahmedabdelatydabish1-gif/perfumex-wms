@@ -184,6 +184,13 @@ public class TaskEngine(AppDbContext db, ICurrentUser currentUser) : ITaskEngine
             .ThenBy(t => t.CreatedAt)
             .ToListAsync(ct);
 
+        return await MapToDtosWithDetailsAsync(tasks, ct);
+    }
+
+    private async Task<IReadOnlyList<WarehouseTaskDto>> MapToDtosWithDetailsAsync(
+        IReadOnlyList<WarehouseTask> tasks,
+        CancellationToken ct)
+    {
         if (tasks.Count == 0) return Array.Empty<WarehouseTaskDto>();
 
         var warehouseIds = tasks.Select(t => t.WarehouseId).Distinct().ToArray();
@@ -259,15 +266,19 @@ public class TaskEngine(AppDbContext db, ICurrentUser currentUser) : ITaskEngine
 
     public async Task<IReadOnlyList<WarehouseTaskDto>> GetSupervisorQueueAsync(Guid warehouseId, TaskType? type, TaskPriority? priority, string? status, CancellationToken ct = default)
     {
-        var query = db.WarehouseTasks.Where(t => t.WarehouseId == warehouseId);
+        var query = db.WarehouseTasks.AsNoTracking().Where(t => t.WarehouseId == warehouseId);
 
         if (type.HasValue) query = query.Where(t => t.Type == type.Value);
         if (priority.HasValue) query = query.Where(t => t.Priority == priority.Value);
-        if (!string.IsNullOrEmpty(status) && Enum.TryParse<TaskStatus>(status, out var s))
-            query = query.Where(t => t.Status == s);
+        if (!string.IsNullOrEmpty(status) && Enum.TryParse<TaskStatus>(status, out var parsedStatus))
+            query = query.Where(t => t.Status == parsedStatus);
 
-        var list = await query.OrderByDescending(t => t.Priority).ThenBy(t => t.CreatedAt).ToListAsync(ct);
-        return list.Select(MapToDto).ToList();
+        var tasks = await query
+            .OrderByDescending(t => t.Priority)
+            .ThenBy(t => t.CreatedAt)
+            .ToListAsync(ct);
+
+        return await MapToDtosWithDetailsAsync(tasks, ct);
     }
 
     private static WarehouseTaskDto MapToDto(WarehouseTask t) => new(
