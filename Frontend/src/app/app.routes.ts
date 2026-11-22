@@ -16,10 +16,6 @@ export const routes: Routes = [
       { path: 'quality', loadChildren: () => import('./features/quality/quality.routes').then((m) => m.QUALITY_ROUTES) },
       { path: 'tasks', loadChildren: () => import('./features/tasks/tasks.routes').then((m) => m.TASKS_ROUTES) },
       { path: 'sales-orders', loadChildren: () => import('./features/sales-orders/sales-orders.routes').then((m) => m.SALES_ORDERS_ROUTES) },
-      { path: 'perfume-ops', children: [
-        { path: 'decanting', loadComponent: () => import('./features/perfume-ops/decanting/decanting.component').then(m => m.DecantingComponent) },
-        { path: 'bulk-oils', loadComponent: () => import('./features/perfume-ops/bulk-oils/bulk-oils.component').then(m => m.BulkOilsComponent) }
-      ] },
       { path: 'production-warehouse', loadComponent: () => import('./features/production/production-warehouse.component').then(m => m.ProductionWarehouseComponent) },
       { path: 'returns-management', loadComponent: () => import('./features/returns/returns-management.component').then(m => m.ReturnsManagementComponent) },
       { path: 'approvals', loadComponent: () => import('./features/workflows/approval-inbox.component').then(m => m.ApprovalInboxComponent) },

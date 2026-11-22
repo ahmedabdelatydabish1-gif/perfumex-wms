@@ -65,8 +65,6 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'dispatch', section: 'nav.sections.outbound', labelKey: 'nav.dispatch', icon: 'send', route: '/outbound/dispatch', permission: 'Shipping.View' },
 
   // --- Perfume Laboratory ---
-  { id: 'decanting', section: 'nav.sections.perfumeOps', labelKey: 'nav.decanting', icon: 'science', route: '/perfume-ops/decanting', permission: 'Decanting.View' },
-  { id: 'bulk-oils', section: 'nav.sections.perfumeOps', labelKey: 'nav.bulkOils', icon: 'water_drop', route: '/perfume-ops/bulk-oils', permission: 'Decanting.View' },
 
   // --- Reports & Analytics ---
   { id: 'reports', section: 'nav.sections.reports', labelKey: 'nav.reports', icon: 'assessment', route: '/reports', permission: 'Report.View' },
