@@ -19,14 +19,14 @@ export interface ReportItemDto {
 }
 
 const CATEGORIES = [
-  { value: 'inventory', label: 'المخزون المتاح وفترات التخزين', count: 184 },
-  { value: 'brand', label: 'أصالة العلامات التجارية والامتثال', count: 42 },
-  { value: 'inbound', label: 'الوارد وفروقات الاستلام', count: 28 },
-  { value: 'outbound', label: 'تجهيز الصادر وموجات العمل', count: 65 },
-  { value: 'transfers', label: 'التحويلات بين المستودعات', count: 19 },
-  { value: 'perfume-ops', label: 'تجزئة العطور والزيوت السائبة', count: 34 },
-  { value: 'counting', label: 'فروقات الجرد الدوري', count: 12 },
-  { value: 'labor', label: 'إنتاجية العاملين ومعدل الإنجاز', count: 8 },
+  { value: 'inventory', label: 'المخزون المتاح ومدة بقائه في المخزن', count: 184 },
+  { value: 'brand', label: 'مراجعة أصالة العلامات التجارية والالتزام', count: 42 },
+  { value: 'inbound', label: 'الاستلام وفروق الكميات', count: 28 },
+  { value: 'outbound', label: 'تجهيز الطلبات للشحن', count: 65 },
+  { value: 'transfers', label: 'نقل البضاعة بين المخازن', count: 19 },
+  { value: 'perfume-ops', label: 'تعبئة العطور والزيوت', count: 34 },
+  { value: 'counting', label: 'فرق الجرد عن الكمية المسجلة', count: 12 },
+  { value: 'labor', label: 'أداء العاملين وإنجاز المهام', count: 8 },
 ];
 
 const DEMO_REPORTS: Record<string, ReportItemDto[]> = {
