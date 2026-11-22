@@ -178,13 +178,84 @@ public class TaskEngine(AppDbContext db, ICurrentUser currentUser) : ITaskEngine
     public async Task<IReadOnlyList<WarehouseTaskDto>> GetMyTasksAsync(Guid userId, CancellationToken ct = default)
     {
         var tasks = await db.WarehouseTasks
+            .AsNoTracking()
             .Where(t => t.AssignedUserId == userId && t.Status != TaskStatus.Completed && t.Status != TaskStatus.Cancelled)
             .OrderByDescending(t => t.Priority)
             .ThenBy(t => t.CreatedAt)
             .ToListAsync(ct);
 
-        return tasks.Select(MapToDto).ToList();
+        if (tasks.Count == 0) return Array.Empty<WarehouseTaskDto>();
+
+        var warehouseIds = tasks.Select(t => t.WarehouseId).Distinct().ToArray();
+        var zoneIds = tasks.Where(t => t.ZoneId.HasValue).Select(t => t.ZoneId!.Value).Distinct().ToArray();
+        var locationIds = tasks
+            .SelectMany(t => new[] { t.SourceLocationId, t.DestinationLocationId })
+            .Where(id => id.HasValue)
+            .Select(id => id!.Value)
+            .Distinct()
+            .ToArray();
+        var itemIds = tasks.Where(t => t.ItemId.HasValue).Select(t => t.ItemId!.Value).Distinct().ToArray();
+        var uomIds = tasks.Where(t => t.UomId.HasValue).Select(t => t.UomId!.Value).Distinct().ToArray();
+        var assignedUserIds = tasks.Where(t => t.AssignedUserId.HasValue).Select(t => t.AssignedUserId!.Value).Distinct().ToArray();
+
+        var warehouseNames = await db.Warehouses.AsNoTracking()
+            .Where(w => warehouseIds.Contains(w.Id))
+            .ToDictionaryAsync(w => w.Id, w => w.Name, ct);
+        var zoneNames = await db.Zones.AsNoTracking()
+            .Where(z => zoneIds.Contains(z.Id))
+            .ToDictionaryAsync(z => z.Id, z => z.Name, ct);
+        var locationBarcodes = await db.Locations.AsNoTracking()
+            .Where(location => locationIds.Contains(location.Id))
+            .ToDictionaryAsync(location => location.Id, location => location.Barcode, ct);
+        var itemRows = await db.Items.AsNoTracking()
+            .Where(item => itemIds.Contains(item.Id))
+            .Select(item => new { item.Id, item.Sku, Name = item.NameAr ?? item.NameEn })
+            .ToListAsync(ct);
+        var itemDetails = itemRows.ToDictionary(item => item.Id, item => (Sku: item.Sku, Name: item.Name));
+        var uomCodes = await db.Uoms.AsNoTracking()
+            .Where(uom => uomIds.Contains(uom.Id))
+            .ToDictionaryAsync(uom => uom.Id, uom => uom.Code, ct);
+        var assignedUserNames = await db.Users.AsNoTracking()
+            .Where(user => assignedUserIds.Contains(user.Id))
+            .ToDictionaryAsync(user => user.Id, user => user.DisplayName, ct);
+
+        return tasks.Select(task =>
+        {
+            var item = task.ItemId is Guid itemId && itemDetails.TryGetValue(itemId, out var details)
+                ? details
+                : (Sku: (string?)null, Name: (string?)null);
+
+            return new WarehouseTaskDto(
+                task.Id,
+                task.TaskNumber,
+                task.WarehouseId,
+                FindName(warehouseNames, task.WarehouseId),
+                task.ZoneId,
+                FindName(zoneNames, task.ZoneId),
+                task.Type.ToString(),
+                task.Status.ToString(),
+                task.Priority.ToString(),
+                task.SourceLocationId,
+                FindName(locationBarcodes, task.SourceLocationId),
+                task.DestinationLocationId,
+                FindName(locationBarcodes, task.DestinationLocationId),
+                task.ItemId,
+                item.Sku,
+                item.Name,
+                task.Quantity,
+                FindName(uomCodes, task.UomId),
+                task.AssignedUserId,
+                FindName(assignedUserNames, task.AssignedUserId),
+                task.AssignedAt,
+                task.StartedAt,
+                task.CompletedAt,
+                task.FailureReason,
+                task.Status == TaskStatus.Blocked);
+        }).ToList();
     }
+
+    private static string? FindName(IReadOnlyDictionary<Guid, string> values, Guid? id) =>
+        id.HasValue && values.TryGetValue(id.Value, out var value) ? value : null;
 
     public async Task<IReadOnlyList<WarehouseTaskDto>> GetSupervisorQueueAsync(Guid warehouseId, TaskType? type, TaskPriority? priority, string? status, CancellationToken ct = default)
     {
