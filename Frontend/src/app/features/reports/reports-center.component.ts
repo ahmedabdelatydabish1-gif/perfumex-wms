@@ -186,7 +186,7 @@ const LOCAL_STYLES = `
         <div class="rpt-table-wrap">
           <table class="rpt-table">
             <caption class="visually-hidden">سجلات تقرير {{ activeCategoryLabel() }}</caption>
-            <thead><tr><th>رمز الصنف / المعرّف</th><th>اسم المنتج</th><th>الفئة والعلامة التجارية</th><th>الدفعة / التشغيلة</th><th>الكمية</th><th>المستودع</th><th>الحالة</th></tr></thead>
+            <thead><tr><th>رمز الصنف / المعرّف</th><th>اسم المنتج</th><th>الفئة والعلامة التجارية</th><th>الدفعة / التشغيلة</th><th>الكمية المتاحة</th><th>المستودع</th><th>الحالة</th></tr></thead>
             <tbody>
               @for (row of filteredItems(); track row.sku + row.batchOrLot) {
                 <tr>
@@ -258,7 +258,7 @@ export class ReportsCenterComponent implements OnInit {
               reference: d.itemName || d.reference || d.name || 'صنف من دفعة عطرية',
               categoryOrBrand: d.brandName || d.category || 'منتجات فاخرة',
               batchOrLot: d.batchNumber || d.batchOrLot || 'LOT-AUTO',
-              quantityDisplay: `${d.quantityOnHand ?? d.quantity ?? 0} وحدة`,
+              quantityDisplay: `${d.availableQuantity ?? d.onHandQuantity ?? d.quantityOnHand ?? d.quantity ?? 0} ${d.uom || 'وحدة'}`,
               status: this.localizeStatus(d.status || 'Active On-Hand'),
               warehouse: d.warehouseName || 'مخزن المنتجات التامة الرئيسي',
               date: d.lastActivityDate ? String(d.lastActivityDate).slice(0, 10) : undefined,
