@@ -35,6 +35,21 @@ builder.Host.UseSerilog((context, configuration) => configuration
         retainedFileCountLimit: 14,
         outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {CorrelationId} {SourceContext} {Message:lj}{NewLine}{Exception}"));
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins(
+            "http://perfumexwms.runasp.net",
+            "https://perfumexwms.runasp.net",
+            "http://localhost:4200"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials();
+    });
+});
+
 builder.Services.AddControllers();
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
 var jwtIssuer = jwtSection["Issuer"] ?? "perfumex-wms-dev";
@@ -136,6 +151,8 @@ if (app.Configuration.GetValue("Swagger:Enabled", app.Environment.IsDevelopment(
 }
 
 // Serve Angular static files from wwwroot
+app.UseCors("AllowFrontend");
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 

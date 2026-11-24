@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -5,7 +6,7 @@ import { Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class ReportsService {
   private http = inject(HttpClient);
-  private baseUrl = '/api/v1/reports';
+  private baseUrl = `${environment.apiBaseUrl}/reports`;
   private readonly reportPaths: Record<string, string> = {
     inventory: 'inventory',
     'inventory-aging': 'inventory-aging',
@@ -30,7 +31,7 @@ export class ReportsService {
   }
 
   getKpiSummary(params?: any): Observable<any> {
-    return this.http.get<any>('/api/v1/kpis/summary', { params });
+    return this.http.get<any>(`${environment.apiBaseUrl}/kpis/summary`, { params });
   }
 
   exportReport(payload: any): Observable<Blob> {

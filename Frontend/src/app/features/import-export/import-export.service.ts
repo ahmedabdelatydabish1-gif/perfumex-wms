@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -41,7 +42,7 @@ export interface CommitImportResult {
 @Injectable({ providedIn: 'root' })
 export class ImportExportService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/import-export';
+  private readonly baseUrl = `${environment.apiBaseUrl}/import-export`;
 
   downloadTemplate(entity: string): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/template/${encodeURIComponent(entity)}`, { responseType: 'blob' });

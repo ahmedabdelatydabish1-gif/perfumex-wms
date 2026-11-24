@@ -1,5 +1,5 @@
 export const environment = {
-  production: false,
-  apiBaseUrl: '/api/v1',
-  apiUrl: '/api',
+  production: true,
+  apiBaseUrl: 'http://perfumexwmsb.runasp.net/api/v1',
+  apiUrl: 'http://perfumexwmsb.runasp.net/api',
 };
