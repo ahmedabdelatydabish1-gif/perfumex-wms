@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -20,7 +21,7 @@ export class IntegrationService {
   private readonly http = inject(HttpClient);
 
   getMessages(): Observable<IntegrationMessageDto[]> {
-    return this.http.get<IntegrationMessageDto[]>('/api/v1/integration/messages');
+    return this.http.get<IntegrationMessageDto[]>(`${environment.apiBaseUrl}/integration/messages`);
   }
 
 }

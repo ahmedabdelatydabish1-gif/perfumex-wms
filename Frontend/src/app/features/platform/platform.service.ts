@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -76,32 +77,33 @@ export interface BackupOverviewDto {
 @Injectable({ providedIn: 'root' })
 export class PlatformService {
   private readonly http = inject(HttpClient);
+  private readonly base = environment.apiBaseUrl;
 
   getSequences(): Observable<NumberingSequenceDto[]> {
-    return this.http.get<NumberingSequenceDto[]>('/api/v1/numbering-sequences');
+    return this.http.get<NumberingSequenceDto[]>(`${this.base}/numbering-sequences`);
   }
 
   getSettingsHierarchy(key: string): Observable<ConfigSettingDto[]> {
-    return this.http.get<ConfigSettingDto[]>('/api/v1/settings/hierarchy', { params: { key } });
+    return this.http.get<ConfigSettingDto[]>(`${this.base}/settings/hierarchy`, { params: { key } });
   }
 
   getEffectiveSetting(key: string): Observable<string> {
-    return this.http.get('/api/v1/settings/effective', { params: { key }, responseType: 'text' });
+    return this.http.get(`${this.base}/settings/effective`, { params: { key }, responseType: 'text' });
   }
 
   saveSetting(request: UpdateSettingRequest): Observable<{ success: boolean }> {
-    return this.http.post<{ success: boolean }>('/api/v1/settings', request);
+    return this.http.post<{ success: boolean }>(`${this.base}/settings`, request);
   }
 
   globalSearch(term: string): Observable<any[]> {
-    return this.http.get<any[]>('/api/v1/global-search', { params: { q: term } });
+    return this.http.get<any[]>(`${this.base}/global-search`, { params: { q: term } });
   }
 
   getSystemHealth(): Observable<SystemHealthOverviewDto> {
-    return this.http.get<SystemHealthOverviewDto>('/api/v1/platform/health');
+    return this.http.get<SystemHealthOverviewDto>(`${this.base}/platform/health`);
   }
 
   getBackupOverview(): Observable<BackupOverviewDto> {
-    return this.http.get<BackupOverviewDto>('/api/v1/platform/backups');
+    return this.http.get<BackupOverviewDto>(`${this.base}/platform/backups`);
   }
 }

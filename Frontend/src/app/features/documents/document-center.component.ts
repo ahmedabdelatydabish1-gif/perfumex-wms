@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -2078,7 +2079,7 @@ export class DocumentCenterComponent implements OnInit {
 
   private tryFetchBackendDocs(): void {
     // Attempt to load documents from backend if available
-    this.http.get<any>('/api/v1/documents').subscribe({
+    this.http.get<any>(`${environment.apiBaseUrl}/documents`).subscribe({
       next: (res) => {
         if (Array.isArray(res) && res.length > 0) {
           // Merge or supplement backend docs
