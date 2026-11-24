@@ -127,26 +127,29 @@ app.UseMiddleware<RequestMetricsMiddleware>();
 app.UseRequestLocalization();
 app.UseSerilogRequestLogging();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-if (app.Configuration.GetValue("Swagger:Enabled", true))
+
+// Swagger enabled in Development or if explicitly enabled
+if (app.Configuration.GetValue("Swagger:Enabled", app.Environment.IsDevelopment()))
 {
     app.UseSwagger();
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/swagger/v1/swagger.json", "PERFUMEX WMS API v1"));
 }
 
+// Serve Angular static files from wwwroot
+app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Seeding runs in development by default. Production only when Seeding:Enabled is set explicitly and never through this path.
-if (!app.Environment.IsProduction() && app.Configuration.GetValue("Seeding:Enabled", app.Environment.IsDevelopment()))
+// Seeding runs in Development by default, or in Production when Seeding:RunOnStartup is true
+if (app.Configuration.GetValue("Seeding:RunOnStartup", app.Environment.IsDevelopment()))
 {
     using var seedScope = app.Services.CreateScope();
     await seedScope.ServiceProvider.GetRequiredService<PerfumexWms.Infrastructure.Seeding.DatabaseSeedRunner>().RunAsync();
 }
 
 app.MapControllers();
-app.MapGet("/", () => Results.Redirect("/swagger")).AllowAnonymous();
 
 // Full check, including the database. Use /health/live for a plain "the process is up" probe.
 app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync }).AllowAnonymous();
@@ -157,6 +160,9 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions
 }).AllowAnonymous();
 
 app.MapGet("/metrics", (ApiMetrics metrics) => Results.Ok(metrics.Snapshot())).AllowAnonymous();
+
+// SPA fallback for Angular client-side routes (avoids 404 on refresh)
+app.MapFallbackToFile("{*path:regex(^(?!api/|uploads/|health|metrics|swagger).*$)}", "index.html");
 
 app.Run();
 
