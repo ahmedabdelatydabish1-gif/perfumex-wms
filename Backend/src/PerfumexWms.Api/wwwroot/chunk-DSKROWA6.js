@@ -1,0 +1,1 @@
+import"./chunk-4CLCTAJ7.js";var t=[{path:"",loadComponent:()=>import("./chunk-YTACAE75.js").then(o=>o.SalesOrdersListComponent)},{path:"create",loadComponent:()=>import("./chunk-BGYKXPZK.js").then(o=>o.SalesOrderCreateComponent)}];export{t as SALES_ORDERS_ROUTES};

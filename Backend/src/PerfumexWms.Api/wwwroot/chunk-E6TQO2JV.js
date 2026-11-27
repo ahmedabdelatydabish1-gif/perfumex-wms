@@ -1,0 +1,1 @@
+import{a as e}from"./chunk-PKYUFOQB.js";function f(l,r,o){if(!(r instanceof e))return o&&o.set(null),null;for(let t of r.errors){let s=l.get(t.field);s&&(s.setErrors({server:t.message}),s.markAsTouched())}let n=r.errors.length>0?null:r.message;return o&&o.set(n),n}export{f as a};
