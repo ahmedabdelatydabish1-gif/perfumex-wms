@@ -1,0 +1,302 @@
+# tasks20: Demo v2 task list
+
+Source: `docs/PROJECT_STATE.md` (sections 6, 7 and 9), `docs/FEATURE_CATALOG.md` (80 features), `docs/AI_HOOKUP.md` (plugs CP-1 to CP-8).
+How to use: tick `[x]` only when the task is done AND checked (built, tested, or opened in a browser as CLAUDE.md rule 6 and 10 say). Add a short note after the task if it is partly done. Each task is small: one slice, one commit.
+Order: follow the phases top to bottom. Phase 0 must be finished before anything new is built.
+
+**Progress (28 Nov 2026, evening):** Phase 0: 27 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed), T012 (needs a migration), T027 (`dotnet format`, after the commit), T029 (tag pushed), T035 (commit: waiting for Ahmed's OK), T037 (lint and Node 22), T038 to T043 (gate on a real database). Phases 1 to 10: not started. Code changes are in the working tree, not committed yet.
+
+## Phase 0: Rotate and clean (PROJECT_STATE section 6 and 9)
+
+### 0.1 Secrets (do first, today)
+- [ ] T001 Revoke the committed Groq API key in the Groq console and create a new one (never paste the value in chat or docs). _(needs you: Groq console)_
+- [ ] T002 Generate a new random JWT signing key and replace the guessable one in config (from environment or user secrets). _(needs you: new value in env or user-secrets on each machine and on the server)_
+- [ ] T003 Generate a new random MFA key and replace the guessable one in config. _(needs you. Warning: a new MFA key makes existing MFA enrolments unreadable; users must enrol again)_
+- [ ] T004 Change the database password and set the new one only in environment or user secrets. _(needs you: database console)_
+- [ ] T005 Change the Web Deploy (hosting) password. _(needs you: hosting panel)_
+- [x] T006 Check `deploy-frontend.ps1` and `publish-frontend.ps1` for passwords or connection strings; move them to environment variables. _(done: checked: the 3 publish profiles hold only a user name, the 2 scripts hold no credentials)_
+- [x] T007 Add `appsettings.*.json` to `.gitignore`, run `git rm --cached` on them, and commit `appsettings.Example.json` with placeholders. _(done: appsettings.json has no secrets; Development/Production untracked and ignored; appsettings.Example.json added)_
+- [x] T008 Add `.env.example` with placeholder names only (AI_BACKEND_URL, AI_BACKEND_MODE, AI_SERVICE_KEY, AI_LLM_PROVIDER, AI_LLM_API_KEY, AI_SERVICE_ACCOUNT_ID, AI_SERVICE_ACCOUNT_SECRET). _(done: .env.example added at the root)_
+
+### 0.2 Admin and config safety (section 6.2 and 6.3)
+- [x] T009 Move the admin initial password out of `AdminUserSeeder.cs` into configuration. _(done: Seeding:AdminInitialPassword)_
+- [x] T010 Make the seeder never overwrite an existing password hash. _(done: only an admin without any password gets the initial one)_
+- [x] T011 Make the app fail at startup in Production if the admin password setting is missing. _(done: plus a 12-character minimum; tests in AdminUserSeederTests)_
+- [ ] T012 Require a password change at first login for the seeded admin. _(not done: needs a MustChangePassword column, a migration and a login-flow change)_
+- [x] T013 Set `Seeding.RunOnStartup=false` in `appsettings.Production.json`. _(done: in the local, now untracked, appsettings.Production.json)_
+- [x] T014 Set `Swagger.Enabled=false` in Production (or protect Swagger). _(done: same file)_
+
+### 0.3 Permission gaps (section 6.4)
+- [x] T015 List every controller without `[HasPermission]` and confirm the list against the code (21 named in PROJECT_STATE). _(done: confirmed 21 + 8; found a 30th: NotificationsController read anyone's notifications)_
+- [x] T016 Add `[HasPermission]` to Approvals, BulkOils, Counting, CustomerReturns, Decanting, Documents, Drafts. _(done: modules Approval, Production, CycleCount, Return, Decanting, Document)_
+- [x] T017 Add `[HasPermission]` to GlobalSearch, InputTemplates, Integration, Kpis, LaborManagement. _(done: Search, Integration, Report, Labor (InputTemplates kept login-only: owner-scoped))_
+- [x] T018 Add `[HasPermission]` to ProductionWarehouse, Recall, Reports, SafetyHse, StockAdjustments, Workflows. _(done: Production, Recall, Report, Safety, Inventory, Workflow)_
+- [x] T019 Decide and record (in PROJECT_STATE log) whether Lookups, Me and Notifications stay login-only. _(done: login-only: Auth, System, Drafts, InputTemplates, Lookups, Me, Notifications reading. Recorded in PROJECT_STATE log; both to confirm)_
+- [x] T020 Review the 8 controllers that only use `FullSession`: Environmental monitoring, Equipment, Location capacity, Locations, Restricted locations, Storage compatibility, Warehouse hierarchy, Warehouse map. _(done: Safety, Equipment, Location, Warehouse)_
+- [x] T021 Add a permission-violation test for each controller changed in T016 to T020. _(done: EndpointSecurityTests: a reflection test fails for any endpoint without [HasPermission] (checked: it fails when one is removed). Not an HTTP 403 test per controller)_
+
+### 0.4 Identity from the caller (section 6.5)
+- [x] T022 `StockAdjustmentsController.Approve`: remove `approverUserId` from the query, use the signed-in user. _(done: also Create, Approve and Post now need Inventory.Create/Approve/Execute)_
+- [x] T023 Approvals inbox: remove `userId` from the route, use the signed-in user. _(done: route is now GET /api/v1/approvals/inbox; request and action also take the user from the token)_
+- [x] T024 Add a test: a user cannot approve or read as another user. _(done: EndpointSecurityTests: 8 passed)_
+
+### 0.5 Hygiene (section 6.7)
+- [x] T025 Remove `frontend-dist.zip` from the repo. _(done: also Frontend/frontend.zip and the wwwroot build output (it held the old admin password))_
+- [x] T026 Fix dev ports: proxy 5000, launchSettings 5000, remove old comments (5002, 5004). _(done: launchSettings 5000; old 5002/5004/8080 comments removed (Docker keeps 8080 inside the container))_
+- [ ] T027 Run `dotnet format` in its own commit (36 files with long lines). _(not done: run after the Phase 0 commit so it stays its own commit)_
+- [x] T028 Confirm the `docs/` company files (BRD, Warehouses_and_Barcode, screenshot jpg) are untracked and not committed. _(done: ignored in .gitignore)_
+
+### 0.6 Repo setup (section 9, steps 1 and 2)
+- [ ] T029 Tag the current `main` as `v1-baseline` and push the tag. _(tag created locally on 7b74809; not pushed yet)_
+- [x] T030 Add `CLAUDE.md` at the root (done once; check it matches the latest version). _(done: committed and pushed by Ahmed in 73c9360; Claude then updated the Commands section for the port fix and local secrets, not committed yet)_
+- [x] T031 Add `docs/PROJECT_STATE.md`, `docs/FEATURE_CATALOG.md`, `docs/AI_HOOKUP.md`. _(done: committed and pushed by Ahmed in 7b74809, v2.4 of 28 Nov)_
+- [x] T032 Add the control tower design image. _(done: committed by Ahmed in 7b74809 as `docs/img/control_tower_design.jpg`. Note: PROJECT_STATE sections 1, 7 and 9 still point to `docs/design/control_tower_design.png`; fix the path there)_
+- [x] T033 Move `PROJECT_PROMPT.md` and `TASKS.md` to `docs/archive/` (done; confirm). _(done: moved, not committed yet)_
+- [x] T034 Fix the README: remove the `develop` branch reference and the stale file list. _(done: rewritten for Demo v2, not committed yet)_
+- [ ] T035 Commit the Phase 0.6 files to `main` in one commit. _(partly: CLAUDE.md and the docs are committed and pushed (73c9360, 7b74809). Not committed yet: the archive move, README, .gitignore, appsettings.Example.json, .env.example, untracking the zips and wwwroot, and the Phase 0 code. Waiting for your OK)_
+
+### 0.7 Gate (section 9, step 3): run on each machine, record results in PROJECT_STATE log
+- [x] T036 Backend: restore, build, test. Record the pass/fail counts. _(done 28 Nov: build OK. Tests: Domain 21/21, Api 27/28, Application 78/93, including the 13 new ones (all pass). The 16 failures are the same list on unmodified v1, checked in a separate worktree: 15 persistence and paging tests fail on the in-memory provider (RowVersion), and the Swagger test gets 404. Docker is not needed: no test uses `SqlTestcontainerFixture`. Fixing the 16 is not done yet)_
+- [ ] T037 Frontend: install, production build, `lint-reference-usage.mjs`. Record the result. _(partly: production build passes (warnings only, in files not touched) and the new bundle no longer holds the old admin password. Lint fails on one v1 problem: `wave-planning.component.ts:13` hardcoded list, so CI is likely red on `main`. `npm ci` not run: npm on this machine is damaged (MODULE_NOT_FOUND @sigstore/core), and Node here is 24 while Angular 19.2 and CI use Node 22. Fix: install Node 22 LTS)_
+- [ ] T038 Start API and web together; log in; seed the demo data. _(not done: needs a SQL Server database)_
+- [ ] T039 Run the main flow once: ASN, receive, putaway, sales order, allocate, pick, pack, ship. _(not done: needs the running app)_
+- [ ] T040 Check the stock ledger adds up after each step. _(not done)_
+- [ ] T041 Check a user without a permission is refused on the main flow. _(not done)_
+- [ ] T042 Write the gate result in PROJECT_STATE section 14 (Log) and decide: keep, rewrite a module, or hide modules. _(not done: needs T036 to T041)_
+- [ ] T043 Hide (not delete) modules that do not serve the story, per the decision made in T042. _(not done: needs T042)_
+
+## Phase 1: Foundations (PROJECT_STATE section 7, order of work step 1)
+
+### 1.1 Backend AI plumbing
+- [ ] T044 Add feature flags: `AiFeatures:Provider` = mock | real.
+- [ ] T045 Add the nine permission codes: Ai.Assistant.Use, Ai.Cards.View, Ai.Cards.Create, Ai.Cards.Decide, Ai.Policy.Manage, Ai.Extract.Run, Ai.Plans.Run, Vision.Events.Write, Vision.Events.View. Seed them to roles.
+- [ ] T046 Add the service identity `svc-ai` with a read-only role plus Ai.Cards.Create and Vision.Events.Write. Do not use `IsSystemContext`.
+- [ ] T047 Add the short-lived user token for AI calls (max 10 minutes).
+- [ ] T048 Add the AI client to the ai-service with the header `X-Service-Key`.
+- [ ] T049 Add the mock implementation of the AI client.
+- [ ] T050 Add the ProblemDetails error types: ai-unavailable, ai-timeout, permission-denied, invalid-contract, stale-card.
+- [ ] T051 Add the AiCard table and entity (fields per AI_HOOKUP card object).
+- [ ] T052 Add the AiPolicy table and entity (authority level per action type).
+- [ ] T053 Add the migration for AiCard and AiPolicy (one person only; announce in the commit).
+- [ ] T054 Add `GET /api/v1/ai/config` (shows flags; check it returns the state).
+- [ ] T055 Add `POST /api/v1/ai/cards` (creates a card; dedupeKey check).
+- [ ] T056 Add `GET /api/v1/ai/cards` and `GET /api/v1/ai/cards/summary`.
+- [ ] T057 Add `POST /api/v1/ai/cards/{id}/decide` with outcomes Approve, Modify, Reject, Dismiss, Resolve.
+- [ ] T058 Validate the decide call again in the backend before executing (number guard: every number in text must be in facts).
+- [ ] T059 Add `GET` and `PUT /api/v1/ai/policy` (HumanOnly list cannot be changed).
+- [ ] T060 Add the action handler registry: each action type declares its permission and validates its params.
+- [ ] T061 Add `ai-tools` registry: `GET /api/v1/ai-tools` (the list).
+- [ ] T062 Add `POST /api/v1/ai-tools/{tool}` returning `{ tool, data, asOf }`.
+- [ ] T063 Log every tool call (who, when, tool, params hash).
+
+### 1.2 First read tools (CP-1)
+- [ ] T064 Tool `stock.available`.
+- [ ] T065 Tool `expiry.summary`.
+- [ ] T066 Tool `expiry.fefoList`.
+- [ ] T067 Tool `batch.trace`.
+- [ ] T068 Tool `order.search`.
+- [ ] T069 Tool `allocation.preview` (preview level).
+- [ ] T070 Tool `replenishment.evaluate`.
+- [ ] T071 Tool `warehouse.heatmap`.
+- [ ] T072 Tool `exceptions.list`.
+- [ ] T073 Tool `kpi.summary`.
+- [ ] T074 Tool `item.search`.
+- [ ] T075 Tool `customer.search`.
+- [ ] T076 Each tool: a permission-violation test (403 for a user without the right).
+
+### 1.3 ai-service skeleton (Adel leads, Ahmed reviews)
+- [ ] T077 Create `ai-service/` with FastAPI, requirements file pinned after checking official docs.
+- [ ] T078 Add `GET /health`.
+- [ ] T079 Add the mock backend mode (`AI_BACKEND_MODE=mock`).
+- [ ] T080 Add `POST /agent/ask` (mock answer).
+- [ ] T081 Add `POST /extract/{kind}` (mock draft).
+- [ ] T082 Add `POST /plan/{kind}` (mock plan).
+- [ ] T083 Add `POST /vision/process` (mock events).
+- [ ] T084 Add `POST /jobs/{name}` (morning-brief, expiry-scan, replenishment-scan, anomaly-scan).
+- [ ] T085 Add pytest for each endpoint in mock mode.
+- [ ] T086 Add the Docker Compose overlay `ai-service/docker-compose.ai.yml`.
+- [ ] T087 Confirm the Compose stack starts with `AI_BACKEND_MODE=mock`.
+
+### 1.4 Frontend AI skeleton
+- [ ] T088 Create `Frontend/src/app/features/ai/` with an `index.ts` public API.
+- [ ] T089 Add the `<app-ai-slot slotId="...">` component that renders nothing when the flag is off.
+- [ ] T090 Add the routes `/ai/control-tower`, `/ai/vision`, `/ai/policy` (empty pages with the Real/Simulated/Planned label).
+- [ ] T091 Add the slot ids in one list (app.assistant, inbound.asn.create, sales.order.create, receiving.scan, outbound.pack, shipping.load, warehouse.map, entity.ai-panel).
+- [ ] T092 Open each page in a browser at desktop and phone width, Arabic RTL and English (rule 10).
+
+### 1.5 Evaluation scaffolding
+- [ ] T093 Create a folder for the team's test samples (no company data; synthetic or own).
+- [ ] T094 Write the rule: accuracy is reported only as "N samples, M correct".
+
+## Phase 2: First end-to-end thread (order of work step 2)
+
+- [ ] T095 Replenishment card: `replenishment.evaluate` tool returns a need from real stock data.
+- [ ] T096 Replenishment card: the agent creates a card (CP-2) with facts, why and proposedAction.
+- [ ] T097 Replenishment card: the control tower shows the card with its signal, why and buttons.
+- [ ] T098 Replenishment card: Approve calls the handler `replenish.move` and moves stock through the stock ledger.
+- [ ] T099 Replenishment card: Reject and Dismiss record the decision and the person.
+- [ ] T100 Replenishment card: a second run does not create a duplicate (dedupeKey).
+- [ ] T101 Replenishment card: test the full chain once, and open it in the browser.
+- [ ] T102 Morning brief: `POST /jobs/morning-brief/run` builds a summary from tools only (no invented numbers).
+- [ ] T103 Morning brief: number guard test (every number in text is in facts).
+- [ ] T104 Morning brief: show it on the control tower.
+- [ ] T105 Assistant: `POST /api/v1/ai/assistant/ask` returns `{ answer, citations, toolCalls, cardIds }`.
+- [ ] T106 Assistant: uses only the fixed tools; no free SQL; the schema keyword mapping is removed.
+- [ ] T107 Assistant: the endpoint that uses text-to-SQL is removed.
+- [ ] T108 Assistant: chat panel in `app.assistant` slot; Arabic and English.
+- [ ] T109 Assistant: test that a user without Ai.Assistant.Use is refused.
+
+## Phase 3: Capture (order of work step 3)
+
+- [ ] T110 F01 GS1 parser: read DataMatrix (GTIN, batch, expiry) in a unit test with 10 sample strings.
+- [ ] T111 F01 GS1 parser: read SSCC and EAN-13; reject malformed codes.
+- [ ] T112 F01 Use the parser in the receiving scan screen.
+- [ ] T113 F02 Mobile scanning screen: camera scan plus manual fallback; opened on a phone width.
+- [ ] T114 F03 Document to draft ASN: upload through the existing documents endpoint.
+- [ ] T115 F03 `POST /api/v1/ai/extract` with `{ kind: asn, documentId }` (mock first).
+- [ ] T116 F03 Draft matches the v1 create DTO exactly (compare with a real response).
+- [ ] T117 F03 Confidence below 0.8 forces a person to confirm.
+- [ ] T118 F03 Save the draft as Draft with CreatedByAi flag.
+- [ ] T119 F05 Customer message to draft sales order (mock first).
+- [ ] T120 F05 Customer and item match; unknown fields are null, not guessed.
+- [ ] T121 F04 Read the batch and expiry from a carton label photo (OCR spike; see Phase 8).
+
+## Phase 4: Domain flows without AI
+
+- [ ] T122 F36 Sales order: price, currency (AED), VAT rate from config (5%).
+- [ ] T123 F36 Sales order: totals and VAT test.
+- [ ] T124 F37 Credit check: customer limit and open balance; breach holds the order.
+- [ ] T125 F37 Credit release: an authorized user releases with a reason; audit trail written.
+- [ ] T126 F38 FEFO: each customer's minimum acceptable expiry applied in allocation.
+- [ ] T127 F39 Single-batch allocation: prefer one batch with the longest shelf life.
+- [ ] T128 F26 Batch tracking test on every stock movement.
+- [ ] T129 F28 Batch genealogy page: raw lot, finished batch, customers on one page.
+- [ ] T130 F29 Recall flow: trace, hold stock, notify; produce a report.
+- [ ] T131 F30 Counting: blind count and cycle count; difference needs approval.
+- [ ] T132 F27 Stock states: available, quarantine, reserved, damaged, sample, return; a test for each.
+- [ ] T133 F12 Quarantine: a received batch starts in quarantine; release is a human decision with name and reason.
+- [ ] T134 F13 Inspection checklists for raw material and finished product.
+- [ ] T135 F25 Item file: pack levels, dimensions, weight, storage flags (fragile, flammable, shelf life).
+- [ ] T136 F15 Hierarchical locations and location labels (barcode per location).
+- [ ] T137 F16 Putaway suggestion by flammability, high value, distance to dock.
+- [ ] T138 F17 Hazard quantity limit per zone: warning before the limit is exceeded.
+- [ ] T139 F18 Warehouse map: fill level and tasks on the map.
+- [ ] T140 F09 Dock booking and labor assignment.
+- [ ] T141 F10 Receive against ASN: differences outside tolerance need approval.
+- [ ] T142 F47 Loading check: no truck moves before the full match.
+- [ ] T143 F44 SSCC and shipping labels with hazard warning.
+- [ ] T144 F45 Shipment plan: carrier, vehicle, driver, seal.
+- [ ] T145 F51 Proof of delivery: photo or signature linked to the order.
+- [ ] T146 F52 Returns: reason, batch number, decision, cause analysis.
+- [ ] T147 F53 Transfer between warehouses: shipment, receipt, in-transit stock.
+- [ ] T148 F35 Gift sets and testers: assembly and separation of non-sellable stock.
+- [ ] T149 F34 Authenticity check: serial and batch check; the decision is a human's.
+- [ ] T150 F68 Scheduled reports: sent only to authorized users.
+- [ ] T151 F69 The ten KPIs with one definition and one source each.
+- [ ] T152 F71 Audit trail: preparedBy and confirmedBy on every AI-related record.
+- [ ] T153 F72 ERP adapter: sales order, purchase order, goods receipt, stock level, shipment confirmation (Simulated, labelled).
+- [ ] T154 F73 Roles and warehouse access; MFA.
+- [ ] T155 F74 Arabic and English on every new screen; RTL check.
+- [ ] T156 F75 Guided demo mode: scripted scenario, Reset button, Real or Simulated label on each step.
+- [ ] T157 F76 Realistic UAE demo data: customers, suppliers, items, batches near expiry.
+- [ ] T158 F77 Safety and compliance records: inspections, training, maintenance, civil defense reports.
+- [ ] T159 F80 API and webhooks: documented; a webhook test.
+
+## Phase 5: Eyes (cameras and events)
+
+- [ ] T160 F60 Camera registry: sample clips as sources, labelled "sample clip".
+- [ ] T161 F60 Camera wall page with the sample label on each tile.
+- [ ] T162 F54 Movement evidence: a clip or snapshot linked to the movement (pallet scan).
+- [ ] T163 F61 Privacy: blur faces in stored snapshots; keep events, not raw video.
+- [ ] T164 F61 Permissions: Vision.Events.View and Vision.Events.Write enforced.
+- [ ] T165 CP-4 `POST /api/v1/vision/events` from the ai-service, with service key.
+- [ ] T166 CP-4 `GET /api/v1/vision/cameras`, `GET /api/v1/vision/events`, `GET /api/v1/vision/evidence/{key}`.
+- [ ] T167 F55 Dock count: count pallets and cartons on a sample clip against the order (detector really runs).
+- [ ] T168 F55 A pallet-count mismatch blocks closing the loading session until a person resolves it.
+- [ ] T169 F56 Unregistered exit: match video event with system movement; raise a card on mismatch.
+- [ ] T170 F57 Restricted area: presence without task or permit raises an alert card.
+- [ ] T171 F60 Optional live webcam moment (clearly labelled Real webcam, not a sample clip).
+- [ ] T172 Mark F58 (dock safety), F59 (ANPR) and F78 (RTSP/ONVIF) as Planned in the UI.
+
+## Phase 6: Plans (carton, pallet, load, slotting)
+
+- [ ] T173 Item flags: fragile and dangerous-goods flags on the item (backend).
+- [ ] T174 Carton catalog: dimensions, max weight, padding type (backend).
+- [ ] T175 Pallet and vehicle types (backend; v1 only records vehicle number, driver, seal).
+- [ ] T176 Customer credit limit and open balance fields (backend; simulated from ERP).
+- [ ] T177 `POST /api/v1/ai/plans` with `{ kind, entityType, entityId, options }`.
+- [ ] T178 `GET /api/v1/ai/plans/{id}` and `POST /api/v1/ai/plans/{id}/accept`.
+- [ ] T179 A plan with violations cannot be accepted (test).
+- [ ] T180 F41 Carton choice: deterministic; backend re-checks weight and fragility.
+- [ ] T181 F42 3D pallet build: heavy below, fragile above, flammable separated; backend re-checks stacking.
+- [ ] T182 F46 Load plan by route, weight and dangerous-goods limit; backend re-checks.
+- [ ] T183 F20 Slotting proposal from movement data; backend re-checks rack capacity.
+- [ ] T184 F21 and F66 What-if: before and after walking distance on the sample data.
+- [ ] T185 F40 Pick waves and route: carton, pallet or unit.
+- [ ] T186 F43 Pack verification at the pack station: scan and photo against the reference image.
+- [ ] T187 F43 Pack check blocks a wrong size or version.
+- [ ] T188 F48 Shipping documents as drafts: UN1266 hazard docs and export; a human reviews.
+- [ ] T189 F48 The document never states a classification the datasheet does not give; flagged for the specialist.
+
+## Phase 7: Advanced and expansion (tier B, then C)
+
+### Tier B (after tier A is green)
+- [ ] T190 F04 Carton label OCR (after the OCR spike in Phase 8).
+- [ ] T191 F06 Raw material certificate vs specification with highlighted differences.
+- [ ] T192 F11 Receiving damage: auto description and supplier claim draft.
+- [ ] T193 F14 Supplier risk score from history (CP-1 + CP-2).
+- [ ] T194 F19 Movement heat map.
+- [ ] T195 F22 Replenishment min levels tuned to demand (review each month).
+- [ ] T196 F23 Stock transfer suggestions between warehouses.
+- [ ] T197 F24 Temperature and humidity readings (Simulated; labelled).
+- [ ] T198 F31 Silent loss detector: raw issued vs output, repeated count gaps (card: count.request).
+- [ ] T199 F32 Slow-stock forecast and offer draft to the right customer (card: offer.draft).
+- [ ] T200 F33 Heat-adjusted expiry (Simulated, labelled illustrative).
+- [ ] T201 F67 Notification manager: email real; WhatsApp simulated.
+- [ ] T202 F70 Demand and labor baseline forecast.
+- [ ] T203 F62 Morning brief scheduled (confirm: notify only, no action).
+- [ ] T204 F63 Card lifecycle: signal, reason, action, approval, outcome shown.
+- [ ] T205 F64 Policy screen: management sets level per action; HumanOnly locked.
+- [ ] T206 F80 API documentation of endpoints used by the demo.
+
+### Tier C (roadmap only, mostly Planned)
+- [ ] T207 F07 Voice order (Simulated, labelled).
+- [ ] T208 F08 Delivery note image: stamp and date read (Planned).
+- [ ] T209 F33 Heat-adjusted expiry (already in T200; keep only the label).
+- [ ] T210 F50 Shipment tracking and ETA (Simulated).
+- [ ] T211 F58 Dock safety (Planned).
+- [ ] T212 F59 ANPR truck gate (Planned).
+- [ ] T213 F78 RTSP/ONVIF/VMS (Planned).
+- [ ] T214 F79 E-invoice reference: ERP issues it, WMS stores the reference (Planned).
+
+## Phase 8: Spikes and research (each needs the team's own samples)
+
+- [ ] T215 Spike 1: label OCR on carton labels (N samples, M correct).
+- [ ] T216 Spike 2: pallet counting on one recorded dock clip (N clips, M correct).
+- [ ] T217 Spike 3: pack verification on a small catalog (N samples, M correct).
+- [ ] T218 Choose the detector with its licence in mind (Ultralytics YOLO is AGPL-3.0; not legal advice; re-verify).
+- [ ] T219 Decide the demo hosting: local Docker Compose or a container or VPS for ai-service (MonsterASP shared hosting probably cannot run Python).
+- [ ] T220 Verify UAE e-invoicing dates on mof.gov.ae before quoting them to the company.
+- [ ] T221 Research: ERPs manufacturers run in the UAE; traceability and recall rules for perfume and cosmetics; dangerous-goods rules for shipping perfume.
+- [ ] T222 Check the reference implementations in PROJECT_STATE section 13 still exist before quoting them.
+
+## Phase 9: Design (before the screens are built)
+
+- [ ] T223 Control tower mockup: done (`docs/img/control_tower_design.jpg`); review it once with the team.
+- [ ] T224 Mockup: operator scan-first task screen on a phone.
+- [ ] T225 Mockup: document-to-ASN review screen.
+- [ ] T226 Mockup: priced sales order with credit status.
+- [ ] T227 Mockup: camera wall with "sample clip" labels.
+- [ ] T228 Mockup: plan viewers (carton, pallet, load).
+- [ ] T229 Each mockup in Arabic RTL and English, desktop and phone.
+- [ ] T230 Team chooses the design; record the choice in PROJECT_STATE log.
+
+## Phase 10: Final (before the company meeting)
+
+- [ ] T231 Run the gate again on `main`; tag `demo-ok-N`.
+- [ ] T232 Check every feature label is Real, Simulated or Planned on screen and in the deck.
+- [ ] T233 Check no company document is in the repo or sent to an external AI API.
+- [ ] T234 Check section 10 assumptions are shown openly in the final deck.
+- [ ] T235 Check the E-invoicing dates again.
+- [ ] T236 Check all Adel's and Ahmed's decisions are marked "Decided" or noted as pending in PROJECT_STATE section 3.
+- [ ] T237 Final demo rehearsal on the guided scenario; note any step that fails.
