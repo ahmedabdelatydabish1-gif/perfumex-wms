@@ -66,16 +66,21 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
     public Task<AuthorizationPolicy?> GetFallbackPolicyAsync() => _fallback.GetFallbackPolicyAsync();
     public Task<AuthorizationPolicy?> GetPolicyAsync(string name)
     {
-        if (!name.StartsWith("Permission:", StringComparison.Ordinal)) return _fallback.GetPolicyAsync(name);
+        if (!name.StartsWith("Permission:", StringComparison.Ordinal))
+            return _fallback.GetPolicyAsync(name);
         var code = name["Permission:".Length..];
-        if (string.IsNullOrWhiteSpace(code)) return Task.FromResult<AuthorizationPolicy?>(null);
+        if (string.IsNullOrWhiteSpace(code))
+            return Task.FromResult<AuthorizationPolicy?>(null);
         return Task.FromResult<AuthorizationPolicy?>(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().AddRequirements(new PermissionRequirement(code)).Build());
     }
 }
 
 public sealed class CachedPermissionAuthorizer(AppDbContext db, IMemoryCache cache) : IPermissionAuthorizer
 {
-    public void Invalidate(Guid userId) { Versions.AddOrUpdate(userId, 1, (_, v) => v + 1); }
+    public void Invalidate(Guid userId)
+    {
+        Versions.AddOrUpdate(userId, 1, (_, v) => v + 1);
+    }
     public void InvalidateAll() => Interlocked.Increment(ref GlobalVersion);
     private static long GlobalVersion;
     private static readonly ConcurrentDictionary<Guid, long> Versions = new();
@@ -86,7 +91,8 @@ public sealed class CachedPermissionAuthorizer(AppDbContext db, IMemoryCache cac
         var version = Versions.GetOrAdd(userId, 0);
         var global = Volatile.Read(ref GlobalVersion);
         var key = $"permission:{userId:D}:{global}:{version}:{permissionCode}";
-        if (cache.TryGetValue(key, out bool cached)) return cached;
+        if (cache.TryGetValue(key, out bool cached))
+            return cached;
 
         // 1. System and Company Administrators bypass all permission checks
         var isSysAdmin = await db.UserRoles.AsNoTracking()

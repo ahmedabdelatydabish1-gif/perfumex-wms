@@ -395,9 +395,12 @@ public class TransferService(
             .Include(t => t.Variances)
             .AsQueryable();
 
-        if (sourceWarehouseId.HasValue) query = query.Where(t => t.SourceWarehouseId == sourceWarehouseId.Value);
-        if (destinationWarehouseId.HasValue) query = query.Where(t => t.DestinationWarehouseId == destinationWarehouseId.Value);
-        if (!string.IsNullOrEmpty(status)) query = query.Where(t => t.Status == status);
+        if (sourceWarehouseId.HasValue)
+            query = query.Where(t => t.SourceWarehouseId == sourceWarehouseId.Value);
+        if (destinationWarehouseId.HasValue)
+            query = query.Where(t => t.DestinationWarehouseId == destinationWarehouseId.Value);
+        if (!string.IsNullOrEmpty(status))
+            query = query.Where(t => t.Status == status);
 
         var list = await query.OrderByDescending(t => t.CreatedAt).ToListAsync(ct);
 
@@ -428,8 +431,10 @@ public class TransferService(
                         && b.StockStatusId == statusId
                         && b.Quantity - b.AllocatedQuantity >= line.RequestedQuantity);
 
-        if (line.BatchId.HasValue) query = query.Where(b => b.BatchId == line.BatchId);
-        if (line.SerialId.HasValue) query = query.Where(b => b.SerialId == line.SerialId);
+        if (line.BatchId.HasValue)
+            query = query.Where(b => b.BatchId == line.BatchId);
+        if (line.SerialId.HasValue)
+            query = query.Where(b => b.SerialId == line.SerialId);
 
         var balance = await query
             .OrderByDescending(b => b.Quantity - b.AllocatedQuantity)
@@ -554,7 +559,8 @@ public class TransferService(
             var supplier = await db.Suppliers.FirstOrDefaultAsync(s => s.NameEn.Contains("Transfer") || s.NameEn.Contains("Internal"), ct)
                 ?? await db.Suppliers.FirstOrDefaultAsync(ct);
 
-            if (supplier == null) return;
+            if (supplier == null)
+                return;
 
             var asnCount = await db.Asns.CountAsync(ct);
             var asnNumber = $"ASN-TR-{DateTime.UtcNow:yyyyMMdd}-{asnCount + 1:D4}";
