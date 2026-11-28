@@ -1,1 +1,0 @@
-import"./chunk-4CLCTAJ7.js";var t=[{path:"",loadComponent:()=>import("./chunk-IS4OVVRJ.js").then(o=>o.ReportsCenterComponent)},{path:"kpi-dashboard",loadComponent:()=>import("./chunk-5JOBO2ZO.js").then(o=>o.KpiDashboardComponent)}];export{t as REPORTS_ROUTES};

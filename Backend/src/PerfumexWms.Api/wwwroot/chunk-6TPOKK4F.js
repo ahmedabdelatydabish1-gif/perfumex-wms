@@ -1,1 +1,0 @@
-import{Ca as n,Z as r,f as t}from"./chunk-MTRGDIHE.js";var o=class e{save$=new t;new$=new t;search$=new t;helpOpen=n(!1);static \u0275fac=function(i){return new(i||e)};static \u0275prov=r({token:e,factory:e.\u0275fac,providedIn:"root"})};function s(e){if(e.key!=="Enter")return;e.target?.getAttribute("aria-expanded")==="true"&&e.preventDefault()}export{o as a,s as b};

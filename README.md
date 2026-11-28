@@ -1,29 +1,28 @@
-# PERFUMEX WMS
+# PERFUMEX WMS (Demo v2)
 
-Specialized warehouse management system for perfumes and related B2B products.
+Demo of a B2B perfume warehouse management system with AI, by H.Hunters. It is a demo, not production: every capability is labelled Real, Simulated or Planned.
 
 ## Stack
-- Backend: ASP.NET Core Web API (`Backend/`), EF Core
-- Frontend: Angular, standalone components, lazy-loaded feature routes (`Frontend/`)
-- Database: SQL Server
+- Backend: ASP.NET Core 8 Web API (`Backend/`), EF Core, SQL Server
+- Frontend: Angular 19, standalone components (`Frontend/`)
+- AI service: Python, planned (`ai-service/`, not created yet)
 
 ## Structure
 ```
 Backend/           ASP.NET Core solution (Domain, Application, Infrastructure, Api, *.Tests)
 Frontend/          Angular workspace
-TASKS.md           Task list. Execute strictly top to bottom.
-PROJECT_PROMPT.md  Agent working procedure and project overview.
+CLAUDE.md          Rules and commands for working on this repo (read first)
+docs/              PROJECT_STATE.md (plan, decisions), AI_HOOKUP.md, FEATURE_CATALOG.md, tasks20.md (task list)
+docs/archive/      v1 build instructions (PROJECT_PROMPT.md, TASKS.md): history only, do not follow
 ```
 
+## Getting started
+See the Commands section of `CLAUDE.md`. Secrets are never committed: copy `Backend/src/PerfumexWms.Api/appsettings.Example.json` to `appsettings.Development.json` and fill in your own values.
+
 ## Branches
-- `main`: stable code.
-- `develop`: integration branch. Work branches from `develop` and returns through a pull request.
+- `main` only. Pull before you start, make small commits straight to `main`, and push when it builds and the tests you touched pass. Use a short branch only for risky work and merge it yourself.
+- Tag a working state as `demo-ok-N`. The v1 state is tagged `v1-baseline`.
 
 ## Commit convention
-`type(TASK-ID): short description`, for example `feat(P0-03): ASP.NET Core solution structure`.
+`type(scope): short description`, for example `fix(security): read admin password from configuration`. Use the feature id (F01 to F80) or task id (T001 to T237) as the scope when there is one.
 Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`.
-
-## Working on a task
-1. Open `TASKS.md` and take the first unchecked task whose phase prerequisites are complete.
-2. Implement it, make the build and tests pass.
-3. Change its checkbox from `[ ]` to `[x]`, commit and push with the convention above.

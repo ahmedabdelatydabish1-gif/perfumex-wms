@@ -1,15 +1,7 @@
-// export const environment = {
-//   production: true,
-//   apiBaseUrl: 'https://perfumexwmsb.runasp.net/api/v1',
-//   apiUrl: 'https://perfumexwmsb.runasp.net/api',
-// };
-// export const environment = {
-//   production: true,
-//   apiBaseUrl: 'http://localhost:5004/api/v1',
-//   apiUrl: 'http://localhost:5004/api',
-// };
+// Relative URLs: in development `ng serve` proxies /api to http://localhost:5000 (proxy.conf.json);
+// in production the Angular build is served by the API itself from wwwroot.
 export const environment = {
   production: true,
   apiBaseUrl: '/api/v1',
-apiUrl: '/api',
+  apiUrl: '/api',
 };

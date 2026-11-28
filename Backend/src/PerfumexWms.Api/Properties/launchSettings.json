@@ -1,30 +1,3 @@
-//{
-//  "profiles": {
-//    "PerfumexWms.Api": {
-//      "commandName": "Project",
-//      "launchBrowser": true,
-//      "environmentVariables": {
-//        "ASPNETCORE_ENVIRONMENT": "Development"
-//      },
-//      "applicationUrl": "http://localhost:5002;https://localhost:5002"
-
-//    }
-//  }
-//}
-//{
-//  "profiles": {
-//    "PerfumexWms.Api": {
-//      "commandName": "Project",
-//      "launchBrowser": false,
-//      "environmentVariables": {
-//        "ASPNETCORE_ENVIRONMENT": "Development"
-//      },
-//      "applicationUrl": "http://0.0.0.0:8080"
-//    }
-//  }
-//}
-
-
 {
   "profiles": {
     "PerfumexWms.Api": {
@@ -33,7 +6,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "applicationUrl": "http://0.0.0.0:8080"
+      "applicationUrl": "http://localhost:5000"
     }
   }
 }

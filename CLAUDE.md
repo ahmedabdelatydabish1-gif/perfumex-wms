@@ -17,7 +17,8 @@ A demo of a B2B perfume warehouse management system with AI, shown to a manager 
 
 ## Commands (CI runs the same; fix this section whenever one stops working)
 - Backend: `cd Backend && dotnet restore PerfumexWms.sln && dotnet build PerfumexWms.sln -c Release && dotnet test PerfumexWms.sln -c Release` (some tests need Docker: Testcontainers SQL Server)
-- API: `dotnet run --project Backend/src/PerfumexWms.Api`. Port mismatch to fix: `Frontend/proxy.conf.json` points to http://localhost:5000, `launchSettings.json` says 8080. Use 5000 and update launchSettings.
+- API: `dotnet run --project Backend/src/PerfumexWms.Api` listens on http://localhost:5000 (`launchSettings.json`), the port `Frontend/proxy.conf.json` uses. Docker keeps 8080 inside the container, mapped to 5000.
+- Local secrets: copy `Backend/src/PerfumexWms.Api/appsettings.Example.json` to `appsettings.Development.json` (ignored by git) or use `dotnet user-secrets`. Required: `Authentication:Jwt:SigningKey`, `Authentication:Mfa:EncryptionKey`, `Seeding:AdminInitialPassword` (in Production); optional: `Groq:ApiKey`.
 - Frontend: `cd Frontend && npm ci && npm start` (ng serve with the proxy), `npx ng build --configuration production`, `npm run test:ci`, `node scripts/lint-reference-usage.mjs`
 - Migrations: local tool dotnet-ef 8.0.11 (`dotnet tool restore` in `Backend/`). One small migration per schema change; never edit an applied migration. One person at a time creates migrations.
 - ai-service (planned; correct these lines when it exists, and pin library versions after checking the official docs): `cd ai-service && python -m venv .venv && pip install -r requirements.txt`, `pytest`, run with uvicorn. Mock backend: `AI_BACKEND_MODE=mock`.
