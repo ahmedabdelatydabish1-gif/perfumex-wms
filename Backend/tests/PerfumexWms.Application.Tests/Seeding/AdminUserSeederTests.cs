@@ -4,6 +4,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using PerfumexWms.Application.Tests.Support;
 using PerfumexWms.Domain.Identity;
 using PerfumexWms.Infrastructure.Identity;
 using PerfumexWms.Infrastructure.Persistence;
@@ -17,31 +18,8 @@ public class AdminUserSeederTests
     private const string ConfiguredPassword = "Configured-Initial-Pass-2026";
 
     private static AppDbContext NewContext() =>
-        new(new DbContextOptionsBuilder<AppDbContext>()
-                .UseInMemoryDatabase($"admin-seeder-{Guid.NewGuid()}")
-                .AddInterceptors(new RowVersionInterceptor())
-                .Options,
-            new SystemCurrentUser());
-
-    /// <summary>SQL Server generates rowversion values; the in-memory provider does not, so the test fills them in.</summary>
-    private sealed class RowVersionInterceptor : Microsoft.EntityFrameworkCore.Diagnostics.SaveChangesInterceptor
-    {
-        public override ValueTask<Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int>> SavingChangesAsync(
-            Microsoft.EntityFrameworkCore.Diagnostics.DbContextEventData eventData,
-            Microsoft.EntityFrameworkCore.Diagnostics.InterceptionResult<int> result,
-            CancellationToken cancellationToken = default)
-        {
-            foreach (var entry in eventData.Context!.ChangeTracker.Entries())
-            {
-                var rowVersion = entry.Metadata.FindProperty("RowVersion");
-                if (rowVersion is not null && entry.Property("RowVersion").CurrentValue is null)
-                {
-                    entry.Property("RowVersion").CurrentValue = Guid.NewGuid().ToByteArray()[..8];
-                }
-            }
-            return base.SavingChangesAsync(eventData, result, cancellationToken);
-        }
-    }
+        // Seeders run as the system (they write company, branch and warehouse rows outside any user scope).
+        new TestDbContext(TestDb.CreateOptions(), new SystemCurrentUser());
 
     private static PasswordSecurityService NewPasswordService() =>
         new(Options.Create(new PasswordSecurityOptions { Iterations = 100_000 }));

@@ -26,7 +26,16 @@ public sealed class TestDbContext(DbContextOptions<AppDbContext> options, ICurre
     {
         base.OnModelCreating(modelBuilder);
 
-        // The in-memory provider does not generate row versions, so the test model uses a concurrency token on Name instead.
+        // The in-memory provider does not generate row versions (SQL Server does). In the test model RowVersion is
+        // optional and not a concurrency token; TestItem uses a concurrency token on Name instead.
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes().Where(e => typeof(BaseEntity).IsAssignableFrom(e.ClrType)).ToList())
+        {
+            modelBuilder.Entity(entityType.ClrType).Property(nameof(BaseEntity.RowVersion))
+                .IsRequired(false)
+                .IsConcurrencyToken(false)
+                .ValueGeneratedNever();
+        }
+
         modelBuilder.Entity<TestItem>().Property(x => x.Name).IsConcurrencyToken();
     }
 }

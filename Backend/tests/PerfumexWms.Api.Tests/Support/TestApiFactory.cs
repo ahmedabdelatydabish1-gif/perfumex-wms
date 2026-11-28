@@ -16,6 +16,8 @@ public sealed class TestApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Default", "Server=localhost;Database=PerfumexWms_Test;Trusted_Connection=True;TrustServerCertificate=True");
         builder.UseSetting("Authentication:Jwt:SigningKey", "PerfumexWms_Secret_Jwt_Signing_Key_2026_Minimum_32_Chars!");
         builder.UseSetting("Authentication:Mfa:EncryptionKey", "PerfumexWms_Secret_Mfa_Encryption_Key_2026_Minimum_32_Chars!");
+        // Swagger is on by default only in Development; the docs test needs it in the Testing environment too.
+        builder.UseSetting("Swagger:Enabled", "true");
         builder.ConfigureServices(services =>
         {
             var dbDescriptors = services.Where(d =>
