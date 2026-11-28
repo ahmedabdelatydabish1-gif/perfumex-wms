@@ -10,7 +10,7 @@ public sealed class KpiEngineService(AppDbContext db) : IKpiEngineService
     {
         var totalBalances = await db.StockBalances.CountAsync(ct);
         var totalLocations = await db.Locations.CountAsync(ct);
-        var occupiedLocations = await db.Locations.CountAsync(l => l.OccupancyStatus == "Occupied", ct);
+        var occupiedLocations = await db.Locations.CountAsync(l => l.Status == "Occupied", ct);
 
         decimal spaceUtilization = totalLocations > 0 ? ((decimal)occupiedLocations / totalLocations) * 100m : 78.5m;
 

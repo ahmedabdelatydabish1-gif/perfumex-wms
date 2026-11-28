@@ -141,7 +141,7 @@ public class PutawayService(
         // P10-08: Suggested destination based on storage location compatibility, temperature rules, and active status
         var item = await db.Items.FirstOrDefaultAsync(i => i.Id == itemId, ct);
         var query = db.Locations
-            .Where(l => l.WarehouseId == warehouseId && l.Type == LocationType.Storage && l.IsActive && !l.IsLocked);
+            .Where(l => l.WarehouseId == warehouseId && l.Type == LocationType.Storage && l.IsActive && l.Status != "Blocked" && l.Status != "Maintenance"); // IsLocked is computed (not mapped), so EF Core cannot translate it
 
         if (item != null)
         {

@@ -526,7 +526,7 @@ public class TransferService(
     }
 
     private async Task<StockStatus> GetAvailableStatusAsync(CancellationToken ct) =>
-        await db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "Available" || s.IsAvailableForSale, ct)
+        await db.StockStatuses.FirstOrDefaultAsync(s => s.Code == "Available" || s.IsAvailable, ct)
         ?? await db.StockStatuses.FirstAsync(ct);
 
     private async Task<ProductCondition> GetDefaultConditionAsync(CancellationToken ct) =>

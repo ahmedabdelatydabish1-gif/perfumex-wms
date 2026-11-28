@@ -29,9 +29,9 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
         if (!string.IsNullOrWhiteSpace(filter.Sku))
             query = query.Where(sb => sb.Item.Sku.Contains(filter.Sku.Trim()));
         if (!string.IsNullOrWhiteSpace(filter.BatchNumber))
-            query = query.Where(sb => sb.Batch != null && sb.Batch.BatchNumber.Contains(filter.BatchNumber.Trim()));
+            query = query.Where(sb => sb.Batch != null && sb.Batch.Number.Contains(filter.BatchNumber.Trim()));
         if (!string.IsNullOrWhiteSpace(filter.Status))
-            query = query.Where(sb => sb.Status == filter.Status);
+            query = query.Where(sb => (sb.StockStatus == null ? "Available" : sb.StockStatus.Code) == filter.Status); // StockBalance.Status is computed from StockStatus.Code
 
         var list = await query
             .OrderBy(sb => sb.Item.Sku)
@@ -71,7 +71,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
         if (!string.IsNullOrWhiteSpace(filter.Sku))
             batchQuery = batchQuery.Where(b => b.Item.Sku.Contains(filter.Sku.Trim()));
         if (!string.IsNullOrWhiteSpace(filter.BatchNumber))
-            batchQuery = batchQuery.Where(b => b.BatchNumber.Contains(filter.BatchNumber.Trim()));
+            batchQuery = batchQuery.Where(b => b.Number.Contains(filter.BatchNumber.Trim()));
 
         var batches = await batchQuery
             .OrderBy(b => b.ExpiryDate)
@@ -96,7 +96,7 @@ public sealed class ReportingService(AppDbContext db, ICurrentUser currentUser) 
 
     public async Task<IReadOnlyList<BrandAuthenticityReportRowDto>> GetBrandAuthenticityReportAsync(ReportFilterDto filter, CancellationToken ct = default)
     {
-        var brands = await db.Brands.AsNoTracking().Include(b => b.Items).OrderBy(b => b.NameEn).Take(GetPageSize(filter)).ToListAsync(ct);
+        var brands = await db.Brands.AsNoTracking().Include(b => b.Items).OrderBy(b => b.Name).Take(GetPageSize(filter)).ToListAsync(ct);
         return brands.Select(b => new BrandAuthenticityReportRowDto(
             b.NameEn,
             b.CountryOfOrigin ?? "غير محدد",
