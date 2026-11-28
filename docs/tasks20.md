@@ -4,7 +4,7 @@ Source: `docs/PROJECT_STATE.md` (sections 6, 7 and 9), `docs/FEATURE_CATALOG.md`
 How to use: tick `[x]` only when the task is done AND checked (built, tested, or opened in a browser as CLAUDE.md rule 6 and 10 say). Add a short note after the task if it is partly done. Each task is small: one slice, one commit.
 Order: follow the phases top to bottom. Phase 0 must be finished before anything new is built.
 
-**Progress (28 Nov 2026, evening):** Phase 0: 27 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed), T012 (needs a migration), T027 (`dotnet format`, after the commit), T029 (tag pushed), T035 (commit: waiting for Ahmed's OK), T037 (lint and Node 22), T038 to T043 (gate on a real database). Phases 1 to 10: not started. Code changes are in the working tree, not committed yet.
+**Progress (29 Nov 2026, early morning):** Phase 0: 38 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed). The gate ran on a real SQL Server database and the main flow now runs end to end (T038 to T042). Phases 1 to 10: not started.
 
 ## Phase 0: Rotate and clean (PROJECT_STATE section 6 and 9)
 
@@ -22,7 +22,7 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 - [x] T009 Move the admin initial password out of `AdminUserSeeder.cs` into configuration. _(done: Seeding:AdminInitialPassword)_
 - [x] T010 Make the seeder never overwrite an existing password hash. _(done: only an admin without any password gets the initial one)_
 - [x] T011 Make the app fail at startup in Production if the admin password setting is missing. _(done: plus a 12-character minimum; tests in AdminUserSeederTests)_
-- [ ] T012 Require a password change at first login for the seeded admin. _(not done: needs a MustChangePassword column, a migration and a login-flow change)_
+- [x] T012 Require a password change at first login for the seeded admin. _(done 29 Nov: `Users.MustChangePassword` + migration `RequirePasswordChange`; the seeder sets it with the initial password. Login then returns a 10-minute `passwordChangeToken` instead of a session; it opens only `POST /api/v1/auth/password/required-change`, which checks the password policy and reuse, then issues the session. Login screen has the new step (AR/EN, checked in a browser at desktop and phone width). Tests: RequiredPasswordChangeTests (10), ChallengeTokenTests (12), auth.service.spec (4); live run on a fresh database: 13/13. Only newly seeded admins are flagged: the existing production admin is not, so change its password by hand (see T003/T004))_
 - [x] T013 Set `Seeding.RunOnStartup=false` in `appsettings.Production.json`. _(done: in the local, now untracked, appsettings.Production.json)_
 - [x] T014 Set `Swagger.Enabled=false` in Production (or protect Swagger). _(done: same file)_
 
@@ -43,27 +43,27 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 ### 0.5 Hygiene (section 6.7)
 - [x] T025 Remove `frontend-dist.zip` from the repo. _(done: also Frontend/frontend.zip and the wwwroot build output (it held the old admin password))_
 - [x] T026 Fix dev ports: proxy 5000, launchSettings 5000, remove old comments (5002, 5004). _(done: launchSettings 5000; old 5002/5004/8080 comments removed (Docker keeps 8080 inside the container))_
-- [ ] T027 Run `dotnet format` in its own commit (36 files with long lines). _(not done: run after the Phase 0 commit so it stays its own commit)_
+- [x] T027 Run `dotnet format` in its own commit (36 files with long lines). _(done: 1f21420, 35 files)_
 - [x] T028 Confirm the `docs/` company files (BRD, Warehouses_and_Barcode, screenshot jpg) are untracked and not committed. _(done: ignored in .gitignore)_
 
 ### 0.6 Repo setup (section 9, steps 1 and 2)
-- [ ] T029 Tag the current `main` as `v1-baseline` and push the tag. _(tag created locally on 7b74809; not pushed yet)_
+- [x] T029 Tag the current `main` as `v1-baseline` and push the tag. _(done: tag on 7b74809, pushed 29 Nov)_
 - [x] T030 Add `CLAUDE.md` at the root (done once; check it matches the latest version). _(done: committed and pushed by Ahmed in 73c9360; Claude then updated the Commands section for the port fix and local secrets, not committed yet)_
 - [x] T031 Add `docs/PROJECT_STATE.md`, `docs/FEATURE_CATALOG.md`, `docs/AI_HOOKUP.md`. _(done: committed and pushed by Ahmed in 7b74809, v2.4 of 28 Nov)_
 - [x] T032 Add the control tower design image. _(done: committed by Ahmed in 7b74809 as `docs/img/control_tower_design.jpg`. Note: PROJECT_STATE sections 1, 7 and 9 still point to `docs/design/control_tower_design.png`; fix the path there)_
 - [x] T033 Move `PROJECT_PROMPT.md` and `TASKS.md` to `docs/archive/` (done; confirm). _(done: moved, not committed yet)_
 - [x] T034 Fix the README: remove the `develop` branch reference and the stale file list. _(done: rewritten for Demo v2, not committed yet)_
-- [ ] T035 Commit the Phase 0.6 files to `main` in one commit. _(partly: CLAUDE.md and the docs are committed and pushed (73c9360, 7b74809). Not committed yet: the archive move, README, .gitignore, appsettings.Example.json, .env.example, untracking the zips and wwwroot, and the Phase 0 code. Waiting for your OK)_
+- [x] T035 Commit the Phase 0.6 files to `main` in one commit. _(done: e732c72 (repo files), 0d86c52 and 13fc53c (Phase 0 code), pushed)_
 
 ### 0.7 Gate (section 9, step 3): run on each machine, record results in PROJECT_STATE log
-- [x] T036 Backend: restore, build, test. Record the pass/fail counts. _(done 28 Nov: build OK. Tests: Domain 21/21, Api 27/28, Application 78/93, including the 13 new ones (all pass). The 16 failures are the same list on unmodified v1, checked in a separate worktree: 15 persistence and paging tests fail on the in-memory provider (RowVersion), and the Swagger test gets 404. Docker is not needed: no test uses `SqlTestcontainerFixture`. Fixing the 16 is not done yet)_
-- [ ] T037 Frontend: install, production build, `lint-reference-usage.mjs`. Record the result. _(partly: production build passes (warnings only, in files not touched) and the new bundle no longer holds the old admin password. Lint fails on one v1 problem: `wave-planning.component.ts:13` hardcoded list, so CI is likely red on `main`. `npm ci` not run: npm on this machine is damaged (MODULE_NOT_FOUND @sigstore/core), and Node here is 24 while Angular 19.2 and CI use Node 22. Fix: install Node 22 LTS)_
-- [ ] T038 Start API and web together; log in; seed the demo data. _(not done: needs a SQL Server database)_
-- [ ] T039 Run the main flow once: ASN, receive, putaway, sales order, allocate, pick, pack, ship. _(not done: needs the running app)_
-- [ ] T040 Check the stock ledger adds up after each step. _(not done)_
-- [ ] T041 Check a user without a permission is refused on the main flow. _(not done)_
-- [ ] T042 Write the gate result in PROJECT_STATE section 14 (Log) and decide: keep, rewrite a module, or hide modules. _(not done: needs T036 to T041)_
-- [ ] T043 Hide (not delete) modules that do not serve the story, per the decision made in T042. _(not done: needs T042)_
+- [x] T036 Backend: restore, build, test. Record the pass/fail counts. _(done 28 Nov: build OK. Tests: Domain 21/21, Api 27/28, Application 78/93, including the 13 new ones (all pass). The 16 failures are the same list on unmodified v1, checked in a separate worktree: 15 persistence and paging tests fail on the in-memory provider (RowVersion), and the Swagger test gets 404. Docker is not needed: no test uses `SqlTestcontainerFixture`. The 16 were fixed in 35aefe2. 29 Nov, after the gate fixes and T012: Domain 21/21, Application 120/120, Api 40/40)_
+- [x] T037 Frontend: install, production build, `lint-reference-usage.mjs`. Record the result. _(done 29 Nov on Node 24: npm works again and `npm ls` finds every package of the lockfile; production build passes (12 warnings, none in changed files); `lint-reference-usage.mjs`: "Architecture check passed" (fixed in 813ac51); unit tests 26/26. Not run here: `npm ci` from scratch and Node 22, which CI uses; the GitHub CLI is not installed, so the CI result on `main` was not checked)_
+- [x] T038 Start API and web together; log in; seed the demo data. _(done on the local SQL Server: databases `PerfumexWms_Gate` (28 Nov) and `PerfumexWms_Gate2` (fresh, 29 Nov: all 3 migrations applied, demo data seeded, web build served against the API and opened in a browser). Found: every start-up received the demo ASNs again and added their stock (fixed, see the Log))_
+- [x] T039 Run the main flow once: ASN, receive, putaway, sales order, allocate, pick, pack, ship. _(done through the API as admin: ASN, receiving session, scan, GRN, putaway task and scan, sales order, confirm, allocate (FEFO), wave, pick, pack, shipment, loading session, dispatch, delivery confirmation. Five blockers found and fixed on the way: search 500, untranslatable queries 500 (putaway, reports, KPIs, transfers), putaway suggestion the scan refused, packing 409 (new child rows), oversized admin token. A second dispatch is refused)_
+- [x] T040 Check the stock ledger adds up after each step. _(done: on-hand equals the ledger sum after every step; dispatch took exactly 30 units off; SQL check over the whole database: 42 of 42 balance keys equal their ledger sum (11,891 units), no negative or over-allocated balance)_
+- [x] T041 Check a user without a permission is refused on the main flow. _(done: user `gate.picker` (role PICKER, view only) gets 403 on all 14 write steps (ASN, receiving, GRN, putaway, sales order, confirm, allocate, wave, pick scan, pack, shipment, dispatch, stock adjustment, approvals inbox) and 200 on reading its pick tasks and stock)_
+- [x] T042 Write the gate result in PROJECT_STATE section 14 (Log) and decide: keep, rewrite a module, or hide modules. _(done: green after the fixes, so keep (section 9, step 4); no module needs a rewrite. Findings for later phases are in the Log. Which modules to hide is T043)_
+- [x] T043 Hide (not delete) modules that do not serve the story, per the decision made in T042. _(done, no code change: the two candidates in section 9, labor and generic workflows, already have no menu entry (`navigation.ts`; the module search uses the same list); their screens stay reachable only by URL (`/labor`, `/workflows`). Note: the "keep" candidates are not in the menu either: production warehouse and environmental monitoring have screens but no menu entry, bulk oils and decanting have no screen. Decide in Phase 4 whether the story needs them)_
 
 ## Phase 1: Foundations (PROJECT_STATE section 7, order of work step 1)
 

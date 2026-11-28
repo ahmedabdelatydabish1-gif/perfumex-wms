@@ -16,7 +16,7 @@ A demo of a B2B perfume warehouse management system with AI, shown to a manager 
 - `.github/workflows/ci.yml`: backend build and tests, frontend build, reference-usage check
 
 ## Commands (CI runs the same; fix this section whenever one stops working)
-- Backend: `cd Backend && dotnet restore PerfumexWms.sln && dotnet build PerfumexWms.sln -c Release && dotnet test PerfumexWms.sln -c Release` (some tests need Docker: Testcontainers SQL Server)
+- Backend: `cd Backend && dotnet restore PerfumexWms.sln && dotnet build PerfumexWms.sln -c Release && dotnet test PerfumexWms.sln -c Release` (no Docker needed: no test uses the Testcontainers fixture; the suite runs on the EF in-memory provider, so check SQL Server behavior with a run against a real database)
 - API: `dotnet run --project Backend/src/PerfumexWms.Api` listens on http://localhost:5000 (`launchSettings.json`), the port `Frontend/proxy.conf.json` uses. Docker keeps 8080 inside the container, mapped to 5000.
 - Local secrets: copy `Backend/src/PerfumexWms.Api/appsettings.Example.json` to `appsettings.Development.json` (ignored by git) or use `dotnet user-secrets`. Required: `Authentication:Jwt:SigningKey`, `Authentication:Mfa:EncryptionKey`, `Seeding:AdminInitialPassword` (in Production); optional: `Groq:ApiKey`.
 - Frontend: `cd Frontend && npm ci && npm start` (ng serve with the proxy), `npx ng build --configuration production`, `npm run test:ci`, `node scripts/lint-reference-usage.mjs`
