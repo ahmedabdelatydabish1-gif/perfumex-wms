@@ -1,4 +1,4 @@
-import { decodeClaims, permissionsFromClaims, userNameFromClaims } from './token';
+import { decodeClaims, grants, permissionsFromClaims, userNameFromClaims } from './token';
 
 function tokenWith(claims: Record<string, unknown>): string {
   const encode = (value: unknown) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -20,5 +20,26 @@ describe('token claims', () => {
 
   it('takes the user name from the first name claim present', () => {
     expect(userNameFromClaims(decodeClaims(tokenWith({ unique_name: 'ahmed' })))).toBe('ahmed');
+  });
+});
+
+describe('grants', () => {
+  it('lets admin roles through without permission claims', () => {
+    expect(grants([], ['SYSTEM_ADMIN'], 'Item.Delete')).toBeTrue();
+    expect(grants([], ['COMPANY_ADMIN'], 'Role.Edit')).toBeTrue();
+  });
+
+  it('matches an exact permission code', () => {
+    expect(grants(['Item.View'], ['PICKER'], 'Item.View')).toBeTrue();
+    expect(grants(['Item.View'], ['PICKER'], 'Item.Edit')).toBeFalse();
+  });
+
+  it('treats Module.* as every operation of that module only', () => {
+    expect(grants(['Item.*'], ['WAREHOUSE_MANAGER'], 'Item.Delete')).toBeTrue();
+    expect(grants(['Item.*'], ['WAREHOUSE_MANAGER'], 'Batch.View')).toBeFalse();
+  });
+
+  it('refuses a user with no permissions and no admin role', () => {
+    expect(grants([], ['PICKER'], 'Item.View')).toBeFalse();
   });
 });

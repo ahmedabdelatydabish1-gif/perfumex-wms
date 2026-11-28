@@ -1,10 +1,11 @@
 import { Directive, effect, inject, input, TemplateRef, ViewContainerRef } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
+import { grants } from '../../core/auth/token';
 
-/** True when the granted list holds at least one of the required permissions. */
-export function hasAnyPermission(granted: readonly string[], required: string | readonly string[]): boolean {
+/** True when the granted list (or an admin role, or `Module.*`) covers at least one of the required permissions. */
+export function hasAnyPermission(granted: readonly string[], required: string | readonly string[], roles: readonly string[] = []): boolean {
   const needed = typeof required === 'string' ? [required] : required;
-  return needed.some((permission) => granted.includes(permission));
+  return needed.some((permission) => grants(granted, roles, permission));
 }
 
 /** Shows the element only when the user holds the permission: `*hasPermission="'Company.Create'"`. */
@@ -20,7 +21,7 @@ export class HasPermissionDirective {
 
   constructor() {
     effect(() => {
-      const allowed = hasAnyPermission(this.auth.permissions(), this.hasPermission());
+      const allowed = hasAnyPermission(this.auth.permissions(), this.hasPermission(), this.auth.roles());
       if (allowed && !this.rendered) {
         this.container.createEmbeddedView(this.template);
         this.rendered = true;

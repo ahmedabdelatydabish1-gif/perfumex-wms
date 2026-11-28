@@ -12,11 +12,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
 /** Lets a user into a route only when the token carries the permission or the user has admin role. */
 export function permissionGuard(permission: string): CanActivateFn {
   return () => {
-    const auth = inject(AuthService);
-    if (auth.roles().includes('SYSTEM_ADMIN') || auth.roles().includes('COMPANY_ADMIN')) {
-      return true;
-    }
-    if (auth.permissions().includes(permission)) return true;
+    if (inject(AuthService).can(permission)) return true;
     return inject(Router).createUrlTree(['/']);
   };
 }

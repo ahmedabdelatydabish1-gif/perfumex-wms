@@ -30,6 +30,20 @@ export function permissionsFromClaims(claims: TokenClaims): string[] {
   return [];
 }
 
+/** Roles that hold every permission. The API lets them through by role, so their token carries no permission claims. */
+export const ADMIN_ROLES: readonly string[] = ['SYSTEM_ADMIN', 'COMPANY_ADMIN'];
+
+/**
+ * True when the user holds the required permission: an admin role, the exact code, or `Module.*`
+ * (the API sends one `Module.*` claim when a role has every operation of a module).
+ */
+export function grants(granted: readonly string[], roles: readonly string[], required: string): boolean {
+  if (roles.some((role) => ADMIN_ROLES.includes(role.toUpperCase()))) return true;
+  if (granted.includes(required)) return true;
+  const module = required.split('.')[0];
+  return granted.includes(`${module}.*`);
+}
+
 /** The role codes in the token (one `role` claim per role, a string or a list). */
 export function rolesFromClaims(claims: TokenClaims): string[] {
   const value = claims['role'];

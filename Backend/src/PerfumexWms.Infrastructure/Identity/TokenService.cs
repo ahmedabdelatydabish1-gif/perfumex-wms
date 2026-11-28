@@ -19,8 +19,9 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
             ?? throw new InvalidOperationException("Active user was not found.");
         var now=DateTime.UtcNow;var accessExpiry=now.AddMinutes(_options.AccessTokenMinutes);var refreshExpiry=now.AddDays(_options.RefreshTokenDays);var effectiveFamilyId=familyId??Guid.NewGuid();
         var claims=new List<Claim>{new(JwtRegisteredClaimNames.Sub,user.Id.ToString()),new(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString()),new("sid",effectiveFamilyId.ToString()),new(ClaimTypes.Name,user.UserName)};
-        claims.AddRange(user.Roles.Where(x=>x.Role.IsActive).Select(x=>new Claim(JwtClaimNames.Role,x.Role.Code)));
-        claims.AddRange(user.Roles.Where(x=>x.Role.IsActive).SelectMany(x=>x.Role.Permissions).Where(x=>x.Permission.IsActive).Select(x=>x.Permission.Code).Distinct(StringComparer.Ordinal).Select(x=>new Claim(JwtClaimNames.Permission,x)));
+        var activeRoles = user.Roles.Where(x => x.Role.IsActive).Select(x => x.Role).ToList();
+        claims.AddRange(activeRoles.Select(x => new Claim(JwtClaimNames.Role, x.Code)));
+        claims.AddRange((await PermissionClaimsAsync(activeRoles, cancellationToken)).Select(x => new Claim(JwtClaimNames.Permission, x)));
         var companyAssignments = await db.UserCompanies.IgnoreQueryFilters()
             .Where(x => x.UserId == user.Id && !x.IsDeleted)
             .Include(x => x.Company)
@@ -60,6 +61,55 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
         var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
         return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(_options.Issuer,_options.Audience,claims,now,now.AddMinutes(5),new SigningCredentials(key,SecurityAlgorithms.HmacSha256)));
     }
+    /// <summary>Roles that pass every permission check by role (see PermissionAuthorizationHandler).</summary>
+    public static readonly IReadOnlySet<string> AdminRoleCodes = new HashSet<string>(["SYSTEM_ADMIN", "COMPANY_ADMIN"], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The permission claims for the token. Admin roles get none: they pass every check by role, and one claim per code made
+    /// an admin token about 16 KB, the default request-header limit of IIS (http.sys). For other users a module granted with
+    /// every operation of the catalog becomes one "Module.*" claim, which MatchesPermission and the frontend understand.
+    /// </summary>
+    internal async Task<IReadOnlyList<string>> PermissionClaimsAsync(IReadOnlyCollection<Role> activeRoles, CancellationToken cancellationToken)
+    {
+        if (activeRoles.Any(role => AdminRoleCodes.Contains(role.Code)))
+        {
+            return [];
+        }
+
+        var granted = activeRoles.SelectMany(role => role.Permissions)
+            .Select(link => link.Permission)
+            .Where(permission => permission.IsActive)
+            .DistinctBy(permission => permission.Code, StringComparer.Ordinal)
+            .ToList();
+        if (granted.Count == 0)
+        {
+            return [];
+        }
+
+        var modules = granted.Select(permission => permission.Module).Distinct().ToList();
+        var catalog = await db.Permissions.AsNoTracking()
+            .Where(permission => permission.IsActive && modules.Contains(permission.Module))
+            .Select(permission => new { permission.Module, permission.Code })
+            .ToListAsync(cancellationToken);
+
+        var result = new List<string>();
+        foreach (var module in granted.GroupBy(permission => permission.Module))
+        {
+            var all = catalog.Where(item => item.Module == module.Key).Select(item => item.Code).ToHashSet(StringComparer.Ordinal);
+            var mine = module.Select(permission => permission.Code).ToHashSet(StringComparer.Ordinal);
+            if (all.Count > 1 && all.SetEquals(mine))
+            {
+                result.Add($"{module.Key}.*");
+            }
+            else
+            {
+                result.AddRange(mine.Order(StringComparer.Ordinal));
+            }
+        }
+
+        return result;
+    }
+
     public static string HashRefreshToken(string token)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     private void ValidateOptions()
     {

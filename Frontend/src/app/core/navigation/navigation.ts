@@ -1,3 +1,5 @@
+import { grants } from '../auth/token';
+
 export interface NavItem {
   id: string;
   labelKey: string;
@@ -87,12 +89,12 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 /** Keeps the items the user may see, including children, and drops parents left with no visible children. */
-export function visibleNavItems(items: readonly NavItem[], permissions: readonly string[]): NavItem[] {
+export function visibleNavItems(items: readonly NavItem[], permissions: readonly string[], roles: readonly string[] = []): NavItem[] {
   return items.flatMap((item) => {
-    if (item.permission && !permissions.includes(item.permission)) {
+    if (item.permission && !grants(permissions, roles, item.permission)) {
       return [];
     }
-    const children = item.children ? visibleNavItems(item.children, permissions) : undefined;
+    const children = item.children ? visibleNavItems(item.children, permissions, roles) : undefined;
     if (item.children && children?.length === 0) {
       return [];
     }

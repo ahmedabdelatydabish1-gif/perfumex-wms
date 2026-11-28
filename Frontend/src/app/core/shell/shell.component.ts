@@ -78,7 +78,7 @@ export class ShellComponent {
     return all.filter((n) => n.type === tab);
   });
 
-  protected readonly navItems = computed(() => visibleNavItems(NAV_ITEMS, this.auth.permissions()));
+  protected readonly navItems = computed(() => visibleNavItems(NAV_ITEMS, this.auth.permissions(), this.auth.roles()));
 
   protected readonly filteredNavItems = computed(() => {
     const query = this.filterQuery().trim().toLowerCase();

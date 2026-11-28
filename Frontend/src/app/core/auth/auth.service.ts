@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { finalize, map, Observable, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { skipAuth } from '../http/http-context';
-import { decodeClaims, isTokenExpired, permissionsFromClaims, rolesFromClaims, userIdFromClaims, userNameFromClaims } from './token';
+import { decodeClaims, grants, isTokenExpired, permissionsFromClaims, rolesFromClaims, userIdFromClaims, userNameFromClaims } from './token';
 
 export interface TokenPair {
   accessToken: string;
@@ -40,6 +40,11 @@ export class AuthService {
   readonly permissions = signal<string[]>([]);
   /** The role codes of the signed-in user, read from the token. */
   readonly roles = signal<string[]>([]);
+
+  /** True when the signed-in user holds the permission (admin roles hold all). Reads signals, so it works in computed and effect. */
+  can(permission: string): boolean {
+    return grants(this.permissions(), this.roles(), permission);
+  }
   /** The signed-in user's id, taken from the current access token. */
   readonly userId = computed(() => {
     const token = this.tokens()?.accessToken;
