@@ -25,7 +25,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Companies.Branch", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Address")
@@ -99,7 +98,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Companies.Company", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Address")
@@ -187,7 +185,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Counting.CountPolicy", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AbcClass")
@@ -246,7 +243,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Counting.CycleCount", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("CompletedAt")
@@ -309,7 +305,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Counting.CycleCountLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -375,7 +370,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Counting.PhysicalInventorySession", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -429,7 +423,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Counting.RecountRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("AttemptNumber")
@@ -484,7 +477,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Counting.StockAdjustment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AdjustmentNumber")
@@ -543,7 +535,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Counting.StockAdjustmentLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -607,7 +598,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Counting.VarianceInvestigation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -665,7 +655,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Documents.Document", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AccessScope")
@@ -734,7 +723,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Documents.DocumentVersion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Checksum")
@@ -790,7 +778,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Drafts.EntityDraft", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -916,7 +903,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.LoginAuditEvent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -979,7 +965,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.PasswordResetToken", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1032,7 +1017,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.Permission", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -1100,7 +1084,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1160,7 +1143,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.Role", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -1226,7 +1208,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.RolePermission", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1272,7 +1253,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.User", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1347,7 +1327,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserBranch", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BranchId")
@@ -1396,7 +1375,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserCompany", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -1442,7 +1420,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserDefaults", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1500,7 +1477,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserDevice", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1567,7 +1543,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserMfa", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1626,7 +1601,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserRole", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1672,7 +1646,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserSession", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1737,7 +1710,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Identity.UserWarehouse", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -1786,7 +1758,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.ImportExport.ImportBatch", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BatchNumber")
@@ -1851,7 +1822,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.ImportExport.ImportRowError", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BatchId")
@@ -1910,7 +1880,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.Asn", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("ArrivedAt")
@@ -1991,7 +1960,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.AsnLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("AsnId")
@@ -2057,7 +2025,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.CrossDockOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2132,7 +2099,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.Grn", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("AsnId")
@@ -2217,7 +2183,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.GrnLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -2310,7 +2275,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.InboundAppointment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("ActualArrivalTime")
@@ -2400,7 +2364,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.InboundPolicySetting", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("AllowUnplannedReceiving")
@@ -2456,7 +2419,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.ReceivingSession", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("AppointmentId")
@@ -2530,7 +2492,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.ReceivingVariance", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovalStatus")
@@ -2611,7 +2572,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.SupplierReturn", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("ApprovedAt")
@@ -2684,7 +2644,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inbound.SupplierReturnLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -2748,7 +2707,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Integration.IntegrationApiKey", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApiKeyHash")
@@ -2800,7 +2758,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Integration.IntegrationMessage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2866,7 +2823,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Integration.IntegrationWebhook", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2915,7 +2871,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Integration.SensorReading", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2973,7 +2928,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.Batch", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BrandId")
@@ -3068,7 +3022,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.BrandBatchCodeRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BrandId")
@@ -3160,7 +3113,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.PackagingPolicySetting", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("AllowMixedBatches")
@@ -3217,7 +3169,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.PackagingUnit", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Barcode")
@@ -3324,7 +3275,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.ReplenishmentRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -3417,7 +3367,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.ReplenishmentTask", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AssignedToUserId")
@@ -3542,7 +3491,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.Serial", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -3624,7 +3572,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.StockBalance", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("AllocatedQuantity")
@@ -3717,7 +3664,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.StockLedger", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovalRef")
@@ -3863,7 +3809,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.StockMovement", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovalRef")
@@ -4010,7 +3955,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.StockPolicySetting", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("AllowNegativeStock")
@@ -4067,7 +4011,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.StockStatus", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -4135,7 +4078,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.StockStatusChangeRequest", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovalStatus")
@@ -4252,7 +4194,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Inventory.StockTransaction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovalRef")
@@ -4337,7 +4278,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.EmployeePerformanceMetric", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("AccuracyRate")
@@ -4399,7 +4339,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.EmployeeProductivitySnapshot", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("AccuracyPercentage")
@@ -4453,7 +4392,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.EmployeeWarehouseAssignment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -4503,7 +4441,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.LaborActivityEvent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -4551,7 +4488,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.LaborTaskAssignment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("AssignedAt")
@@ -4601,7 +4537,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.Shift", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -4651,7 +4586,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.ShiftAssignment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -4698,7 +4632,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.TaskTimeLog", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("CompletedAt")
@@ -4758,7 +4691,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Labor.WorkloadDistributionRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -4811,7 +4743,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.Barcode", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -4883,7 +4814,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.BarcodePrintHistory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BarcodeValue")
@@ -4948,7 +4878,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.BarcodePrintJob", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Copies")
@@ -5010,7 +4939,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.BarcodeTemplate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -5088,7 +5016,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.Brand", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Classification")
@@ -5171,7 +5098,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.BrandDocument", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BrandId")
@@ -5265,7 +5191,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.BrandSupplier", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BrandId")
@@ -5344,7 +5269,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.CosmeticsAttribute", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -5407,7 +5331,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.Customer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Address")
@@ -5505,7 +5428,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.FragranceAttribute", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BaseNotes")
@@ -5574,7 +5496,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.GiftSetComponent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -5631,7 +5552,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.GiftSetDefinition", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AssemblyMethod")
@@ -5708,7 +5628,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.Item", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Barcode")
@@ -5870,7 +5789,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.ItemCategory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -5949,7 +5867,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.ItemStatusHistory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("ChangedAt")
@@ -6009,7 +5926,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.ItemUomConversion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("ConversionFactor")
@@ -6072,7 +5988,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.PackagingDefinition", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Barcode")
@@ -6168,7 +6083,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.ProductCondition", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AllowedOperations")
@@ -6245,7 +6159,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.ProductConditionHistory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BatchNumber")
@@ -6312,7 +6225,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.ProductVariant", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Barcode")
@@ -6405,7 +6317,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.Supplier", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Address")
@@ -6503,7 +6414,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.SupplierBrand", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BrandId")
@@ -6557,7 +6467,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.SupplierContact", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -6620,7 +6529,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.SupplierDocument", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AttachmentUrl")
@@ -6705,7 +6613,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.SupplierItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -6783,7 +6690,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.SupplierPerformanceRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CalculatedAtUtc")
@@ -6846,7 +6752,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.MasterData.SupplierPriceList", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -6910,7 +6815,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Notifications.AlertRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AlertType")
@@ -6962,7 +6866,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Category")
@@ -7021,7 +6924,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Notifications.NotificationPreference", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Category")
@@ -7068,7 +6970,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.Allocation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("AllocatedQuantity")
@@ -7163,7 +7064,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.AllocationRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("AllowPartial")
@@ -7227,7 +7127,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.DeliveryConfirmation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CarrierStatusUpdate")
@@ -7286,7 +7185,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.Dispatch", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -7359,7 +7257,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.KittingComponent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ComponentItemId")
@@ -7417,7 +7314,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.KittingSession", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset?>("CompletedAt")
@@ -7493,7 +7389,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.KittingTemplate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AssemblyInstructions")
@@ -7557,7 +7452,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.LoadingSession", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -7623,7 +7517,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.Package", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -7707,7 +7600,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.PackageContent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -7768,7 +7660,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.PackageType", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -7843,7 +7734,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.PackageValidationRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -7899,7 +7789,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.PackingOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset?>("CompletedAt")
@@ -7973,7 +7862,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.PartialShipmentRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BackorderReference")
@@ -8029,7 +7917,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.PickPathRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AisleDirection")
@@ -8094,7 +7981,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.PickingLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("AllocationId")
@@ -8187,7 +8073,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.PickingTask", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("AssignedUserId")
@@ -8284,7 +8169,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.Reservation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -8366,7 +8250,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.ReservationPolicy", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("AutoExpireAfterMinutes")
@@ -8428,7 +8311,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.SalesOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("AllocatedQuantity")
@@ -8557,7 +8439,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.SalesOrderLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("AllocatedQuantity")
@@ -8647,7 +8528,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.Shipment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Carrier")
@@ -8738,7 +8618,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.ShipmentConsolidation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Carrier")
@@ -8794,7 +8673,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.ShortPickRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ActionTaken")
@@ -8867,7 +8745,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.Wave", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AssignedTeam")
@@ -8951,7 +8828,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Outbound.WaveOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -9006,7 +8882,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.PerfumeOps.BulkContainer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BatchId")
@@ -9083,7 +8958,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.PerfumeOps.BulkStockMovement", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Amount")
@@ -9158,7 +9032,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.PerfumeOps.DecantingLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -9222,7 +9095,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.PerfumeOps.DecantingLoss", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("Approved")
@@ -9278,7 +9150,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.PerfumeOps.DecantingOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("ActualLossMl")
@@ -9392,7 +9263,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.PerfumeOps.DecantingOutput", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Barcode")
@@ -9463,7 +9333,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.PerfumeOps.SellabilityPolicy", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AllowedChannels")
@@ -9521,7 +9390,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.BackupExecutionLog", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BackupType")
@@ -9579,7 +9447,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.BackupPolicy", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BackupType")
@@ -9631,7 +9498,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.CalendarHoliday", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CalendarId")
@@ -9678,7 +9544,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.CalendarShift", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CalendarId")
@@ -9725,7 +9590,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.ConfigSetting", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -9788,7 +9652,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.CurrencyExchangeRate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -9837,7 +9700,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.DataMigrationBatch", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BatchNumber")
@@ -9895,7 +9757,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.DisasterRecoveryRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovedBy")
@@ -9950,7 +9811,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.LocalizationProfile", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("CompanyId")
@@ -10006,7 +9866,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.NumberingSequence", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -10074,7 +9933,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.OperationalCalendar", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BranchId")
@@ -10126,7 +9984,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.ReleaseRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -10179,7 +10036,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.SavedFilter", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ColumnsJson")
@@ -10244,7 +10100,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Platform.SystemHealthRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CheckedAt")
@@ -10296,7 +10151,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Production.ProductionIssue", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -10358,7 +10212,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Production.ProductionIssueLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -10421,7 +10274,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Production.ProductionReceipt", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -10473,7 +10325,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Production.ProductionReceiptLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BatchNumber")
@@ -10541,7 +10392,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Production.ProductionReturn", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -10600,7 +10450,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Production.ProductionReturnLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -10662,7 +10511,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.AuthenticityDocument", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -10719,7 +10567,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.AuthenticityEvidence", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -10771,7 +10618,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.AuthenticityInvestigationAction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ActionDescription")
@@ -10826,7 +10672,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.AuthenticityReview", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("AutoQuarantined")
@@ -10897,7 +10742,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.CorrectiveAction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ActionDescription")
@@ -10965,7 +10809,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.NonConformanceReport", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("ClosedAt")
@@ -11050,7 +10893,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.QcChecklist", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -11097,7 +10939,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.QcChecklistItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ChecklistId")
@@ -11158,7 +10999,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.QcInspection", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("AcceptedQuantity")
@@ -11254,7 +11094,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.QcInspectionLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ChecklistItemId")
@@ -11305,7 +11144,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.QcInspectionTemplate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovalStatus")
@@ -11379,7 +11217,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.QcSamplingRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -11436,7 +11273,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Quality.QuarantineRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -11517,7 +11353,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Reference.Country", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -11573,7 +11408,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Reference.Currency", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -11638,7 +11472,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Reference.Manufacturer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -11714,7 +11547,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Reference.ProductType", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -11774,7 +11606,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Reference.TrackingMethod", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -11849,7 +11680,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Reference.Uom", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Category")
@@ -11921,7 +11751,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.BatchRecall", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -11998,7 +11827,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.CustomerReturn", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -12056,7 +11884,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.CustomerReturnLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -12115,7 +11942,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.DamageReport", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -12187,7 +12013,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.LossReport", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -12253,7 +12078,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.RecallAffectedLot", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BatchRecallId")
@@ -12311,7 +12135,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.RecallNotification", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("BatchRecallId")
@@ -12376,7 +12199,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.ReturnInspection", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovedByUserId")
@@ -12439,7 +12261,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Returns.WriteOff", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ApprovedByUserId")
@@ -12514,7 +12335,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Safety.HazardClassification", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ClassCode")
@@ -12560,7 +12380,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Safety.HseRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -12621,7 +12440,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Safety.SafetyIncident", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CorrectiveAction")
@@ -12686,7 +12504,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Safety.SdsDocumentLink", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -12736,7 +12553,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.InterWarehouseTransfer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("ApprovedByUserId")
@@ -12819,7 +12635,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.InternalTransfer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("ApprovedByUserId")
@@ -12917,7 +12732,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.PutawayTask", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("ActualDestinationLocationId")
@@ -13008,7 +12822,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.TaskAssignment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("AcceptedAt")
@@ -13062,7 +12875,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.TaskDependency", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -13120,7 +12932,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.TaskQueue", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -13176,7 +12987,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.TransferLine", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("BatchId")
@@ -13246,7 +13056,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.TransferVariance", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("ApprovedByUserId")
@@ -13316,7 +13125,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.WarehouseException", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("AssignedToUserId")
@@ -13409,7 +13217,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Tasks.WarehouseTask", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("AcceptedAt")
@@ -13528,7 +13335,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Templates.InputTemplate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("CompanyId")
@@ -13591,7 +13397,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Aisle", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -13649,7 +13454,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Bin", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -13704,7 +13508,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.EnvironmentalReading", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CorrectiveAction")
@@ -13775,7 +13578,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.EquipmentMaintenanceRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -13830,7 +13632,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Location", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("AisleId")
@@ -13968,7 +13769,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.LocationAccessLog", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -14027,7 +13827,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.LocationBarcode", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -14082,7 +13881,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.LocationCapacityRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("AlertThresholdPercent")
@@ -14136,7 +13934,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.LocationOccupancySnapshot", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal?>("Capacity")
@@ -14195,7 +13992,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Rack", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("AisleId")
@@ -14252,7 +14048,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.RestrictedLocation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("AllowedRoles")
@@ -14310,7 +14105,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Shelf", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -14365,7 +14159,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.StorageCompatibilityException", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Actor")
@@ -14424,7 +14217,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.StorageCompatibilityRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CategoryId")
@@ -14486,7 +14278,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.StorageRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -14564,7 +14355,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Warehouse", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Address")
@@ -14642,7 +14432,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.WarehouseEquipment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -14705,7 +14494,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.WarehouseMapLayout", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -14756,7 +14544,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Warehouses.Zone", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -14822,7 +14609,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.ApprovalAction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ApprovalRequestId")
@@ -14876,7 +14662,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.ApprovalRequest", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("ApprovalType")
@@ -14944,7 +14729,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.ApprovalRule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -14996,7 +14780,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.WorkflowApproval", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid>("ApproverUserId")
@@ -15044,7 +14827,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.WorkflowDefinition", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -15099,7 +14881,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.WorkflowInstance", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
@@ -15150,7 +14931,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.WorkflowState", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Code")
@@ -15203,7 +14983,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.WorkflowTransition", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ActionName")
@@ -15259,7 +15038,6 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("PerfumexWms.Domain.Workflows.WorkflowVersion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAt")
