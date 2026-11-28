@@ -1,4 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using PerfumexWms.Domain.Companies;
 using PerfumexWms.Domain.Identity;
 using PerfumexWms.Domain.Warehouses;
@@ -8,14 +11,49 @@ using PerfumexWms.Infrastructure.Persistence;
 namespace PerfumexWms.Infrastructure.Seeding;
 
 /// <summary>Seeds a default system administrator user and assigns the SYSTEM_ADMIN role, along with initial organizational context.</summary>
-public sealed class AdminUserSeeder(PasswordSecurityService passwordSecurityService) : IdempotentSeeder
+/// <remarks>
+/// The initial admin password comes from configuration (<c>Seeding:AdminInitialPassword</c>, environment variable
+/// <c>Seeding__AdminInitialPassword</c>, or dotnet user-secrets). It is used only when the admin user does not exist yet;
+/// an existing password hash is never overwritten. In Production the setting is required.
+/// </remarks>
+public sealed class AdminUserSeeder(
+    PasswordSecurityService passwordSecurityService,
+    IConfiguration configuration,
+    IHostEnvironment environment,
+    ILogger<AdminUserSeeder> logger) : IdempotentSeeder
 {
     public override int Order => 30;
 
     private const string AdminUserName = "admin";
     private const string AdminEmail = "admin@perfumex.com";
     private const string AdminDisplayName = "System Administrator";
-    private const string AdminPassword = "Admin@123456!";
+    internal const string AdminPasswordSetting = "Seeding:AdminInitialPassword";
+    private const int MinimumPasswordLength = 12;
+
+    private string ResolveInitialPassword()
+    {
+        var configured = configuration[AdminPasswordSetting];
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            if (configured.Length < MinimumPasswordLength)
+            {
+                throw new InvalidOperationException($"{AdminPasswordSetting} must be at least {MinimumPasswordLength} characters.");
+            }
+            return configured;
+        }
+
+        if (environment.IsProduction())
+        {
+            throw new InvalidOperationException(
+                $"{AdminPasswordSetting} is not set. Set it as an environment variable (Seeding__AdminInitialPassword) before seeding in Production.");
+        }
+
+        // Outside Production: a random one-time password, written once to the log so a developer can sign in.
+        var generated = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(18)) + "a1!";
+        logger.LogWarning("{Setting} is not set. A random initial admin password was generated for this {Environment} database: {Password}",
+            AdminPasswordSetting, environment.EnvironmentName, generated);
+        return generated;
+    }
 
     public override async Task SeedAsync(AppDbContext context, CancellationToken cancellationToken)
     {
@@ -31,7 +69,7 @@ public sealed class AdminUserSeeder(PasswordSecurityService passwordSecurityServ
         if (existingUser is null)
         {
             user = new User(AdminUserName, AdminEmail, AdminDisplayName, isActive: true);
-            var passwordHash = passwordSecurityService.Hash(AdminPassword);
+            var passwordHash = passwordSecurityService.Hash(ResolveInitialPassword());
             user.SetPasswordHash(passwordHash, DateTime.UtcNow);
 
             context.Users.Add(user);
@@ -48,9 +86,10 @@ public sealed class AdminUserSeeder(PasswordSecurityService passwordSecurityServ
             user = existingUser;
             bool modified = false;
 
-            if (string.IsNullOrEmpty(user.PasswordHash) || !passwordSecurityService.Verify(user.PasswordHash, AdminPassword))
+            // Never overwrite an existing password. Only an admin without any password gets the initial one.
+            if (string.IsNullOrEmpty(user.PasswordHash))
             {
-                var passwordHash = passwordSecurityService.Hash(AdminPassword);
+                var passwordHash = passwordSecurityService.Hash(ResolveInitialPassword());
                 user.SetPasswordHash(passwordHash, DateTime.UtcNow);
                 modified = true;
             }

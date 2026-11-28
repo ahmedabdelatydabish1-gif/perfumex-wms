@@ -77,15 +77,6 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
                 <span>{{ 'auth.signIn' | t }}</span>
               }
             </button>
-
-            <div class="divider-section">
-              <span class="divider-label">{{ language.lang() === 'ar' ? 'دخول تجريبي سريع' : 'Quick Demo Access' }}</span>
-            </div>
-
-            <button mat-stroked-button type="button" class="admin-quick-btn" [disabled]="busy()" (click)="loginAsAdmin()">
-              <mat-icon class="admin-badge-icon">admin_panel_settings</mat-icon>
-              <span>{{ 'auth.signInAsAdmin' | t }}</span>
-            </button>
           </form>
         } @else {
           <form [formGroup]="mfaForm" (ngSubmit)="submitMfa()" class="login-form">
@@ -308,14 +299,6 @@ export class LoginComponent {
   protected toggleLanguage(): void {
     const next = this.language.lang() === 'ar' ? 'en' : 'ar';
     this.language.set(next);
-  }
-
-  protected loginAsAdmin(): void {
-    this.form.setValue({
-      userNameOrEmail: 'admin',
-      password: 'Admin@123456!',
-    });
-    this.submit();
   }
 
   protected submit(): void {
