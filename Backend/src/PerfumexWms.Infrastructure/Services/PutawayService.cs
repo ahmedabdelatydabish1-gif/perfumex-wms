@@ -65,7 +65,7 @@ public class PutawayService(
             sourceLoc.Id,
             sourceLoc.Barcode,
             destLocId,
-            "BIN-SUGGESTED",
+            await LocationBarcodeAsync(destLocId, ct),
             null,
             null,
             inspection.ItemId,
@@ -124,7 +124,7 @@ public class PutawayService(
             sourceLoc.Id,
             sourceLoc.Barcode,
             destLocId,
-            "BIN-SUGGESTED",
+            await LocationBarcodeAsync(destLocId, ct),
             null,
             null,
             line.ItemId,
@@ -135,6 +135,10 @@ public class PutawayService(
             null,
             "Pending");
     }
+
+    /// <summary>The real barcode of the suggested location, so the operator scans the location the task names.</summary>
+    private async Task<string> LocationBarcodeAsync(Guid locationId, CancellationToken ct) =>
+        await db.Locations.Where(l => l.Id == locationId).Select(l => l.Barcode).FirstOrDefaultAsync(ct) ?? string.Empty;
 
     public async Task<Guid> SuggestOptimalDestinationLocationAsync(Guid warehouseId, Guid itemId, decimal quantity, CancellationToken ct = default)
     {
@@ -151,8 +155,18 @@ public class PutawayService(
                 query = query.Where(l => !l.MinTemperature.HasValue || l.MinTemperature.Value <= item.TemperatureMax.Value);
         }
 
+        // Same storage rule as ExecutePutawayScanAsync, so the scan never refuses the suggested location:
+        // an Ambient location takes any item; any other location only an item of its own storage type.
+        var preferredStorageType = item?.StorageType;
+        if (!string.IsNullOrWhiteSpace(preferredStorageType))
+        {
+            query = query.Where(l => l.StorageType == "Ambient" || l.StorageType == "" || l.StorageType == preferredStorageType);
+        }
+        query = query.Where(l => !l.Capacity.HasValue || l.UsedCapacity + quantity <= l.Capacity.Value);
+
         var candidate = await query
-            .OrderBy(l => l.Aisle)
+            .OrderByDescending(l => preferredStorageType != null && l.StorageType == preferredStorageType)
+            .ThenBy(l => l.Aisle)
             .ThenBy(l => l.Rack)
             .ThenBy(l => l.Shelf)
             .ThenBy(l => l.Bin)
