@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,7 @@ using PerfumexWms.Infrastructure.Warehouses;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Location.View")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/restricted-locations")]
 [Authorize(Policy = "FullSession")]
@@ -38,6 +40,7 @@ public sealed class RestrictedLocationsController(AppDbContext db, IRestrictedLo
         return Ok(list);
     }
 
+    [HasPermission("Location.Edit")]
     [HttpPost]
     public async Task<ActionResult<RestrictedLocationDto>> Create([FromBody] RestrictedLocationRequest req, CancellationToken ct)
     {
@@ -55,6 +58,7 @@ public sealed class RestrictedLocationsController(AppDbContext db, IRestrictedLo
         ));
     }
 
+    [HasPermission("Location.Edit")]
     [HttpPost("check-access")]
     public async Task<ActionResult<LocationAccessCheckResult>> CheckAccess([FromBody] CheckLocationAccessRequest req, CancellationToken ct)
     {

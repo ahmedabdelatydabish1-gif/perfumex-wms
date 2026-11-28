@@ -1,9 +1,11 @@
+using PerfumexWms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PerfumexWms.Application.Reports;
 
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Report.View")]
 [Route("api/v1/kpis")]
 public class KpisController : ControllerBase
 {

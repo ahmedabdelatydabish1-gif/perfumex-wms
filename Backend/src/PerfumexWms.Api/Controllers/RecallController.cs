@@ -1,9 +1,11 @@
+using PerfumexWms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PerfumexWms.Application.Returns;
 
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Recall.View")]
 [Route("api/v1/recalls")]
 public class RecallController : ControllerBase
 {
@@ -11,10 +13,12 @@ public class RecallController : ControllerBase
 
     public RecallController(IRecallService service) => _service = service;
 
+    [HasPermission("Recall.Edit")]
     [HttpPost("initiate")]
     public async Task<IActionResult> Initiate([FromBody] InitiateRecallRequest req, CancellationToken ct) =>
         Ok(await _service.InitiateRecallAsync(req, ct));
 
+    [HasPermission("Recall.Edit")]
     [HttpPost("{id:guid}/quarantine")]
     public async Task<IActionResult> Quarantine(Guid id, CancellationToken ct)
     {
@@ -22,6 +26,7 @@ public class RecallController : ControllerBase
         return Ok();
     }
 
+    [HasPermission("Recall.Edit")]
     [HttpPost("{id:guid}/notify")]
     public async Task<IActionResult> Notify(Guid id, CancellationToken ct)
     {
@@ -29,6 +34,7 @@ public class RecallController : ControllerBase
         return Ok();
     }
 
+    [HasPermission("Recall.Edit")]
     [HttpPost("{id:guid}/close")]
     public async Task<IActionResult> Close(Guid id, [FromQuery] string notes, CancellationToken ct)
     {

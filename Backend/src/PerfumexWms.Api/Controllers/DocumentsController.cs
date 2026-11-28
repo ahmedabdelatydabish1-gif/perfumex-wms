@@ -1,9 +1,11 @@
+using PerfumexWms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PerfumexWms.Application.Documents;
 
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Document.View")]
 [Route("api/v1/documents")]
 public class DocumentsController : ControllerBase
 {
@@ -11,6 +13,7 @@ public class DocumentsController : ControllerBase
 
     public DocumentsController(IDocumentService service) => _service = service;
 
+    [HasPermission("Document.Edit")]
     [HttpPost]
     public async Task<IActionResult> Register([FromBody] RegisterDocumentDto req, CancellationToken ct) =>
         Ok(await _service.RegisterDocumentAsync(req, ct));

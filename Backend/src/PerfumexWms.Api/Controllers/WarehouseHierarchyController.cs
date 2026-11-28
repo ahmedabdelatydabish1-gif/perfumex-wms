@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ using PerfumexWms.Infrastructure.Persistence;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Warehouse.View")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/warehouse-hierarchy")]
 [Authorize(Policy = "FullSession")]
@@ -30,6 +32,7 @@ public sealed class WarehouseHierarchyController(AppDbContext db) : ControllerBa
         return Ok(list);
     }
 
+    [HasPermission("Warehouse.Edit")]
     [HttpPost("zones")]
     public async Task<ActionResult<ZoneDto>> CreateZone([FromBody] ZoneRequest req, CancellationToken ct)
     {
@@ -53,6 +56,7 @@ public sealed class WarehouseHierarchyController(AppDbContext db) : ControllerBa
         return Ok(list);
     }
 
+    [HasPermission("Warehouse.Edit")]
     [HttpPost("aisles")]
     public async Task<ActionResult<AisleDto>> CreateAisle([FromBody] AisleRequest req, CancellationToken ct)
     {
@@ -76,6 +80,7 @@ public sealed class WarehouseHierarchyController(AppDbContext db) : ControllerBa
         return Ok(list);
     }
 
+    [HasPermission("Warehouse.Edit")]
     [HttpPost("racks")]
     public async Task<ActionResult<RackDto>> CreateRack([FromBody] RackRequest req, CancellationToken ct)
     {
@@ -99,6 +104,7 @@ public sealed class WarehouseHierarchyController(AppDbContext db) : ControllerBa
         return Ok(list);
     }
 
+    [HasPermission("Warehouse.Edit")]
     [HttpPost("shelves")]
     public async Task<ActionResult<ShelfDto>> CreateShelf([FromBody] ShelfRequest req, CancellationToken ct)
     {
@@ -122,6 +128,7 @@ public sealed class WarehouseHierarchyController(AppDbContext db) : ControllerBa
         return Ok(list);
     }
 
+    [HasPermission("Warehouse.Edit")]
     [HttpPost("bins")]
     public async Task<ActionResult<BinDto>> CreateBin([FromBody] BinRequest req, CancellationToken ct)
     {

@@ -1,9 +1,11 @@
+using PerfumexWms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PerfumexWms.Application.Reports;
 
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Report.View")]
 [Route("api/v1/reports")]
 public class ReportsController : ControllerBase
 {
@@ -56,6 +58,7 @@ public class ReportsController : ControllerBase
     public async Task<IActionResult> GetLaborReport([FromQuery] ReportFilterDto filter, CancellationToken ct) =>
         Ok(await _reporting.GetLaborReportAsync(filter, ct));
 
+    [HasPermission("Report.Edit")]
     [HttpPost("export")]
     public async Task<IActionResult> ExportReport([FromBody] ReportExportRequest request, CancellationToken ct)
     {

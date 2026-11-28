@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ using PerfumexWms.Infrastructure.Persistence;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Safety.View")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/environmental-monitoring")]
 [Authorize(Policy = "FullSession")]
@@ -45,6 +47,7 @@ public sealed class EnvironmentalMonitoringController(AppDbContext db) : Control
         return Ok(list);
     }
 
+    [HasPermission("Safety.Edit")]
     [HttpPost("readings")]
     public async Task<ActionResult<EnvironmentalReadingDto>> RecordReading([FromBody] RecordEnvironmentalReadingRequest req, CancellationToken ct)
     {
@@ -64,6 +67,7 @@ public sealed class EnvironmentalMonitoringController(AppDbContext db) : Control
         ));
     }
 
+    [HasPermission("Safety.Edit")]
     [HttpPost("readings/{id:guid}/corrective-action")]
     public async Task<ActionResult<object>> RecordCorrectiveAction(Guid id, [FromBody] RecordCorrectiveActionRequest req, CancellationToken ct)
     {

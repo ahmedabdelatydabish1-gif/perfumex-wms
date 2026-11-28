@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ using PerfumexWms.Infrastructure.Persistence;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Location.View")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/locations")]
 [Authorize(Policy = "FullSession")]
@@ -117,6 +119,7 @@ public sealed class LocationsController(AppDbContext db) : ControllerBase
         ));
     }
 
+    [HasPermission("Location.Edit")]
     [HttpPost]
     public async Task<ActionResult<LocationDto>> Create([FromBody] CreateLocationRequest req, CancellationToken ct)
     {
@@ -140,6 +143,7 @@ public sealed class LocationsController(AppDbContext db) : ControllerBase
         return Ok(await GetById(loc.Id, ct));
     }
 
+    [HasPermission("Location.Edit")]
     [HttpPost("bulk-preview")]
     public ActionResult<List<BulkLocationPreviewItem>> PreviewBulk([FromBody] BulkLocationGeneratorRequest req)
     {
@@ -175,6 +179,7 @@ public sealed class LocationsController(AppDbContext db) : ControllerBase
         return Ok(preview);
     }
 
+    [HasPermission("Location.Edit")]
     [HttpPost("bulk-generate")]
     public async Task<ActionResult<object>> GenerateBulk([FromBody] BulkLocationGeneratorRequest req, CancellationToken ct)
     {
@@ -244,6 +249,7 @@ public sealed class LocationsController(AppDbContext db) : ControllerBase
         return Ok(new { success = true, createdLocations = createdCount });
     }
 
+    [HasPermission("Location.Edit")]
     [HttpPost("{id:guid}/print-barcode")]
     public async Task<ActionResult<object>> PrintLocationBarcode(Guid id, CancellationToken ct)
     {

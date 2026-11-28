@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PerfumexWms.Application.Integration;
 using PerfumexWms.Domain.Integration;
@@ -5,6 +6,7 @@ using PerfumexWms.Domain.Integration;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Integration.View")]
 [Route("api/v1/integration")]
 public class IntegrationController : ControllerBase
 {
@@ -12,18 +14,22 @@ public class IntegrationController : ControllerBase
 
     public IntegrationController(IIntegrationService service) => _service = service;
 
+    [HasPermission("Integration.Edit")]
     [HttpPost("inbound")]
     public async Task<IActionResult> Inbound([FromBody] InboundIntegrationMessageDto req, CancellationToken ct) =>
         Ok(await _service.ReceiveInboundMessageAsync(req, ct));
 
+    [HasPermission("Integration.Edit")]
     [HttpPost("sensor")]
     public async Task<IActionResult> IngestSensor([FromBody] IngestSensorDataDto req, CancellationToken ct) =>
         Ok(await _service.IngestSensorReadingAsync(req, ct));
 
+    [HasPermission("Integration.Edit")]
     [HttpPost("webhook/publish")]
     public async Task<IActionResult> PublishWebhook([FromBody] DispatchWebhookDto req, CancellationToken ct) =>
         Ok(await _service.PublishOutboundEventAsync(req, ct));
 
+    [HasPermission("Integration.Edit")]
     [HttpPost("messages/{id:guid}/replay")]
     public async Task<IActionResult> Replay(Guid id, CancellationToken ct) =>
         Ok(await _service.ReplayMessageAsync(id, ct));

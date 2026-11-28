@@ -1,9 +1,11 @@
+using PerfumexWms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PerfumexWms.Application.PerfumeOps;
 
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Production.View")]
 [Route("api/v1/bulk-oils")]
 public class BulkOilsController : ControllerBase
 {
@@ -11,6 +13,7 @@ public class BulkOilsController : ControllerBase
 
     public BulkOilsController(IBulkOilService service) => _service = service;
 
+    [HasPermission("Production.Edit")]
     [HttpPost("containers/{id:guid}/withdraw")]
     public async Task<IActionResult> Withdraw(Guid id, [FromBody] BulkWithdrawalRequest req, CancellationToken ct) =>
         Ok(await _service.WithdrawStockAsync(id, req, ct));

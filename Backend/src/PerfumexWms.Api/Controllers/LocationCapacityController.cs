@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -11,6 +12,7 @@ using PerfumexWms.Infrastructure.Warehouses;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Location.View")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/location-capacity")]
 [Authorize(Policy = "FullSession")]

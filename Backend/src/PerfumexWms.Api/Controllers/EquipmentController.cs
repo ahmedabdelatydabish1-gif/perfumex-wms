@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ using PerfumexWms.Infrastructure.Persistence;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Equipment.View")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/equipment")]
 [Authorize(Policy = "FullSession")]
@@ -47,6 +49,7 @@ public sealed class EquipmentController(AppDbContext db) : ControllerBase
         return Ok(res);
     }
 
+    [HasPermission("Equipment.Edit")]
     [HttpPost]
     public async Task<ActionResult<EquipmentDto>> Create([FromBody] CreateEquipmentRequest req, CancellationToken ct)
     {
@@ -60,6 +63,7 @@ public sealed class EquipmentController(AppDbContext db) : ControllerBase
         return Ok(new EquipmentDto(eq.Id, eq.WarehouseId, "Warehouse", eq.Code, eq.Name, eq.Type, eq.Status, eq.NextMaintenanceAt, new List<EquipmentMaintenanceRecordDto>()));
     }
 
+    [HasPermission("Equipment.Edit")]
     [HttpPost("{id:guid}/fault")]
     public async Task<ActionResult<object>> LogFault(Guid id, [FromBody] LogEquipmentFaultRequest req, CancellationToken ct)
     {

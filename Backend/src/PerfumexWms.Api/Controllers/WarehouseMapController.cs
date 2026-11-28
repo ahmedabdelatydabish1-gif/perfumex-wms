@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,7 @@ using PerfumexWms.Infrastructure.Persistence;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Warehouse.View")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/warehouse-map")]
 [Authorize(Policy = "FullSession")]

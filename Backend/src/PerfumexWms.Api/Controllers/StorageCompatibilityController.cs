@@ -1,3 +1,4 @@
+using PerfumexWms.Infrastructure.Identity;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,7 @@ using PerfumexWms.Infrastructure.Warehouses;
 namespace PerfumexWms.Api.Controllers;
 
 [ApiController]
+[HasPermission("Location.View")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/storage-compatibility")]
 [Authorize(Policy = "FullSession")]
@@ -29,6 +31,7 @@ public sealed class StorageCompatibilityController(AppDbContext db, IStorageComp
         return Ok(list);
     }
 
+    [HasPermission("Location.Edit")]
     [HttpPost("rules")]
     public async Task<ActionResult<StorageCompatibilityRuleDto>> CreateRule([FromBody] StorageCompatibilityRuleRequest req, CancellationToken ct)
     {
@@ -38,6 +41,7 @@ public sealed class StorageCompatibilityController(AppDbContext db, IStorageComp
         return Ok(new StorageCompatibilityRuleDto(rule.Id, rule.CategoryId, rule.StorageType, rule.IsCompatible, rule.HazardClass, rule.Reason, rule.IsActive));
     }
 
+    [HasPermission("Location.Edit")]
     [HttpPost("validate")]
     public async Task<ActionResult<StorageValidationResult>> Validate([FromBody] ValidateStorageRequest req, CancellationToken ct)
     {
