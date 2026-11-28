@@ -1,0 +1,79 @@
+# AI_HOOKUP: how the AI plugs into the system (one page)
+
+Both of you and both Claudes use these names, so what the AI side builds fits what the backend and frontend build. It is a note, not a contract: if something here is wrong or you change it, edit this file in the same commit and tell the other. The long original design is in the handoff pack's `reference/` folder (optional, not needed day to day).
+
+## The one rule
+The AI proposes, a person approves, the backend executes. The AI service never writes to the database and never runs free SQL: it reads through fixed tools and suggests through cards. These are never decided by the AI (it prepares evidence, a human acts): perfume authenticity, dangerous-goods classification, quality release, stock adjustment posting, recall initiation, truck release.
+
+## Two sides
+- `ai-service`: a separate Python service (FastAPI recommended), stateless, no database. The backend calls it; it calls the backend's tools. Not built yet.
+- Backend (ASP.NET Core) and frontend (Angular): everything else, including the AI screens (put them in `Frontend/src/app/features/ai/` to keep them together).
+- Mock switch: build either side against a mock of the other. `AiFeatures:Provider = mock | real` in the backend, `AI_BACKEND_MODE = mock | real` in the ai-service. With a flag off or the ai-service down, every manual flow still works.
+
+## The eight plugs (CP = connection point)
+
+| Plug | What it does | Names to use |
+|---|---|---|
+| CP-1 Tools | The AI reads data through fixed tools. Each tool wraps an existing backend service and checks the permission of the user. Levels: read, preview (dry run), propose (= a card, see CP-2), forbidden (not in the list). | `GET /api/v1/ai-tools` (the list; the ai-service builds its tools from it) and `POST /api/v1/ai-tools/{tool}` returning `{ tool, data, asOf }`. First tools: `stock.available`, `expiry.summary`, `expiry.fefoList`, `batch.trace`, `order.search`, `allocation.preview`, `replenishment.evaluate`, `warehouse.heatmap`, `exceptions.list`, `kpi.summary`, `item.search`, `customer.search`. Add more when a feature needs them. |
+| CP-2 Cards | The AI suggests an action as a card with the reason and the numbers. A person approves, edits or rejects; the backend validates again and executes. | `POST /api/v1/ai/cards` (the AI creates), `GET /api/v1/ai/cards`, `GET /api/v1/ai/cards/summary`, `POST /api/v1/ai/cards/{id}/decide` with `{ outcome: Approve, Modify, Reject, Dismiss or Resolve }`, `GET` and `PUT /api/v1/ai/policy`, `GET /api/v1/ai/config`, `POST /api/v1/ai/jobs/{name}/run` (morning-brief, expiry-scan, replenishment-scan, anomaly-scan). Entities: `AiCard`, `AiPolicy`. |
+| CP-3 Extract | A document, message or photo becomes a draft (ASN, sales order, label, certificate of analysis, damage). | `POST /api/v1/ai/extract` with `{ kind, documentId }`; the file is uploaded first through the existing documents endpoint. The `draft` has exactly the shape of the v1 create DTO; fields not found are null; below 0.8 confidence a person must confirm. The backend saves it as a Draft flagged `CreatedByAi`. |
+| CP-4 Vision | A camera clip produces events (pallet count at the dock, unregistered exit, pack check). Backend rules decide what a mismatch means; a pallet-count mismatch blocks closing the loading session until a person resolves it. | `POST /api/v1/vision/events` (from the ai-service), `GET /api/v1/vision/cameras`, `GET /api/v1/vision/events`, `GET /api/v1/vision/evidence/{key}`. Sources: sample clip (default; filmed by the team or AI-generated; labelled "sample clip"), webcam (optional), RTSP (Planned). Faces blurred; keep events, not raw video. |
+| CP-5 Plans | Cartons, pallets, load, slotting, transfer, pick, and "what if". Deterministic optimization; the backend re-checks hard limits (weight, hazard segregation, stacking, vehicle capacity); the language model only explains. | `POST /api/v1/ai/plans` with `{ kind, entityType, entityId, options }`, `GET /api/v1/ai/plans/{id}`, `POST /api/v1/ai/plans/{id}/accept`, `POST /api/v1/ai/plans/what-if`. A plan with violations cannot be accepted. |
+| CP-6 Ask | The assistant (chat) on the fixed tools. Replaces v1's text-to-SQL endpoint. | `POST /api/v1/ai/assistant/ask` with `{ message, locale, history[], context? }`, returning `{ answer, citations[], toolCalls[], cardIds[] }`. |
+| CP-7 Slots | The places in the existing screens where AI components appear. One line in a template; the AI component decides what to show. | `<app-ai-slot slotId="inbound.asn.create" [context]="{ warehouseId }">`. Slot ids: `app.assistant`, `inbound.asn.create`, `sales.order.create`, `receiving.scan`, `outbound.pack`, `shipping.load`, `warehouse.map`, `entity.ai-panel`. AI pages: `/ai/control-tower`, `/ai/vision`, `/ai/policy`. |
+| CP-8 Plumbing | Flags, identity, secrets, errors. | See the next two sections. |
+
+The ai-service itself exposes: `POST /agent/ask`, `POST /extract/{kind}`, `POST /plan/{kind}`, `POST /vision/process`, `POST /jobs/{name}`, `GET /health`. Only the backend calls it, with the header `X-Service-Key`; the browser never does.
+
+## Authority levels (who must decide)
+- Auto: runs without a person. Only for notifications, reports and drafts.
+- Confirm: one authorized user clicks. Approve: the approver role decides.
+- HumanOnly: locked. The AI prepares evidence; a person acts in the normal screens.
+
+| Action type | Default level |
+|---|---|
+| `notify.send` | Auto |
+| `offer.draft`, `count.request` | Confirm |
+| `replenish.move`, `order.hold` | Approve |
+| `quality.release`, `dg.classify`, `authenticity.judge`, `stock.adjust`, `recall.initiate`, `truck.release` | HumanOnly (locked) |
+
+Each action type has a handler in the backend that declares its permission, validates the parameters and calls the existing services. A new action type needs a handler first.
+
+## The card (the object both sides must agree on)
+```json
+{
+  "id": "…", "kind": "Decision", "status": "Open", "level": "Approve",
+  "title":  { "ar": "تجديد منطقة الالتقاط: Oud Royal 100 مل", "en": "Pick-face replenishment: Oud Royal 100 ml" },
+  "signal": { "ar": "…", "en": "A-03 holds 82 units; open orders need 120." },
+  "why":    { "ar": "…", "en": "Reserve R-12 holds batch B-2291 with 14 months left; two customers require more than 9." },
+  "facts": [ { "key": "pickFace.qty", "value": 82, "unit": "unit", "tool": "stock.available" } ],
+  "proposedAction": { "type": "replenish.move", "params": { "itemId": "…", "fromLocationId": "…", "toLocationId": "…", "quantity": 120 }, "editableParams": ["quantity"] },
+  "entity": { "entityType": "Item", "entityId": "…" },
+  "preparedBy": { "kind": "Agent", "name": "replenishment" },
+  "dedupeKey": "replenish:<itemId>:A-03:2026-11-27",
+  "expiresAt": "2026-11-27T14:00:00Z"
+}
+```
+- `kind`: Decision, Brief or Alert. `status`: Open, Executed, Failed, Rejected, Dismissed, Resolved, Expired. Text is `{ ar, en }`.
+- The AI fills title, signal, why, facts, proposedAction, entity, dedupeKey, expiresAt. The backend fills id, status, level (from the policy), who may confirm, timestamps, and the decision. The frontend only renders.
+- Number guard: every number in the text must appear in `facts`. The same `dedupeKey` never creates a second open card.
+
+## Identity, secrets, permissions
+- Calls made for a user (assistant, extract, plans): the backend sends a short-lived token (10 minutes at most) and the AI acts with exactly that user's permissions.
+- Background jobs (morning brief, scans, camera events): a service account `svc-ai` with a read-only role plus the right to create cards and write vision events. Do not use v1's `IsSystemContext` for it: it skips permission checks.
+- Secrets only in environment variables or an uncommitted config, never in git or in chat. Names: `AI_BACKEND_URL`, `AI_BACKEND_MODE`, `AI_SERVICE_KEY`, `AI_LLM_PROVIDER`, `AI_LLM_API_KEY`, `AI_SERVICE_ACCOUNT_ID`, `AI_SERVICE_ACCOUNT_SECRET`; backend `AiFeatures__ServiceKey`. Commit only `.env.example` and `appsettings.Example.json` with placeholders.
+- New permission codes (nine): `Ai.Assistant.Use`, `Ai.Cards.View`, `Ai.Cards.Create` (service account only), `Ai.Cards.Decide`, `Ai.Policy.Manage`, `Ai.Extract.Run`, `Ai.Plans.Run`, `Vision.Events.Write` (service account only), `Vision.Events.View`.
+- Errors use ProblemDetails with these types: `ai-unavailable`, `ai-timeout`, `permission-denied`, `invalid-contract`, `stale-card`.
+- Enums are PascalCase strings in everything new. For existing v1 DTOs, copy the real JSON from a real response; some v1 enums are numbers. Do not assume.
+
+## When something does not connect
+
+| Symptom | Usual cause |
+|---|---|
+| 403 on a tool call | The user or `svc-ai` lacks the permission the tool wraps. Check the role seeding. |
+| 400 or 422 when creating a draft | The `draft` does not match the v1 create DTO (name, casing, enum as a number). Compare with a real response. |
+| A card shows but its button does nothing | No handler for the action type, or its level is HumanOnly. |
+| A slot shows nothing | Flag off, missing permission, or a typo in the slot id. Check `GET /api/v1/ai/config`. |
+| Cards do not appear | The `dedupeKey` matches an open card, or `svc-ai` lacks `Ai.Cards.Create`. |
+| A plan cannot be accepted | `violations[]` is not empty: a hard limit failed. |
+| Slow or timeouts | Model latency or a big clip. Follow the `X-Correlation-Id` across the three logs. |
