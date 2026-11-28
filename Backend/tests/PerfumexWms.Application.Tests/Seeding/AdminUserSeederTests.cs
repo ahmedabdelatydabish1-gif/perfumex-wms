@@ -43,6 +43,8 @@ public class AdminUserSeederTests
         var admin = await context.Users.IgnoreQueryFilters().SingleAsync(u => u.UserName == "admin");
         Assert.True(passwords.Verify(admin.PasswordHash!, ConfiguredPassword));
         Assert.False(passwords.Verify(admin.PasswordHash!, "Admin@123456!"));
+        // T012: the initial password lives in configuration, so the admin must replace it at first sign-in.
+        Assert.True(admin.MustChangePassword);
     }
 
     [Fact]
@@ -81,6 +83,7 @@ public class AdminUserSeederTests
         var stored = await context.Users.IgnoreQueryFilters().SingleAsync(u => u.UserName == "admin");
         Assert.True(passwords.Verify(stored.PasswordHash!, "Changed-By-The-Admin-2026"));
         Assert.False(passwords.Verify(stored.PasswordHash!, ConfiguredPassword));
+        Assert.False(stored.MustChangePassword);
     }
 
     [Fact]

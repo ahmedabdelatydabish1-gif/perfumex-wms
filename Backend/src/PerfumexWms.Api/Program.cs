@@ -59,7 +59,7 @@ if (string.IsNullOrWhiteSpace(jwtSigningKey) || Encoding.UTF8.GetByteCount(jwtSi
     throw new InvalidOperationException("Configure Authentication:Jwt:SigningKey through a secret/environment variable with at least 32 UTF-8 bytes.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
-    options.Events = new JwtBearerEvents { OnTokenValidated = async context => { if (string.Equals(context.Principal?.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal)) return; if (!Guid.TryParse(context.Principal?.FindFirst("sub")?.Value, out var userId) || !Guid.TryParse(context.Principal?.FindFirst("sid")?.Value, out var sessionId)) { context.Fail("Invalid session claims."); return; } var service = context.HttpContext.RequestServices.GetRequiredService<UserSessionService>(); if (!await service.IsSessionActiveAsync(userId, sessionId, context.HttpContext.RequestAborted)) { context.Fail("Session has been revoked or expired."); return; } try { await service.RecordActivityAsync(userId, sessionId, context.HttpContext.RequestAborted); } catch { } } };
+    options.Events = new JwtBearerEvents { OnTokenValidated = async context => { if (context.Principal is { } challenge && !IsFullSession(challenge)) return; if (!Guid.TryParse(context.Principal?.FindFirst("sub")?.Value, out var userId) || !Guid.TryParse(context.Principal?.FindFirst("sid")?.Value, out var sessionId)) { context.Fail("Invalid session claims."); return; } var service = context.HttpContext.RequestServices.GetRequiredService<UserSessionService>(); if (!await service.IsSessionActiveAsync(userId, sessionId, context.HttpContext.RequestAborted)) { context.Fail("Session has been revoked or expired."); return; } try { await service.RecordActivityAsync(userId, sessionId, context.HttpContext.RequestAborted); } catch { } } };
     options.MapInboundClaims = false;
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -81,11 +81,17 @@ builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
-        .RequireAssertion(context => !string.Equals(context.User.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal))
+        .RequireAssertion(context => IsFullSession(context.User))
         .Build();
     options.AddPolicy("MfaChallenge", policy => policy.RequireAuthenticatedUser().RequireClaim("mfa_pending", "true"));
-    options.AddPolicy("FullSession", policy => policy.RequireAuthenticatedUser().RequireAssertion(context => !string.Equals(context.User.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal)));
+    options.AddPolicy("PasswordChange", policy => policy.RequireAuthenticatedUser().RequireClaim(TokenService.PasswordChangeClaim, "true"));
+    options.AddPolicy("FullSession", policy => policy.RequireAuthenticatedUser().RequireAssertion(context => IsFullSession(context.User)));
 });
+
+// A challenge token (MFA code pending, or a required password change) opens only its own endpoint, never a full session.
+static bool IsFullSession(System.Security.Claims.ClaimsPrincipal user) =>
+    !string.Equals(user.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal)
+    && !string.Equals(user.FindFirst(TokenService.PasswordChangeClaim)?.Value, "true", StringComparison.Ordinal);
 
 builder.Services.Configure<RequestLocalizationOptions>(options =>
 {

@@ -1288,6 +1288,9 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("LockoutEndUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("MustChangePassword")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("PasswordChangedAtUtc")
                         .HasColumnType("datetime2");
 

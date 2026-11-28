@@ -42,4 +42,8 @@ public static class MessageKeys
     public const string DraftNotFound = "draft.not_found";
     public const string TemplateNotFound = "template.not_found";
     public const string TemplateOwnerOnly = "template.owner_only";
+
+    public const string PasswordPolicy = "validation.password_policy";
+    public const string PasswordReused = "validation.password_reused";
+    public const string PasswordChangeNotRequired = "auth.password_change_not_required";
 }

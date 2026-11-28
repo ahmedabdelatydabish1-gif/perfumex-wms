@@ -24,8 +24,19 @@ public sealed class User : BaseEntity
     public int FailedLoginCount { get; private set; }
     public DateTime? LockoutEndUtc { get; private set; }
     public DateTime? PasswordChangedAtUtc { get; private set; }
+    /// <summary>The user must set a new password at the next sign-in before getting a session (for example, a seeded admin).</summary>
+    public bool MustChangePassword { get; private set; }
 
     public bool IsLockedOut(DateTime utcNow) => LockoutEndUtc is { } lockoutEnd && lockoutEnd > utcNow;
+
+    public void RequirePasswordChange() => MustChangePassword = true;
+
+    /// <summary>The user's own new password: replaces the hash and clears <see cref="MustChangePassword"/>.</summary>
+    public void ChangePassword(string passwordHash, DateTime utcNow)
+    {
+        SetPasswordHash(passwordHash, utcNow);
+        MustChangePassword = false;
+    }
 
     public void SetPasswordHash(string passwordHash, DateTime utcNow)
     {

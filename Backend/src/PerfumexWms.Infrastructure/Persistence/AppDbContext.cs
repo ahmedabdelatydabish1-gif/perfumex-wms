@@ -513,7 +513,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
                         .Any(link => link.State == EntityState.Added && link.Entity.UserId == user.Id && currentUser.CompanyIds.Contains(link.Entity.CompanyId));
                     if (!hasAuthorizedMembership) throw new ScopeForbiddenException();
                 }
-                else if (!IsAuthenticationCounterOnly(entry)
+                else if (!IsAuthenticationCounterOnly(entry) && !IsOwnPasswordChange(entry, user)
                     && !await UserCompanies.IgnoreQueryFilters().AnyAsync(link => link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId), cancellationToken))
                     throw new ScopeForbiddenException();
                 continue;
@@ -533,6 +533,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         return changed.Any() && changed.All(allowed.Contains);
     }
 
+    /// <summary>
+    /// A user setting their own password (tasks20 T012). The password-change token carries no company scope, so this is the
+    /// one user update allowed without a shared company: only the caller's own row, and only the password fields.
+    /// </summary>
+    private bool IsOwnPasswordChange(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry, User user)
+    {
+        if (entry.State != EntityState.Modified || !Guid.TryParse(currentUser.UserId, out var callerId) || callerId != user.Id) return false;
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+        {
+            nameof(User.PasswordHash), nameof(User.PasswordChangedAtUtc), nameof(User.MustChangePassword),
+            nameof(User.FailedLoginCount), nameof(User.LockoutEndUtc), nameof(BaseEntity.UpdatedAt), nameof(BaseEntity.UpdatedBy)
+        };
+        var changed = entry.Properties.Where(property => property.IsModified).Select(property => property.Metadata.Name);
+        return changed.Any() && changed.All(allowed.Contains);
+    }
+
     private void ValidateScopeEntry(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry entry, Microsoft.EntityFrameworkCore.ChangeTracking.PropertyValues? databaseValues)
     {
         var isNew = entry.State == EntityState.Added;
@@ -546,7 +562,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
                     .Any(link => link.State == EntityState.Added && link.Entity.UserId == user.Id && currentUser.CompanyIds.Contains(link.Entity.CompanyId));
                 if (!hasAuthorizedMembership) throw new ScopeForbiddenException();
             }
-            else if (!IsAuthenticationCounterOnly(entry)
+            else if (!IsAuthenticationCounterOnly(entry) && !IsOwnPasswordChange(entry, user)
                 && !UserCompanies.IgnoreQueryFilters().Any(link => link.UserId == user.Id && currentUser.CompanyIds.Contains(link.CompanyId)))
                 throw new ScopeForbiddenException();
             return;

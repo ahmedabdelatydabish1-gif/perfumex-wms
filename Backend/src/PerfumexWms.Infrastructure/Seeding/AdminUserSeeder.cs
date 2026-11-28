@@ -71,6 +71,8 @@ public sealed class AdminUserSeeder(
             user = new User(AdminUserName, AdminEmail, AdminDisplayName, isActive: true);
             var passwordHash = passwordSecurityService.Hash(ResolveInitialPassword());
             user.SetPasswordHash(passwordHash, DateTime.UtcNow);
+            // The initial password sits in configuration (and maybe in a log), so the admin must replace it at first sign-in.
+            user.RequirePasswordChange();
 
             context.Users.Add(user);
             await context.SaveChangesAsync(cancellationToken);
@@ -91,6 +93,7 @@ public sealed class AdminUserSeeder(
             {
                 var passwordHash = passwordSecurityService.Hash(ResolveInitialPassword());
                 user.SetPasswordHash(passwordHash, DateTime.UtcNow);
+                user.RequirePasswordChange();
                 modified = true;
             }
 

@@ -61,6 +61,19 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
         var key=new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
         return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(_options.Issuer,_options.Audience,claims,now,now.AddMinutes(5),new SigningCredentials(key,SecurityAlgorithms.HmacSha256)));
     }
+    /// <summary>Claim on the short-lived token of a user who must set a new password first. Such a token opens only that endpoint.</summary>
+    public const string PasswordChangeClaim = "pwd_change";
+
+    /// <summary>A 10-minute token for one call: setting the required new password. It carries no session, roles or permissions.</summary>
+    public string CreatePasswordChangeChallenge(Guid userId)
+    {
+        ValidateOptions();
+        var now = DateTime.UtcNow;
+        var claims = new[] { new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()), new Claim(PasswordChangeClaim, "true"), new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) };
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
+        return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(_options.Issuer, _options.Audience, claims, now, now.AddMinutes(10), new SigningCredentials(key, SecurityAlgorithms.HmacSha256)));
+    }
+
     /// <summary>Roles that pass every permission check by role (see PermissionAuthorizationHandler).</summary>
     public static readonly IReadOnlySet<string> AdminRoleCodes = new HashSet<string>(["SYSTEM_ADMIN", "COMPANY_ADMIN"], StringComparer.OrdinalIgnoreCase);
 

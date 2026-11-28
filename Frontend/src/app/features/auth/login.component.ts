@@ -12,7 +12,10 @@ import { ApiError } from '../../core/http/api-error';
 import { LanguageService } from '../../core/i18n/language.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
-/** Sign-in: user name or email and password, then the MFA code when the account requires it. */
+/**
+ * Sign-in: user name or email and password, then the MFA code when the account requires it, then a new password when
+ * the account must change it first (the seeded admin's first sign-in, tasks20 T012).
+ */
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -44,7 +47,41 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
           <p class="brand-caption">Warehouse Management System • Luxury Fragrance Ops</p>
         </div>
 
-        @if (!auth.mfaPending()) {
+        @if (auth.passwordChangePending()) {
+          <form [formGroup]="passwordForm" (ngSubmit)="submitNewPassword()" class="login-form">
+            <p class="login-hint">{{ 'auth.passwordChangeHint' | t }}</p>
+            <p class="password-rules">{{ 'auth.passwordRules' | t }}</p>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'auth.newPassword' | t }}</mat-label>
+              <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="newPassword" autocomplete="new-password" required />
+              <mat-icon matPrefix class="form-icon">lock_reset</mat-icon>
+              <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())" [attr.aria-label]="'Toggle password'">
+                <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ 'auth.confirmPassword' | t }}</mat-label>
+              <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="confirmPassword" autocomplete="new-password" required />
+              <mat-icon matPrefix class="form-icon">lock</mat-icon>
+            </mat-form-field>
+
+            @if (error(); as err) {
+              <div class="error-banner" role="alert">
+                <mat-icon class="error-icon">error_outline</mat-icon>
+                <span>{{ err | t }}</span>
+              </div>
+            }
+
+            <button mat-flat-button color="primary" type="submit" class="submit-btn" [disabled]="busy()">
+              {{ 'auth.setPassword' | t }}
+            </button>
+            <button mat-button type="button" class="back-btn" (click)="cancelPasswordChange()">
+              {{ 'auth.backToSignIn' | t }}
+            </button>
+          </form>
+        } @else if (!auth.mfaPending()) {
           <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
             <p class="login-hint">{{ 'auth.signInHint' | t }}</p>
             
@@ -269,6 +306,17 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         font-size: 20px;
         width: 20px;
         height: 20px;
+        flex-shrink: 0;
+      }
+
+      .password-rules {
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: #475569;
+        margin: -6px 0 4px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--color-border-subtle);
       }
 
       .back-btn {
@@ -292,6 +340,11 @@ export class LoginComponent {
   protected readonly mfaForm = this.fb.group({
     code: ['', [Validators.required, Validators.maxLength(32)]],
   });
+  /** The rules themselves are checked by the API (the same policy as every password); 12 is only the early length check. */
+  protected readonly passwordForm = this.fb.group({
+    newPassword: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(256)]],
+    confirmPassword: ['', [Validators.required]],
+  });
 
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -299,6 +352,8 @@ export class LoginComponent {
   protected toggleLanguage(): void {
     const next = this.language.lang() === 'ar' ? 'en' : 'ar';
     this.language.set(next);
+    // A message the server wrote is in the old language; clear it rather than show it in the wrong one.
+    this.error.set(null);
   }
 
   protected submit(): void {
@@ -314,10 +369,49 @@ export class LoginComponent {
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: (result) => {
-          if (!result.mfaRequired) this.done();
+          if (!result.mfaRequired && !result.passwordChangeRequired) this.done();
         },
         error: (error: unknown) => this.error.set(this.messageFor(error, 'auth.invalidCredentials')),
       });
+  }
+
+  protected submitNewPassword(): void {
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+    const { newPassword, confirmPassword } = this.passwordForm.getRawValue();
+    if (newPassword !== confirmPassword) {
+      this.error.set('auth.passwordsDoNotMatch');
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    this.auth
+      .setRequiredPassword(newPassword)
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe({
+        next: () => {
+          this.passwordForm.reset();
+          this.done();
+        },
+        error: (error: unknown) => {
+          if (error instanceof ApiError && error.status === 401) {
+            // The 10-minute password-change token has expired: start again from the password.
+            this.auth.cancelPasswordChange();
+            this.error.set('auth.passwordChangeExpired');
+            return;
+          }
+          const field = error instanceof ApiError ? error.errors[0] : undefined;
+          this.error.set(field ? [field.message, field.hint].filter(Boolean).join(' ') : this.messageFor(error, 'auth.invalidCredentials'));
+        },
+      });
+  }
+
+  protected cancelPasswordChange(): void {
+    this.auth.cancelPasswordChange();
+    this.passwordForm.reset();
+    this.error.set(null);
   }
 
   protected submitMfa(): void {
@@ -331,7 +425,9 @@ export class LoginComponent {
       .verifyMfa(this.mfaForm.getRawValue().code.trim())
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
-        next: () => this.done(),
+        next: (sessionStarted) => {
+          if (sessionStarted) this.done();
+        },
         error: (error: unknown) => this.error.set(this.messageFor(error, 'auth.invalidMfaCode')),
       });
   }

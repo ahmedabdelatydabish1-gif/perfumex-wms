@@ -13,10 +13,17 @@ export interface TokenPair {
 
 const TOKENS_STORAGE_KEY = 'perfumex.auth.tokens';
 
-/** Login either returns tokens, or asks for a second step (an MFA code) with a short-lived challenge token. */
+/**
+ * Login either returns tokens, or asks for a second step with a short-lived challenge token: an MFA code, or a new
+ * password (the seeded admin's first sign-in). The password-change token opens only the endpoint that sets the password.
+ */
 export type LoginResult =
-  | { mfaRequired: false; tokens: TokenPair }
+  | { mfaRequired: false; passwordChangeRequired?: false; tokens: TokenPair }
+  | { mfaRequired: false; passwordChangeRequired: true; passwordChangeToken: string }
   | { mfaRequired: true; mfaChallengeToken: string };
+
+/** After a correct MFA code: the session, or (when the password must be changed first) a password-change token. */
+type MfaVerifyResult = TokenPair | { passwordChangeRequired: true; passwordChangeToken: string };
 
 /** Holds the session: tokens in storage & memory, user name and permission codes read from the token. */
 @Injectable({ providedIn: 'root' })
@@ -26,6 +33,7 @@ export class AuthService {
   private readonly base = environment.apiBaseUrl;
   private readonly tokens = signal<TokenPair | null>(this.readStoredTokens());
   private readonly challenge = signal<string | null>(null);
+  private readonly passwordChallenge = signal<string | null>(null);
   private inflightRefresh: Observable<string> | null = null;
 
   readonly isAuthenticated = computed(() => {
@@ -36,6 +44,7 @@ export class AuthService {
   });
 
   readonly mfaPending = computed(() => this.challenge() !== null);
+  readonly passwordChangePending = computed(() => this.passwordChallenge() !== null);
   readonly userName = signal<string | null>(null);
   readonly permissions = signal<string[]>([]);
   /** The role codes of the signed-in user, read from the token. */
@@ -96,6 +105,7 @@ export class AuthService {
   private clearSessionState(): void {
     this.tokens.set(null);
     this.challenge.set(null);
+    this.passwordChallenge.set(null);
     this.userName.set(null);
     this.permissions.set([]);
     this.roles.set([]);
@@ -111,6 +121,8 @@ export class AuthService {
         tap((result) => {
           if (result.mfaRequired) {
             this.challenge.set(result.mfaChallengeToken);
+          } else if (result.passwordChangeRequired) {
+            this.passwordChallenge.set(result.passwordChangeToken);
           } else {
             this.setSession(result.tokens, null, null);
           }
@@ -118,19 +130,48 @@ export class AuthService {
       );
   }
 
-  /** Completes a login that asked for an MFA code. Recovery codes are accepted in the same field. */
-  verifyMfa(code: string): Observable<void> {
+  /** Sets the required new password with the password-change token from login, then starts the session. */
+  setRequiredPassword(newPassword: string): Observable<void> {
+    const token = this.passwordChallenge();
+    if (!token) {
+      return throwError(() => new Error('No password change is pending'));
+    }
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http
+      .post<TokenPair>(`${this.base}/auth/password/required-change`, { newPassword }, { context: skipAuth(), headers })
+      .pipe(
+        tap((pair) => {
+          this.passwordChallenge.set(null);
+          this.setSession(pair, null, null);
+        }),
+        map(() => undefined),
+      );
+  }
+
+  cancelPasswordChange(): void {
+    this.passwordChallenge.set(null);
+  }
+
+  /**
+   * Completes a login that asked for an MFA code. Recovery codes are accepted in the same field. Emits true when the
+   * session started, false when the password must be changed first (see passwordChangePending).
+   */
+  verifyMfa(code: string): Observable<boolean> {
     const token = this.challenge();
     if (!token) {
       return throwError(() => new Error('No MFA challenge is pending'));
     }
     const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
-    return this.http.post<TokenPair>(`${this.base}/auth/mfa/verify-login`, { code }, { context: skipAuth(), headers }).pipe(
-      tap((pair) => {
+    return this.http.post<MfaVerifyResult>(`${this.base}/auth/mfa/verify-login`, { code }, { context: skipAuth(), headers }).pipe(
+      tap((result) => {
         this.challenge.set(null);
-        this.setSession(pair, null, null);
+        if ('passwordChangeRequired' in result) {
+          this.passwordChallenge.set(result.passwordChangeToken);
+        } else {
+          this.setSession(result, null, null);
+        }
       }),
-      map(() => undefined),
+      map((result) => !('passwordChangeRequired' in result)),
     );
   }
 
