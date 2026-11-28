@@ -44,6 +44,23 @@ public sealed class ReceivingService : IReceivingService
             }
         }
 
+        // Posting a GRN completes its ASN, so a new session on a completed ASN would receive (and post) the same goods twice.
+        if (request.AsnId.HasValue)
+        {
+            var asn = await _db.Asns.FirstOrDefaultAsync(a => a.Id == request.AsnId.Value, cancellationToken)
+                ?? throw new AppException("asn_not_found", "Advance shipping notice not found.", 404);
+            if (asn.Status == "Completed")
+            {
+                throw new AppException("asn_already_received",
+                    $"ASN {asn.AsnNumber} is already received (its GRN is posted). Start an unplanned receipt for extra goods.", 409);
+            }
+
+            if (asn.Status == "Cancelled")
+            {
+                throw new AppException("asn_cancelled", $"ASN {asn.AsnNumber} is cancelled and cannot be received.", 409);
+            }
+        }
+
         var count = await _db.ReceivingSessions.CountAsync(cancellationToken);
         var sessionNumber = $"REC-{DateTime.UtcNow:yyyyMMdd}-{count + 1:D4}";
 
@@ -359,6 +376,7 @@ public sealed class ReceivingService : IReceivingService
             reason: "Goods Receipt Note Posting",
             notes: request.Notes), cancellationToken);
 
+        grn.RecordReferences(request.PoReference, request.InvoiceNumber, request.DeliveryNoteNumber);
         grn.MarkPosted(postResult.TransactionId);
 
         // Complete receiving session and ASN if applicable

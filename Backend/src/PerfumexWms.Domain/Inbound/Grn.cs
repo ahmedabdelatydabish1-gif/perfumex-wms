@@ -67,6 +67,14 @@ public sealed class Grn : BaseEntity
         _variances.Add(variance);
     }
 
+    /// <summary>Records the supplier document references given when the GRN is posted. A blank value keeps the current one.</summary>
+    public void RecordReferences(string? poReference, string? invoiceNumber, string? deliveryNoteNumber)
+    {
+        if (!string.IsNullOrWhiteSpace(poReference)) PoReference = poReference.Trim();
+        if (!string.IsNullOrWhiteSpace(invoiceNumber)) InvoiceNumber = invoiceNumber.Trim();
+        if (!string.IsNullOrWhiteSpace(deliveryNoteNumber)) DeliveryNoteNumber = deliveryNoteNumber.Trim();
+    }
+
     public void MarkPosted(Guid transactionId)
     {
         PostingStatus = "Posted";

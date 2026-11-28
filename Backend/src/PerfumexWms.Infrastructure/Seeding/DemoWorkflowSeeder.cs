@@ -77,7 +77,9 @@ public sealed class DemoWorkflowSeeder(
                 continue;
             }
 
-            if (await context.Grns.IgnoreQueryFilters().AnyAsync(g => g.PoReference == receipt.Po, ct))
+            // Checked by ASN, not by PO: GRNs posted before the PO reference was saved have none, and matching on it
+            // re-received the same ASN (and added its stock again) on every start-up.
+            if (await context.Grns.IgnoreQueryFilters().AnyAsync(g => g.AsnId == asnId && g.PostingStatus == "Posted", ct))
             {
                 continue;
             }
