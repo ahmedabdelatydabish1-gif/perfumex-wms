@@ -10,7 +10,9 @@ import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { OPS_STYLES } from '../../../shared/ui/ops-styles';
 
-const METHODS = [
+// The values mirror the backend enum PickingMethod (1 to 4), not reference data kept in the database.
+// TODO(F74): move the labels to translations.ts so Arabic and English show separately.
+const METHODS = [ // lint-allow-static
   { value: 1, label: 'أمر فردي (Single order)', note: 'أمر بيع واحد لكل ملتقط. الأنسب للطلبات المستعجلة أو الكبيرة.' },
   { value: 2, label: 'دفعة مجمعة (Batch picking)', note: 'التقاط عدة أوامر معاً في جولة واحدة، ثم فرزها في محطة التعبئة والتغليف.' },
   { value: 3, label: 'تقسيم قطاعات (Zone picking)', note: 'يعمل كل ملتقط في قطاع محدد؛ وتقسم بنود الطلبات المتعددة على القطاعات.' },
