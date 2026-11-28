@@ -21,7 +21,7 @@ public sealed class GlobalSearchService(AppDbContext db) : IGlobalSearchService
 
         // Search Batches
         var batches = await db.Batches.AsNoTracking()
-            .Where(b => b.BatchNumber.ToLower().Contains(cleanTerm))
+            .Where(b => b.Number.ToLower().Contains(cleanTerm)) // BatchNumber is an unmapped alias of Number
             .Take(5)
             .ToListAsync(ct);
         results.AddRange(batches.Select(b => new GlobalSearchResultDto("Batch", b.BatchNumber, $"Batch: {b.BatchNumber}", $"Status: {b.QcStatus}", $"/inventory/batches/{b.Id}")));
