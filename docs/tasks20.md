@@ -4,7 +4,7 @@ Source: `docs/PROJECT_STATE.md` (sections 6, 7 and 9), `docs/FEATURE_CATALOG.md`
 How to use: tick `[x]` only when the task is done AND checked (built, tested, or opened in a browser as CLAUDE.md rule 6 and 10 say). Add a short note after the task if it is partly done. Each task is small: one slice, one commit.
 Order: follow the phases top to bottom. Phase 0 must be finished before anything new is built.
 
-**Progress (29 Nov 2026, night):** Phase 0: 38 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed). Phase 1: 49 of 52 done. Open: T087 (Docker engine not running here), T092 (phone layout, blocked by the v1 shell: T238). Phase 2: 15 of 15 done (T095 to T109), checked on `PerfumexWms_Gate2` with the ai-service in real mode; two follow-ups added: T239 (language model for the assistant), T240 (KPI screen shows fixed numbers). Phases 3 to 10: not started.
+**Progress (29 Nov 2026, late night):** Phase 0: 38 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed). Phase 1: 49 of 52 done. Open: T087 (Docker engine not running here), T092 (each page at phone width: the shell is fixed (T238), the v1 pages still need their own pass). Phase 2: 15 of 15 done. Phase 3: 11 of 12 done (T110 to T120), checked on `PerfumexWms_Gate2` with the ai-service in real mode; open: T121 (OCR, Phase 8). Added: T241 to T243. Phases 4 to 10: not started.
 
 ## Phase 0: Rotate and clean (PROJECT_STATE section 6 and 9)
 
@@ -123,7 +123,7 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 - [x] T090 Add the routes `/ai/control-tower`, `/ai/vision`, `/ai/policy` (empty pages with the Real/Simulated/Planned label). _(done: labels Simulated (control tower in mock), Planned (vision), Real (policy))_
 - [x] T091 Add the slot ids in one list (app.assistant, inbound.asn.create, sales.order.create, receiving.scan, outbound.pack, shipping.load, warehouse.map, entity.ai-panel). _(done: ai-slots.ts, the eight ids of AI_HOOKUP)_
 - [ ] T092 Open each page in a browser at desktop and phone width, Arabic RTL and English (rule 10). _(partly: desktop in Arabic and English is fine (no console errors, no failed requests); fixed the breadcrumb, which showed raw keys. Phone: the v1 shell keeps the side menu open at phone width and squeezes every page, and in Arabic the page is blank on v1 pages too; with the menu closed the English AI pages fit. Needs T238)_
-- [ ] T238 Fix the v1 shell at phone width: side menu as an overlay, closed by default; toolbar fits; Arabic page visible (blocks every phone check, including T113). _(found 29 Nov in T092; same on v1 pages)_
+- [x] T238 Fix the v1 shell at phone width: side menu as an overlay, closed by default; toolbar fits; Arabic page visible (blocks every phone check, including T113). _(found 29 Nov in T092; same on v1 pages)_ _(done: below 900 px the side menu floats over the page and starts closed (closes after a page is chosen); the toolbar keeps the menu, brand mark and icons; wide content scrolls inside the page, so the document is never wider than the screen (that is what blanked the Arabic page). Also found: at 1366 px the toolbar was wider than the screen; the clock and status pills hide below 1500 px. Checked at 390, 768, 1366, 1920 px in Arabic and English: no horizontal overflow, no console errors)_
 
 ### 1.5 Evaluation scaffolding
 - [x] T093 Create a folder for the team's test samples (no company data; synthetic or own). _(done: ai-service/eval/ with four folders and manifests; media ignored by git)_
@@ -151,18 +151,21 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 
 ## Phase 3: Capture (order of work step 3)
 
-- [ ] T110 F01 GS1 parser: read DataMatrix (GTIN, batch, expiry) in a unit test with 10 sample strings.
-- [ ] T111 F01 GS1 parser: read SSCC and EAN-13; reject malformed codes.
-- [ ] T112 F01 Use the parser in the receiving scan screen.
-- [ ] T113 F02 Mobile scanning screen: camera scan plus manual fallback; opened on a phone width.
-- [ ] T114 F03 Document to draft ASN: upload through the existing documents endpoint.
-- [ ] T115 F03 `POST /api/v1/ai/extract` with `{ kind: asn, documentId }` (mock first).
-- [ ] T116 F03 Draft matches the v1 create DTO exactly (compare with a real response).
-- [ ] T117 F03 Confidence below 0.8 forces a person to confirm.
-- [ ] T118 F03 Save the draft as Draft with CreatedByAi flag.
-- [ ] T119 F05 Customer message to draft sales order (mock first).
-- [ ] T120 F05 Customer and item match; unknown fields are null, not guessed.
-- [ ] T121 F04 Read the batch and expiry from a carton label photo (OCR spike; see Phase 8).
+- [x] T110 F01 GS1 parser: read DataMatrix (GTIN, batch, expiry) in a unit test with 10 sample strings. _(done: `Gs1Parser` (Application/Barcodes): raw with the GS separator or `<GS>`, symbology identifiers (]d2, ]C1, ]Q3, ]e0), or written with brackets; GTIN, batch, expiry, best before, production date, serial, SSCC, count, GLNs, weights. Ten DataMatrix strings in `Gs1ParserTests`, plus day 00 and the GS1 century rule)_
+- [x] T111 F01 GS1 parser: read SSCC and EAN-13; reject malformed codes. _(done: plain SSCC, EAN-8, UPC-A, EAN-13, GTIN-14 with check digits; refused with the reason (check digit, length, date, character set, unknown or repeated identifier, digits expected), never guessed. `POST /api/v1/barcodes/parse` (Item.View) also finds the item by GTIN in its EAN-13, UPC-A or EAN-8 form)_
+- [x] T112 F01 Use the parser in the receiving scan screen. _(done: in receiving, Enter in the code field reads a GS1 or EAN scan and fills item, batch, expiry, serial and count; a plain SKU works as before; camera button added. Checked in a browser on PerfumexWms_Gate2 (PF-LUM-001 from its GTIN). The v1 screen itself shows Arabic text in English and forces right-to-left (T242))_
+- [x] T113 F02 Mobile scanning screen: camera scan plus manual fallback; opened on a phone width. _(done: `/inbound/scan` (menu: Scan, Item.View): camera (BarcodeDetector, now with data_matrix) plus a typed or keyboard-scanner field; shows item, batch, expiry (expired marked), serial, SSCC, count, or the refusal reasons. Checked in a browser at 390 and 1366 px, Arabic and English. Not verified: a real phone camera and a real keyboard-wedge scanner sending the GS character (T243))_
+- [x] T114 F03 Document to draft ASN: upload through the existing documents endpoint. _(done: `POST /api/v1/documents/upload` (Document.Edit; PDF, TXT, CSV, EML, PNG, JPG up to 10 MB; stored outside the web root with a SHA-256; v1's documents endpoint only stored metadata). Live: a CSV packing list uploaded on Gate2)_
+- [x] T115 F03 `POST /api/v1/ai/extract` with `{ kind: asn, documentId }` (mock first). _(done: `POST /api/v1/ai/extract` (Ai.Extract.Run) with `{ kind, documentId or text, warehouseId }`; the backend sends the file with the user's AI token; the ai-service reads it (real mode; mock mode reads nothing). No language model and no OCR: labelled fields (Arabic and English), table columns, phrases)_
+- [x] T116 F03 Draft matches the v1 create DTO exactly (compare with a real response). _(done: `AsnDraftDto` and `SalesOrderDraftDto` have the property names of `CreateAsnRequest` and `CreateSalesOrderRequest` (and their lines), every value nullable: a reflection test compares them; live response keys checked)_
+- [x] T117 F03 Confidence below 0.8 forces a person to confirm. _(done: confidence = the lowest of the required values (a missing one counts 0); below 0.8 the panel marks the fields and Save stays disabled until the person ticks the confirmation; the backend refuses an unconfirmed save (`needs-confirmation`). Live: the sales-order message at 50% was refused unconfirmed)_
+- [x] T118 F03 Save the draft as Draft with CreatedByAi flag. _(done: migration `AiDraftFlags` (`CreatedByAi`, `SourceDocumentId` on ASNs and SalesOrders); save only by the user who ran it, within an hour, once; every referenced record must exist (found: v1's ASN create silently takes the first supplier, warehouse or item when one is missing, T241). Live: ASN-20261129-0009 Draft from the Nile packing list (3 lines with batches and expiries))_
+- [x] T119 F05 Customer message to draft sales order (mock first). _(done: a pasted or uploaded customer message becomes a draft sales order in the `sales.order.create` slot. Live: SO-20261129-C15868 Draft for Kuwait Fragrance House)_
+- [x] T120 F05 Customer and item match; unknown fields are null, not guessed. _(done: customer by the sender's email, code or name; items by SKU, GTIN or name; several or no matches give null with the reason, never a guess; a code and a barcode naming different items give null. Price is not read (the v1 create has no price field; T122))_
+- [ ] T241 v1 `AsnService.CreateAsnAsync` replaces a missing or unknown supplier, warehouse or item with the first record in the table and a missing unit with the first unit: refuse instead (the AI save path already checks; the v1 ASN screen still relies on it). _(found in Phase 3)_
+- [ ] T242 v1 receiving and ASN screens: Arabic text written into the templates and `direction: rtl` forced on the page, so English shows Arabic labels and a right-to-left layout. _(found in Phase 3)_
+- [ ] T243 Try the scan screen on a real phone camera and a real keyboard-wedge scanner (does it send the GS separator, or `<GS>`, or nothing?). _(not verifiable here)_
+- [ ] T121 F04 Read the batch and expiry from a carton label photo (OCR spike; see Phase 8). _(open: photos and scanned PDFs come back unread with a note; needs the OCR spike and the team's label photos)_
 
 ## Phase 4: Domain flows without AI
 

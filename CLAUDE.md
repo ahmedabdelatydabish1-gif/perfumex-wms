@@ -11,7 +11,7 @@ A demo of a B2B perfume warehouse management system with AI, shown to a manager 
 ## Layout
 - `Backend/`: ASP.NET Core 8, `PerfumexWms.sln`, layers Api / Application / Domain / Infrastructure, EF Core + SQL Server, tests in `Backend/tests`
 - `Frontend/`: Angular 19 (standalone components, Angular Material, Tailwind). AI screens go in `src/app/features/ai/`
-- `ai-service/`: Python (FastAPI) service for the agent, extraction, vision and optimization; stateless, no database. Real mode runs the morning brief, the replenishment scan and the assistant on the fixed tools (no language model yet); extraction, plans and vision still answer in mock mode. `ai-service/eval/` holds the manifests of the team's test samples (the media stay out of git)
+- `ai-service/`: Python (FastAPI) service for the agent, extraction, vision and optimization; stateless, no database. Real mode runs the morning brief, the replenishment scan and the assistant on the fixed tools, and reads documents and messages into ASN and sales-order drafts (no language model and no OCR yet); plans and vision still answer in mock mode. Uploaded files are stored under `App_Data/` beside the API (ignored by git). `ai-service/eval/` holds the manifests of the team's test samples (the media stay out of git)
 - `docs/`: `PROJECT_STATE.md`, `AI_HOOKUP.md`, `FEATURE_CATALOG.md`, `design/`, and the v1 guides (written by an agent during v1: treat their claims as unverified)
 - `.github/workflows/ci.yml`: backend build and tests, frontend build, reference-usage check
 
