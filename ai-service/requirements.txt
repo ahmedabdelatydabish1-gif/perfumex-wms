@@ -3,3 +3,5 @@ fastapi==0.165.0
 uvicorn==0.55.0
 pydantic==2.14.4
 httpx==0.29.0
+# 7.1.0 (13 Nov 2026), not 7.2.0 or 7.1.1: a release must be at least two weeks old. Reads the text layer of PDFs (Phase 3 extraction).
+pypdf==7.1.0
