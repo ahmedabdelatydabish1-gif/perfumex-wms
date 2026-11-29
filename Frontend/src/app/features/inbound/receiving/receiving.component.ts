@@ -6,10 +6,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { TranslatePipe, translateText } from '../../../core/i18n/translate.pipe';
 import { ToastService } from '../../../shared/feedback/toast.service';
 import { NotificationService } from '../../../core/notifications/notification.service';
 import { InboundService, AsnDto, ReceivingVarianceDto } from '../services/inbound.service';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { CameraScannerComponent } from '../../../shared/forms/camera-scanner.component';
+import { ScanParseResult, ScanParseService, scanErrorText } from '../../../shared/scanning/scan-parse.service';
 
 interface ScannedLine {
   sku: string;
@@ -124,6 +127,7 @@ const DEMO_INBOUND_ASNS: AsnDto[] = [
     RouterLink,
     SlicePipe,
     TranslatePipe,
+    CameraScannerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
@@ -506,6 +510,18 @@ const DEMO_INBOUND_ASNS: AsnDto[] = [
       gap: 14px;
       align-items: start;
     }
+    .scan-camera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .scan-read {
+      margin: 0;
+      font-size: 13px;
+      color: #334155;
+    }
     .scan-form mat-form-field {
       width: 100%;
     }
@@ -771,7 +787,7 @@ const DEMO_INBOUND_ASNS: AsnDto[] = [
         <div class="scan-form">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'ops.recv.sku' | t }}</mat-label>
-            <input matInput [(ngModel)]="scannedSku" (keyup.enter)="confirmLineScan()" [placeholder]="'ops.recv.skuPlaceholder' | t" />
+            <input matInput [(ngModel)]="scannedSku" (keyup.enter)="onSkuEnter()" [placeholder]="'ops.recv.skuPlaceholder' | t" data-testid="recv-scan" />
           </mat-form-field>
 
           <mat-form-field appearance="outline">
@@ -797,6 +813,12 @@ const DEMO_INBOUND_ASNS: AsnDto[] = [
           <button type="button" mat-flat-button class="btn-add-line" (click)="confirmLineScan()">
             إضافة السطر
           </button>
+        </div>
+        <div class="scan-camera">
+          <app-camera-scanner (scanned)="onCameraScan($event)" />
+          @if (lastScan(); as read) {
+            <p class="scan-read" role="status" data-testid="recv-scan-read">{{ read }}</p>
+          }
         </div>
       </section>
 
@@ -1214,6 +1236,10 @@ export class ReceivingComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly notificationService = inject(NotificationService);
+  private readonly scans = inject(ScanParseService);
+  private readonly language = inject(LanguageService);
+  /** What the last GS1 or EAN scan filled in, shown under the scan form. */
+  readonly lastScan = signal<string | null>(null);
 
   readonly availableAsns = signal<AsnDto[]>(DEMO_INBOUND_ASNS);
   readonly selectedAsn = signal<AsnDto | null>(DEMO_INBOUND_ASNS[0]);
@@ -1402,6 +1428,58 @@ export class ReceivingComponent implements OnInit {
       this.populateLinesFromAsn(cur);
       this.toasts.show('تمت إعادة تعبئة بنود الشحنة من المانيفست الأصلي.');
     }
+  }
+
+  /** Enter in the code field: a GS1 DataMatrix, GS1-128 or EAN is read on the backend (T112); a plain SKU is added as before. */
+  onSkuEnter(): void {
+    const value = this.scannedSku.trim();
+    if (!value) return;
+    this.scans.parse(value).subscribe({
+      next: (result) => this.applyScan(result),
+      // Backend unreachable or no Item.View: keep v1's behaviour (the code is taken as typed).
+      error: () => this.confirmLineScan(),
+    });
+  }
+
+  onCameraScan(value: string): void {
+    this.scannedSku = value;
+    this.onSkuEnter();
+  }
+
+  private applyScan(result: ScanParseResult): void {
+    const { scan, item } = result;
+    const lang = this.language.lang();
+    if (scan.kind === 'Other') {
+      if (item) this.scannedSku = item.sku;
+      this.lastScan.set(null);
+      this.confirmLineScan();
+      return;
+    }
+    if (!scan.isValid) {
+      this.lastScan.set(null);
+      this.toasts.error('scan.invalid', { reason: scanErrorText(lang, scan.errors) });
+      return;
+    }
+    if (!scan.gtin) {
+      // A pallet or carton SSCC names no item: receiving goes line by line.
+      this.scannedSku = '';
+      this.lastScan.set(translateText(lang, 'ops.recv.ssccRead', { sscc: scan.sscc ?? '' }));
+      return;
+    }
+    this.scannedSku = item?.sku ?? scan.gtin;
+    if (scan.batch) this.scannedBatch = scan.batch;
+    if (scan.expiry) this.scannedExpiry = scan.expiry;
+    if (scan.serial) this.scannedSerial = scan.serial;
+    if (scan.quantity) this.scannedQty = scan.quantity;
+    this.lastScan.set(
+      translateText(lang, item ? 'ops.recv.gs1Read' : 'ops.recv.gtinUnknown', {
+        gtin: scan.gtin,
+        sku: item?.sku ?? '',
+        batch: scan.batch ?? '—',
+        expiry: scan.expiry ?? '—',
+      }),
+    );
+    if (!item) this.toasts.error('ops.recv.gtinUnknownShort', { gtin: scan.gtin });
   }
 
   confirmLineScan(): void {

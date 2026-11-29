@@ -18,7 +18,8 @@ interface DetectorLike {
 }
 type DetectorConstructor = new (options: { formats: string[] }) => DetectorLike;
 
-const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'];
+// data_matrix: GS1 DataMatrix on perfume cartons (GTIN, batch, expiry; tasks20 T113).
+const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code', 'data_matrix'];
 
 /**
  * Camera scanning for tablets and phones, using the browser's BarcodeDetector.

@@ -19,6 +19,10 @@ export const INBOUND_ROUTES: Routes = [
     loadComponent: () => import('./receiving/receiving.component').then((m) => m.ReceivingComponent),
   },
   {
+    path: 'scan',
+    loadComponent: () => import('./scan/mobile-scan.page').then((m) => m.MobileScanPage),
+  },
+  {
     path: 'grn',
     loadComponent: () => import('./grn-list/grn-list.component').then((m) => m.GrnListComponent),
   },

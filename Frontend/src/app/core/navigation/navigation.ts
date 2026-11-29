@@ -30,6 +30,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'asn', section: 'nav.sections.inbound', labelKey: 'nav.asn', icon: 'local_shipping', route: '/inbound/asn', permission: 'Receiving.View' },
   { id: 'appointments', section: 'nav.sections.inbound', labelKey: 'nav.appointments', icon: 'calendar_month', route: '/inbound/appointments', permission: 'Receiving.View' },
   { id: 'receiving', section: 'nav.sections.inbound', labelKey: 'nav.receiving', icon: 'move_to_inbox', route: '/inbound/receiving', permission: 'Receiving.View' },
+  { id: 'scan', section: 'nav.sections.inbound', labelKey: 'nav.scan', icon: 'qr_code_scanner', route: '/inbound/scan', permission: 'Item.View' },
   { id: 'grn', section: 'nav.sections.inbound', labelKey: 'nav.grn', icon: 'assignment_turned_in', route: '/inbound/grn', permission: 'Receiving.View' },
   { id: 'cross-dock', section: 'nav.sections.inbound', labelKey: 'nav.crossDock', icon: 'forklift', route: '/inbound/cross-dock', permission: 'Receiving.View' },
   { id: 'supplier-returns', section: 'nav.sections.inbound', labelKey: 'nav.supplierReturns', icon: 'assignment_return', route: '/inbound/returns', permission: 'Receiving.View' },
