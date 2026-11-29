@@ -4,16 +4,9 @@ import { catchError, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PAGE_STYLES } from '../../shared/ui/page-styles';
-import { AiConfigService } from './ai-config.service';
 import { AiStatusLabelComponent } from './ai-status-label.component';
 
-// The AI pages (CP-7). Phase 1: the frame of each page with its Real / Simulated / Planned label; the content comes later.
-
-interface CardSummary {
-  open: number;
-  openByKind: Record<string, number>;
-  openByLevel: Record<string, number>;
-}
+// The AI pages (CP-7): vision (Planned, Phase 5) and the authority policy. The control tower is in ai-control-tower.page.ts.
 
 interface PolicyEntry {
   actionType: string;
@@ -23,7 +16,8 @@ interface PolicyEntry {
   permission: string | null;
 }
 
-const AI_PAGE_STYLES = `
+/** Shared by the AI pages. */
+export const AI_PAGE_STYLES = `
   ${PAGE_STYLES}
   .ai-head-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .ai-note { margin: 0 0 16px; padding: 14px 18px; border-radius: var(--radius-md); background: var(--color-surface); border: 1px dashed var(--color-border); color: var(--color-muted); font-size: 13px; line-height: 1.7; }
@@ -34,57 +28,6 @@ const AI_PAGE_STYLES = `
   .ai-lock { color: #b91c1c; font-weight: 600; }
   .ai-scroll { overflow-x: auto; }
 `;
-
-@Component({
-  selector: 'app-ai-control-tower',
-  standalone: true,
-  imports: [TranslatePipe, AiStatusLabelComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <header class="pp-header">
-      <div>
-        <div class="pp-eyebrow">{{ 'ai.eyebrow' | t }}</div>
-        <div class="ai-head-row">
-          <h1 class="pp-title">{{ 'ai.controlTower.title' | t }}</h1>
-          <app-ai-status-label [status]="config.mode()" />
-        </div>
-        <p class="pp-subtitle">{{ 'ai.controlTower.subtitle' | t }}</p>
-      </div>
-    </header>
-    @if (config.config() && !config.enabled()) {
-      <p class="ai-note">{{ 'ai.off' | t }}</p>
-    }
-    <div class="pp-stats">
-      <div class="pp-stat">
-        <div class="pp-stat__label">{{ 'ai.controlTower.openCards' | t }}</div>
-        <div class="pp-stat__value pp-stat__value--accent">{{ summary()?.open ?? '–' }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">{{ 'ai.controlTower.decisions' | t }}</div>
-        <div class="pp-stat__value">{{ summary()?.openByKind?.['Decision'] ?? 0 }}</div>
-      </div>
-      <div class="pp-stat">
-        <div class="pp-stat__label">{{ 'ai.controlTower.alerts' | t }}</div>
-        <div class="pp-stat__value">{{ summary()?.openByKind?.['Alert'] ?? 0 }}</div>
-      </div>
-    </div>
-    <p class="ai-note">{{ 'ai.controlTower.next' | t }}</p>
-  `,
-  styles: [AI_PAGE_STYLES],
-})
-export class AiControlTowerPage implements OnInit {
-  protected readonly config = inject(AiConfigService);
-  private readonly http = inject(HttpClient);
-  protected readonly summary = signal<CardSummary | null>(null);
-
-  ngOnInit(): void {
-    this.config.ensureLoaded().subscribe();
-    this.http
-      .get<CardSummary>(`${environment.apiBaseUrl}/ai/cards/summary`)
-      .pipe(catchError(() => of(null)))
-      .subscribe((summary) => this.summary.set(summary));
-  }
-}
 
 @Component({
   selector: 'app-ai-vision',

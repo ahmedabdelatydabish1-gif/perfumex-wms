@@ -19,7 +19,6 @@ import { TranslatePipe } from '../i18n/translate.pipe';
 import { Lang } from '../i18n/translations';
 import { LoadingService } from '../loading/loading.service';
 import { NAV_ITEMS, visibleNavItems } from '../navigation/navigation';
-import { AiAssistantFabComponent } from '../../features/ai-assistant/ai-assistant-fab.component';
 import { AiSlotComponent } from '../../features/ai';
 
 import { NotificationService, type WmsNotification } from '../notifications/notification.service';
@@ -44,7 +43,6 @@ export type { WmsNotification } from '../notifications/notification.service';
     MatSidenavModule,
     MatToolbarModule,
     TranslatePipe,
-    AiAssistantFabComponent,
     AiSlotComponent,
   ],
   templateUrl: './shell.component.html',

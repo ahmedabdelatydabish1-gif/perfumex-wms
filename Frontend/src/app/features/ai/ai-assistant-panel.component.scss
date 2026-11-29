@@ -618,6 +618,7 @@ html[dir="rtl"] .ai-chip:hover {
 
   &.assistant {
     background: #18202c;
+    color: #e5e7eb; // the answer must read clearly on the dark bubble (it inherited a muted grey)
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-bottom-left-radius: 4px;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -629,6 +630,10 @@ html[dir="rtl"] .ai-chip:hover {
     color: #fca5a5;
     border-color: rgba(239, 68, 68, 0.4);
     background: #251618;
+
+    .ai-answer {
+      color: #fca5a5;
+    }
   }
 }
 
@@ -645,6 +650,8 @@ html[dir="rtl"] .ai-bubble.assistant {
 }
 
 .ai-answer {
+  // Set on the paragraph itself: the global paragraph colour (dark slate) otherwise wins over the bubble's colour.
+  color: #e5e7eb;
   margin: 0 0 6px;
   white-space: pre-wrap;
   word-break: break-word;
@@ -693,6 +700,41 @@ html[dir="rtl"] .ai-bubble.assistant {
     white-space: pre-wrap;
     line-height: 1.5;
   }
+}
+
+// The tools an answer used (replaces v1's "show SQL"): the assistant reads only through fixed tools.
+.ai-sources {
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: grid;
+  gap: 4px;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
+.ai-source-tool {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #e2e8f0;
+  unicode-bidi: isolate;
+}
+
+.ai-source-outcome {
+  color: #6ee7b7;
+  font-weight: 600;
+
+  &.denied {
+    color: #fca5a5;
+  }
+}
+
+.ai-sql .ai-note {
+  padding: 0 12px 10px;
 }
 
 .ai-table-wrap {

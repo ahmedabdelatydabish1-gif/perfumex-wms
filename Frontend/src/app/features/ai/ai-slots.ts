@@ -1,4 +1,5 @@
 import { Type } from '@angular/core';
+import { AiAssistantPanelComponent } from './ai-assistant-panel.component';
 
 /**
  * The places in the existing screens where AI components appear (docs/AI_HOOKUP.md, CP-7). One list, shared with the backend
@@ -21,11 +22,13 @@ export type AiSlotId = (typeof AI_SLOT_IDS)[number];
 export const AI_PAGES = ['/ai/control-tower', '/ai/vision', '/ai/policy'] as const;
 
 /**
- * The component each slot shows when AI is on and the user may use it. Empty in Phase 1: a slot renders nothing until its
- * component is registered here (the assistant, the extraction panel, ... come in later phases). A registered component must
- * declare an input named `context` (the slot passes the screen's context, or null).
+ * The component each slot shows when AI is on and the user may use it. A slot without a component renders nothing (the
+ * extraction panel, the vision panels, ... come in later phases). A registered component must declare an input named
+ * `context` (the slot passes the screen's context, or null).
  */
-export const AI_SLOT_COMPONENTS: Partial<Record<AiSlotId, Type<unknown>>> = {};
+export const AI_SLOT_COMPONENTS: Partial<Record<AiSlotId, Type<unknown>>> = {
+  'app.assistant': AiAssistantPanelComponent,
+};
 
 /** How a capability is labelled on screen (CLAUDE.md: every capability is Real, Simulated or Planned). */
 export type AiCapabilityStatus = 'Real' | 'Simulated' | 'Planned';

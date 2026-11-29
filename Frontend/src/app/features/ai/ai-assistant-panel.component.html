@@ -4,8 +4,8 @@
     class="ai-fab"
     [class.open]="open()"
     [attr.aria-expanded]="open()"
-    [attr.aria-label]="labels().fabAria"
-    [attr.title]="labels().fab"
+    [attr.aria-label]="'ai.assistant.open' | t"
+    [attr.title]="'ai.assistant.title' | t"
     (click)="toggle()">
     <span class="ai-fab-ring" aria-hidden="true"></span>
     <span class="ai-fab-glow" aria-hidden="true"></span>
@@ -15,7 +15,7 @@
 </div>
 
 @if (open()) {
-  <section class="ai-panel" role="dialog" [attr.aria-label]="labels().title">
+  <section class="ai-panel" role="dialog" [attr.aria-label]="'ai.assistant.title' | t">
     <header class="ai-panel-head">
       <div class="ai-panel-branding">
         <div class="ai-panel-avatar">
@@ -24,22 +24,19 @@
         </div>
         <div class="ai-panel-title">
           <div class="ai-title-row">
-            <strong>{{ labels().title }}</strong>
-            <span class="ai-online-badge">
-              <span class="ai-dot-indicator"></span>
-              {{ labels().onlineBadge }}
-            </span>
+            <strong>{{ 'ai.assistant.title' | t }}</strong>
+            <app-ai-status-label [status]="config.mode()" />
           </div>
-          <small>{{ labels().subtitle }}</small>
+          <small>{{ 'ai.assistant.subtitle' | t }}</small>
         </div>
       </div>
       <div class="ai-head-actions">
         @if (turns().length > 0) {
-          <button type="button" class="ai-icon-btn ai-clear-btn" (click)="clearHistory()" [attr.title]="labels().clear">
+          <button type="button" class="ai-icon-btn ai-clear-btn" (click)="clearHistory()" [attr.title]="'ai.assistant.clear' | t">
             <mat-icon>delete_outline</mat-icon>
           </button>
         }
-        <button type="button" class="ai-icon-btn" (click)="close()" [attr.aria-label]="labels().close">
+        <button type="button" class="ai-icon-btn" (click)="close()" [attr.aria-label]="'ai.assistant.close' | t">
           <mat-icon>close</mat-icon>
         </button>
       </div>
@@ -51,14 +48,15 @@
           <div class="ai-welcome-icon">
             <mat-icon>auto_awesome</mat-icon>
           </div>
-          <h4 class="ai-welcome-heading">{{ labels().welcomeTitle }}</h4>
-          <p class="ai-empty">{{ labels().empty }}</p>
+          <h4 class="ai-welcome-heading">{{ 'ai.assistant.welcome' | t }}</h4>
+          <p class="ai-empty">{{ 'ai.assistant.empty' | t }}</p>
         </div>
 
         <div class="ai-suggestions-section">
-          <span class="ai-suggestions-label">{{ labels().suggestionsLabel }}</span>
+          <span class="ai-suggestions-label">{{ 'ai.assistant.suggestions' | t }}</span>
           <div class="ai-suggestions">
-            @for (suggestion of labels().suggestions; track suggestion) {
+            @for (key of suggestions; track key) {
+              @let suggestion = key | t;
               <button type="button" class="ai-chip" (click)="useSuggestion(suggestion)">
                 <mat-icon class="ai-chip-icon">bolt</mat-icon>
                 <span>{{ suggestion }}</span>
@@ -81,40 +79,25 @@
               <mat-icon>auto_awesome</mat-icon>
             </div>
             <div class="ai-bubble assistant" [class.error]="turn.error">
-              <p class="ai-answer">{{ turn.text }}</p>
-              @if (turn.sql) {
+              <p class="ai-answer">{{ turn.error ? (turn.text | t) : turn.text }}</p>
+              @if (turn.toolCalls && turn.toolCalls.length) {
                 <details class="ai-sql">
                   <summary>
-                    <mat-icon class="ai-sql-icon">terminal</mat-icon>
-                    <span>{{ labels().sql }}</span>
+                    <mat-icon class="ai-sql-icon">fact_check</mat-icon>
+                    <span>{{ 'ai.assistant.sources' | t }}</span>
                   </summary>
-                  <pre dir="ltr">{{ turn.sql }}</pre>
+                  <ul class="ai-sources">
+                    @for (call of turn.toolCalls; track $index) {
+                      <li>
+                        <span class="ai-source-tool" dir="ltr">{{ call.tool }}</span>
+                        <span class="ai-source-outcome" [class.denied]="call.outcome !== 'Ok'">{{ 'ai.assistant.outcome.' + call.outcome | t }}</span>
+                      </li>
+                    }
+                  </ul>
+                  @if (turn.citations && turn.citations.length && asOf(turn.citations[0].asOf)) {
+                    <small class="ai-note">{{ 'ai.assistant.asOf' | t }} {{ asOf(turn.citations[0].asOf) }}</small>
+                  }
                 </details>
-              }
-              @if (turn.columns && turn.columns.length) {
-                <div class="ai-table-wrap">
-                  <table dir="ltr">
-                    <thead>
-                      <tr>
-                        @for (column of turn.columns; track $index) {
-                          <th>{{ column }}</th>
-                        }
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (row of turn.rows ?? []; track $index) {
-                        <tr>
-                          @for (cell of row; track $index) {
-                            <td>{{ formatCell(cell) }}</td>
-                          }
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-                @if (turn.truncated) {
-                  <small class="ai-note">{{ labels().truncated }}</small>
-                }
               }
             </div>
           </div>
@@ -139,9 +122,9 @@
         [value]="draft()"
         (input)="onInput($event)"
         (keydown)="onKey($event)"
-        [placeholder]="labels().placeholder"
+        [placeholder]="'ai.assistant.placeholder' | t"
         [disabled]="busy()"></textarea>
-      <button type="submit" class="ai-send" [disabled]="busy() || !draft().trim()" [attr.aria-label]="labels().send">
+      <button type="submit" class="ai-send" [disabled]="busy() || !draft().trim()" [attr.aria-label]="'ai.assistant.send' | t">
         <mat-icon>send</mat-icon>
       </button>
     </form>

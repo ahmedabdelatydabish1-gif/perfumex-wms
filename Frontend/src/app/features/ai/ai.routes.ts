@@ -7,7 +7,7 @@ export const AI_ROUTES: Routes = [
   {
     path: 'control-tower',
     canActivate: [permissionGuard('Ai.Cards.View')],
-    loadComponent: () => import('./ai-pages').then((m) => m.AiControlTowerPage),
+    loadComponent: () => import('./ai-control-tower.page').then((m) => m.AiControlTowerPage),
   },
   {
     path: 'vision',
