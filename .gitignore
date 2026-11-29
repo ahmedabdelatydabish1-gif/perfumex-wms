@@ -41,3 +41,9 @@ Backend/src/PerfumexWms.Api/wwwroot/
 docs/BRD_*.md
 docs/Warehouses_and_Barcode.md
 docs/*.jpg
+
+# Python (ai-service)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

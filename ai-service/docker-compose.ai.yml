@@ -1,0 +1,32 @@
+# Overlay that adds the ai-service to the main stack. From the repo root:
+#   docker compose -f docker-compose.yml -f ai-service/docker-compose.ai.yml up --build
+# Paths are relative to the repo root (the first file's folder). Put AI_SERVICE_KEY (and later the model key) in the
+# root .env file, which git ignores. AI_BACKEND_MODE=mock needs no model and no backend data.
+services:
+  ai-service:
+    build: ./ai-service
+    environment:
+      AI_BACKEND_MODE: ${AI_BACKEND_MODE:-mock}
+      AI_BACKEND_URL: http://api:8080
+      AI_SERVICE_KEY: ${AI_SERVICE_KEY:?Set AI_SERVICE_KEY in .env}
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-none}
+      AI_LLM_API_KEY: ${AI_LLM_API_KEY:-}
+      AI_SERVICE_ACCOUNT_ID: ${AI_SERVICE_ACCOUNT_ID:-svc-ai}
+      AI_SERVICE_ACCOUNT_SECRET: ${AI_SERVICE_ACCOUNT_SECRET:-}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    environment:
+      AiFeatures__Provider: ${AI_BACKEND_MODE:-mock}
+      AiFeatures__ServiceUrl: http://ai-service:8000
+      AiFeatures__ServiceKey: ${AI_SERVICE_KEY}
+      AiFeatures__ServiceAccountSecret: ${AI_SERVICE_ACCOUNT_SECRET:-}
+    depends_on:
+      ai-service:
+        condition: service_healthy

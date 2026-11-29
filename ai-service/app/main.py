@@ -1,0 +1,153 @@
+"""PerfumeX ai-service (docs/AI_HOOKUP.md): the agent, extraction, plans and vision, behind fixed endpoints.
+
+Stateless, no database. Only the backend calls it, with the header X-Service-Key; the browser never does. The AI proposes,
+a person decides, the backend validates and executes: nothing here writes business data.
+
+Phase 1 is the skeleton: with AI_BACKEND_MODE=mock every endpoint answers with fixed, clearly marked mock data.
+"""
+
+from __future__ import annotations
+
+import hmac
+from datetime import datetime, timezone
+from typing import Any
+
+from fastapi import Depends, FastAPI, Header, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from .backend import Backend, BackendError, HttpBackend, MockBackend
+from .config import Settings, load_settings
+
+VERSION = "0.1.0"
+EXTRACT_KINDS = ("asn", "sales-order", "label", "coa", "damage")
+PLAN_KINDS = ("carton", "pallet", "load", "slotting", "transfer", "pick", "what-if")
+JOB_NAMES = ("morning-brief", "expiry-scan", "replenishment-scan", "anomaly-scan")
+
+
+class ProblemError(Exception):
+    """An error answered as ProblemDetails (RFC 7807), with the type names of docs/AI_HOOKUP.md."""
+
+    def __init__(self, status: int, type_: str, title: str, detail: str | None = None):
+        super().__init__(title)
+        self.status, self.type_, self.title, self.detail = status, type_, title, detail
+
+
+def problem_from_backend(error: BackendError) -> ProblemError:
+    """Maps a failed call to the backend's tools onto the error types of docs/AI_HOOKUP.md."""
+    if error.status in (401, 403):
+        return ProblemError(error.status, "permission-denied", "The backend refused the tool call: no valid token, or the caller lacks the tool's permission.")
+    if error.status == 504:
+        return ProblemError(504, "ai-timeout", "The backend did not answer in time.")
+    if error.status in (400, 404, 422):
+        return ProblemError(error.status, "invalid-contract", "The backend refused the tool arguments.")
+    return ProblemError(503, "ai-unavailable", "The backend is not available.")
+
+
+class AskRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    locale: str = Field(default="en", pattern="^(ar|en)$")
+    history: list[dict[str, Any]] = Field(default_factory=list, max_length=50)
+    context: dict[str, Any] | None = None
+
+
+class ExtractRequest(BaseModel):
+    documentId: str = Field(min_length=1, max_length=100)
+    locale: str = Field(default="en", pattern="^(ar|en)$")
+
+
+class PlanRequest(BaseModel):
+    entityType: str = Field(min_length=1, max_length=100)
+    entityId: str = Field(min_length=1, max_length=100)
+    options: dict[str, Any] = Field(default_factory=dict)
+
+
+class VisionRequest(BaseModel):
+    cameraId: str = Field(min_length=1, max_length=100)
+    clipKey: str = Field(min_length=1, max_length=300)
+    # sample-clip is the default and must be labelled so; webcam is optional; rtsp is Planned (docs/AI_HOOKUP.md CP-4).
+    source: str = Field(default="sample-clip", pattern="^(sample-clip|webcam)$")
+
+
+class JobRequest(BaseModel):
+    warehouseId: str | None = None
+
+
+def create_app(settings: Settings | None = None, backend: Backend | None = None) -> FastAPI:
+    settings = settings or load_settings()
+    backend = backend or (MockBackend() if settings.backend_mode == "mock" else HttpBackend(settings.backend_url, settings.request_timeout_seconds))
+    app = FastAPI(title="PerfumeX ai-service", version=VERSION)
+    app.state.settings = settings
+    app.state.backend = backend
+
+    @app.exception_handler(ProblemError)
+    async def problem_handler(_: Request, error: ProblemError) -> JSONResponse:
+        body = {"type": f"https://perfumex.local/problems/{error.type_}", "title": error.title, "status": error.status, "code": error.type_}
+        if error.detail:
+            body["detail"] = error.detail
+        return JSONResponse(body, status_code=error.status, media_type="application/problem+json")
+
+    @app.exception_handler(BackendError)
+    async def backend_error_handler(request: Request, error: BackendError) -> JSONResponse:
+        # A failed backend call is answered as ProblemDetails, never as a bare 500. The backend's own text is not passed on.
+        return await problem_handler(request, problem_from_backend(error))
+
+    def require_service_key(x_service_key: str | None = Header(default=None)) -> None:
+        # Fail closed: without a configured key nothing but /health answers.
+        if not settings.service_key:
+            raise ProblemError(503, "ai-unavailable", "AI_SERVICE_KEY is not configured.")
+        if not x_service_key or not hmac.compare_digest(x_service_key.encode(), settings.service_key.encode()):
+            raise ProblemError(401, "permission-denied", "Missing or wrong X-Service-Key.")
+
+    guarded = [Depends(require_service_key)]
+
+    def mock_marker() -> dict[str, Any]:
+        return {"mode": settings.backend_mode, "asOf": datetime.now(timezone.utc).isoformat()}
+
+    @app.get("/health")
+    async def health() -> dict[str, Any]:
+        return {"status": "ok", "mode": settings.backend_mode, "version": VERSION, "keyConfigured": bool(settings.service_key)}
+
+    @app.post("/agent/ask", dependencies=guarded)
+    async def ask(request: AskRequest) -> dict[str, Any]:
+        # Phase 1: no model is called. The answer says so and states no business numbers (rule: numbers only from tools).
+        text = {
+            "ar": "وضع المحاكاة: لم يُستدعَ أي نموذج لغوي ولا أي أداة.",
+            "en": "Mock mode: no language model and no tool was called.",
+        }
+        return {**mock_marker(), "answer": text[request.locale], "citations": [], "toolCalls": [], "cardIds": []}
+
+    @app.post("/extract/{kind}", dependencies=guarded)
+    async def extract(kind: str, request: ExtractRequest) -> dict[str, Any]:
+        if kind not in EXTRACT_KINDS:
+            raise ProblemError(404, "invalid-contract", f"Unknown extract kind {kind!r}.", f"Known kinds: {', '.join(EXTRACT_KINDS)}.")
+        # A draft has exactly the shape of the v1 create DTO; nothing found means null, and low confidence needs a person.
+        return {**mock_marker(), "kind": kind, "documentId": request.documentId, "draft": None, "confidence": 0.0, "needsConfirmation": True, "fields": []}
+
+    @app.post("/plan/{kind}", dependencies=guarded)
+    async def plan(kind: str, request: PlanRequest) -> dict[str, Any]:
+        if kind not in PLAN_KINDS:
+            raise ProblemError(404, "invalid-contract", f"Unknown plan kind {kind!r}.", f"Known kinds: {', '.join(PLAN_KINDS)}.")
+        return {**mock_marker(), "kind": kind, "entityType": request.entityType, "entityId": request.entityId, "plan": None, "violations": [], "explanation": None}
+
+    @app.post("/vision/process", dependencies=guarded)
+    async def vision(request: VisionRequest) -> dict[str, Any]:
+        label = "sample clip" if request.source == "sample-clip" else "webcam"
+        return {**mock_marker(), "cameraId": request.cameraId, "clipKey": request.clipKey, "source": request.source, "sourceLabel": label, "events": []}
+
+    @app.post("/jobs/{name}", dependencies=guarded)
+    async def job(name: str, request: JobRequest) -> dict[str, Any]:
+        if name not in JOB_NAMES:
+            raise ProblemError(404, "invalid-contract", f"Unknown job {name!r}.", f"Known jobs: {', '.join(JOB_NAMES)}.")
+        return {**mock_marker(), "job": name, "warehouseId": request.warehouseId, "cardIds": [], "brief": None}
+
+    @app.get("/tools", dependencies=guarded)
+    async def tools(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+        """The tools the backend offers this caller (diagnostics for the plumbing)."""
+        token = authorization.removeprefix("Bearer ").strip() if authorization else None
+        return {**mock_marker(), "tools": await backend.list_tools(token)}
+
+    return app
+
+
+app = create_app()

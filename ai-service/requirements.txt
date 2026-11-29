@@ -1,0 +1,5 @@
+# Pinned 2026-11-29 to the latest releases on PyPI (pip index versions). Change a pin on purpose, in its own commit.
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+httpx==0.29.0
