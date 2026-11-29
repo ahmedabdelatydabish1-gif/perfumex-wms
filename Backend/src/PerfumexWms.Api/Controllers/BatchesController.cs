@@ -82,6 +82,12 @@ public sealed class BatchesController(
     public async Task<ActionResult<BatchDto>> Get(Guid id, CancellationToken ct) =>
         Ok(await batchService.GetByIdAsync(id, ct));
 
+    /// <summary>A person releases or rejects a received batch, with a reason (tasks20 T133). Never automatic.</summary>
+    [HttpPost("{id:guid}/quality-decision"), HasPermission("Quality.Inspections.Approve")]
+    public async Task<ActionResult<BatchQualityDecisionDto>> QualityDecision(Guid id, [FromBody] BatchQualityDecisionRequest request,
+        [FromServices] IBatchQualityService quality, CancellationToken ct) =>
+        Ok(await quality.DecideAsync(id, request, ct));
+
     /// <summary>Raw lots, finished batches and customers of a batch on one page (tasks20 T129, F28).</summary>
     [HttpGet("{id:guid}/genealogy"), HasPermission("Batch.View")]
     public async Task<ActionResult<BatchGenealogyDto>> Genealogy(Guid id, [FromServices] IBatchGenealogyService genealogy, CancellationToken ct) =>

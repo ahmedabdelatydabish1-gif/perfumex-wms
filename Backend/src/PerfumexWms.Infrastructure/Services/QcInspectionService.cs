@@ -14,13 +14,16 @@ public sealed class QcInspectionService : IQcInspectionService
     private readonly IStockStatusService _statusService;
     private readonly IStockPostingService _stockPosting;
     private readonly ISupplierReturnService _supplierReturns;
+    private readonly PerfumexWms.Application.Abstractions.ICurrentUser? _currentUser;
 
     public QcInspectionService(
         AppDbContext db,
         IStockStatusService statusService,
         IStockPostingService stockPosting,
-        ISupplierReturnService supplierReturns)
+        ISupplierReturnService supplierReturns,
+        PerfumexWms.Application.Abstractions.ICurrentUser? currentUser = null)
     {
+        _currentUser = currentUser;
         _db = db;
         _statusService = statusService;
         _stockPosting = stockPosting;
@@ -334,7 +337,11 @@ public sealed class QcInspectionService : IQcInspectionService
         var inspection = await _db.QcInspections.FirstOrDefaultAsync(x => x.Id == inspectionId, cancellationToken)
             ?? throw new AppException("inspection_not_found", "QC Inspection not found.", 404);
 
-        inspection.ApproveConditionalRelease("QualityManager");
+        // The person who approves (v1 wrote the fixed text "QualityManager"): quality release is a person's decision (rule 5).
+        var approver = _currentUser?.Username ?? _currentUser?.UserId;
+        if (string.IsNullOrWhiteSpace(approver) || approver == "system")
+            throw new AppException("permission-denied", PerfumexWms.Application.Localization.MessageKeys.PermissionDenied, 403);
+        inspection.ApproveConditionalRelease(approver);
         await _db.SaveChangesAsync(cancellationToken);
 
         return await GetInspectionByIdAsync(inspectionId, cancellationToken);

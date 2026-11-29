@@ -3271,6 +3271,17 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Pending");
 
+                    b.Property<DateTime?>("QualityDecisionAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("QualityDecisionBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("QualityDecisionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<DateTime?>("ReceivingDate")
                         .HasColumnType("datetime2");
 

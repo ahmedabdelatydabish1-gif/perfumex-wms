@@ -29,6 +29,8 @@ public sealed class BatchConfiguration : IEntityTypeConfiguration<Batch>
         builder.ToTable("Batches");
         builder.HasKey(b => b.Id);
         builder.Property(b => b.Number).HasMaxLength(100).IsRequired();
+        builder.Property(b => b.QualityDecisionBy).HasMaxLength(100);
+        builder.Property(b => b.QualityDecisionReason).HasMaxLength(500);
         builder.Property(b => b.SupplierBatchCode).HasMaxLength(100);
         builder.Property(b => b.InternalBatchCode).HasMaxLength(100);
         builder.Property(b => b.QcStatus).HasMaxLength(50).IsRequired().HasDefaultValue("Pending");

@@ -371,4 +371,16 @@
   <data name="hint.adjustment.self_approval" xml:space="preserve">
     <value>اطلب من زميل لديه صلاحية الاعتماد.</value>
   </data>
+  <data name="batch.recalled" xml:space="preserve">
+    <value>لا يمكن الإفراج عن تشغيلة مستدعاة.</value>
+  </data>
+  <data name="hint.batch.recalled" xml:space="preserve">
+    <value>أغلق الاستدعاء أولاً بقراره.</value>
+  </data>
+  <data name="batch.nothing_under_inspection" xml:space="preserve">
+    <value>لا يوجد مخزون من هذه التشغيلة ينتظر قرار الجودة.</value>
+  </data>
+  <data name="hint.batch.nothing_under_inspection" xml:space="preserve">
+    <value>راجع مخزون التشغيلة وحالتها.</value>
+  </data>
 </root>

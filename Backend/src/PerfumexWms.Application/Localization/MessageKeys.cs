@@ -56,6 +56,8 @@ public static class MessageKeys
     public const string BatchRequired = "stock.batch_required";
     public const string RecallOpen = "recall.open";
     public const string CountClosed = "count.closed";
+    public const string BatchRecalled = "batch.recalled";
+    public const string NothingUnderInspection = "batch.nothing_under_inspection";
     public const string CountIncomplete = "count.incomplete";
     public const string AdjustmentState = "adjustment.state";
     public const string SelfApproval = "adjustment.self_approval";

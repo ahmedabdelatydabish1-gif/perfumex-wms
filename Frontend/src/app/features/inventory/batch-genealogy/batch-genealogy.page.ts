@@ -1,5 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../core/auth/auth.service';
+import { problemOf } from '../../../core/http/api-error';
+import { ToastService } from '../../../shared/feedback/toast.service';
 import { SlicePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
@@ -49,7 +53,7 @@ interface BatchGenealogy {
  */
 @Component({
   selector: 'app-batch-genealogy-page',
-  imports: [RouterLink, TranslatePipe, SlicePipe],
+  imports: [RouterLink, TranslatePipe, SlicePipe, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     PAGE_STYLES,
@@ -68,6 +72,8 @@ interface BatchGenealogy {
       .gn__table th, .gn__table td { padding: 8px 10px; text-align: start; border-bottom: 1px solid var(--color-border-subtle); }
       .gn__table th { font-size: 12px; color: var(--color-muted); }
       .gn__scroll { overflow-x: auto; }
+      .gn__decide { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+      .gn__decide input { height: 34px; padding: 0 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; font-size: 13px; }
       @media (max-width: 900px) {
         .gn__flow { grid-template-columns: 1fr; }
         .gn__arrow { transform: rotate(90deg); justify-self: center; }
@@ -117,8 +123,18 @@ interface BatchGenealogy {
             <div class="gn__card gn__card--focus">
               <div class="gn__num" data-testid="gen-batch">{{ g.batch.number }}</div>
               <div class="gn__meta">{{ g.batch.itemSku }} · {{ g.batch.itemName }}</div>
-              <div class="gn__meta">{{ 'gen.expiry' | t }} {{ g.batch.expiryDate ? (g.batch.expiryDate | slice: 0 : 10) : '—' }} · QC {{ g.batch.qcStatus }}</div>
+              <div class="gn__meta">{{ 'gen.expiry' | t }} {{ g.batch.expiryDate ? (g.batch.expiryDate | slice: 0 : 10) : '—' }} · QC <span data-testid="gen-qc">{{ g.batch.qcStatus }}</span></div>
             </div>
+            @if (mayDecide() && g.batch.qcStatus === 'Pending' && g.batch.status !== 'Recalled') {
+              <div class="gn__decide" data-testid="gen-decide">
+                <input [(ngModel)]="reason" [placeholder]="'gen.reason' | t" data-testid="gen-reason" />
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" [disabled]="busy() || reason.trim().length < 5" (click)="decide(g.batch.id, 'Release')" data-testid="gen-release">{{ 'gen.release' | t }}</button>
+                  <button type="button" class="pp-btn pp-btn--danger pp-btn--sm" [disabled]="busy() || reason.trim().length < 5" (click)="decide(g.batch.id, 'Reject')">{{ 'gen.reject' | t }}</button>
+                </div>
+                <div class="gn__meta">{{ 'gen.decideHint' | t }}</div>
+              </div>
+            }
           </div>
           <div class="gn__arrow" aria-hidden="true">→</div>
           <div class="gn__col">
@@ -161,19 +177,44 @@ export class BatchGenealogyPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   readonly data = signal<BatchGenealogy | null>(null);
   readonly error = signal(false);
+  readonly busy = signal(false);
+  private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+  readonly mayDecide = computed(() => this.auth.can('Quality.Inspections.Approve'));
+  reason = '';
+
+  /** A person's quality decision on the batch (tasks20 T133): release or reject, with a reason; never automatic. */
+  decide(batchId: string, decision: 'Release' | 'Reject'): void {
+    this.busy.set(true);
+    this.http.post(`${environment.apiBaseUrl}/batches/${batchId}/quality-decision`, { decision, reason: this.reason.trim() }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.reason = '';
+        this.toast.success(decision === 'Release' ? 'gen.released' : 'gen.rejected');
+        this.load(batchId);
+      },
+      error: (e) => {
+        this.busy.set(false);
+        this.toast.error('rc.failed', { reason: problemOf(e).message ?? '' });
+      },
+    });
+  }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
-      if (!id) return;
-      this.error.set(false);
-      this.http.get<BatchGenealogy>(`${environment.apiBaseUrl}/batches/${id}/genealogy`).subscribe({
-        next: (g) => this.data.set(g),
-        error: () => {
-          this.data.set(null);
-          this.error.set(true);
-        },
-      });
+      if (id) this.load(id);
+    });
+  }
+
+  private load(id: string): void {
+    this.error.set(false);
+    this.http.get<BatchGenealogy>(`${environment.apiBaseUrl}/batches/${id}/genealogy`).subscribe({
+      next: (g) => this.data.set(g),
+      error: () => {
+        this.data.set(null);
+        this.error.set(true);
+      },
     });
   }
 }

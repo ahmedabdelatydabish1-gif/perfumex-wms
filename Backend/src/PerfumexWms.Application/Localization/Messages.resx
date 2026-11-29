@@ -371,4 +371,4 @@
   <data name="hint.adjustment.self_approval" xml:space="preserve">
     <value>Ask a colleague with the approval permission.</value>
   </data>
-</root>
+  <data name="batch.recalled" xml:space="preserve">\n    <value>A recalled batch cannot be released.</value>\n  </data>\n  <data name="hint.batch.recalled" xml:space="preserve">\n    <value>Close the recall first, with its decision.</value>\n  </data>\n  <data name="batch.nothing_under_inspection" xml:space="preserve">\n    <value>No stock of this batch is waiting for a quality decision.</value>\n  </data>\n  <data name="hint.batch.nothing_under_inspection" xml:space="preserve">\n    <value>Check the batch's stock and status.</value>\n  </data>\n</root>

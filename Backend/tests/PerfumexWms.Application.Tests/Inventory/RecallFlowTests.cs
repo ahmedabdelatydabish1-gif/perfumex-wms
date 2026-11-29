@@ -30,6 +30,7 @@ public sealed class RecallFlowTests
         var tracking = new TrackingMethod("BATCH_EXPIRY", "Batch + Expiry");
         var available = new StockStatus(StockStatus.Available, "Available", "متاح", isAvailable: true);
         var quarantine = new StockStatus(StockStatus.Quarantined, "Quarantined", "حجر", isAvailable: false);
+        var underInspection = new StockStatus(StockStatus.UnderInspection, "Under inspection", "تحت الفحص", isAvailable: false);
         var warehouse = new Warehouse(Guid.NewGuid(), Guid.NewGuid(), "WH-1", "Main", "Distribution");
         var tank = new Location(warehouse.Id, "T-01-01", "Tank", "Ambient");
         var qc = new Location(warehouse.Id, "Q-01-01", "QC", "Ambient");
@@ -38,7 +39,7 @@ public sealed class RecallFlowTests
         var perfume = new Item("PF-OUD-100", "Oud Royal 100 ml", null, null, Guid.NewGuid(), null, null, Guid.NewGuid(), uom.Id, tracking.Id);
         var lot = new Batch("OUD-RAW-77", oil.Id, expiryDate: DateTime.UtcNow.AddYears(3), qcStatus: "Released");
         var customer = new Customer("CUS-1", "Al Noor Trading", contactEmail: "orders@alnoor.example");
-        db.AddRange(uom, tracking, available, quarantine, warehouse, tank, qc, shelf, oil, perfume, lot, customer);
+        db.AddRange(uom, tracking, available, quarantine, underInspection, warehouse, tank, qc, shelf, oil, perfume, lot, customer);
         db.StockBalances.Add(new StockBalance(warehouse.Id, tank.Id, oil.Id, available.Id, uom.Id, 5000, batchId: lot.Id));
         await db.SaveChangesAsync();
 

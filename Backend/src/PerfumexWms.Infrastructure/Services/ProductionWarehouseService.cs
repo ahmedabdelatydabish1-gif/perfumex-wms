@@ -112,8 +112,9 @@ public class ProductionWarehouseService : IProductionWarehouseService
             throw new AppException("validation_failed", MessageKeys.ValidationFailed, 400, [new FieldError("productionOrderRef", "required", MessageKeys.Required)]);
         if (req.Lines is not { Count: > 0 })
             throw new AppException("validation_failed", MessageKeys.ValidationFailed, 400, [new FieldError("lines", "required", MessageKeys.Required)]);
-        var quarantine = await _db.StockStatuses.AsNoTracking().FirstOrDefaultAsync(x => x.Code == StockStatus.Quarantined, ct)
-            ?? throw new AppException("stock_status_missing", "Stock status Quarantined is not configured.", 500);
+        // Receipt quarantine is UnderInspection, as for supplier receipts: only a person's quality decision releases it (T133).
+        var quarantine = await _db.StockStatuses.AsNoTracking().FirstOrDefaultAsync(x => x.Code == StockStatus.UnderInspection, ct)
+            ?? throw new AppException("stock_status_missing", "Stock status UnderInspection is not configured.", 500);
 
         var receipt = new ProductionReceipt
         {

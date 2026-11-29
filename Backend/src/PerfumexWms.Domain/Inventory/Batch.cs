@@ -73,6 +73,22 @@ public sealed class Batch : BaseEntity
 
     public bool IsExpired => ExpiryDate.HasValue && ExpiryDate.Value < DateTime.UtcNow;
 
+    /// <summary>The person's quality decision on the batch (tasks20 T133): who, when and why. Never set by the system on its own.</summary>
+    public string? QualityDecisionBy { get; private set; }
+    public DateTime? QualityDecisionAt { get; private set; }
+    public string? QualityDecisionReason { get; private set; }
+
+    public void RecordQualityDecision(bool release, string decidedBy, string reason)
+    {
+        if (string.IsNullOrWhiteSpace(decidedBy)) throw new ArgumentException("Who decides is required.", nameof(decidedBy));
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) throw new ArgumentException("A reason of at least 5 characters is required.", nameof(reason));
+        if (Status == "Recalled" && release) throw new InvalidOperationException("A recalled batch cannot be released.");
+        QcStatus = release ? "Passed" : "Failed";
+        QualityDecisionBy = decidedBy.Trim();
+        QualityDecisionAt = DateTime.UtcNow;
+        QualityDecisionReason = reason.Trim().Length > 500 ? reason.Trim()[..500] : reason.Trim();
+    }
+
     public void UpdateQcStatus(string qcStatus, string? notes = null)
     {
         QcStatus = qcStatus.Trim();

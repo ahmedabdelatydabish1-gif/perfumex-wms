@@ -31,7 +31,7 @@ public sealed class GenealogyTests
         var uom = new Uom("ML", "Millilitre");
         var batchExpiry = new TrackingMethod("BATCH_EXPIRY", "Batch + Expiry");
         var available = new StockStatus(StockStatus.Available, "Available", "متاح", isAvailable: true);
-        var quarantine = new StockStatus(StockStatus.Quarantined, "Quarantined", "حجر", isAvailable: false);
+        var quarantine = new StockStatus(StockStatus.UnderInspection, "Under inspection", "تحت الفحص", isAvailable: false);
         var warehouse = new Warehouse(Guid.NewGuid(), Guid.NewGuid(), "WH-1", "Main", "Distribution");
         var raw = new Location(warehouse.Id, "T-01-01", "Tank", "Ambient");
         var qc = new Location(warehouse.Id, "Q-01-01", "QC", "Ambient");
@@ -60,7 +60,7 @@ public sealed class GenealogyTests
         var finished = await w.Db.Batches.SingleAsync(b => b.ItemId == w.Perfume.Id);
         Assert.Equal("OUD-2611-A", finished.Number);
         var finishedStock = await w.Db.StockBalances.Include(s => s.StockStatus).SingleAsync(s => s.BatchId == finished.Id);
-        Assert.Equal((240m, StockStatus.Quarantined, w.Qc.Id), (finishedStock.Quantity, finishedStock.StockStatus!.Code, finishedStock.LocationId));
+        Assert.Equal((240m, StockStatus.UnderInspection, w.Qc.Id), (finishedStock.Quantity, finishedStock.StockStatus!.Code, finishedStock.LocationId));
         Assert.Equal(2, await w.Db.StockLedgers.CountAsync());
 
         // A customer order holding the finished batch.

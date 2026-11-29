@@ -20,7 +20,7 @@ public sealed class AuditTrailInterceptor(ICurrentUser current, IHttpContextAcce
     {
         "User", "Company", "Branch", "Warehouse", "Role", "Permission", "UserRole", "RolePermission", "UserCompany", "UserBranch",
         "UserWarehouse", "UserDefaults", "UserMfa", "EntityDraft", "InputTemplate",
-        "SalesOrder", "Customer", "Item", "Supplier", "Asn",
+        "SalesOrder", "Customer", "Item", "Supplier", "Asn", "Batch",
     };
 
     private static bool Sensitive(string n) => new[] { "password", "token", "secret", "credential", "recoverycode", "signingkey", "privatekey", "apikey" }.Any(x => n.Contains(x, StringComparison.OrdinalIgnoreCase)); public override InterceptionResult<int> SavingChanges(DbContextEventData e, InterceptionResult<int> r)
