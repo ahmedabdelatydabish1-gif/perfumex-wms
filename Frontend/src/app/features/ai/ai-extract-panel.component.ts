@@ -1,3 +1,4 @@
+import { problemOf } from '../../core/http/api-error';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -268,7 +269,7 @@ export class AiExtractPanelComponent {
           this.result.set(result);
           this.busy.set(false);
         },
-        error: (e: HttpErrorResponse) => {
+        error: (e: unknown) => {
           this.error.set(this.errorKey(e));
           this.busy.set(false);
         },
@@ -368,17 +369,16 @@ export class AiExtractPanelComponent {
     d[name] = value;
   }
 
-  private errorKey(error: HttpErrorResponse): { key: string; detail: string | null } {
-    const problem = error.error as { code?: string; errors?: { field?: string; message?: string }[] } | null;
-    const detail = problem?.errors?.map((e) => e.field).filter(Boolean).join(', ') || null;
-    const code = problem?.code;
-    if (error.status === 403) return { key: 'ai.error.denied', detail: null };
+  private errorKey(error: unknown): { key: string; detail: string | null } {
+    const { status, code, errors, plainError } = problemOf(error);
+    const detail = errors.map((e) => e.field).filter(Boolean).join(', ') || null;
+    if (status === 403) return { key: 'ai.error.denied', detail: null };
     if (code === 'needs-confirmation') return { key: 'ai.extract.err.confirm', detail: null };
     if (code === 'extraction-expired') return { key: 'ai.extract.err.expired', detail: null };
     if (code === 'draft-reference-missing') return { key: 'ai.extract.err.missing', detail };
-    if (error.status === 400) return { key: 'ai.extract.err.file', detail: (error.error as { error?: string } | null)?.error ?? null };
-    if (error.status === 422) return { key: 'ai.error.invalid', detail: problem?.errors?.find((e) => e.message)?.message ?? null };
-    if (error.status === 503 || error.status === 504) return { key: 'ai.error.unavailable', detail: null };
+    if (status === 400) return { key: 'ai.extract.err.file', detail: plainError };
+    if (status === 422) return { key: 'ai.error.invalid', detail: errors.find((e) => e.message)?.message ?? null };
+    if (status === 503 || status === 504) return { key: 'ai.error.unavailable', detail: null };
     return { key: 'ai.error.generic', detail: null };
   }
 }

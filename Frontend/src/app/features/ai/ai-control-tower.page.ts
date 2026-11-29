@@ -1,3 +1,4 @@
+import { problemOf } from '../../core/http/api-error';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -334,15 +335,14 @@ export class AiControlTowerPage {
   }
 
   /** A translation key for the kind of error, and the backend's own reason when it gives one (ProblemDetails errors[]). */
-  private errorKey(error: HttpErrorResponse): { key: string; detail: string | null } {
-    const problem = error.error as { code?: string; errors?: { message?: string }[] } | null;
-    const detail = problem?.errors?.find((e) => e.message)?.message ?? null;
-    const code = problem?.code;
-    if (error.status === 403) return { key: 'ai.error.denied', detail: null };
+  private errorKey(error: unknown): { key: string; detail: string | null } {
+    const { status, code, errors } = problemOf(error);
+    const detail = errors.find((e) => e.message)?.message ?? null;
+    if (status === 403) return { key: 'ai.error.denied', detail: null };
     if (code === 'stale-card') return { key: 'ai.error.stale', detail: null };
     if (code === 'human-only') return { key: 'ai.error.humanOnly', detail: null };
-    if (code === 'invalid-contract' || error.status === 422) return { key: 'ai.error.invalid', detail };
-    if (error.status === 503 || error.status === 504) return { key: 'ai.error.unavailable', detail: null };
+    if (code === 'invalid-contract' || status === 422) return { key: 'ai.error.invalid', detail };
+    if (status === 503 || status === 504) return { key: 'ai.error.unavailable', detail: null };
     return { key: 'ai.error.generic', detail };
   }
 }

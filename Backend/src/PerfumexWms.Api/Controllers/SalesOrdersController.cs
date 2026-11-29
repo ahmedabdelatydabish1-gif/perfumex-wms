@@ -65,6 +65,16 @@ public sealed class SalesOrdersController(ISalesOrderService salesOrderService) 
         return Ok(order);
     }
 
+    /// <summary>Releases a credit hold with a reason and confirms the order (tasks20 T125). The audit trail keeps who, when and why.</summary>
+    [HttpPost("{id:guid}/credit-release"), HasPermission("SalesOrders.CreditRelease")]
+    public async Task<ActionResult<SalesOrderDto>> ReleaseCredit(Guid id, [FromBody] ReleaseCreditRequest request, [FromServices] PerfumexWms.Application.Abstractions.ICurrentUser user, CancellationToken ct)
+    {
+        // The person's user name (shown on the order); the audit trail keeps the user id as the actor.
+        var who = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? User.Identity?.Name ?? user.UserId;
+        var order = await salesOrderService.ReleaseCreditAsync(id, who, request.Reason ?? string.Empty, ct);
+        return Ok(order);
+    }
+
     [HttpPost("{id:guid}/cancel"), HasPermission("SalesOrders.Cancel")]
     public async Task<ActionResult<SalesOrderDto>> Cancel(Guid id, [FromQuery] string reason, CancellationToken ct)
     {

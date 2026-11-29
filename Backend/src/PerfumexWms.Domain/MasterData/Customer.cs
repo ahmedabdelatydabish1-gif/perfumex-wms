@@ -59,6 +59,19 @@ public sealed class Customer : BaseEntity
     public int MinimumRemainingShelfLifeDays { get; private set; }
     public string Status { get; private set; } = "Active";
 
+    /// <summary>Credit limit in the sales currency (tasks20 T124, F37). Null: no limit, no credit check.</summary>
+    public decimal? CreditLimit { get; private set; }
+    /// <summary>What the customer owes now (unpaid invoices), as finance reports it; entered by hand until the ERP adapter (T153).</summary>
+    public decimal OutstandingBalance { get; private set; }
+
+    public void SetCredit(decimal? creditLimit, decimal outstandingBalance)
+    {
+        if (creditLimit is < 0) throw new ArgumentOutOfRangeException(nameof(creditLimit), "The credit limit cannot be negative.");
+        if (outstandingBalance < 0) throw new ArgumentOutOfRangeException(nameof(outstandingBalance), "The balance cannot be negative.");
+        CreditLimit = creditLimit;
+        OutstandingBalance = outstandingBalance;
+    }
+
     public void Update(
         string nameEn,
         string? nameAr,

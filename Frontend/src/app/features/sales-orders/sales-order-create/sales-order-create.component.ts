@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -2737,8 +2738,9 @@ export class SalesOrderCreateComponent implements OnInit {
       error: (err) => {
         // v1 invented a "Confirmed" order in browser storage when the backend refused; now the refusal is shown and nothing is saved.
         this.isSubmitting.set(false);
-        const fields = (err?.error?.errors ?? []).map((e: { field?: string }) => e.field).filter(Boolean).join(', ');
-        this.toast.error('so.saveFailed', { reason: fields || err?.error?.title || err?.message || '' });
+        const problem = problemOf(err);
+        const fields = problem.errors.map((e) => e.field).filter(Boolean).join(', ');
+        this.toast.error('so.saveFailed', { reason: fields || problem.message || '' });
       },
     });
   }

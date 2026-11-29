@@ -1,3 +1,4 @@
+import { problemOf } from '../../core/http/api-error';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -126,16 +127,16 @@ export class AiAssistantPanelComponent {
       .subscribe({
         next: (result) =>
           this.turns.update((list) => [...list, { role: 'assistant', text: result.answer, toolCalls: result.toolCalls, citations: result.citations }]),
-        error: (error: HttpErrorResponse) => this.turns.update((list) => [...list, { role: 'assistant', text: this.errorKey(error), error: true }]),
+        error: (error: unknown) => this.turns.update((list) => [...list, { role: 'assistant', text: this.errorKey(error), error: true }]),
       });
   }
 
   /** The error text is a translation key; the template translates it. */
-  private errorKey(error: HttpErrorResponse): string {
-    const code = (error.error as { code?: string } | null)?.code;
-    if (error.status === 403) return 'ai.assistant.error.denied';
+  private errorKey(error: unknown): string {
+    const { status, code } = problemOf(error);
+    if (status === 403) return 'ai.assistant.error.denied';
     if (code === 'invalid-contract') return 'ai.assistant.error.guard';
-    if (error.status === 503 || error.status === 504) return 'ai.assistant.error.unavailable';
+    if (status === 503 || status === 504) return 'ai.assistant.error.unavailable';
     return 'ai.assistant.error.generic';
   }
 

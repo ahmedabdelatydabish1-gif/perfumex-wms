@@ -31,7 +31,16 @@ public record SalesOrderDto(
     decimal VatRate = 0,
     decimal Subtotal = 0,
     decimal VatTotal = 0,
-    decimal GrandTotal = 0);
+    decimal GrandTotal = 0,
+    bool CreditHold = false,
+    decimal? CreditExposure = null,
+    decimal? CreditLimitAtCheck = null,
+    string? CreditReleasedBy = null,
+    DateTime? CreditReleasedAt = null,
+    string? CreditReleaseReason = null);
+
+/// <summary>POST /api/v1/sales-orders/{id}/credit-release (tasks20 T125).</summary>
+public sealed record ReleaseCreditRequest(string Reason);
 
 public record SalesOrderLineDto(
     Guid Id,

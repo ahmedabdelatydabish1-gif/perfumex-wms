@@ -11,6 +11,18 @@ namespace PerfumexWms.Infrastructure.Persistence;
 
 public sealed class AuditTrailInterceptor(ICurrentUser current, IHttpContextAccessor http) : SaveChangesInterceptor
 {
+    /// <summary>
+    /// The records whose every change is written to the audit trail. v1 audited only identity and organisation records;
+    /// sales orders (credit hold and release, tasks20 T125), customers (credit limits), items (list prices), suppliers and ASNs
+    /// were added on 29 Nov 2026. More business records follow with T152.
+    /// </summary>
+    private static readonly HashSet<string> AuditedTypes = new(StringComparer.Ordinal)
+    {
+        "User", "Company", "Branch", "Warehouse", "Role", "Permission", "UserRole", "RolePermission", "UserCompany", "UserBranch",
+        "UserWarehouse", "UserDefaults", "UserMfa", "EntityDraft", "InputTemplate",
+        "SalesOrder", "Customer", "Item", "Supplier", "Asn",
+    };
+
     private static bool Sensitive(string n) => new[] { "password", "token", "secret", "credential", "recoverycode", "signingkey", "privatekey", "apikey" }.Any(x => n.Contains(x, StringComparison.OrdinalIgnoreCase)); public override InterceptionResult<int> SavingChanges(DbContextEventData e, InterceptionResult<int> r)
     {
         Capture(e.Context);
@@ -70,7 +82,7 @@ public sealed class AuditTrailInterceptor(ICurrentUser current, IHttpContextAcce
                 actor = ud.UserId.ToString("D");
             if (actor == "system" && e.Entity is User targetUser)
                 actor = targetUser.Id.ToString("D");
-            if (type is "User" or "Company" or "Branch" or "Warehouse" or "Role" or "Permission" or "UserRole" or "RolePermission" or "UserCompany" or "UserBranch" or "UserWarehouse" or "UserDefaults" or "UserMfa" or "EntityDraft" or "InputTemplate")
+            if (AuditedTypes.Contains(type))
                 db.Set<AuditTrailEntry>().Add(new(Guid.NewGuid(), now, actor, h?.User.FindFirst("sid")?.Value, h?.Connection.RemoteIpAddress?.ToString(), e.Metadata.GetTableName() ?? type, module, record, op, oldV.Count == 0 ? null : JsonSerializer.Serialize(oldV), newV.Count == 0 ? null : JsonSerializer.Serialize(newV), reason, G("CompanyId") ?? G("DefaultCompanyId") ?? (e.Entity is Company ? G("Id") : null) ?? (current.CompanyIds.Count == 1 ? current.CompanyIds.First() : null), G("BranchId") ?? G("DefaultBranchId") ?? (e.Entity is Branch ? G("Id") : null), G("WarehouseId") ?? (e.Entity is PerfumexWms.Domain.Warehouses.Warehouse ? G("Id") : null) ?? G("DefaultWarehouseId")));
         }
     }

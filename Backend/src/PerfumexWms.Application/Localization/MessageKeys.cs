@@ -52,6 +52,8 @@ public static class MessageKeys
     public const string AiInvalidContract = "ai.invalid_contract";
     public const string AiStaleCard = "ai.stale_card";
     public const string AiHumanOnly = "ai.human_only";
+    public const string CreditHold = "sales.credit_hold";
+    public const string NotOnCreditHold = "sales.not_on_credit_hold";
     public const string AiNeedsConfirmation = "ai.needs_confirmation";
     public const string AiExtractionExpired = "ai.extraction_expired";
     public const string AiDraftReferenceMissing = "ai.draft_reference_missing";

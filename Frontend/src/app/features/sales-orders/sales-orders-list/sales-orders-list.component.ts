@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -5,6 +6,8 @@ import { RouterLink } from '@angular/router';
 import { SalesOrderDto, SalesOrderService } from '../services/sales-order.service';
 import { ConfirmDialogComponent } from '../../../shared/feedback/confirm-dialog.component';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { OPS_STYLES } from '../../../shared/ui/ops-styles';
@@ -31,7 +34,8 @@ const LOCAL_STYLES = `
 .so-table tbody tr:hover { background: #fcfcfd; }
 .so-table .num { text-align: end; font-variant-numeric: tabular-nums; }
 .so-progress { width: 120px; }
-.so-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.so-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+.so-hold { display: inline-flex; padding: 3px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .so-link { color: inherit; text-decoration: none; }
 .so-link:hover { text-decoration: underline; }
 `;
@@ -39,7 +43,7 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-sales-orders-list',
   standalone: true,
-  imports: [FormsModule, RouterLink, SlicePipe, ConfirmDialogComponent],
+  imports: [FormsModule, RouterLink, SlicePipe, ConfirmDialogComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
   template: `
@@ -111,7 +115,16 @@ const LOCAL_STYLES = `
                   <div class="so-actions">
                     @switch (so.status) {
                       @case ('Draft') {
-                        <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="confirm(so.id)">Confirm</button>
+                        @if (so.creditHold) {
+                          <span class="so-hold" data-testid="so-credit-hold" [title]="'so.credit.holdDetail' | t: { exposure: money(so.creditExposure), limit: money(so.creditLimitAtCheck) }">
+                            {{ 'so.credit.hold' | t }} · {{ money(so.creditExposure) }} &gt; {{ money(so.creditLimitAtCheck) }}
+                          </span>
+                          @if (mayRelease()) {
+                            <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="pendingRelease.set(so.id)" data-testid="so-credit-release">{{ 'so.credit.release' | t }}</button>
+                          }
+                        } @else {
+                          <button type="button" class="pp-btn pp-btn--primary pp-btn--sm" (click)="confirm(so.id)">Confirm</button>
+                        }
                         <button type="button" class="pp-btn pp-btn--ghost pp-btn--sm" (click)="cancel(so.id)">Cancel</button>
                       }
                       @case ('Confirmed') {
@@ -137,12 +150,19 @@ const LOCAL_STYLES = `
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="8"><div class="pp-empty">No sales orders match this view.</div></td></tr>
+              <tr><td colspan="8"><div class="pp-empty">{{ (loadError() ? 'so.loadFailed' : 'so.empty') | t }}</div></td></tr>
             }
           </tbody>
         </table>
       </div>
     </section>
+
+    <app-confirm-dialog
+      [open]="pendingRelease() !== null"
+      [action]="'release'"
+      (confirmed)="confirmRelease($event)"
+      (cancelled)="pendingRelease.set(null)"
+    />
 
     <app-confirm-dialog
       [open]="pendingCancel() !== null"
@@ -158,6 +178,10 @@ export class SalesOrdersListComponent implements OnInit {
 
   readonly orders = signal<SalesOrderDto[]>([]);
   readonly filter = signal<OrderFilter>('all');
+  readonly loadError = signal(false);
+  private readonly auth = inject(AuthService);
+  readonly mayRelease = computed(() => this.auth.can('SalesOrders.CreditRelease'));
+  readonly pendingRelease = signal<string | null>(null);
   readonly search = signal('');
   readonly pendingCancel = signal<string | null>(null);
   readonly filters = FILTERS;
@@ -178,134 +202,16 @@ export class SalesOrdersListComponent implements OnInit {
     this.loadOrders();
   }
 
+  /** Orders come from the backend only: v1 merged a browser-local copy and showed invented demo orders when the list was empty (T244). */
   loadOrders(): void {
+    this.loadError.set(false);
     this.soService.getOrders().subscribe({
-      next: (res) => {
-        const merged = this.mergeWithLocalOrders(res ?? []);
-        this.orders.set(merged);
-      },
+      next: (res) => this.orders.set(res ?? []),
       error: () => {
-        const merged = this.mergeWithLocalOrders([]);
-        this.orders.set(merged);
+        this.orders.set([]);
+        this.loadError.set(true);
       },
     });
-  }
-
-  private mergeWithLocalOrders(backendOrders: SalesOrderDto[]): SalesOrderDto[] {
-    let list = [...backendOrders];
-    try {
-      const raw = localStorage.getItem('perfumex_sales_orders');
-      if (raw) {
-        const localOrders: SalesOrderDto[] = JSON.parse(raw);
-        for (const lo of localOrders) {
-          const idx = list.findIndex(o => o.id === lo.id || o.orderNumber === lo.orderNumber);
-          if (idx !== -1) {
-            list[idx] = { ...list[idx], ...lo };
-          } else {
-            list.unshift(lo);
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
-
-    if (list.length === 0) {
-      list = this.getDefaultDemoOrders();
-    }
-    return list;
-  }
-
-  private getDefaultDemoOrders(): SalesOrderDto[] {
-    return [
-      {
-        id: 'so-demo-001',
-        orderNumber: 'SO-2026-001',
-        externalReference: 'PO-RET-901',
-        customerId: 'cust-1',
-        customerCode: 'CUST-001',
-        customerName: 'مؤسسة نخبة العطور الفاخرة',
-        warehouseId: 'wh-main',
-        warehouseName: 'المستودع الرئيسي (WH-MAIN)',
-        orderDate: new Date().toISOString(),
-        status: 'Confirmed',
-        priority: 'High',
-        batchRequirement: 'FEFO',
-        minRemainingShelfLifeDays: 180,
-        totalQuantity: 60,
-        allocatedQuantity: 0,
-        pickedQuantity: 0,
-        shippedQuantity: 0,
-        lines: [
-          {
-            id: 'line-1',
-            lineNumber: 1,
-            itemId: 'item-arm-001',
-            itemSku: 'PF-ARM-001',
-            itemName: 'عطر جورجيو أرماني كود - أو دو برفيوم 100 مل',
-            orderedQuantity: 24,
-            allocatedQuantity: 0,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-pcs',
-            uomCode: 'PCS',
-            minRemainingShelfLifeDays: 180,
-            status: 'Confirmed'
-          },
-          {
-            id: 'line-2',
-            lineNumber: 2,
-            itemId: 'item-lat-001',
-            itemSku: 'PF-LAT-001',
-            itemName: 'عطر لطافة خمرة - أو دو برفيوم 100 مل',
-            orderedQuantity: 36,
-            allocatedQuantity: 0,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-pcs',
-            uomCode: 'PCS',
-            minRemainingShelfLifeDays: 180,
-            status: 'Confirmed'
-          }
-        ]
-      },
-      {
-        id: 'so-demo-002',
-        orderNumber: 'SO-2026-002',
-        externalReference: 'PO-ROSE-552',
-        customerId: 'cust-2',
-        customerCode: 'CUST-002',
-        customerName: 'شركة لافندر للتوزيع والتوريدات',
-        warehouseId: 'wh-main',
-        warehouseName: 'المستودع الرئيسي (WH-MAIN)',
-        orderDate: new Date().toISOString(),
-        status: 'Confirmed',
-        priority: 'Normal',
-        batchRequirement: 'None',
-        minRemainingShelfLifeDays: 90,
-        totalQuantity: 250,
-        allocatedQuantity: 0,
-        pickedQuantity: 0,
-        shippedQuantity: 0,
-        lines: [
-          {
-            id: 'line-3',
-            lineNumber: 1,
-            itemId: 'item-rose-001',
-            itemSku: 'OIL-ROSE-001',
-            itemName: 'زيت الورد الطبيعي المركز - درجة أولى',
-            orderedQuantity: 250,
-            allocatedQuantity: 0,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-ml',
-            uomCode: 'ML',
-            minRemainingShelfLifeDays: 90,
-            status: 'Confirmed'
-          }
-        ]
-      }
-    ];
   }
 
   countOf(status: string): number {
@@ -351,12 +257,40 @@ export class SalesOrdersListComponent implements OnInit {
         this.toast.show('Order confirmed. Ready to allocate stock.');
         this.loadOrders();
       },
-      error: () => this.toast.show('Could not confirm the order.'),
+      error: (err) => {
+        // Above the credit limit the backend holds the order (409 credit_hold): show it held, with the numbers.
+        if (problemOf(err).code === 'credit_hold') {
+          this.toast.error('so.credit.held');
+          this.loadOrders();
+          return;
+        }
+        this.toast.show('Could not confirm the order.');
+      },
     });
   }
 
   cancel(id: string): void {
     this.pendingCancel.set(id);
+  }
+
+  confirmRelease(reason: string | null): void {
+    const id = this.pendingRelease();
+    this.pendingRelease.set(null);
+    if (!id || !reason) return;
+    this.soService.releaseCredit(id, reason).subscribe({
+      next: () => {
+        this.toast.success('so.credit.released');
+        this.loadOrders();
+      },
+      error: (err) => {
+        const problem = problemOf(err);
+        this.toast.error('so.saveFailed', { reason: problem.errors.map((e) => e.field).join(', ') || problem.message || '' });
+      },
+    });
+  }
+
+  money(value: number | null | undefined): string {
+    return value === null || value === undefined ? '—' : value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   confirmCancel(reason: string | null): void {

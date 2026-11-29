@@ -311,4 +311,16 @@
   <data name="hint.ai.draft_reference_missing" xml:space="preserve">
     <value>اختر المورد أو العميل والمستودع وكل صنف من القوائم.</value>
   </data>
+  <data name="sales.credit_hold" xml:space="preserve">
+    <value>الطلب موقوف ائتمانيًا: مديونية العميل ستتجاوز حد الائتمان.</value>
+  </data>
+  <data name="hint.sales.credit_hold" xml:space="preserve">
+    <value>يمكن لمستخدم لديه صلاحية الإفراج الائتماني أن يفرج عنه مع ذكر السبب.</value>
+  </data>
+  <data name="sales.not_on_credit_hold" xml:space="preserve">
+    <value>الطلب غير موقوف ائتمانيًا.</value>
+  </data>
+  <data name="hint.sales.not_on_credit_hold" xml:space="preserve">
+    <value>أعد تحميل الطلب.</value>
+  </data>
 </root>

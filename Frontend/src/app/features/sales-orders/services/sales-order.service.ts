@@ -57,6 +57,13 @@ export interface SalesOrderDto {
   subtotal?: number;
   vatTotal?: number;
   grandTotal?: number;
+  /** tasks20 T124, T125 */
+  creditHold?: boolean;
+  creditExposure?: number | null;
+  creditLimitAtCheck?: number | null;
+  creditReleasedBy?: string | null;
+  creditReleasedAt?: string | null;
+  creditReleaseReason?: string | null;
 }
 
 export interface CreateSalesOrderLineRequest {
@@ -122,6 +129,11 @@ export class SalesOrderService {
 
   confirmOrder(id: string): Observable<SalesOrderDto> {
     return this.http.post<SalesOrderDto>(`${this.base}/${id}/confirm`, null);
+  }
+
+  /** Releases a credit hold with a reason and confirms the order (tasks20 T125). */
+  releaseCredit(id: string, reason: string): Observable<SalesOrderDto> {
+    return this.http.post<SalesOrderDto>(`${this.base}/${id}/credit-release`, { reason });
   }
 
   cancelOrder(id: string, reason: string): Observable<SalesOrderDto> {

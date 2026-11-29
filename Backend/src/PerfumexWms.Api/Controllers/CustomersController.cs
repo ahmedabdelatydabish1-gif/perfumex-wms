@@ -61,5 +61,17 @@ public sealed class CustomersController(AppDbContext db) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = c.Id, version = "1.0" }, Dto(c));
     }
 
-private static CustomerDto Dto(Customer x) => new(x.Id, x.Code, x.NameEn, x.NameAr, x.ContactName, x.ContactEmail, x.ContactPhone, x.Address, x.CountryCode, x.City, x.Type, x.DeliveryPreferences, x.MinimumRemainingShelfLifeDays, x.Status);
+    /// <summary>The credit limit and the open balance used by the sales order credit check (tasks20 T124).</summary>
+    [HttpPut("{id:guid}/credit"), HasPermission("Customer.Edit")]
+    public async Task<IActionResult> SetCredit(Guid id, SetCustomerCreditRequest r, CancellationToken ct)
+    {
+        if (r.CreditLimit is < 0 || r.OutstandingBalance < 0) return BadRequest(new { error = "The limit and the balance cannot be negative." });
+        var c = await db.Customers.SingleOrDefaultAsync(x => x.Id == id, ct);
+        if (c is null) return NotFound();
+        c.SetCredit(r.CreditLimit, r.OutstandingBalance);
+        await db.SaveChangesAsync(ct);
+        return Ok(Dto(c));
+    }
+
+private static CustomerDto Dto(Customer x) => new(x.Id, x.Code, x.NameEn, x.NameAr, x.ContactName, x.ContactEmail, x.ContactPhone, x.Address, x.CountryCode, x.City, x.Type, x.DeliveryPreferences, x.MinimumRemainingShelfLifeDays, x.Status, x.CreditLimit, x.OutstandingBalance);
 }

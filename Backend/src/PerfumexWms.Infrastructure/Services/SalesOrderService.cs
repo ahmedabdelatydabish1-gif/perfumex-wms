@@ -307,6 +307,47 @@ public sealed class SalesOrderService : ISalesOrderService
         var so = await _db.SalesOrders.Include(x => x.Lines).FirstOrDefaultAsync(x => x.Id == id, ct);
         if (so is null) throw new NotFoundException("SalesOrder", id);
 
+        // Credit check (tasks20 T124, F37). Exposure = what the customer owes now + the customer's other confirmed orders not
+        // yet delivered or cancelled + this order. Above the limit the order is held (it stays Draft) until a person releases it.
+        if (!so.CreditReleased && so.Status == SalesOrderStatus.Draft)
+        {
+            var customer = await _db.Customers.AsNoTracking().FirstAsync(c => c.Id == so.CustomerId, ct);
+            if (customer.CreditLimit is { } limit)
+            {
+                var open = await _db.SalesOrders.AsNoTracking()
+                    .Where(o => o.CustomerId == so.CustomerId && o.Id != so.Id && OpenStatuses.Contains(o.Status))
+                    .SumAsync(o => o.GrandTotal, ct);
+                var exposure = customer.OutstandingBalance + open + so.GrandTotal;
+                if (exposure > limit)
+                {
+                    if (!so.CreditHold) so.PlaceOnCreditHold(exposure, limit);
+                    await _db.SaveChangesAsync(ct);
+                    throw new AppException("credit_hold", MessageKeys.CreditHold, 409,
+                        [new FieldError("exposure", "credit_hold", $"{exposure:0.00} > {limit:0.00}")]);
+                }
+            }
+        }
+
+        so.Confirm();
+        await _db.SaveChangesAsync(ct);
+        return await GetByIdAsync(id, ct);
+    }
+
+    private static readonly SalesOrderStatus[] OpenStatuses =
+    [
+        SalesOrderStatus.Confirmed, SalesOrderStatus.PartiallyAllocated, SalesOrderStatus.Allocated, SalesOrderStatus.InPicking,
+        SalesOrderStatus.PartiallyPicked, SalesOrderStatus.Picked, SalesOrderStatus.Packed, SalesOrderStatus.Shipped,
+    ];
+
+    public async Task<SalesOrderDto> ReleaseCreditAsync(Guid id, string releasedBy, string reason, CancellationToken ct = default)
+    {
+        var so = await _db.SalesOrders.Include(x => x.Lines).FirstOrDefaultAsync(x => x.Id == id, ct)
+            ?? throw new NotFoundException("SalesOrder", id);
+        if (!so.CreditHold) throw new AppException("not_on_credit_hold", MessageKeys.NotOnCreditHold, 409);
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5)
+            throw new AppException("validation_failed", MessageKeys.ValidationFailed, 400, [new FieldError("reason", "required", MessageKeys.Required)]);
+        // The release is the decision for this order at this amount: it is confirmed now and not checked again.
+        so.ReleaseCredit(releasedBy, reason);
         so.Confirm();
         await _db.SaveChangesAsync(ct);
         return await GetByIdAsync(id, ct);
@@ -374,6 +415,12 @@ public sealed class SalesOrderService : ISalesOrderService
             x.VatRate,
             x.Subtotal,
             x.VatTotal,
-            x.GrandTotal);
+            x.GrandTotal,
+            x.CreditHold,
+            x.CreditExposure,
+            x.CreditLimitAtCheck,
+            x.CreditReleasedBy,
+            x.CreditReleasedAt,
+            x.CreditReleaseReason);
     }
 }

@@ -60,7 +60,10 @@ public sealed record GiftSetRequest(string BundleSku, string NameEn, string? Nam
     IReadOnlyList<GiftSetComponentRequest> Components);
 public sealed record CustomerDto(Guid Id, string Code, string NameEn, string? NameAr, string? ContactName,
     string? ContactEmail, string? ContactPhone, string? Address, string? CountryCode, string? City,
-    string Type, string? DeliveryPreferences, int MinimumRemainingShelfLifeDays, string Status);
+    string Type, string? DeliveryPreferences, int MinimumRemainingShelfLifeDays, string Status, decimal? CreditLimit = null, decimal OutstandingBalance = 0);
+
+/// <summary>PUT /api/v1/customers/{id}/credit (tasks20 T124): the limit (null = none) and what the customer owes now.</summary>
+public sealed record SetCustomerCreditRequest(decimal? CreditLimit, decimal OutstandingBalance);
 public sealed record CustomerRequest(string Code, string NameEn, string? NameAr, string? ContactName,
     string? ContactEmail, string? ContactPhone, string? Address, string? CountryCode, string? City,
     string Type, string? DeliveryPreferences, int MinimumRemainingShelfLifeDays, string Status);

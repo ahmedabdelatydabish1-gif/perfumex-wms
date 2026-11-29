@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -1355,8 +1356,9 @@ export class AsnWizardComponent implements OnInit {
         this.loadAsns();
       },
       error: (err) => {
-        const fields = (err?.error?.errors ?? []).map((e: { field?: string }) => e.field).filter(Boolean).join(', ');
-        this.toast.error('حدث خطأ أثناء حفظ إشعار الشحن: ' + (fields || err?.error?.detail || err?.message || 'تعذر الحفظ'));
+        const problem = problemOf(err);
+        const fields = problem.errors.map((e) => e.field).filter(Boolean).join(', ');
+        this.toast.error('حدث خطأ أثناء حفظ إشعار الشحن: ' + (fields || problem.message || 'تعذر الحفظ'));
       }
     });
   }

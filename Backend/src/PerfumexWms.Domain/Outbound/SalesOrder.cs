@@ -172,10 +172,45 @@ public sealed class SalesOrder : BaseEntity
         GrandTotal = _lines.Sum(l => l.LineTotal);
     }
 
+    /// <summary>True while the order waits for a credit release (tasks20 T124): it stays Draft and cannot be confirmed.</summary>
+    public bool CreditHold { get; private set; }
+    /// <summary>The customer's exposure with this order, and the limit, when the hold was placed.</summary>
+    public decimal? CreditExposure { get; private set; }
+    public decimal? CreditLimitAtCheck { get; private set; }
+    public DateTime? CreditHoldAt { get; private set; }
+    /// <summary>Who released the hold, when and why (tasks20 T125). A released order is not checked again.</summary>
+    public string? CreditReleasedBy { get; private set; }
+    public DateTime? CreditReleasedAt { get; private set; }
+    public string? CreditReleaseReason { get; private set; }
+
+    public void PlaceOnCreditHold(decimal exposure, decimal limit)
+    {
+        if (Status != SalesOrderStatus.Draft) throw new InvalidOperationException("Only a draft order can be put on credit hold.");
+        CreditHold = true;
+        CreditExposure = exposure;
+        CreditLimitAtCheck = limit;
+        CreditHoldAt = DateTime.UtcNow;
+    }
+
+    public void ReleaseCredit(string releasedBy, string reason)
+    {
+        if (!CreditHold) throw new InvalidOperationException("The order is not on credit hold.");
+        if (string.IsNullOrWhiteSpace(releasedBy)) throw new ArgumentException("Who releases is required.", nameof(releasedBy));
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 5) throw new ArgumentException("A reason of at least 5 characters is required.", nameof(reason));
+        CreditHold = false;
+        CreditReleasedBy = releasedBy;
+        CreditReleasedAt = DateTime.UtcNow;
+        CreditReleaseReason = reason.Trim().Length > 500 ? reason.Trim()[..500] : reason.Trim();
+    }
+
+    public bool CreditReleased => CreditReleasedAt is not null;
+
     public void Confirm()
     {
         if (Status != SalesOrderStatus.Draft)
             throw new InvalidOperationException($"Cannot confirm order in status {Status}.");
+        if (CreditHold)
+            throw new InvalidOperationException("The order is on credit hold: release it first.");
         if (_lines.Count == 0)
             throw new InvalidOperationException("Cannot confirm order without lines.");
 

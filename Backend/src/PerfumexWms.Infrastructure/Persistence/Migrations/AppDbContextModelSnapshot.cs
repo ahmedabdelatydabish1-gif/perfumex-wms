@@ -5653,6 +5653,10 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<decimal?>("CreditLimit")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<string>("DeliveryPreferences")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -5671,6 +5675,10 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("OutstandingBalance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -8627,6 +8635,31 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
 
                     b.Property<bool>("CreatedByAi")
                         .HasColumnType("bit");
+
+                    b.Property<decimal?>("CreditExposure")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<bool>("CreditHold")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("CreditHoldAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("CreditLimitAtCheck")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("CreditReleaseReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CreditReleasedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreditReleasedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("CurrencyCode")
                         .IsRequired()

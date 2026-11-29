@@ -8,7 +8,7 @@ import { FormFieldComponent } from '../forms/form-field.component';
 
 export type SensitiveAction =
   | 'cancel' | 'reverse' | 'delete' | 'approve' | 'writeOff'
-  | 'deactivate' | 'suspend' | 'report' | 'correct' | 'reject';
+  | 'deactivate' | 'suspend' | 'report' | 'correct' | 'reject' | 'release';
 
 export interface SensitiveActionRule {
   /** The user must type a reason before the action can run. */
@@ -29,6 +29,7 @@ export const SENSITIVE_ACTIONS: Record<SensitiveAction, SensitiveActionRule> = {
   report: { reasonRequired: true, danger: false },
   correct: { reasonRequired: true, danger: false },
   reject: { reasonRequired: true, danger: true },
+  release: { reasonRequired: true, danger: false },
 };
 
 export const MIN_REASON_LENGTH = 3;
