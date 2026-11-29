@@ -323,4 +323,16 @@
   <data name="hint.sales.not_on_credit_hold" xml:space="preserve">
     <value>أعد تحميل الطلب.</value>
   </data>
+  <data name="stock.batch_required" xml:space="preserve">
+    <value>هذا الصنف يُتتبع بالتشغيلة: كل حركة مخزون تحتاج رقم التشغيلة.</value>
+  </data>
+  <data name="hint.stock.batch_required" xml:space="preserve">
+    <value>امسح أو اختر تشغيلة البضاعة المنقولة.</value>
+  </data>
+  <data name="stock.batch_wrong_item" xml:space="preserve">
+    <value>التشغيلة لا تخص هذا الصنف.</value>
+  </data>
+  <data name="hint.stock.batch_wrong_item" xml:space="preserve">
+    <value>اختر تشغيلة من هذا الصنف.</value>
+  </data>
 </root>

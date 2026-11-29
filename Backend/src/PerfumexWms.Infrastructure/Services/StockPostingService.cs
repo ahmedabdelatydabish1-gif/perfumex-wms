@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.Abstractions;
 using PerfumexWms.Application.Exceptions;
+using PerfumexWms.Application.Localization;
 using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.MasterData;
 using PerfumexWms.Domain.Inventory;
@@ -87,6 +88,16 @@ public sealed class StockPostingService(
             {
                 var item = await db.Items.Include(i => i.TrackingMethod).FirstOrDefaultAsync(i => i.Id == itemReq.ItemId, cancellationToken)
                     ?? throw new AppException("item_not_found", $"Item {itemReq.ItemId} not found.", 404);
+
+                // Batch tracking on every movement (tasks20 T128, F26): an item tracked by batch (BATCH, BATCH_EXPIRY,
+                // BATCH_SERIAL) moves only with a batch of that item, so every ledger row of it names the batch.
+                if (item.TrackingMethod?.Code?.StartsWith("BATCH", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    if (itemReq.BatchId is not { } batchId || batchId == Guid.Empty)
+                        throw new AppException("batch_required", MessageKeys.BatchRequired, 400, [new FieldError("batchId", "required", MessageKeys.BatchRequired)]);
+                    if (!await db.Batches.AnyAsync(b => b.Id == batchId && b.ItemId == item.Id, cancellationToken))
+                        throw new AppException("batch_wrong_item", MessageKeys.BatchWrongItem, 400, [new FieldError("batchId", "invalid", MessageKeys.BatchWrongItem)]);
+                }
 
                 // Check negative stock policy
                 var targetWarehouseId = itemReq.ToWarehouseId ?? itemReq.FromWarehouseId

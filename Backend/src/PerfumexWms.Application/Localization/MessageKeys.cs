@@ -53,6 +53,8 @@ public static class MessageKeys
     public const string AiStaleCard = "ai.stale_card";
     public const string AiHumanOnly = "ai.human_only";
     public const string CreditHold = "sales.credit_hold";
+    public const string BatchRequired = "stock.batch_required";
+    public const string BatchWrongItem = "stock.batch_wrong_item";
     public const string NotOnCreditHold = "sales.not_on_credit_hold";
     public const string AiNeedsConfirmation = "ai.needs_confirmation";
     public const string AiExtractionExpired = "ai.extraction_expired";

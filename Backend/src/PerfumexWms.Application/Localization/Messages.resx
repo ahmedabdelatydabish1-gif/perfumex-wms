@@ -323,4 +323,16 @@
   <data name="hint.sales.not_on_credit_hold" xml:space="preserve">
     <value>Reload the order.</value>
   </data>
+  <data name="stock.batch_required" xml:space="preserve">
+    <value>This item is tracked by batch: every stock movement needs its batch.</value>
+  </data>
+  <data name="hint.stock.batch_required" xml:space="preserve">
+    <value>Scan or choose the batch of the goods being moved.</value>
+  </data>
+  <data name="stock.batch_wrong_item" xml:space="preserve">
+    <value>The batch does not belong to this item.</value>
+  </data>
+  <data name="hint.stock.batch_wrong_item" xml:space="preserve">
+    <value>Choose a batch of this item.</value>
+  </data>
 </root>
