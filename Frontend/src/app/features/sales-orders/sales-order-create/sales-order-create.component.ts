@@ -9,6 +9,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 import { environment } from '../../../../environments/environment';
 import { MasterDataApi } from '../../master-data/master-data.api';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { AiSlotComponent } from '../../ai';
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { OPS_STYLES } from '../../../shared/ui/ops-styles';
@@ -1532,7 +1533,7 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-sales-order-create',
   standalone: true,
-  imports: [CommonModule, TranslatePipe, FormsModule, MatButtonModule, RouterLink],
+  imports: [CommonModule, TranslatePipe, FormsModule, MatButtonModule, RouterLink, AiSlotComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [PAGE_STYLES, PAGE_POLISH, OPS_STYLES, LOCAL_STYLES],
     template: `
@@ -1557,6 +1558,9 @@ const LOCAL_STYLES = `
           </button>
         </div>
       </header>
+
+      <!-- CP-7: read a customer message into a draft sales order (docs/AI_HOOKUP.md CP-3). -->
+      <app-ai-slot slotId="sales.order.create" />
 
       <!-- KPI & Reactive Strip -->
       <section class="pp-stats">

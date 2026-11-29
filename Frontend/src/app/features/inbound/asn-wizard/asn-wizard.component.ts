@@ -10,6 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { InboundService, AsnDto } from '../services/inbound.service';
 import { ToastService } from '../../../shared/feedback/toast.service';
+import { AiSlotComponent } from '../../ai';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { MasterDataApi, ItemDto } from '../../master-data/master-data.api';
 import { environment } from '../../../../environments/environment';
@@ -39,6 +40,7 @@ interface ManifestLine {
     RouterLink,
     SlicePipe,
     TranslatePipe,
+    AiSlotComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
@@ -481,6 +483,9 @@ interface ManifestLine {
           </a>
         </div>
       </header>
+
+      <!-- CP-7: read a supplier invoice or packing list into a draft ASN (docs/AI_HOOKUP.md CP-3). -->
+      <app-ai-slot slotId="inbound.asn.create" />
 
       <!-- KPI Summary Cards -->
       <div class="asn-kpi-grid">

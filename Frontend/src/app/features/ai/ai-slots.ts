@@ -1,5 +1,6 @@
 import { Type } from '@angular/core';
 import { AiAssistantPanelComponent } from './ai-assistant-panel.component';
+import { AiExtractAsnSlotComponent, AiExtractSalesOrderSlotComponent } from './ai-extract-panel.component';
 
 /**
  * The places in the existing screens where AI components appear (docs/AI_HOOKUP.md, CP-7). One list, shared with the backend
@@ -28,6 +29,8 @@ export const AI_PAGES = ['/ai/control-tower', '/ai/vision', '/ai/policy'] as con
  */
 export const AI_SLOT_COMPONENTS: Partial<Record<AiSlotId, Type<unknown>>> = {
   'app.assistant': AiAssistantPanelComponent,
+  'inbound.asn.create': AiExtractAsnSlotComponent,
+  'sales.order.create': AiExtractSalesOrderSlotComponent,
 };
 
 /** How a capability is labelled on screen (CLAUDE.md: every capability is Real, Simulated or Planned). */
