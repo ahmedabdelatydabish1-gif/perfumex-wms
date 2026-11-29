@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { InventoryService, BatchItem, BatchTraceability } from '../services/inventory.service';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { ToastService } from '../../../shared/feedback/toast.service';
 
 @Component({
   selector: 'app-batch-management',
@@ -199,13 +200,14 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                     }
                   </td>
                   <td>
-                    <span class="badge qc-badge">{{ b.qcStatus || 'Passed' }}</span>
+                    <span class="badge qc-badge">{{ b.qcStatus || '—' }}</span>
                   </td>
                   <td>
                     <span [class]="'badge ' + (b.status === 'Active' ? 'ok' : 'wait')">{{ b.status === 'Active' ? 'نشطة ومتاحة' : b.status }}</span>
                   </td>
                   <td style="text-align: center;">
                     <button mat-flat-button class="btn-trace" (click)="viewTraceability(b.id)">عرض التتبع</button>
+                    <a mat-button class="btn-trace" [routerLink]="['/inventory/batches', b.id, 'genealogy']" data-testid="batch-genealogy">{{ 'gen.open' | t }}</a>
                   </td>
                 </tr>
               } @empty {
@@ -272,6 +274,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 })
 export class BatchManagementComponent implements OnInit {
   private readonly inventory = inject(InventoryService);
+  private readonly toast = inject(ToastService);
   readonly batches = signal<BatchItem[]>([]);
   readonly traceability = signal<BatchTraceability | null>(null);
 
@@ -318,40 +321,11 @@ export class BatchManagementComponent implements OnInit {
   viewTraceability(batchId: string): void {
     this.inventory.getBatchTraceability(batchId).subscribe({
       next: (res) => this.traceability.set(res),
+      // v1 showed an invented history here when the call failed; a recall must never rest on made-up movements.
       error: () => {
-        this.traceability.set({
-          batch: { id: batchId, number: 'LOT-2026-001' } as any,
-          totalReceived: 500,
-          totalOnHand: 320,
-          totalDispatched: 180,
-          traceabilityTimeline: [
-            {
-              stage: 'استلام بضاعة (GRN)',
-              timestamp: '2026-01-15 09:30:00',
-              location: 'STAGE-DOCK-01',
-              quantity: 500,
-              documentRef: 'GRN-2026-0012',
-              userId: 'receiver@perfumex.com'
-            },
-            {
-              stage: 'تخزين على الرف (Putaway)',
-              timestamp: '2026-01-15 11:20:00',
-              location: 'A-01-02-B',
-              quantity: 500,
-              documentRef: 'PUT-2026-0044',
-              userId: 'forklift@perfumex.com'
-            },
-            {
-              stage: 'صرف وتجهيز طلب (Pick & Dispatch)',
-              timestamp: '2026-02-01 14:10:00',
-              location: 'PACK-STATION-01',
-              quantity: 180,
-              documentRef: 'SO-2026-1029',
-              userId: 'picker@perfumex.com'
-            }
-          ]
-        });
-      }
+        this.traceability.set(null);
+        this.toast.error('trace.loadFailed');
+      },
     });
   }
 }

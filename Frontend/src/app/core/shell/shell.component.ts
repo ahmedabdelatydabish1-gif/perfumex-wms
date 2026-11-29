@@ -111,7 +111,9 @@ export class ShellComponent {
     this.url()
       .split('?')[0]
       .split('/')
-      .filter((segment) => segment.length > 0),
+      .filter((segment) => segment.length > 0)
+      // Record ids in the path (a batch, an order) are not pages: no crumb for them.
+      .filter((segment) => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)),
   );
 
   constructor() {

@@ -82,6 +82,11 @@ public sealed class BatchesController(
     public async Task<ActionResult<BatchDto>> Get(Guid id, CancellationToken ct) =>
         Ok(await batchService.GetByIdAsync(id, ct));
 
+    /// <summary>Raw lots, finished batches and customers of a batch on one page (tasks20 T129, F28).</summary>
+    [HttpGet("{id:guid}/genealogy"), HasPermission("Batch.View")]
+    public async Task<ActionResult<BatchGenealogyDto>> Genealogy(Guid id, [FromServices] IBatchGenealogyService genealogy, CancellationToken ct) =>
+        Ok(await genealogy.GetAsync(id, ct));
+
     [HttpPost, HasPermission("Batch.Create")]
     public async Task<ActionResult<BatchDto>> Create([FromBody] CreateBatchRequest request, CancellationToken ct) =>
         Ok(await batchService.CreateAsync(request, ct));
