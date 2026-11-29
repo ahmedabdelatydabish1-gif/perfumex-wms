@@ -65,6 +65,6 @@ export const INVENTORY_ROUTES: Routes = [
   },
   {
     path: 'counting',
-    loadComponent: () => import('./counting/counting.component').then((m) => m.CountingComponent),
+    loadComponent: () => import('./counting/counting.page').then((m) => m.CountingPage),
   },
 ];

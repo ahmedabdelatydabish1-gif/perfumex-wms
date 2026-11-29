@@ -19,6 +19,8 @@ public class CycleCount : BaseEntity
     public decimal VarianceThresholdPercent { get; set; } = 5.0m;
     public DateTime ScheduledDate { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
+    /// <summary>The adjustment made from this count's differences (tasks20 T131); it waits for another person's approval.</summary>
+    public Guid? StockAdjustmentId { get; set; }
     public ICollection<CycleCountLine> Lines { get; set; } = new List<CycleCountLine>();
 }
 

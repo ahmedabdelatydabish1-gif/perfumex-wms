@@ -21,8 +21,21 @@ public class StockAdjustmentsController : ControllerBase
 
     [HasPermission("Inventory.Create")]
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateStockAdjustmentRequest req, CancellationToken ct) =>
-        Ok(await _service.CreateStockAdjustmentAsync(req, ct));
+    public async Task<IActionResult> Create([FromBody] CreateStockAdjustmentRequest req, CancellationToken ct)
+    {
+        // The requester is the signed-in user, never a value in the body (it decides who may approve).
+        if (_currentUser.Id == Guid.Empty) return Unauthorized();
+        return Ok(await _service.CreateStockAdjustmentAsync(req with { RequestedByUserId = _currentUser.Id }, ct));
+    }
+
+    /// <summary>Rejects an adjustment with a reason; a count it came from goes back for a recount (tasks20 T131).</summary>
+    [HasPermission("Inventory.Approve")]
+    [HttpPost("{id:guid}/reject")]
+    public async Task<IActionResult> Reject(Guid id, [FromBody] RejectAdjustmentRequest body, CancellationToken ct)
+    {
+        if (_currentUser.Id == Guid.Empty) return Unauthorized();
+        return Ok(await _service.RejectStockAdjustmentAsync(id, _currentUser.Id, body.Reason ?? string.Empty, ct));
+    }
 
     // The approver is always the signed-in user; it is never taken from the query or the body.
     [HasPermission("Inventory.Approve")]

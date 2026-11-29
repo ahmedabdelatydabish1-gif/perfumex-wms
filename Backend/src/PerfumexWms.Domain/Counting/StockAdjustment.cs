@@ -13,6 +13,10 @@ public class StockAdjustment : BaseEntity
     public Guid RequestedByUserId { get; set; }
     public Guid? ApprovedByUserId { get; set; }
     public decimal TotalValueDiscrepancy { get; set; }
+    /// <summary>The count it came from, when it came from one (tasks20 T131).</summary>
+    public Guid? CycleCountId { get; set; }
+    public string? RejectionReason { get; set; }
+    public DateTime? DecidedAt { get; set; }
     public ICollection<StockAdjustmentLine> Lines { get; set; } = new List<StockAdjustmentLine>();
 }
 

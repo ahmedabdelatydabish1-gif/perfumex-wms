@@ -347,4 +347,28 @@
   <data name="hint.recall.state" xml:space="preserve">
     <value>احجز المخزون قبل إغلاق الاستدعاء.</value>
   </data>
+  <data name="count.closed" xml:space="preserve">
+    <value>هذا الجرد لم يعد مفتوحًا للعد.</value>
+  </data>
+  <data name="hint.count.closed" xml:space="preserve">
+    <value>افتح ورقة الجرد لترى حالتها.</value>
+  </data>
+  <data name="count.incomplete" xml:space="preserve">
+    <value>بعض البنود لم تُعد بعد أو تنتظر إعادة العد.</value>
+  </data>
+  <data name="hint.count.incomplete" xml:space="preserve">
+    <value>عُد كل البنود ثم أرسل.</value>
+  </data>
+  <data name="adjustment.state" xml:space="preserve">
+    <value>التسوية لا تنتظر قرارًا.</value>
+  </data>
+  <data name="hint.adjustment.state" xml:space="preserve">
+    <value>أعد تحميل التسوية.</value>
+  </data>
+  <data name="adjustment.self_approval" xml:space="preserve">
+    <value>أنت من طلب هذه التسوية، لذلك يجب أن يعتمدها شخص آخر.</value>
+  </data>
+  <data name="hint.adjustment.self_approval" xml:space="preserve">
+    <value>اطلب من زميل لديه صلاحية الاعتماد.</value>
+  </data>
 </root>

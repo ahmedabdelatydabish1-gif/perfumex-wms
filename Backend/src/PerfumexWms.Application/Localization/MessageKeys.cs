@@ -55,6 +55,10 @@ public static class MessageKeys
     public const string CreditHold = "sales.credit_hold";
     public const string BatchRequired = "stock.batch_required";
     public const string RecallOpen = "recall.open";
+    public const string CountClosed = "count.closed";
+    public const string CountIncomplete = "count.incomplete";
+    public const string AdjustmentState = "adjustment.state";
+    public const string SelfApproval = "adjustment.self_approval";
     public const string RecallState = "recall.state";
     public const string BatchWrongItem = "stock.batch_wrong_item";
     public const string NotOnCreditHold = "sales.not_on_credit_hold";

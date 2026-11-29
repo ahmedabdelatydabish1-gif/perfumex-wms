@@ -347,4 +347,28 @@
   <data name="hint.recall.state" xml:space="preserve">
     <value>Quarantine the stock before closing the recall.</value>
   </data>
+  <data name="count.closed" xml:space="preserve">
+    <value>This count is no longer open for counting.</value>
+  </data>
+  <data name="hint.count.closed" xml:space="preserve">
+    <value>Open the count sheet to see its state.</value>
+  </data>
+  <data name="count.incomplete" xml:space="preserve">
+    <value>Some lines are not counted yet or wait for a recount.</value>
+  </data>
+  <data name="hint.count.incomplete" xml:space="preserve">
+    <value>Count every line, then submit.</value>
+  </data>
+  <data name="adjustment.state" xml:space="preserve">
+    <value>The adjustment is not waiting for a decision.</value>
+  </data>
+  <data name="hint.adjustment.state" xml:space="preserve">
+    <value>Reload the adjustment.</value>
+  </data>
+  <data name="adjustment.self_approval" xml:space="preserve">
+    <value>You asked for this adjustment, so another person must approve it.</value>
+  </data>
+  <data name="hint.adjustment.self_approval" xml:space="preserve">
+    <value>Ask a colleague with the approval permission.</value>
+  </data>
 </root>
