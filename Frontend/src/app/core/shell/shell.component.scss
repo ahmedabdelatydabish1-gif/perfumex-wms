@@ -1310,3 +1310,65 @@ body[dir="rtl"] .crumb-separator {
 .user-email-text {
   color: #8b8f97 !important;
 }
+
+// Phone and small tablet width (tasks20 T238). The side menu floats over the page (shell.component.ts);
+// the toolbar keeps the menu button, the brand mark and the action icons; wide content scrolls inside the page,
+// so the document itself never grows wider than the screen (in Arabic a wider document showed a blank page).
+.main-content-area {
+  min-width: 0;
+}
+
+.page-container {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+  .shell-toolbar {
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .toolbar-brand-section {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .toolbar-center-search,
+  .header-clock-pill,
+  .header-status-indicator,
+  .brand-subtitle,
+  .brand-edition-tag,
+  .qa-label,
+  .dropdown-arrow {
+    display: none !important;
+  }
+
+  .toolbar-actions {
+    gap: 2px !important;
+    flex-shrink: 0;
+  }
+
+  .breadcrumb-bar {
+    padding: 8px 12px;
+    overflow-x: auto;
+  }
+
+  .page-container {
+    padding: 16px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-text {
+    display: none;
+  }
+}
+
+// Laptop width: the clock and the connection pill made the toolbar wider than a 1366 px screen.
+@media (max-width: 1500px) {
+  .header-clock-pill,
+  .header-status-indicator {
+    display: none !important;
+  }
+}

@@ -214,7 +214,7 @@
 }
 
 <mat-sidenav-container class="shell-container">
-  <mat-sidenav class="shell-sidenav" position="start" mode="side" [opened]="sidenavOpened()">
+  <mat-sidenav class="shell-sidenav" position="start" [mode]="handset() ? 'over' : 'side'" [opened]="sidenavOpened()" (openedChange)="sidenavOpened.set($event)">
     <div class="sidenav-header">
       <div class="search-box">
         <mat-icon class="search-icon">search</mat-icon>

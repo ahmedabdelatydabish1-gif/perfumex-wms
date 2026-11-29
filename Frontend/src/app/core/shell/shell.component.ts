@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { CommonModule } from '@angular/common';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -57,7 +58,12 @@ export class ShellComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly sidenavOpened = signal(true);
+  /** Phone and small tablet width: the side menu floats over the page and starts closed (tasks20 T238). */
+  protected readonly handset = toSignal(
+    inject(BreakpointObserver).observe('(max-width: 900px)').pipe(map((state) => state.matches)),
+    { initialValue: typeof window !== 'undefined' && window.matchMedia?.('(max-width: 900px)').matches },
+  );
+  protected readonly sidenavOpened = signal(!this.handset());
   protected readonly filterQuery = signal('');
 
   // Live Warehouse Clock
@@ -109,6 +115,17 @@ export class ShellComponent {
   );
 
   constructor() {
+    // Crossing the breakpoint opens the menu on a wide screen and closes it on a narrow one.
+    effect(() => {
+      const handset = this.handset();
+      untracked(() => this.sidenavOpened.set(!handset));
+    });
+    // On a phone a chosen page closes the floating menu.
+    this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => {
+        if (this.handset()) this.sidenavOpened.set(false);
+      });
     this.context.loadDefaults();
     this.updateClock();
     const intervalId = setInterval(() => this.updateClock(), 1000);
