@@ -11,17 +11,17 @@ A demo of a B2B perfume warehouse management system with AI, shown to a manager 
 ## Layout
 - `Backend/`: ASP.NET Core 8, `PerfumexWms.sln`, layers Api / Application / Domain / Infrastructure, EF Core + SQL Server, tests in `Backend/tests`
 - `Frontend/`: Angular 19 (standalone components, Angular Material, Tailwind). AI screens go in `src/app/features/ai/`
-- `ai-service/`: Python service for the agent, extraction, vision and optimization; stateless, no database. Planned: it does not exist yet
+- `ai-service/`: Python (FastAPI) service for the agent, extraction, vision and optimization; stateless, no database. Phase 1 skeleton: every endpoint answers in mock mode. `ai-service/eval/` holds the manifests of the team's test samples (the media stay out of git)
 - `docs/`: `PROJECT_STATE.md`, `AI_HOOKUP.md`, `FEATURE_CATALOG.md`, `design/`, and the v1 guides (written by an agent during v1: treat their claims as unverified)
 - `.github/workflows/ci.yml`: backend build and tests, frontend build, reference-usage check
 
 ## Commands (CI runs the same; fix this section whenever one stops working)
 - Backend: `cd Backend && dotnet restore PerfumexWms.sln && dotnet build PerfumexWms.sln -c Release && dotnet test PerfumexWms.sln -c Release` (no Docker needed: no test uses the Testcontainers fixture; the suite runs on the EF in-memory provider, so check SQL Server behavior with a run against a real database)
 - API: `dotnet run --project Backend/src/PerfumexWms.Api` listens on http://localhost:5000 (`launchSettings.json`), the port `Frontend/proxy.conf.json` uses. Docker keeps 8080 inside the container, mapped to 5000.
-- Local secrets: copy `Backend/src/PerfumexWms.Api/appsettings.Example.json` to `appsettings.Development.json` (ignored by git) or use `dotnet user-secrets`. Required: `Authentication:Jwt:SigningKey`, `Authentication:Mfa:EncryptionKey`, `Seeding:AdminInitialPassword` (in Production); optional: `Groq:ApiKey`.
+- Local secrets: copy `Backend/src/PerfumexWms.Api/appsettings.Example.json` to `appsettings.Development.json` (ignored by git) or use `dotnet user-secrets`. Required: `Authentication:Jwt:SigningKey`, `Authentication:Mfa:EncryptionKey`, `Seeding:AdminInitialPassword` (in Production); optional: `Groq:ApiKey`, `AiFeatures:ServiceKey` and `AiFeatures:ServiceAccountSecret` (AI defaults: `AiFeatures:Provider=mock`, no ai-service needed).
 - Frontend: `cd Frontend && npm ci && npm start` (ng serve with the proxy), `npx ng build --configuration production`, `npm run test:ci`, `node scripts/lint-reference-usage.mjs`
 - Migrations: local tool dotnet-ef 8.0.11 (`dotnet tool restore` in `Backend/`). One small migration per schema change; never edit an applied migration. One person at a time creates migrations.
-- ai-service (planned; correct these lines when it exists, and pin library versions after checking the official docs): `cd ai-service && python -m venv .venv && pip install -r requirements.txt`, `pytest`, run with uvicorn. Mock backend: `AI_BACKEND_MODE=mock`.
+- ai-service (versions pinned in `requirements.txt`; change a pin on purpose, in its own commit): `cd ai-service && python -m venv .venv && .venv\Scripts\python -m pip install -r requirements-dev.txt`, `.venv\Scripts\python -m pytest`, run `.venv\Scripts\python -m uvicorn app.main:app --port 8000` with `AI_SERVICE_KEY` set (same value as the backend's `AiFeatures:ServiceKey`). Mock backend: `AI_BACKEND_MODE=mock` (the default). CI does not run the ai-service tests yet. With Docker: `docker compose -f docker-compose.yml -f ai-service/docker-compose.ai.yml up --build`.
 
 ## How we work
 - `git pull` before you start. Small commits straight to `main`; push when it builds and the tests you touched pass. A short branch only for risky work; merge it yourself.

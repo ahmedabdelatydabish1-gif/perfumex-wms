@@ -1,0 +1,6 @@
+# Sample media stays in the team's shared folder, not in git (CLAUDE.md rule 8). Only the README and the manifests go in.
+*
+!.gitignore
+!README.md
+!*/
+!*/manifest.csv

@@ -4,7 +4,7 @@ Source: `docs/PROJECT_STATE.md` (sections 6, 7 and 9), `docs/FEATURE_CATALOG.md`
 How to use: tick `[x]` only when the task is done AND checked (built, tested, or opened in a browser as CLAUDE.md rule 6 and 10 say). Add a short note after the task if it is partly done. Each task is small: one slice, one commit.
 Order: follow the phases top to bottom. Phase 0 must be finished before anything new is built.
 
-**Progress (29 Nov 2026, early morning):** Phase 0: 38 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed). The gate ran on a real SQL Server database and the main flow now runs end to end (T038 to T042). Phases 1 to 10: not started.
+**Progress (29 Nov 2026, evening):** Phase 0: 38 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed). Phase 1: 49 of 52 done (T044 to T094 plus T238). Open: T087 (Docker engine not running here), T092 (phone layout, blocked by the v1 shell: T238). Checked on the real SQL Server database `PerfumexWms_Gate2` with the API in mock and in real mode and the ai-service running. Phases 2 to 10: not started.
 
 ## Phase 0: Rotate and clean (PROJECT_STATE section 6 and 9)
 
@@ -68,65 +68,66 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 ## Phase 1: Foundations (PROJECT_STATE section 7, order of work step 1)
 
 ### 1.1 Backend AI plumbing
-- [ ] T044 Add feature flags: `AiFeatures:Provider` = mock | real.
-- [ ] T045 Add the nine permission codes: Ai.Assistant.Use, Ai.Cards.View, Ai.Cards.Create, Ai.Cards.Decide, Ai.Policy.Manage, Ai.Extract.Run, Ai.Plans.Run, Vision.Events.Write, Vision.Events.View. Seed them to roles.
-- [ ] T046 Add the service identity `svc-ai` with a read-only role plus Ai.Cards.Create and Vision.Events.Write. Do not use `IsSystemContext`.
-- [ ] T047 Add the short-lived user token for AI calls (max 10 minutes).
-- [ ] T048 Add the AI client to the ai-service with the header `X-Service-Key`.
-- [ ] T049 Add the mock implementation of the AI client.
-- [ ] T050 Add the ProblemDetails error types: ai-unavailable, ai-timeout, permission-denied, invalid-contract, stale-card.
-- [ ] T051 Add the AiCard table and entity (fields per AI_HOOKUP card object).
-- [ ] T052 Add the AiPolicy table and entity (authority level per action type).
-- [ ] T053 Add the migration for AiCard and AiPolicy (one person only; announce in the commit).
-- [ ] T054 Add `GET /api/v1/ai/config` (shows flags; check it returns the state).
-- [ ] T055 Add `POST /api/v1/ai/cards` (creates a card; dedupeKey check).
-- [ ] T056 Add `GET /api/v1/ai/cards` and `GET /api/v1/ai/cards/summary`.
-- [ ] T057 Add `POST /api/v1/ai/cards/{id}/decide` with outcomes Approve, Modify, Reject, Dismiss, Resolve.
-- [ ] T058 Validate the decide call again in the backend before executing (number guard: every number in text must be in facts).
-- [ ] T059 Add `GET` and `PUT /api/v1/ai/policy` (HumanOnly list cannot be changed).
-- [ ] T060 Add the action handler registry: each action type declares its permission and validates its params.
-- [ ] T061 Add `ai-tools` registry: `GET /api/v1/ai-tools` (the list).
-- [ ] T062 Add `POST /api/v1/ai-tools/{tool}` returning `{ tool, data, asOf }`.
-- [ ] T063 Log every tool call (who, when, tool, params hash).
+- [x] T044 Add feature flags: `AiFeatures:Provider` = mock | real. _(done: section `AiFeatures` (Enabled, Provider mock|real, ServiceUrl, ServiceKey, TimeoutSeconds, ServiceAccountSecret); placeholders in appsettings.Example.json and .env.example)_
+- [x] T045 Add the nine permission codes: Ai.Assistant.Use, Ai.Cards.View, Ai.Cards.Create, Ai.Cards.Decide, Ai.Policy.Manage, Ai.Extract.Run, Ai.Plans.Run, Vision.Events.Write, Vision.Events.View. Seed them to roles. _(done: AiSeeder. Live run found a regression: the admin roles held none of the AI codes, so creating a PICKER user failed with 403 ("grant only what you hold"); admins now hold the seven non-service codes, with a test)_
+- [x] T046 Add the service identity `svc-ai` with a read-only role plus Ai.Cards.Create and Vision.Events.Write. Do not use `IsSystemContext`. _(done: role AI_SERVICE (View on business modules, not identity/security/settings/integration) + the two codes; password from AiFeatures:ServiceAccountSecret. Live: svc-ai reads tools and creates cards, gets 403 on decide and policy)_
+- [x] T047 Add the short-lived user token for AI calls (max 10 minutes). _(done: TokenService.CreateAiDelegationToken, claim ai_delegated, accepted only by /ai-tools (policy AiCaller); tests in AiToolTests. Not used by an endpoint yet (Phase 2 assistant))_
+- [x] T048 Add the AI client to the ai-service with the header `X-Service-Key`. _(done: HttpAiServiceClient. Live in real mode: config shows serviceReachable true; with the ai-service stopped false, and the normal screens still answer)_
+- [x] T049 Add the mock implementation of the AI client. _(done: MockAiServiceClient, answers marked "mode": "mock")_
+- [x] T050 Add the ProblemDetails error types: ai-unavailable, ai-timeout, permission-denied, invalid-contract, stale-card. _(done: plus `human-only` (409) for HumanOnly cards and locked policy rows; written in AI_HOOKUP)_
+- [x] T051 Add the AiCard table and entity (fields per AI_HOOKUP card object). _(done)_
+- [x] T052 Add the AiPolicy table and entity (authority level per action type). _(done)_
+- [x] T053 Add the migration for AiCard and AiPolicy (one person only; announce in the commit). _(done: migration `AiCardsPolicyAndToolCalls` (AiCards, AiPolicies, AiToolCalls), applied on PerfumexWms_Gate2)_
+- [x] T054 Add `GET /api/v1/ai/config` (shows flags; check it returns the state). _(done: live, admin all slots and pages, svc-ai and picker only theirs)_
+- [x] T055 Add `POST /api/v1/ai/cards` (creates a card; dedupeKey check). _(done: live, 201 then 200 with the same card for the same dedupeKey)_
+- [x] T056 Add `GET /api/v1/ai/cards` and `GET /api/v1/ai/cards/summary`. _(done: live; also GET /ai/cards/{id})_
+- [x] T057 Add `POST /api/v1/ai/cards/{id}/decide` with outcomes Approve, Modify, Reject, Dismiss, Resolve. _(done: all five outcomes in AiCardTests; live Approve executed notify.send and a second decision got 409 stale-card)_
+- [x] T058 Validate the decide call again in the backend before executing (number guard: every number in text must be in facts). _(done: on create and again before executing; live: a number not in the facts gets 422)_
+- [x] T059 Add `GET` and `PUT /api/v1/ai/policy` (HumanOnly list cannot be changed). _(done: live, 11 action types, 6 locked; changing a locked row 409, svc-ai 403)_
+- [x] T060 Add the action handler registry: each action type declares its permission and validates its params. _(done: one handler so far, `notify.send`)_
+- [x] T061 Add `ai-tools` registry: `GET /api/v1/ai-tools` (the list). _(done: live, the list shows only the tools the caller may run (admin 12, picker 3))_
+- [x] T062 Add `POST /api/v1/ai-tools/{tool}` returning `{ tool, data, asOf }`. _(done: live, all 12 tools return 200 with tool, data and asOf; bad arguments 422, unknown tool 404)_
+- [x] T063 Log every tool call (who, when, tool, params hash). _(done: table AiToolCalls (user, AI token or not, tool, SHA-256 of the arguments, outcome, duration, correlation id); live rows for Ok, Denied, Invalid and NotFound)_
 
 ### 1.2 First read tools (CP-1)
-- [ ] T064 Tool `stock.available`.
-- [ ] T065 Tool `expiry.summary`.
-- [ ] T066 Tool `expiry.fefoList`.
-- [ ] T067 Tool `batch.trace`.
-- [ ] T068 Tool `order.search`.
-- [ ] T069 Tool `allocation.preview` (preview level).
-- [ ] T070 Tool `replenishment.evaluate`.
-- [ ] T071 Tool `warehouse.heatmap`.
-- [ ] T072 Tool `exceptions.list`.
-- [ ] T073 Tool `kpi.summary`.
-- [ ] T074 Tool `item.search`.
-- [ ] T075 Tool `customer.search`.
-- [ ] T076 Each tool: a permission-violation test (403 for a user without the right).
+- [x] T064 Tool `stock.available`. _(done)_
+- [x] T065 Tool `expiry.summary`. _(done)_
+- [x] T066 Tool `expiry.fefoList`. _(done)_
+- [x] T067 Tool `batch.trace`. _(done)_
+- [x] T068 Tool `order.search`. _(done)_
+- [x] T069 Tool `allocation.preview` (preview level). _(done: reserves nothing)_
+- [x] T070 Tool `replenishment.evaluate`. _(done: live, creates no replenishment tasks)_
+- [x] T071 Tool `warehouse.heatmap`. _(done)_
+- [x] T072 Tool `exceptions.list`. _(done)_
+- [x] T073 Tool `kpi.summary`. _(done)_
+- [x] T074 Tool `item.search`. _(done)_
+- [x] T075 Tool `customer.search`. _(done)_
+- [x] T076 Each tool: a permission-violation test (403 for a user without the right). _(done: AiToolTests (one case per tool); live, a view-only picker gets 403 permission-denied on six tools)_
 
 ### 1.3 ai-service skeleton (Adel leads, Ahmed reviews)
-- [ ] T077 Create `ai-service/` with FastAPI, requirements file pinned after checking official docs.
-- [ ] T078 Add `GET /health`.
-- [ ] T079 Add the mock backend mode (`AI_BACKEND_MODE=mock`).
-- [ ] T080 Add `POST /agent/ask` (mock answer).
-- [ ] T081 Add `POST /extract/{kind}` (mock draft).
-- [ ] T082 Add `POST /plan/{kind}` (mock plan).
-- [ ] T083 Add `POST /vision/process` (mock events).
-- [ ] T084 Add `POST /jobs/{name}` (morning-brief, expiry-scan, replenishment-scan, anomaly-scan).
-- [ ] T085 Add pytest for each endpoint in mock mode.
-- [ ] T086 Add the Docker Compose overlay `ai-service/docker-compose.ai.yml`.
-- [ ] T087 Confirm the Compose stack starts with `AI_BACKEND_MODE=mock`.
+- [x] T077 Create `ai-service/` with FastAPI, requirements file pinned after checking official docs. _(done: FastAPI, versions pinned on 29 Nov to the PyPI releases)_
+- [x] T078 Add `GET /health`. _(done)_
+- [x] T079 Add the mock backend mode (`AI_BACKEND_MODE=mock`). _(done)_
+- [x] T080 Add `POST /agent/ask` (mock answer). _(done)_
+- [x] T081 Add `POST /extract/{kind}` (mock draft). _(done)_
+- [x] T082 Add `POST /plan/{kind}` (mock plan). _(done)_
+- [x] T083 Add `POST /vision/process` (mock events). _(done)_
+- [x] T084 Add `POST /jobs/{name}` (morning-brief, expiry-scan, replenishment-scan, anomaly-scan). _(done)_
+- [x] T085 Add pytest for each endpoint in mock mode. _(done: 41 tests pass. Live run found a bare 500 when a backend call failed inside the ai-service; now ProblemDetails (permission-denied, invalid-contract, ai-timeout, ai-unavailable), with tests)_
+- [x] T086 Add the Docker Compose overlay `ai-service/docker-compose.ai.yml`. _(done: `docker compose config` merges the overlay; added ai-service/.dockerignore)_
+- [ ] T087 Confirm the Compose stack starts with `AI_BACKEND_MODE=mock`. _(not verified: the Docker engine is not running on this machine. Also found: Backend/.dockerignore does not exclude appsettings.*.json, so a local build copies local secrets into the API image, and docker-compose.yml sets no JWT/MFA keys (it relies on that copy))_
 
 ### 1.4 Frontend AI skeleton
-- [ ] T088 Create `Frontend/src/app/features/ai/` with an `index.ts` public API.
-- [ ] T089 Add the `<app-ai-slot slotId="...">` component that renders nothing when the flag is off.
-- [ ] T090 Add the routes `/ai/control-tower`, `/ai/vision`, `/ai/policy` (empty pages with the Real/Simulated/Planned label).
-- [ ] T091 Add the slot ids in one list (app.assistant, inbound.asn.create, sales.order.create, receiving.scan, outbound.pack, shipping.load, warehouse.map, entity.ai-panel).
-- [ ] T092 Open each page in a browser at desktop and phone width, Arabic RTL and English (rule 10).
+- [x] T088 Create `Frontend/src/app/features/ai/` with an `index.ts` public API. _(done)_
+- [x] T089 Add the `<app-ai-slot slotId="...">` component that renders nothing when the flag is off. _(done: unit tests in ai-slot.component.spec.ts)_
+- [x] T090 Add the routes `/ai/control-tower`, `/ai/vision`, `/ai/policy` (empty pages with the Real/Simulated/Planned label). _(done: labels Simulated (control tower in mock), Planned (vision), Real (policy))_
+- [x] T091 Add the slot ids in one list (app.assistant, inbound.asn.create, sales.order.create, receiving.scan, outbound.pack, shipping.load, warehouse.map, entity.ai-panel). _(done: ai-slots.ts, the eight ids of AI_HOOKUP)_
+- [ ] T092 Open each page in a browser at desktop and phone width, Arabic RTL and English (rule 10). _(partly: desktop in Arabic and English is fine (no console errors, no failed requests); fixed the breadcrumb, which showed raw keys. Phone: the v1 shell keeps the side menu open at phone width and squeezes every page, and in Arabic the page is blank on v1 pages too; with the menu closed the English AI pages fit. Needs T238)_
+- [ ] T238 Fix the v1 shell at phone width: side menu as an overlay, closed by default; toolbar fits; Arabic page visible (blocks every phone check, including T113). _(found 29 Nov in T092; same on v1 pages)_
 
 ### 1.5 Evaluation scaffolding
-- [ ] T093 Create a folder for the team's test samples (no company data; synthetic or own).
-- [ ] T094 Write the rule: accuracy is reported only as "N samples, M correct".
+- [x] T093 Create a folder for the team's test samples (no company data; synthetic or own). _(done: ai-service/eval/ with four folders and manifests; media ignored by git)_
+- [x] T094 Write the rule: accuracy is reported only as "N samples, M correct". _(done: in ai-service/eval/README.md)_
 
 ## Phase 2: First end-to-end thread (order of work step 2)
 
