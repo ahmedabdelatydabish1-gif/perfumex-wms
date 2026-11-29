@@ -1039,10 +1039,7 @@ export class AsnWizardComponent implements OnInit {
       next: (res) => {
         const list = res.items || [];
         this.suppliers.set(list);
-        if (!this.selectedSupplierId && list.length > 0) {
-          this.selectedSupplierId = list[0].id;
-          this.supplierSearchText.set(list[0].nameAr || list[0].nameEn || list[0].name || list[0].code);
-        }
+        // The person chooses the supplier: no first-in-the-list default (tasks20 T241).
       }
     });
 
@@ -1053,8 +1050,6 @@ export class AsnWizardComponent implements OnInit {
         const ctxWh = this.activeContext.context().warehouseId;
         if (ctxWh && list.some((w: any) => w.id === ctxWh)) {
           this.selectedWarehouseId = ctxWh;
-        } else if (!this.selectedWarehouseId && list.length > 0) {
-          this.selectedWarehouseId = list[0].id;
         }
       }
     });
@@ -1325,24 +1320,29 @@ export class AsnWizardComponent implements OnInit {
       return;
     }
 
-    const defaultSup = this.suppliers()[0];
-    const defaultWh = this.warehouses()[0];
-
-    const supId = this.selectedSupplierId || defaultSup?.id || '00000000-0000-0000-0000-000000000000';
-    const whId = this.selectedWarehouseId || defaultWh?.id || '00000000-0000-0000-0000-000000000000';
+    // Supplier, warehouse and every item must be chosen; nothing is filled in for the person (tasks20 T241).
+    const unknownLines = this.lines().filter((l) => !(l.itemId || this.items().find((i) => i.sku === l.sku)?.id) || String(l.itemId ?? '').startsWith('item-'));
+    if (!this.selectedSupplierId || !this.selectedWarehouseId || unknownLines.length > 0) {
+      const missing = [
+        !this.selectedSupplierId ? 'المورد / supplier' : null,
+        !this.selectedWarehouseId ? 'المستودع / warehouse' : null,
+        ...unknownLines.map((l) => l.sku),
+      ].filter(Boolean);
+      this.toast.error('اختر قيمة موجودة لـ / Choose an existing value for: ' + missing.join('، '));
+      return;
+    }
 
     const req = {
-      supplierId: supId,
-      warehouseId: whId,
+      supplierId: this.selectedSupplierId,
+      warehouseId: this.selectedWarehouseId,
       poReference: this.poRef || undefined,
       expectedArrivalDate: new Date(this.expectedArrival).toISOString(),
-      carrierName: this.carrier || 'أرامكس لخدمات الشحن',
-      vehicleInfo: this.carrier || 'شاحنة نقل بري',
-      notes: 'إشعار شحن مسبق مسجل عبر النظام',
+      carrierName: this.carrier || undefined,
+      notes: undefined,
       lines: this.lines().map((l) => ({
-        itemId: l.itemId || this.items().find(i => i.sku === l.sku)?.id || '00000000-0000-0000-0000-000000000000',
-        expectedQuantity: Number(l.qty) || 1,
-        uomId: l.uomId || '00000000-0000-0000-0000-000000000000',
+        itemId: l.itemId || this.items().find((i) => i.sku === l.sku)?.id,
+        expectedQuantity: Number(l.qty),
+        uomId: l.uomId || undefined,
         expectedBatchCode: l.batch || undefined,
         notes: l.notes || undefined
       }))
@@ -1355,7 +1355,8 @@ export class AsnWizardComponent implements OnInit {
         this.loadAsns();
       },
       error: (err) => {
-        this.toast.error('حدث خطأ أثناء حفظ إشعار الشحن: ' + (err?.error?.detail || err?.message || 'تعذر الحفظ'));
+        const fields = (err?.error?.errors ?? []).map((e: { field?: string }) => e.field).filter(Boolean).join(', ');
+        this.toast.error('حدث خطأ أثناء حفظ إشعار الشحن: ' + (fields || err?.error?.detail || err?.message || 'تعذر الحفظ'));
       }
     });
   }

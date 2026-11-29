@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inbound;
+using PerfumexWms.Application.Localization;
 using PerfumexWms.Domain.Inbound;
 using PerfumexWms.Infrastructure.Persistence;
 
@@ -17,22 +18,33 @@ public sealed class AsnService : IAsnService
 
     public async Task<AsnDto> CreateAsnAsync(CreateAsnRequest request, CancellationToken cancellationToken = default)
     {
-        // 1. Resolve Supplier if missing or empty
+        // Every reference must exist. v1 replaced a missing or unknown supplier, warehouse or item with the first row of
+        // the table, which booked goods against records nobody chose (tasks20 T241); now the request is refused, naming the field.
+        var errors = new List<FieldError>();
+        if (request.SupplierId == Guid.Empty || !await _db.Suppliers.AnyAsync(s => s.Id == request.SupplierId, cancellationToken))
+            errors.Add(new FieldError("supplierId", "not_found", MessageKeys.LookupNotFound));
+        if (request.WarehouseId == Guid.Empty || !await _db.Warehouses.AnyAsync(w => w.Id == request.WarehouseId, cancellationToken))
+            errors.Add(new FieldError("warehouseId", "not_found", MessageKeys.LookupNotFound));
+        if (request.Lines is not { Count: > 0 })
+            errors.Add(new FieldError("lines", "required", MessageKeys.Required));
+
+        var lines = new List<(CreateAsnLineRequest Line, Guid UomId)>();
+        for (var i = 0; i < (request.Lines?.Count ?? 0); i++)
+        {
+            var l = request.Lines![i];
+            var item = l.ItemId == Guid.Empty ? null : await _db.Items.AsNoTracking().Where(x => x.Id == l.ItemId).Select(x => new { x.BaseUomId }).FirstOrDefaultAsync(cancellationToken);
+            if (item is null) errors.Add(new FieldError($"lines[{i}].itemId", "not_found", MessageKeys.LookupNotFound));
+            if (l.ExpectedQuantity <= 0) errors.Add(new FieldError($"lines[{i}].expectedQuantity", "invalid", MessageKeys.InvalidValue));
+            // No unit given: the item's own base unit (a fact of the item, not a guess).
+            var uomId = l.UomId == Guid.Empty ? item?.BaseUomId ?? Guid.Empty : l.UomId;
+            if (item is not null && (uomId == Guid.Empty || !await _db.Uoms.AnyAsync(u => u.Id == uomId, cancellationToken)))
+                errors.Add(new FieldError($"lines[{i}].uomId", "not_found", MessageKeys.LookupNotFound));
+            lines.Add((l, uomId));
+        }
+        if (errors.Count > 0) throw new AppException("validation_failed", MessageKeys.ValidationFailed, 400, errors);
+
         var supplierId = request.SupplierId;
-        if (supplierId == Guid.Empty || !await _db.Suppliers.AnyAsync(s => s.Id == supplierId, cancellationToken))
-        {
-            var firstSupplier = await _db.Suppliers.FirstOrDefaultAsync(cancellationToken);
-            if (firstSupplier != null) supplierId = firstSupplier.Id;
-        }
-
-        // 2. Resolve Warehouse if missing or empty
         var warehouseId = request.WarehouseId;
-        if (warehouseId == Guid.Empty || !await _db.Warehouses.AnyAsync(w => w.Id == warehouseId, cancellationToken))
-        {
-            var firstWh = await _db.Warehouses.FirstOrDefaultAsync(cancellationToken);
-            if (firstWh != null) warehouseId = firstWh.Id;
-        }
-
         var count = await _db.Asns.CountAsync(cancellationToken);
         var asnNumber = $"ASN-{DateTime.UtcNow:yyyyMMdd}-{count + 1:D4}";
 
@@ -47,26 +59,8 @@ public sealed class AsnService : IAsnService
             request.CarrierName,
             request.Notes);
 
-        var defaultUom = await _db.Uoms.FirstOrDefaultAsync(cancellationToken);
-        var defaultItem = await _db.Items.FirstOrDefaultAsync(cancellationToken);
-
-        foreach (var l in request.Lines)
-        {
-            var itemId = l.ItemId;
-            if (itemId == Guid.Empty || !await _db.Items.AnyAsync(i => i.Id == itemId, cancellationToken))
-            {
-                if (defaultItem != null) itemId = defaultItem.Id;
-            }
-
-            var item = await _db.Items.FirstOrDefaultAsync(i => i.Id == itemId, cancellationToken);
-            var uomId = l.UomId;
-            if (uomId == Guid.Empty)
-            {
-                uomId = item?.BaseUomId ?? defaultUom?.Id ?? Guid.Empty;
-            }
-
-            asn.AddLine(itemId, l.ExpectedQuantity, uomId, l.ProductVariantId, l.ExpectedBatchCode, l.ExpectedExpiryDate, l.Notes);
-        }
+        foreach (var (l, uomId) in lines)
+            asn.AddLine(l.ItemId, l.ExpectedQuantity, uomId, l.ProductVariantId, l.ExpectedBatchCode, l.ExpectedExpiryDate, l.Notes);
 
         _db.Asns.Add(asn);
         await _db.SaveChangesAsync(cancellationToken);
