@@ -75,13 +75,20 @@ public sealed class MockAiServiceClient : IAiServiceClient
 
     public Task<JsonElement> PostAsync(string path, object body, string? userToken, CancellationToken ct = default)
     {
+        var request = JsonSerializer.SerializeToElement(body, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var arabic = request.ValueKind == JsonValueKind.Object && request.TryGetProperty("locale", out var locale) && locale.ValueKind == JsonValueKind.String && locale.GetString() == "ar";
         object answer = path.TrimStart('/').Split('/')[0] switch
         {
-            "agent" => new { mode = "mock", answer = new { ar = "هذا رد تجريبي: الخدمة في وضع المحاكاة.", en = "This is a mock answer: the AI runs in mock mode." }, citations = Array.Empty<object>(), toolCalls = Array.Empty<object>(), cardIds = Array.Empty<Guid>() },
+            "agent" => new
+            {
+                mode = "mock",
+                answer = arabic ? "وضع المحاكاة: خدمة الذكاء الاصطناعي غير موصولة، فلم تُقرأ أي بيانات." : "Mock mode: the AI service is not connected, so no data was read.",
+                facts = Array.Empty<object>(), citations = Array.Empty<object>(), toolCalls = Array.Empty<object>(), cardIds = Array.Empty<Guid>(),
+            },
             "extract" => new { mode = "mock", draft = (object?)null, confidence = 0.0, fields = Array.Empty<object>() },
             "plan" => new { mode = "mock", plan = (object?)null, violations = Array.Empty<object>() },
             "vision" => new { mode = "mock", events = Array.Empty<object>() },
-            "jobs" => new { mode = "mock", cardIds = Array.Empty<Guid>() },
+            "jobs" => new { mode = "mock", cardIds = Array.Empty<Guid>(), created = 0, existing = 0, skipped = 0, notes = new[] { "Mock mode: the ai-service is not connected, so no cards were made." } },
             _ => new { mode = "mock" },
         };
         return Task.FromResult(JsonSerializer.SerializeToElement(answer));

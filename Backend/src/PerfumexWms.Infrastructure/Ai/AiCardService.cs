@@ -83,12 +83,18 @@ public sealed class AiCardService(
 
         if (dedupeKey is not null)
         {
-            var existing = await db.AiCards.FirstOrDefaultAsync(c => c.DedupeKey == dedupeKey && c.Status == AiCardStatuses.Open, ct);
-            if (existing is not null)
+            // The same key never makes a second card while the first one is open, and not after a person decided it either: a
+            // proposal rejected or dismissed today is not proposed again today (the agents put the date in the key). Only an
+            // expired or failed card lets the key be used again.
+            var existing = await db.AiCards.Where(c => c.DedupeKey == dedupeKey).OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(ct);
+            if (existing is { Status: AiCardStatuses.Open } && existing.IsExpired(DateTime.UtcNow))
             {
-                if (!existing.IsExpired(DateTime.UtcNow)) return new AiCardCreateResult(Map(existing, null), Created: false);
                 existing.MarkExpired();
                 await db.SaveChangesAsync(ct);
+            }
+            else if (existing is not null && existing.Status is not (AiCardStatuses.Expired or AiCardStatuses.Failed))
+            {
+                return new AiCardCreateResult((await MapAsync([existing], null, ct))[0], Created: false);
             }
         }
 
@@ -119,7 +125,7 @@ public sealed class AiCardService(
             currentUser.UserId);
         db.AiCards.Add(card);
         await db.SaveChangesAsync(ct);
-        return new AiCardCreateResult(Map(card, null), Created: true);
+        return new AiCardCreateResult((await MapAsync([card], null, ct))[0], Created: true);
     }
 
     public async Task<PagedResult<AiCardDto>> ListAsync(AiCardFilter filter, ClaimsPrincipal caller, CancellationToken ct = default)
@@ -136,14 +142,14 @@ public sealed class AiCardService(
         var total = await q.CountAsync(ct);
         var cards = await q.OrderByDescending(c => c.CreatedAt).Skip((page - 1) * size).Take(size).ToListAsync(ct);
         var mayDecide = await MayAsync(caller, AiPermissions.CardsDecide);
-        return new PagedResult<AiCardDto>(cards.Select(c => Map(c, mayDecide ? caller : null)).ToList(), total, page, size);
+        return new PagedResult<AiCardDto>(await MapAsync(cards, mayDecide ? caller : null, ct), total, page, size);
     }
 
     public async Task<AiCardDto> GetAsync(Guid id, ClaimsPrincipal caller, CancellationToken ct = default)
     {
         EnsureEnabled();
         var card = await db.AiCards.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct) ?? throw new AppException("card_not_found", MessageKeys.NotFound, 404);
-        return Map(card, await MayAsync(caller, AiPermissions.CardsDecide) ? caller : null);
+        return (await MapAsync([card], await MayAsync(caller, AiPermissions.CardsDecide) ? caller : null, ct))[0];
     }
 
     public async Task<AiCardSummaryDto> SummaryAsync(Guid? warehouseId, CancellationToken ct = default)
@@ -189,7 +195,7 @@ public sealed class AiCardService(
         {
             card.RecordDecision(outcome, userId, request.Note?.Trim(), DateTime.UtcNow);
             await db.SaveChangesAsync(ct);
-            return Map(card, caller);
+            return (await MapAsync([card], caller, ct))[0];
         }
 
         // Approve or Modify: the person needs the action's own permission too, and the backend checks everything again.
@@ -218,7 +224,7 @@ public sealed class AiCardService(
             card.MarkFailed(executedJson, Truncate($"{ex.Code}: {ex.Message}", 1000));
         }
         await db.SaveChangesAsync(ct);
-        return Map(card, caller);
+        return (await MapAsync([card], caller, ct))[0];
     }
 
     private static JsonElement Merge(AiCard card, JsonElement? edited)
@@ -247,11 +253,23 @@ public sealed class AiCardService(
     private static IEnumerable<JsonElement> FactValues(AiCard card) =>
         (JsonSerializer.Deserialize<List<AiFactDto>>(card.FactsJson, Json) ?? []).Select(f => f.Value);
 
-    private AiCardDto Map(AiCard c, ClaimsPrincipal? decider)
+    /// <summary>Maps cards to DTOs with the display name of whoever decided them (one query for the page).</summary>
+    private async Task<IReadOnlyList<AiCardDto>> MapAsync(IReadOnlyList<AiCard> cards, ClaimsPrincipal? decider, CancellationToken ct)
+    {
+        var ids = cards.Select(c => Guid.TryParse(c.DecidedByUserId, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty).Distinct().ToList();
+        var names = ids.Count == 0
+            ? new Dictionary<string, string>()
+            : await db.Users.IgnoreQueryFilters().AsNoTracking().Where(u => ids.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id.ToString(), u => u.DisplayName, StringComparer.OrdinalIgnoreCase, ct);
+        return cards.Select(c => Map(c, decider, names)).ToList();
+    }
+
+    private static AiCardDto Map(AiCard c, ClaimsPrincipal? decider, IReadOnlyDictionary<string, string> names)
     {
         var editable = c.EditableParamsJson is null ? null : JsonSerializer.Deserialize<List<string>>(c.EditableParamsJson, Json);
         var action = c.ActionType is null ? null : new AiProposedActionDto(c.ActionType, JsonDocument.Parse(c.ActionParamsJson ?? "{}").RootElement, editable);
-        var decision = c.DecisionOutcome is null ? null : new AiDecisionDto(c.DecisionOutcome, c.DecidedByUserId!, c.DecidedAt!.Value, c.DecisionNote,
+        var decision = c.DecisionOutcome is null ? null : new AiDecisionDto(c.DecisionOutcome, c.DecidedByUserId!,
+            names.TryGetValue(c.DecidedByUserId ?? string.Empty, out var name) ? name : null, c.DecidedAt!.Value, c.DecisionNote,
             c.ExecutedParamsJson is null ? null : JsonDocument.Parse(c.ExecutedParamsJson).RootElement, c.ExecutionResult);
         return new AiCardDto(
             c.Id, c.Kind, c.Status, c.Level,

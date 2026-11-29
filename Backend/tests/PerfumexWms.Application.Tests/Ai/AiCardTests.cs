@@ -138,6 +138,44 @@ public class AiCardTests
     }
 
     [Fact]
+    public async Task A_rejected_proposal_is_not_proposed_again_under_the_same_key()
+    {
+        // tasks20 T099, T100: the agents put the date in the key, so a proposal a person turned down is not repeated that day.
+        var (db, cards, _) = await SetupAsync();
+        using var _db = db;
+        var first = (await cards.CreateAsync(ReplenishCard("replenish:item-9:A-03:2026-11-29"))).Card;
+        await cards.DecideAsync(first.Id, new DecideAiCardRequest("Reject", "Not today."), Person);
+
+        var again = await cards.CreateAsync(ReplenishCard("replenish:item-9:A-03:2026-11-29"));
+        Assert.False(again.Created);
+        Assert.Equal(first.Id, again.Card.Id);
+        Assert.Equal("Rejected", again.Card.Status);
+        Assert.Equal(1, await db.AiCards.CountAsync());
+    }
+
+    [Fact]
+    public async Task The_decision_carries_the_name_of_the_person_who_decided()
+    {
+        var db = new TestDbContext(TestDb.CreateOptions(), new SystemCurrentUser());
+        using var _db = db;
+        foreach (var (actionType, level) in AiSeeder.DefaultPolicy)
+            db.AiPolicies.Add(new AiPolicy(actionType, level, level == AiAuthorityLevels.HumanOnly));
+        var manager = new PerfumexWms.Domain.Identity.User("sara.manager", "sara@test.local", "Sara Manager", isActive: true);
+        db.Users.Add(manager);
+        await db.SaveChangesAsync();
+        var registry = new AiActionHandlerRegistry([new RecordingHandler()]);
+        var cards = new AiCardService(db, new FixedCurrentUser(manager.Id.ToString()), new FakeCompany(), new AiPolicyService(db, registry), registry,
+            new FakeAuthorization(AiPermissions.CardsDecide), Options.Create(new AiFeaturesOptions()));
+
+        var card = (await cards.CreateAsync(ReplenishCard())).Card;
+        var decided = await cards.DecideAsync(card.Id, new DecideAiCardRequest("Dismiss"), Person);
+        Assert.Equal("Dismissed", decided.Status);
+        Assert.Equal(manager.Id.ToString(), decided.Decision!.DecidedBy);
+        Assert.Equal("Sara Manager", decided.Decision.DecidedByName);
+        Assert.Equal("Sara Manager", (await cards.ListAsync(new AiCardFilter(), Person)).Items.Single().Decision!.DecidedByName);
+    }
+
+    [Fact]
     public async Task Approve_executes_through_the_handler_once()
     {
         var (db, cards, handler) = await SetupAsync();

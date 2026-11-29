@@ -32,7 +32,8 @@ public sealed record CreateAiCardRequest(
     DateTime? ExpiresAt,
     Guid? WarehouseId = null);
 
-public sealed record AiDecisionDto(string Outcome, string DecidedBy, DateTime DecidedAt, string? Note, JsonElement? ExecutedParams, string? Result);
+/// <summary>DecidedBy is the user id; DecidedByName the display name shown on screen.</summary>
+public sealed record AiDecisionDto(string Outcome, string DecidedBy, string? DecidedByName, DateTime DecidedAt, string? Note, JsonElement? ExecutedParams, string? Result);
 
 public sealed record AiCardDto(
     Guid Id,
@@ -79,6 +80,51 @@ public sealed record AiConfigDto(
     IReadOnlyDictionary<string, bool> Slots,
     IReadOnlyList<string> Pages,
     IReadOnlyDictionary<string, bool> Can);
+
+/// <summary>The agent jobs (CP-2). The ai-service runs them as svc-ai: it reads through the tools and proposes through cards.</summary>
+public static class AiJobs
+{
+    public const string MorningBrief = "morning-brief";
+    public const string ReplenishmentScan = "replenishment-scan";
+    public const string ExpiryScan = "expiry-scan";
+    public const string AnomalyScan = "anomaly-scan";
+    public static readonly IReadOnlyList<string> All = [MorningBrief, ReplenishmentScan, ExpiryScan, AnomalyScan];
+    /// <summary>The jobs that are built. The others answer invalid-contract until their phase.</summary>
+    public static readonly IReadOnlyList<string> Built = [MorningBrief, ReplenishmentScan];
+}
+
+public sealed record RunAiJobRequest(Guid? WarehouseId);
+
+/// <summary>What a job run did: the cards it made (Created) or found already there (Existing), and the needs it left out (Skipped).</summary>
+public sealed record AiJobRunDto(string Job, string Mode, Guid WarehouseId, IReadOnlyList<Guid> CardIds, int Created, int Existing, int Skipped, IReadOnlyList<string> Notes);
+
+public interface IAiJobService
+{
+    Task<AiJobRunDto> RunAsync(string name, RunAiJobRequest request, CancellationToken ct = default);
+}
+
+public sealed record AiChatTurnDto(string Role, string Text);
+
+/// <summary>CP-6: a question to the assistant. Context may carry the screen's warehouseId.</summary>
+public sealed record AskAiAssistantRequest(string Message, string? Locale = null, IReadOnlyList<AiChatTurnDto>? History = null, JsonElement? Context = null);
+
+public sealed record AiCitationDto(string Tool, DateTime? AsOf, string? Label);
+
+public sealed record AiToolCallInfoDto(string Tool, string Outcome);
+
+/// <summary>The assistant's answer. Every number in Answer is one of Facts (checked by the backend's number guard).</summary>
+public sealed record AiAskResultDto(
+    string Answer,
+    IReadOnlyList<AiFactDto> Facts,
+    IReadOnlyList<AiCitationDto> Citations,
+    IReadOnlyList<AiToolCallInfoDto> ToolCalls,
+    IReadOnlyList<Guid> CardIds,
+    string Mode);
+
+public interface IAiAssistantService
+{
+    Task<AiAskResultDto> AskAsync(AskAiAssistantRequest request, ClaimsPrincipal caller, CancellationToken ct = default);
+}
 
 public interface IAiCardService
 {

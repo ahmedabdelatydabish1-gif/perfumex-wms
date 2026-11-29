@@ -3,7 +3,6 @@ using PerfumexWms.Application.Ai;
 using PerfumexWms.Application.Exceptions;
 using PerfumexWms.Application.Inventory;
 using PerfumexWms.Application.Outbound;
-using PerfumexWms.Application.Reports;
 using PerfumexWms.Application.Tasks;
 using PerfumexWms.Application.Warehouses;
 using PerfumexWms.Domain.Outbound;
@@ -270,18 +269,41 @@ public sealed class ExceptionsListTool(IExceptionService exceptions) : AiToolBas
 }
 
 /// <summary>kpi.summary: the warehouse KPIs over a period (screen: KPI dashboard).</summary>
-public sealed class KpiSummaryTool(IKpiEngineService kpis) : AiToolBase
+public sealed class KpiSummaryTool(AppDbContext db) : AiToolBase
 {
     public override string Name => "kpi.summary";
     public override string Permission => "Report.View";
-    public override string Description => "Warehouse KPIs (accuracy, fill rate, cycle times, ...) for a period, optionally for one warehouse.";
-    public override IReadOnlyList<AiToolParameter> Parameters =>
+    public override string Description => "Warehouse KPIs calculated from data. Today only space utilization: the share of active locations that hold stock. The KPIs in notCalculated have no data source yet and must not be stated.";
+    public override IReadOnlyList<AiToolParameter> Parameters => [P("warehouseId", "guid", false, "Limit to one warehouse (default: every warehouse the caller can see).")];
+
+    /// <summary>
+    /// The v1 KPI service (KpiEngineService) returns fixed numbers for every KPI, and its space utilization counts locations whose
+    /// status is Occupied, which no stock movement sets (0% on a warehouse full of stock). The AI must never state invented or
+    /// misleading business numbers (CLAUDE.md rule 4), so this tool calculates the one KPI it can from the stock itself and names
+    /// the rest as not calculated, until F69 (tasks20 T151) gives each KPI one definition and one source.
+    /// </summary>
+    public static readonly string[] NotCalculated =
     [
-        P("warehouseId", "guid", false, "Limit to one warehouse."), P("from", "date", false, "Period start."), P("to", "date", false, "Period end."),
+        "inventoryAccuracyRate", "receivingAccuracyRate", "pickingAccuracyRate", "orderFulfillmentRate", "averagePutawayMinutes", "orderCycleTimeHours",
+        "taskCompletionRate", "supplierOnTimeDeliveryRate", "qcPassRate", "decantingYieldRate", "damageRate", "returnRate",
     ];
 
-    public override async Task<object?> RunAsync(AiToolArguments args, CancellationToken ct) =>
-        await kpis.CalculateKpisAsync(args.Guid("warehouseId"), args.Date("from"), args.Date("to"), ct);
+    public override async Task<object?> RunAsync(AiToolArguments args, CancellationToken ct)
+    {
+        var warehouseId = args.Guid("warehouseId");
+        var locations = db.Locations.AsNoTracking().Where(l => l.IsActive);
+        if (warehouseId.HasValue) locations = locations.Where(l => l.WarehouseId == warehouseId.Value);
+        var total = await locations.CountAsync(ct);
+        var withStock = await locations.CountAsync(l => db.StockBalances.Any(b => b.LocationId == l.Id && b.Quantity > 0), ct);
+        return new
+        {
+            spaceUtilizationRate = total == 0 ? (decimal?)null : Math.Round(100m * withStock / total, 1),
+            locationsWithStock = withStock,
+            locations = total,
+            definition = "active locations holding stock / active locations",
+            notCalculated = NotCalculated,
+        };
+    }
 }
 
 /// <summary>item.search: items by SKU, name or barcode (screen: Items).</summary>

@@ -193,6 +193,9 @@ public static class DependencyInjection
         services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.CustomerSearchTool>();
         services.AddScoped<Ai.AiToolRunner>();
         services.AddScoped<PerfumexWms.Application.Ai.IAiActionHandler, Ai.Handlers.NotifySendHandler>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiActionHandler, Ai.Handlers.ReplenishMoveHandler>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiJobService, Ai.AiJobService>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiAssistantService, Ai.AiAssistantService>();
         services.AddScoped<Ai.AiActionHandlerRegistry>();
         services.AddScoped<PerfumexWms.Application.Ai.IAiPolicyService, Ai.AiPolicyService>();
         services.AddScoped<PerfumexWms.Application.Ai.IAiCardService, Ai.AiCardService>();

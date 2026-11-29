@@ -55,6 +55,27 @@ public sealed class AiCardsController(IAiCardService cards) : ControllerBase
         Ok(await cards.DecideAsync(id, request, User, ct));
 }
 
+/// <summary>
+/// The agent jobs (morning-brief, replenishment-scan). The ai-service runs them as svc-ai and proposes through cards. Starting one
+/// needs Ai.Cards.Decide: the people who act on the cards decide when to refresh them.
+/// </summary>
+[ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai/jobs"), Authorize(Policy = "FullSession")]
+public sealed class AiJobsController(IAiJobService jobs) : ControllerBase
+{
+    [HttpPost("{name}/run"), HasPermission(AiPermissions.CardsDecide)]
+    public async Task<ActionResult<AiJobRunDto>> Run(string name, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] RunAiJobRequest? request, CancellationToken ct) =>
+        Ok(await jobs.RunAsync(name, request ?? new RunAiJobRequest(null), ct));
+}
+
+/// <summary>CP-6: the assistant on the fixed tools. It replaces v1's text-to-SQL endpoint (/api/v1/ai-assistant/query, removed).</summary>
+[ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai/assistant"), Authorize(Policy = "FullSession")]
+public sealed class AiAssistantController(IAiAssistantService assistant) : ControllerBase
+{
+    [HttpPost("ask"), HasPermission(AiPermissions.AssistantUse)]
+    public async Task<ActionResult<AiAskResultDto>> Ask([FromBody] AskAiAssistantRequest request, CancellationToken ct) =>
+        Ok(await assistant.AskAsync(request, User, ct));
+}
+
 /// <summary>The authority policy: people with Ai.Cards.View read it; only Ai.Policy.Manage changes it, and HumanOnly rows never change.</summary>
 [ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai/policy"), Authorize(Policy = "FullSession")]
 public sealed class AiPolicyController(IAiPolicyService policy) : ControllerBase
