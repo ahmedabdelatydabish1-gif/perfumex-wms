@@ -17,6 +17,29 @@ public sealed class PermissionCatalogSeeder : IdempotentSeeder
         // Added 2026-11-28 (tasks20 T016-T020): modules for controllers that had no permission check.
         ("Approval","Approvals"),("Production","Production and Bulk Oils"),("Document","Documents"),("Search","Global Search"),("Integration","Integration"),("Labor","Labor Management"),("Safety","Safety, HSE and Environmental Monitoring"),("Workflow","Workflows"),("Equipment","Equipment"),("Notification","Notifications")
     ];
+    // Codes endpoints require that no module x operation pair above covers (found 29 Nov 2026 by PermissionCoverageTests): before,
+    // only the admin roles could reach these endpoints.
+    private static readonly (string Module, string Operation, string Name)[] Extra = [
+        ("Exceptions", "Report", "Report warehouse exceptions"),
+        ("Inbound.Returns", "Dispatch", "Dispatch supplier returns"),
+        ("Inbound.Returns", "Pick", "Pick supplier returns"),
+        ("Inventory", "Admin", "Administer stock posting and expiry rules"),
+        ("Inventory", "StatusChange", "Request a stock status change"),
+        ("Inventory", "ApproveStatusChange", "Approve a stock status change"),
+        ("Inventory", "Relocate", "Relocate stock"),
+        ("Packaging", "Admin", "Administer packaging units"),
+        ("Packaging", "Move", "Move packaging units"),
+        ("Tasks", "Assign", "Assign warehouse tasks"),
+        ("Transfers", "Dispatch", "Dispatch transfers"),
+        ("Transfers", "Receive", "Receive transfers"),
+        ("Transfers", "Reconcile", "Reconcile transfers"),
+        ("SalesOrders", "CreditRelease", "Release a sales order from credit hold"),
+    ];
+
+    /// <summary>Every code this seeder creates (module x operation, and the extra codes).</summary>
+    public static IEnumerable<string> AllCodes() =>
+        Modules.SelectMany(m => Operations.Select(o => $"{m.Code}.{o}")).Concat(Extra.Select(e => $"{e.Module}.{e.Operation}"));
+
     public override async Task SeedAsync(AppDbContext context, CancellationToken cancellationToken)
     {
         foreach (var module in Modules)
@@ -27,6 +50,13 @@ public sealed class PermissionCatalogSeeder : IdempotentSeeder
                     continue;
                 context.Permissions.Add(new Permission(code, $"{operation} {module.Name}", $"{operation} operation for {module.Name}.", true, module.Code, operation));
             }
+        foreach (var extra in Extra)
+        {
+            var code = $"{extra.Module}.{extra.Operation}";
+            if (await context.Permissions.IgnoreQueryFilters().AnyAsync(x => x.Code == code, cancellationToken))
+                continue;
+            context.Permissions.Add(new Permission(code, extra.Name, extra.Name + ".", true, extra.Module, extra.Operation));
+        }
         await context.SaveChangesAsync(cancellationToken);
     }
 }
