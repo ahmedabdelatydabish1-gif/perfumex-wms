@@ -42,4 +42,11 @@ describe('grants', () => {
   it('refuses a user with no permissions and no admin role', () => {
     expect(grants([], ['PICKER'], 'Item.View')).toBeFalse();
   });
+
+  it('lets a Module.* grant cover modules under it, but not a sibling module', () => {
+    expect(grants(['Inbound.*'], [], 'Inbound.GRN.View')).toBeTrue();
+    expect(grants(['Ai.Cards.*'], [], 'Ai.Cards.Decide')).toBeTrue();
+    expect(grants(['Ai.Cards.*'], [], 'Ai.Policy.Manage')).toBeFalse();
+    expect(grants(['Ai.Cards.View'], [], 'Ai.Policy.View')).toBeFalse();
+  });
 });

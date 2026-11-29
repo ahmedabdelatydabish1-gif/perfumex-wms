@@ -40,8 +40,13 @@ export const ADMIN_ROLES: readonly string[] = ['SYSTEM_ADMIN', 'COMPANY_ADMIN'];
 export function grants(granted: readonly string[], roles: readonly string[], required: string): boolean {
   if (roles.some((role) => ADMIN_ROLES.includes(role.toUpperCase()))) return true;
   if (granted.includes(required)) return true;
-  const module = required.split('.')[0];
-  return granted.includes(`${module}.*`);
+  // A "Module.*" grant covers the module and every module under it, as in the backend: "Inbound.*" covers
+  // "Inbound.GRN.View", "Ai.Cards.*" covers "Ai.Cards.Decide" but not "Ai.Policy.Manage".
+  const parts = required.split('.');
+  for (let length = parts.length - 1; length >= 1; length--) {
+    if (granted.includes(`${parts.slice(0, length).join('.')}.*`)) return true;
+  }
+  return false;
 }
 
 /** The role codes in the token (one `role` claim per role, a string or a list). */

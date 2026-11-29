@@ -68,6 +68,11 @@ export const NAV_ITEMS: NavItem[] = [
 
   // --- Perfume Laboratory ---
 
+  // --- AI (docs/AI_HOOKUP.md CP-7) ---
+  { id: 'ai-control-tower', section: 'nav.sections.ai', labelKey: 'nav.aiControlTower', icon: 'hub', route: '/ai/control-tower', permission: 'Ai.Cards.View' },
+  { id: 'ai-vision', section: 'nav.sections.ai', labelKey: 'nav.aiVision', icon: 'videocam', route: '/ai/vision', permission: 'Vision.Events.View' },
+  { id: 'ai-policy', section: 'nav.sections.ai', labelKey: 'nav.aiPolicy', icon: 'policy', route: '/ai/policy', permission: 'Ai.Cards.View' },
+
   // --- Reports & Analytics ---
   { id: 'reports', section: 'nav.sections.reports', labelKey: 'nav.reports', icon: 'assessment', route: '/reports', permission: 'Report.View' },
   { id: 'kpi-dashboard', section: 'nav.sections.reports', labelKey: 'nav.kpiDashboard', icon: 'dashboard', route: '/reports/kpi-dashboard', permission: 'Report.View' },

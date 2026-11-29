@@ -29,6 +29,7 @@ export const routes: Routes = [
       { path: 'reports', loadChildren: () => import('./features/reports/reports.routes').then((m) => m.REPORTS_ROUTES) },
       { path: 'platform', loadChildren: () => import('./features/platform/platform.routes').then((m) => m.PLATFORM_ROUTES) },
       { path: 'import-export', loadChildren: () => import('./features/import-export/import-export.routes').then((m) => m.IMPORT_EXPORT_ROUTES) },
+      { path: 'ai', loadChildren: () => import('./features/ai/ai.routes').then((m) => m.AI_ROUTES) },
       { path: '**', redirectTo: 'inventory' },
     ],
   },

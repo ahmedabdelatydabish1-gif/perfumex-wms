@@ -273,3 +273,6 @@
 </mat-sidenav-container>
 
 <app-ai-assistant-fab />
+<!-- CP-7 slot of the v2 assistant (docs/AI_HOOKUP.md). It renders nothing until Phase 2 registers the assistant;
+     then it replaces the v1 text-to-SQL assistant above (tasks20 T105 to T108). -->
+<app-ai-slot slotId="app.assistant" />
