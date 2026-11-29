@@ -3,7 +3,9 @@
 Stateless, no database. Only the backend calls it, with the header X-Service-Key; the browser never does. The AI proposes,
 a person decides, the backend validates and executes: nothing here writes business data.
 
-Phase 1 is the skeleton: with AI_BACKEND_MODE=mock every endpoint answers with fixed, clearly marked mock data.
+With AI_BACKEND_MODE=mock every endpoint answers with fixed, clearly marked mock data. In real mode (Phase 2) the jobs
+morning-brief and replenishment-scan run as svc-ai and propose cards, and /agent/ask answers from the tools with the user's
+own AI token. Extraction, plans and vision are still mock.
 """
 
 from __future__ import annotations
@@ -16,7 +18,9 @@ from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from . import assistant
 from .backend import Backend, BackendError, HttpBackend, MockBackend
+from .jobs import JOBS
 from .config import Settings, load_settings
 
 VERSION = "0.1.0"
@@ -75,7 +79,8 @@ class JobRequest(BaseModel):
 
 def create_app(settings: Settings | None = None, backend: Backend | None = None) -> FastAPI:
     settings = settings or load_settings()
-    backend = backend or (MockBackend() if settings.backend_mode == "mock" else HttpBackend(settings.backend_url, settings.request_timeout_seconds))
+    backend = backend or (MockBackend() if settings.backend_mode == "mock" else HttpBackend(
+        settings.backend_url, settings.request_timeout_seconds, settings.service_account_id, settings.service_account_secret))
     app = FastAPI(title="PerfumeX ai-service", version=VERSION)
     app.state.settings = settings
     app.state.backend = backend
@@ -109,13 +114,20 @@ def create_app(settings: Settings | None = None, backend: Backend | None = None)
         return {"status": "ok", "mode": settings.backend_mode, "version": VERSION, "keyConfigured": bool(settings.service_key)}
 
     @app.post("/agent/ask", dependencies=guarded)
-    async def ask(request: AskRequest) -> dict[str, Any]:
-        # Phase 1: no model is called. The answer says so and states no business numbers (rule: numbers only from tools).
-        text = {
-            "ar": "وضع المحاكاة: لم يُستدعَ أي نموذج لغوي ولا أي أداة.",
-            "en": "Mock mode: no language model and no tool was called.",
-        }
-        return {**mock_marker(), "answer": text[request.locale], "citations": [], "toolCalls": [], "cardIds": []}
+    async def ask(request: AskRequest, authorization: str | None = Header(default=None)) -> dict[str, Any]:
+        if settings.backend_mode == "mock":
+            # No backend, so no data: the answer says so and states no business numbers (rule: numbers only from tools).
+            text = {
+                "ar": "وضع المحاكاة: لم يُستدعَ أي نموذج لغوي ولا أي أداة.",
+                "en": "Mock mode: no language model and no tool was called.",
+            }
+            return {**mock_marker(), "answer": text[request.locale], "facts": [], "citations": [], "toolCalls": [], "cardIds": []}
+        # The backend sends the user's short-lived AI token: every tool call runs with that user's permissions.
+        token = authorization.removeprefix("Bearer ").strip() if authorization else None
+        if not token:
+            raise ProblemError(401, "permission-denied", "The assistant needs the user's AI token.")
+        answer = await assistant.ask(app.state.backend, token, request.message, request.locale, request.context, settings.backend_mode)
+        return {**answer, "asOf": datetime.now(timezone.utc).isoformat()}
 
     @app.post("/extract/{kind}", dependencies=guarded)
     async def extract(kind: str, request: ExtractRequest) -> dict[str, Any]:
@@ -139,7 +151,17 @@ def create_app(settings: Settings | None = None, backend: Backend | None = None)
     async def job(name: str, request: JobRequest) -> dict[str, Any]:
         if name not in JOB_NAMES:
             raise ProblemError(404, "invalid-contract", f"Unknown job {name!r}.", f"Known jobs: {', '.join(JOB_NAMES)}.")
-        return {**mock_marker(), "job": name, "warehouseId": request.warehouseId, "cardIds": [], "brief": None}
+        if settings.backend_mode == "mock":
+            return {**mock_marker(), "job": name, "warehouseId": request.warehouseId, "cardIds": [], "created": 0, "existing": 0, "skipped": 0,
+                    "notes": ["Mock mode: no backend, so no cards were made."]}
+        if name not in JOBS:
+            raise ProblemError(422, "invalid-contract", f"The job {name!r} is not built yet.")
+        if not request.warehouseId:
+            raise ProblemError(422, "invalid-contract", "'warehouseId' is required.")
+        # Background jobs act as svc-ai (read-only plus creating cards), never as a person and never as the system.
+        token = await app.state.backend.service_token()
+        result = await JOBS[name](app.state.backend, token, request.warehouseId, datetime.now(timezone.utc).date())
+        return {**mock_marker(), **result}
 
     @app.get("/tools", dependencies=guarded)
     async def tools(authorization: str | None = Header(default=None)) -> dict[str, Any]:

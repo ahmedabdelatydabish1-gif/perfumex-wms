@@ -16,6 +16,8 @@ class Settings:
     llm_provider: str
     service_account_id: str
     request_timeout_seconds: float
+    # Password of svc-ai, the account the background jobs sign in with. Unset: the jobs cannot run in real mode.
+    service_account_secret: str = ""
 
 
 def load_settings() -> Settings:
@@ -29,4 +31,5 @@ def load_settings() -> Settings:
         llm_provider=os.environ.get("AI_LLM_PROVIDER", "none"),
         service_account_id=os.environ.get("AI_SERVICE_ACCOUNT_ID", "svc-ai"),
         request_timeout_seconds=float(os.environ.get("AI_REQUEST_TIMEOUT_SECONDS", "30")),
+        service_account_secret=os.environ.get("AI_SERVICE_ACCOUNT_SECRET", ""),
     )
