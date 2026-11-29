@@ -48,6 +48,8 @@ export interface SalesOrderLineDraft {
   specificBatchNumber: string | null;
   minRemainingShelfLifeDays: number | null;
   notes: string | null;
+  /** Not read from the message; empty means the item's list price (tasks20 T122). */
+  unitPrice?: number | null;
 }
 
 export interface SalesOrderDraft {

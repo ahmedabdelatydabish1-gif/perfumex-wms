@@ -7,7 +7,10 @@ public sealed record ItemDto(Guid Id, string Sku, string NameEn, string? NameAr,
     decimal? HeightCm, decimal? TemperatureMin, decimal? TemperatureMax, decimal? HumidityMin,
     decimal? HumidityMax, string? StorageType, decimal? MinStock, decimal? MaxStock,
     decimal? ReorderPoint, decimal? SafetyStock, string Status, string? Barcode, string? Size,
-    string? Concentration, bool IsDraft);
+    string? Concentration, bool IsDraft, decimal? ListPrice = null);
+
+/// <summary>PUT /api/v1/items/{id}/list-price (tasks20 T122). Null clears it.</summary>
+public sealed record SetItemListPriceRequest(decimal? ListPrice);
 
 public sealed record CreateItemRequest(string Sku, string NameEn, string? NameAr, string? Description,
     Guid CategoryId, Guid? BrandId, Guid? ManufacturerId, Guid ProductTypeId, Guid BaseUomId,

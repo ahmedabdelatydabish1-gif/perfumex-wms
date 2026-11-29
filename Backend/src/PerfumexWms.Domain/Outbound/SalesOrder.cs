@@ -103,6 +103,23 @@ public sealed class SalesOrder : BaseEntity
         CreatedByAi = true;
         SourceDocumentId = sourceDocumentId;
     }
+    /// <summary>ISO currency of the prices (tasks20 T122); set once, from config, before the lines.</summary>
+    public string CurrencyCode { get; private set; } = "AED";
+    /// <summary>The VAT rate in force when the order was made (0.05 = 5%); later config changes do not rewrite it.</summary>
+    public decimal VatRate { get; private set; }
+    public decimal Subtotal { get; private set; }
+    public decimal VatTotal { get; private set; }
+    public decimal GrandTotal { get; private set; }
+
+    public void SetPricing(string currencyCode, decimal vatRate)
+    {
+        if (_lines.Count > 0) throw new InvalidOperationException("Set the currency and VAT rate before adding lines.");
+        if (string.IsNullOrWhiteSpace(currencyCode) || currencyCode.Trim().Length != 3) throw new ArgumentException("Currency must be a 3-letter ISO code.", nameof(currencyCode));
+        if (vatRate is < 0 or >= 1) throw new ArgumentOutOfRangeException(nameof(vatRate), "VAT rate must be from 0 to below 1.");
+        CurrencyCode = currencyCode.Trim().ToUpperInvariant();
+        VatRate = vatRate;
+    }
+
     public int TotalLinesCount => _lines.Count;
     public void SetStatus(SalesOrderStatus status) => Status = status;
 
@@ -115,7 +132,8 @@ public sealed class SalesOrder : BaseEntity
         Guid? productVariantId = null,
         string? specificBatchNumber = null,
         int minRemainingShelfLifeDays = 0,
-        string? notes = null)
+        string? notes = null,
+        decimal unitPrice = 0)
     {
         if (Status != SalesOrderStatus.Draft)
             throw new InvalidOperationException("Cannot modify lines on an order that is not in Draft status.");
@@ -136,6 +154,7 @@ public sealed class SalesOrder : BaseEntity
             specificBatchNumber ?? RequiredBatchNumber,
             effectiveShelfLife,
             notes);
+        line.Price(unitPrice, VatRate);
 
         _lines.Add(line);
         RecalculateTotals();
@@ -148,6 +167,9 @@ public sealed class SalesOrder : BaseEntity
         AllocatedQuantity = _lines.Sum(l => l.AllocatedQuantity);
         PickedQuantity = _lines.Sum(l => l.PickedQuantity);
         ShippedQuantity = _lines.Sum(l => l.ShippedQuantity);
+        Subtotal = _lines.Sum(l => l.NetAmount);
+        VatTotal = _lines.Sum(l => l.VatAmount);
+        GrandTotal = _lines.Sum(l => l.LineTotal);
     }
 
     public void Confirm()
@@ -236,6 +258,16 @@ public sealed class SalesOrderLine : BaseEntity
 
     public Guid SalesOrderId { get; private set; }
     public SalesOrder? SalesOrder { get; private set; }
+    public decimal UnitPrice { get; private set; }
+    public decimal NetAmount { get; private set; }
+    public decimal VatAmount { get; private set; }
+    public decimal LineTotal { get; private set; }
+
+    internal void Price(decimal unitPrice, decimal vatRate)
+    {
+        UnitPrice = unitPrice;
+        (NetAmount, VatAmount, LineTotal) = SalesPricing.Line(OrderedQuantity, unitPrice, vatRate);
+    }
     public int LineNumber { get; private set; }
     public Guid ItemId { get; private set; }
     public Item? Item { get; private set; }

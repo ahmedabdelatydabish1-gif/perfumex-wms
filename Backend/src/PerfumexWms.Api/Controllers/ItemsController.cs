@@ -288,5 +288,17 @@ public sealed class ItemsController(AppDbContext db, ICurrentUser currentUser) :
         var t = await db.TrackingMethods.AsNoTracking().SingleOrDefaultAsync(x => x.Id == trackingId && x.IsActive, ct);
         return t is not null;
     }
-    private static ItemDto ToDto(Item x) => new(x.Id, x.Sku, x.NameEn, x.NameAr, x.Description, x.CategoryId, x.Category != null ? x.Category.Name : null, x.BrandId, x.Brand != null ? x.Brand.Name : null, x.ManufacturerId, x.Manufacturer != null ? x.Manufacturer.Name : null, x.ProductTypeId, x.ProductType != null ? x.ProductType.Name : null, x.BaseUomId, x.BaseUom != null ? x.BaseUom.Code : null, x.TrackingMethodId, x.TrackingMethod != null ? x.TrackingMethod.Name : null, x.WeightKg, x.LengthCm, x.WidthCm, x.HeightCm, x.TemperatureMin, x.TemperatureMax, x.HumidityMin, x.HumidityMax, x.StorageType, x.MinStock, x.MaxStock, x.ReorderPoint, x.SafetyStock, x.Status, x.Barcode, x.Size, x.Concentration, x.IsDraft);
+    /// <summary>The selling price per base unit in the sales currency (tasks20 T122).</summary>
+    [HttpPut("{id:guid}/list-price"), HasPermission("Item.Edit")]
+    public async Task<ActionResult<ItemDto>> SetListPrice(Guid id, SetItemListPriceRequest r, CancellationToken ct)
+    {
+        if (r.ListPrice is < 0) return BadRequest(new { error = "The list price cannot be negative." });
+        var item = await db.Items.FirstOrDefaultAsync(i => i.Id == id, ct);
+        if (item is null) return NotFound();
+        item.SetListPrice(r.ListPrice);
+        await db.SaveChangesAsync(ct);
+        return Ok(ToDto(item));
+    }
+
+    private static ItemDto ToDto(Item x) => new(x.Id, x.Sku, x.NameEn, x.NameAr, x.Description, x.CategoryId, x.Category != null ? x.Category.Name : null, x.BrandId, x.Brand != null ? x.Brand.Name : null, x.ManufacturerId, x.Manufacturer != null ? x.Manufacturer.Name : null, x.ProductTypeId, x.ProductType != null ? x.ProductType.Name : null, x.BaseUomId, x.BaseUom != null ? x.BaseUom.Code : null, x.TrackingMethodId, x.TrackingMethod != null ? x.TrackingMethod.Name : null, x.WeightKg, x.LengthCm, x.WidthCm, x.HeightCm, x.TemperatureMin, x.TemperatureMax, x.HumidityMin, x.HumidityMax, x.StorageType, x.MinStock, x.MaxStock, x.ReorderPoint, x.SafetyStock, x.Status, x.Barcode, x.Size, x.Concentration, x.IsDraft, x.ListPrice);
 }

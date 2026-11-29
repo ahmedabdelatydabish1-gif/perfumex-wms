@@ -26,7 +26,12 @@ public record SalesOrderDto(
     decimal PickedQuantity,
     decimal ShippedQuantity,
     string? Notes,
-    IReadOnlyCollection<SalesOrderLineDto> Lines);
+    IReadOnlyCollection<SalesOrderLineDto> Lines,
+    string CurrencyCode = "AED",
+    decimal VatRate = 0,
+    decimal Subtotal = 0,
+    decimal VatTotal = 0,
+    decimal GrandTotal = 0);
 
 public record SalesOrderLineDto(
     Guid Id,
@@ -45,7 +50,11 @@ public record SalesOrderLineDto(
     string? SpecificBatchNumber,
     int MinRemainingShelfLifeDays,
     string? Notes,
-    string Status);
+    string Status,
+    decimal UnitPrice = 0,
+    decimal NetAmount = 0,
+    decimal VatAmount = 0,
+    decimal LineTotal = 0);
 
 public record CreateSalesOrderRequest(
     [Required] Guid CustomerId,
@@ -70,7 +79,17 @@ public record CreateSalesOrderLineRequest(
     Guid? ProductVariantId,
     string? SpecificBatchNumber,
     int? MinRemainingShelfLifeDays,
-    string? Notes);
+    string? Notes,
+    // Selling price per unit in the order currency (tasks20 T122). Null: the item's list price; neither: refused.
+    decimal? UnitPrice = null);
+
+/// <summary>The sales currency and VAT rate (config section "Sales"; tasks20 T122). UAE: AED and 5%.</summary>
+public sealed class SalesOptions
+{
+    public const string SectionName = "Sales";
+    public string CurrencyCode { get; set; } = "AED";
+    public decimal VatRate { get; set; } = 0.05m;
+}
 
 public record ImportSalesOrderRequest(
     [Required] string ExternalReference,

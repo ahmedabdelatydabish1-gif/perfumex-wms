@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using PerfumexWms.Application.Exceptions;
+using PerfumexWms.Application.Localization;
 using PerfumexWms.Application.Outbound;
 using PerfumexWms.Domain.Outbound;
 using PerfumexWms.Infrastructure.Persistence;
@@ -9,10 +11,13 @@ namespace PerfumexWms.Infrastructure.Services;
 public sealed class SalesOrderService : ISalesOrderService
 {
     private readonly AppDbContext _db;
+    private readonly SalesOptions _sales;
 
-    public SalesOrderService(AppDbContext db)
+    public SalesOrderService(AppDbContext db, IOptions<SalesOptions>? sales = null)
     {
         _db = db;
+        _sales = sales?.Value ?? new SalesOptions();
+        if (_sales.VatRate is < 0 or >= 1) throw new InvalidOperationException("Sales:VatRate must be from 0 to below 1 (0.05 = 5%).");
     }
 
     public async Task<SalesOrderDto> CreateAsync(CreateSalesOrderRequest request, CancellationToken ct = default)
@@ -88,8 +93,14 @@ public sealed class SalesOrderService : ISalesOrderService
             request.Carrier,
             request.Notes);
 
+        // Currency and VAT rate from config, stored on the order (tasks20 T122).
+        salesOrder.SetPricing(_sales.CurrencyCode, _sales.VatRate);
+
+        var priceErrors = new List<FieldError>();
+        var lineIndex = -1;
         foreach (var l in request.Lines)
         {
+            lineIndex++;
             if (l.Quantity <= 0)
                 throw new AppException("invalid_line_quantity", $"Quantity for item {l.ItemId} must be greater than zero.", 400);
 
@@ -108,6 +119,11 @@ public sealed class SalesOrderService : ISalesOrderService
                     throw new AppException("invalid_variant", $"Variant {l.ProductVariantId} does not belong to Item {item.Sku}.", 400);
             }
 
+            // The line's own price, else the item's list price; a line with neither is refused, never priced at 0.
+            var unitPrice = l.UnitPrice ?? item.ListPrice;
+            if (unitPrice is null) priceErrors.Add(new FieldError($"lines[{lineIndex}].unitPrice", "required", MessageKeys.Required));
+            else if (unitPrice < 0) priceErrors.Add(new FieldError($"lines[{lineIndex}].unitPrice", "invalid", MessageKeys.InvalidValue));
+
             int lineShelfLife = l.MinRemainingShelfLifeDays ?? 0;
             if (lineShelfLife > 0 && lineShelfLife < customerMinShelfLife)
             {
@@ -121,8 +137,10 @@ public sealed class SalesOrderService : ISalesOrderService
                 l.ProductVariantId,
                 l.SpecificBatchNumber,
                 Math.Max(lineShelfLife, effectiveOrderShelfLife),
-                l.Notes);
+                l.Notes,
+                unitPrice ?? 0);
         }
+        if (priceErrors.Count > 0) throw new AppException("validation_failed", MessageKeys.ValidationFailed, 400, priceErrors);
 
         _db.SalesOrders.Add(salesOrder);
         await _db.SaveChangesAsync(ct);
@@ -330,7 +348,7 @@ public sealed class SalesOrderService : ISalesOrderService
             x.PickedQuantity,
             x.ShippedQuantity,
             x.Notes,
-            x.Lines.Select(l => new SalesOrderLineDto(
+            x.Lines.OrderBy(l => l.LineNumber).Select(l => new SalesOrderLineDto(
                 l.Id,
                 l.LineNumber,
                 l.ItemId,
@@ -347,6 +365,15 @@ public sealed class SalesOrderService : ISalesOrderService
                 l.SpecificBatchNumber,
                 l.MinRemainingShelfLifeDays,
                 l.Notes,
-                l.Status)).ToList());
+                l.Status,
+                l.UnitPrice,
+                l.NetAmount,
+                l.VatAmount,
+                l.LineTotal)).ToList(),
+            x.CurrencyCode,
+            x.VatRate,
+            x.Subtotal,
+            x.VatTotal,
+            x.GrandTotal);
     }
 }

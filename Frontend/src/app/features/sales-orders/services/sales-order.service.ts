@@ -21,6 +21,10 @@ export interface SalesOrderLineDto {
   minRemainingShelfLifeDays: number;
   notes?: string;
   status: string;
+  unitPrice?: number;
+  netAmount?: number;
+  vatAmount?: number;
+  lineTotal?: number;
 }
 
 export interface SalesOrderDto {
@@ -48,6 +52,11 @@ export interface SalesOrderDto {
   shippedQuantity: number;
   notes?: string;
   lines: SalesOrderLineDto[];
+  currencyCode?: string;
+  vatRate?: number;
+  subtotal?: number;
+  vatTotal?: number;
+  grandTotal?: number;
 }
 
 export interface CreateSalesOrderLineRequest {
@@ -58,6 +67,8 @@ export interface CreateSalesOrderLineRequest {
   specificBatchNumber?: string;
   minRemainingShelfLifeDays?: number;
   notes?: string;
+  /** Per unit, in the order currency (tasks20 T122). Left out: the item's list price. */
+  unitPrice?: number;
 }
 
 export interface CreateSalesOrderRequest {

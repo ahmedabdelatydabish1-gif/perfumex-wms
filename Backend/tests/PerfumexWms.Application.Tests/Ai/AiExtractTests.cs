@@ -92,6 +92,8 @@ public sealed class AiExtractTests : IDisposable
         var customer = new Customer("CUS-NOOR", "Al Noor Trading", contactEmail: "orders@alnoor-trading.ae");
         var lumen100 = new Item("PF-LUM-001", "Crystal Lumen 100ml", null, null, Guid.NewGuid(), null, null, Guid.NewGuid(), uom.Id, Guid.NewGuid(), barcode: "6291693665131");
         var lumen50 = new Item("PF-LUM-002", "Crystal Lumen 50ml", null, null, Guid.NewGuid(), null, null, Guid.NewGuid(), uom.Id, Guid.NewGuid(), barcode: "6291693665148");
+        lumen100.SetListPrice(240m);
+        lumen50.SetListPrice(150m);
         db.AddRange(warehouse, uom, supplier, other, customer, lumen100, lumen50);
         await db.SaveChangesAsync();
         return new World(db, warehouse, supplier, customer, lumen100, lumen50, uom);

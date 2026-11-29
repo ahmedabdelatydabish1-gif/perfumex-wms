@@ -165,7 +165,7 @@ type AsnText = 'poReference' | 'shippingReference' | 'carrierName' | 'vehicleInf
           </div>
           <div class="ai-scroll">
             <table class="ai-table ax__lines">
-              <thead><tr><th>{{ 'ai.extract.f.item' | t }}</th><th>{{ 'ai.extract.f.qty' | t }}</th></tr></thead>
+              <thead><tr><th>{{ 'ai.extract.f.item' | t }}</th><th>{{ 'ai.extract.f.qty' | t }}</th><th>{{ 'so.price.unit' | t }}</th></tr></thead>
               <tbody>
                 @for (line of d.lines; track $index; let i = $index) {
                   <tr [class.ax__row--low]="low('lines[' + i + '].itemId') || low('lines[' + i + '].quantity')">
@@ -174,6 +174,7 @@ type AsnText = 'poReference' | 'shippingReference' | 'carrierName' | 'vehicleInf
                       <ng-container *ngTemplateOutlet="meta; context: { $implicit: field('lines[' + i + '].itemId') }" />
                     </td>
                     <td><input type="number" min="0" [(ngModel)]="line.quantity" /></td>
+                    <td><input type="number" min="0" step="0.01" [(ngModel)]="line.unitPrice" [placeholder]="'ai.extract.listPrice' | t" /></td>
                   </tr>
                 }
               </tbody>
@@ -332,7 +333,13 @@ export class AiExtractPanelComponent {
       customerId: d.customerId ?? empty,
       warehouseId: d.warehouseId ?? empty,
       requestedDeliveryDate: d.requestedDeliveryDate || null,
-      lines: d.lines.map((l) => ({ ...l, itemId: l.itemId ?? empty, quantity: Number(l.quantity ?? 0), uomId: l.uomId ?? empty })),
+      lines: d.lines.map((l) => ({
+        ...l,
+        itemId: l.itemId ?? empty,
+        quantity: Number(l.quantity ?? 0),
+        uomId: l.uomId ?? empty,
+        unitPrice: l.unitPrice === null || l.unitPrice === undefined || String(l.unitPrice) === '' ? null : Number(l.unitPrice),
+      })),
     };
   }
 

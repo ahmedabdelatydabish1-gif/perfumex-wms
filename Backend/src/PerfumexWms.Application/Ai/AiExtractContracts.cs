@@ -80,7 +80,8 @@ public sealed record SalesOrderLineDraftDto(
     Guid? ProductVariantId,
     string? SpecificBatchNumber,
     int? MinRemainingShelfLifeDays,
-    string? Notes);
+    string? Notes,
+    decimal? UnitPrice = null);
 
 /// <summary>
 /// The extraction. <see cref="Draft"/> is an <see cref="AsnDraftDto"/> or a <see cref="SalesOrderDraftDto"/>.

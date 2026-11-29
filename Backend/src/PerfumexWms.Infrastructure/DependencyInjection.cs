@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.Configure<PerfumexWms.Application.Outbound.SalesOptions>(configuration.GetSection(PerfumexWms.Application.Outbound.SalesOptions.SectionName));
         services.Configure<MfaOptions>(configuration.GetSection(MfaOptions.SectionName));
         services.Configure<MyDefaultsOptions>(configuration.GetSection(MyDefaultsOptions.SectionName));
         services.AddSingleton<MfaCryptography>();

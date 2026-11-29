@@ -12,6 +12,7 @@ public sealed class SalesOrderConfiguration : IEntityTypeConfiguration<SalesOrde
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.OrderNumber).HasMaxLength(64).IsRequired();
+        builder.Property(x => x.CurrencyCode).HasMaxLength(3).IsRequired().HasDefaultValue("AED");
         builder.Property(x => x.ExternalReference).HasMaxLength(128);
         builder.Property(x => x.Priority).HasConversion<string>().HasMaxLength(32).IsRequired();
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(32).IsRequired();

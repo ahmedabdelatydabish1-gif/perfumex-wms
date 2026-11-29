@@ -21,6 +21,8 @@ interface ItemLineRow {
   quantity: number;
   uomId: string;
   uomCode: string;
+  /** Selling price per unit (tasks20 T122); prefilled from the item's list price. */
+  unitPrice: number | null;
   specificBatchNumber?: string;
   minRemainingShelfLifeDays?: number;
   notes?: string;
@@ -1846,6 +1848,7 @@ const LOCAL_STYLES = `
                   <th style="min-width: 280px; text-align: right;">صنف العطر / كود SKU <span class="soc-req">*</span></th>
                   <th style="width: 140px; text-align: center;">الكمية المطلوبة <span class="soc-req">*</span></th>
                   <th style="width: 90px; text-align: center;">الوحدة</th>
+                  <th style="width: 130px; text-align: center;">{{ 'so.price.unit' | t }} <span class="soc-req">*</span></th>
                   <th style="width: 180px; text-align: right;">رقم التشغيلة (Batch)</th>
                   <th style="width: 130px; text-align: center;">أدنى صلاحية (يوم)</th>
                   <th style="width: 60px; text-align: center;">إجراء</th>
@@ -1889,6 +1892,11 @@ const LOCAL_STYLES = `
                       <span class="soc-uom-badge">{{ line.uomCode || 'قطعة' }}</span>
                     </td>
 
+                    <!-- Unit price (tasks20 T122) -->
+                    <td class="text-center">
+                      <input type="number" min="0" step="0.01" [(ngModel)]="line.unitPrice" class="soc-table-input text-center" data-testid="so-line-price" />
+                    </td>
+
                     <!-- Specific Batch -->
                     <td>
                       <input type="text" [(ngModel)]="line.specificBatchNumber" placeholder="تلقائي (FEFO)" class="soc-table-input font-mono" />
@@ -1922,6 +1930,10 @@ const LOCAL_STYLES = `
             <div class="soc-summary-pill soc-summary-pill--gold">
               <span class="label">إجمالي الكمية:</span>
               <span class="val">{{ totalQuantity() }}</span>
+            </div>
+            <div class="soc-summary-pill" data-testid="so-net-subtotal">
+              <span class="label">{{ 'so.price.net' | t }}</span>
+              <span class="val">{{ netSubtotal().toFixed(2) }}</span>
             </div>
           </div>
           <div class="soc-footer-actions">
@@ -2565,6 +2577,11 @@ export class SalesOrderCreateComponent implements OnInit {
     return this.lines().reduce((acc, curr) => acc + (Number(curr.quantity) || 0), 0);
   }
 
+  /** Quantity x price before VAT; the backend adds the VAT from config and rounds per line when it saves (tasks20 T122). */
+  netSubtotal(): number {
+    return this.lines().reduce((acc, l) => acc + Math.round((Number(l.quantity) || 0) * (Number(l.unitPrice) || 0) * 100) / 100, 0);
+  }
+
   toggleQuickAddCustomer(): void {
     this.showQuickAddCustomer.set(!this.showQuickAddCustomer());
   }
@@ -2622,6 +2639,7 @@ export class SalesOrderCreateComponent implements OnInit {
         quantity: 1,
         uomId: '',
         uomCode: '',
+        unitPrice: null,
         minRemainingShelfLifeDays: this.minRemainingShelfLifeDays,
       },
     ]);
@@ -2655,8 +2673,9 @@ export class SalesOrderCreateComponent implements OnInit {
                 itemName: item.nameAr || item.nameEn,
                 uomId: item.baseUomId,
                 uomCode: item.baseUomCode ?? 'قطعة',
+                unitPrice: item.listPrice ?? null,
               }
-            : { ...line, itemId: '', itemSku: '', itemName: '', uomId: '', uomCode: '' },
+            : { ...line, itemId: '', itemSku: '', itemName: '', uomId: '', uomCode: '', unitPrice: null },
       ),
     );
   }
@@ -2676,6 +2695,10 @@ export class SalesOrderCreateComponent implements OnInit {
     }
     if (this.lines().length === 0) {
       this.toast.show('يرجى إضافة بند واحد على الأقل في أمر البيع.');
+      return;
+    }
+    if (this.lines().some((l) => l.unitPrice === null || l.unitPrice === undefined || String(l.unitPrice) === '' || Number(l.unitPrice) < 0)) {
+      this.toast.error('so.price.missing');
       return;
     }
     if (this.lines().some((l) => !l.itemId || !l.uomId || !(Number(l.quantity) > 0))) {
@@ -2701,22 +2724,21 @@ export class SalesOrderCreateComponent implements OnInit {
         uomId: l.uomId,
         specificBatchNumber: l.specificBatchNumber || undefined,
         minRemainingShelfLifeDays: Number(l.minRemainingShelfLifeDays) || 0,
+        unitPrice: Number(l.unitPrice),
       })),
     };
 
     this.soService.createOrder(payload).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
-        this.saveOrderLocally(res);
         this.toast.show(`تم إنشاء أمر البيع رقم ${res.orderNumber} بنجاح!`);
         this.router.navigate(['/sales-orders']);
       },
       error: (err) => {
+        // v1 invented a "Confirmed" order in browser storage when the backend refused; now the refusal is shown and nothing is saved.
         this.isSubmitting.set(false);
-        const fallback = this.generateFallbackOrder(payload);
-        this.saveOrderLocally(fallback);
-        this.toast.show(`تم حفظ أمر البيع رقم ${fallback.orderNumber} محلياً وجاهز للحجز!`);
-        this.router.navigate(['/sales-orders']);
+        const fields = (err?.error?.errors ?? []).map((e: { field?: string }) => e.field).filter(Boolean).join(', ');
+        this.toast.error('so.saveFailed', { reason: fields || err?.error?.title || err?.message || '' });
       },
     });
   }
@@ -2903,72 +2925,4 @@ export class SalesOrderCreateComponent implements OnInit {
       this.toast.show(`تمت إضافة الوثيقة ${newDoc.title} بنجاح إلى ملف العميل.`);
     }
   }
-
-
-  private saveOrderLocally(order: SalesOrderDto): void {
-    try {
-      const raw = localStorage.getItem('perfumex_sales_orders') || '[]';
-      const list: SalesOrderDto[] = JSON.parse(raw);
-      const idx = list.findIndex(o => o.id === order.id || o.orderNumber === order.orderNumber);
-      if (idx !== -1) {
-        list[idx] = order;
-      } else {
-        list.unshift(order);
-      }
-      localStorage.setItem('perfumex_sales_orders', JSON.stringify(list));
-    } catch {
-      // Ignore
-    }
-  }
-
-  private generateFallbackOrder(payload: CreateSalesOrderRequest): SalesOrderDto {
-    const cust = this.customers().find(c => c.id === payload.customerId);
-    const wh = this.warehouses().find(w => w.id === payload.warehouseId);
-    const orderNum = `SO-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const id = `local-so-${Date.now()}`;
-    const totalQty = payload.lines.reduce((s, l) => s + (Number(l.quantity) || 0), 0);
-
-    return {
-      id,
-      orderNumber: orderNum,
-      externalReference: payload.externalReference,
-      customerId: payload.customerId,
-      customerCode: cust?.code || 'CUST',
-      customerName: cust?.nameAr || cust?.nameEn || 'عميل تجزئة',
-      warehouseId: payload.warehouseId,
-      warehouseName: wh?.name || 'المستودع الرئيسي (WH-MAIN)',
-      orderDate: new Date().toISOString(),
-      requestedDeliveryDate: payload.requestedDeliveryDate,
-      status: 'Confirmed',
-      priority: payload.priority || 'Normal',
-      batchRequirement: payload.batchRequirement || 'None',
-      minRemainingShelfLifeDays: payload.minRemainingShelfLifeDays || 0,
-      shippingInstructions: payload.shippingInstructions,
-      deliveryAddress: payload.deliveryAddress,
-      totalQuantity: totalQty,
-      allocatedQuantity: 0,
-      pickedQuantity: 0,
-      shippedQuantity: 0,
-      lines: payload.lines.map((l, i) => {
-        const item = this.items().find(it => it.id === l.itemId);
-        return {
-          id: `line-${i + 1}`,
-          lineNumber: i + 1,
-          itemId: l.itemId,
-          itemSku: item?.sku || 'SKU',
-          itemName: item?.nameAr || item?.nameEn || 'عطر فاخر',
-          orderedQuantity: Number(l.quantity) || 0,
-          allocatedQuantity: 0,
-          pickedQuantity: 0,
-          shippedQuantity: 0,
-          uomId: l.uomId,
-          uomCode: 'PCS',
-          specificBatchNumber: l.specificBatchNumber,
-          minRemainingShelfLifeDays: l.minRemainingShelfLifeDays || 0,
-          status: 'Confirmed'
-        };
-      })
-    };
-  }
 }
-

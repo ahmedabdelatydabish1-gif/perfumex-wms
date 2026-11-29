@@ -116,6 +116,15 @@ public sealed class Item : BaseEntity
 
     public string Status { get; private set; } = "Active";
     public string? Barcode { get; private set; }
+
+    /// <summary>Selling price per base unit in the sales currency (tasks20 T122); a sales order line without its own price takes it. Null: no list price.</summary>
+    public decimal? ListPrice { get; private set; }
+
+    public void SetListPrice(decimal? listPrice)
+    {
+        if (listPrice is < 0) throw new ArgumentOutOfRangeException(nameof(listPrice), "The list price cannot be negative.");
+        ListPrice = listPrice is null ? null : Math.Round(listPrice.Value, 2, MidpointRounding.AwayFromZero);
+    }
     public string? Size { get; private set; }
     public string? Concentration { get; private set; }
     public bool IsDraft { get; private set; }
