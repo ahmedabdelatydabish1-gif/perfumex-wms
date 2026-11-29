@@ -84,6 +84,11 @@ public sealed class BarcodesController(AppDbContext db, IBarcodeService barcodeS
         }
     }
 
+    /// <summary>Reads a GS1 DataMatrix, GS1-128, SSCC or EAN scan (F01) and finds the item; a malformed code comes back with its reasons.</summary>
+    [HttpPost("parse"), HasPermission("Item.View")]
+    public async Task<ActionResult<BarcodeParseDto>> Parse([FromBody] BarcodeParseRequest r, CancellationToken ct)
+        => Ok(await barcodeService.ParseAsync(r.Value ?? string.Empty, ct));
+
     [HttpPost("validate-scan"), HasPermission("Item.View")]
     public async Task<IActionResult> ValidateScan([FromBody] ScanValidationRequest r, CancellationToken ct)
     {

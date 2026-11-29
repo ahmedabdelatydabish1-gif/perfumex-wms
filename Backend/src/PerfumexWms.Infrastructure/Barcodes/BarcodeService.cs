@@ -170,6 +170,33 @@ public sealed class BarcodeService(AppDbContext db) : IBarcodeService
         throw new KeyNotFoundException($"Barcode '{val}' could not be resolved to any entity.");
     }
 
+    public async Task<BarcodeParseDto> ParseAsync(string value, CancellationToken ct = default)
+    {
+        var scan = Gs1Parser.Parse(value, DateOnly.FromDateTime(DateTime.UtcNow));
+        if (!scan.IsValid && scan.Kind != ScanKinds.Other) return new BarcodeParseDto(scan, null);
+
+        foreach (var candidate in LookupForms(scan, value))
+        {
+            try { return new BarcodeParseDto(scan, await ResolveAsync(candidate, ct)); }
+            catch (KeyNotFoundException) { }
+        }
+        return new BarcodeParseDto(scan, null);
+    }
+
+    // A GTIN-14 with leading zeros is stored as EAN-13, UPC-A or EAN-8 too: try each form it can take.
+    private static IEnumerable<string> LookupForms(Gs1ParseResult scan, string value)
+    {
+        if (scan.Gtin is not { } gtin)
+        {
+            if (scan.Kind == ScanKinds.Other) yield return value.Trim();
+            yield break;
+        }
+        yield return gtin;
+        foreach (var length in new[] { 13, 12, 8 })
+            if (gtin[..(14 - length)].All(c => c == '0'))
+                yield return gtin[(14 - length)..];
+    }
+
     public async Task<ScanValidationResultDto> ValidateScanAsync(ScanValidationRequest request, string currentUser, CancellationToken ct = default)
     {
         var val = request.Value.Trim();
