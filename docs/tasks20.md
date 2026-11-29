@@ -4,7 +4,7 @@ Source: `docs/PROJECT_STATE.md` (sections 6, 7 and 9), `docs/FEATURE_CATALOG.md`
 How to use: tick `[x]` only when the task is done AND checked (built, tested, or opened in a browser as CLAUDE.md rule 6 and 10 say). Add a short note after the task if it is partly done. Each task is small: one slice, one commit.
 Order: follow the phases top to bottom. Phase 0 must be finished before anything new is built.
 
-**Progress (29 Nov 2026, evening):** Phase 0: 38 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed). Phase 1: 49 of 52 done (T044 to T094 plus T238). Open: T087 (Docker engine not running here), T092 (phone layout, blocked by the v1 shell: T238). Checked on the real SQL Server database `PerfumexWms_Gate2` with the API in mock and in real mode and the ai-service running. Phases 2 to 10: not started.
+**Progress (29 Nov 2026, night):** Phase 0: 38 of 43 done. Open: T001 to T005 (rotate secrets in the consoles: needs Ahmed). Phase 1: 49 of 52 done. Open: T087 (Docker engine not running here), T092 (phone layout, blocked by the v1 shell: T238). Phase 2: 15 of 15 done (T095 to T109), checked on `PerfumexWms_Gate2` with the ai-service in real mode; two follow-ups added: T239 (language model for the assistant), T240 (KPI screen shows fixed numbers). Phases 3 to 10: not started.
 
 ## Phase 0: Rotate and clean (PROJECT_STATE section 6 and 9)
 
@@ -131,21 +131,23 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 
 ## Phase 2: First end-to-end thread (order of work step 2)
 
-- [ ] T095 Replenishment card: `replenishment.evaluate` tool returns a need from real stock data.
-- [ ] T096 Replenishment card: the agent creates a card (CP-2) with facts, why and proposedAction.
-- [ ] T097 Replenishment card: the control tower shows the card with its signal, why and buttons.
-- [ ] T098 Replenishment card: Approve calls the handler `replenish.move` and moves stock through the stock ledger.
-- [ ] T099 Replenishment card: Reject and Dismiss record the decision and the person.
-- [ ] T100 Replenishment card: a second run does not create a duplicate (dedupeKey).
-- [ ] T101 Replenishment card: test the full chain once, and open it in the browser.
-- [ ] T102 Morning brief: `POST /jobs/morning-brief/run` builds a summary from tools only (no invented numbers).
-- [ ] T103 Morning brief: number guard test (every number in text is in facts).
-- [ ] T104 Morning brief: show it on the control tower.
-- [ ] T105 Assistant: `POST /api/v1/ai/assistant/ask` returns `{ answer, citations, toolCalls, cardIds }`.
-- [ ] T106 Assistant: uses only the fixed tools; no free SQL; the schema keyword mapping is removed.
-- [ ] T107 Assistant: the endpoint that uses text-to-SQL is removed.
-- [ ] T108 Assistant: chat panel in `app.assistant` slot; Arabic and English.
-- [ ] T109 Assistant: test that a user without Ai.Assistant.Use is refused.
+- [x] T095 Replenishment card: `replenishment.evaluate` tool returns a need from real stock data. _(done: the need now carries the item names and any open task; live on PerfumexWms_Gate2: 3 needs from real stock)_
+- [x] T096 Replenishment card: the agent creates a card (CP-2) with facts, why and proposedAction. _(done: the ai-service job `replenishment-scan` runs as svc-ai and posts a Decision card per need (facts, why with FEFO and expiry, replenish.move with the quantity editable), an Alert when no reserve stock exists, nothing when a task is open. Live: 3 cards)_
+- [x] T097 Replenishment card: the control tower shows the card with its signal, why and buttons. _(done: signal, why, the numbers with their tools, Approve / Approve with changes / Reject / Dismiss, decisions taken with the person's name. Checked in a browser: desktop Arabic and English, phone English with the menu closed (T238))_
+- [x] T098 Replenishment card: Approve calls the handler `replenish.move` and moves stock through the stock ledger. _(done, changed on purpose: Approve runs replenish.move, which checks the stock again and creates a pending replenishment task; the stock moves through the stock posting service and the ledger when the operator scans the task, so the system never books stock into a pick face before it is there. Live: task REP-20261129-60536C01 for 120; approving moved nothing; the scan moved A-01-04 182 to 62 and A-01-01 0 to 120; on hand 206 equals the ledger sum, 2 new ledger rows)_
+- [x] T099 Replenishment card: Reject and Dismiss record the decision and the person. _(done: outcome, note, user and name recorded; nothing runs. Live and tests)_
+- [x] T100 Replenishment card: a second run does not create a duplicate (dedupeKey). _(done: the key holds the date; a card from today, open or decided, is returned instead of a new one (backend rule changed: before, only open cards counted). Live: second run 0 new, 3 existing)_
+- [x] T101 Replenishment card: test the full chain once, and open it in the browser. _(done: through the API (svc-ai scan, card, approve, task, operator scan, ledger) and in the browser (brief prepared from the screen; quantity changed to 100 and approved: task created). No console errors, no failed requests)_
+- [x] T102 Morning brief: `POST /jobs/morning-brief/run` builds a summary from tools only (no invented numbers). _(done: `morning-brief` job, one Brief card per warehouse and day from order.search, replenishment.evaluate, expiry.summary, exceptions.list and kpi.summary only; a tool that fails leaves its section out. Found and fixed: v1's KPIs are fixed numbers and its space utilization counts a location status no movement sets (0% on a full warehouse); kpi.summary now gives only space utilization from the stock (15 of 16 locations on Gate2) and names the rest as not calculated (see T240))_
+- [x] T103 Morning brief: number guard test (every number in text is in facts). _(done: checked in the ai-service before posting and in the backend on create (tests; during development the guard caught an HTTP status written in the brief))_
+- [x] T104 Morning brief: show it on the control tower. _(done: on top of the control tower, with a Dismiss button)_
+- [x] T105 Assistant: `POST /api/v1/ai/assistant/ask` returns `{ answer, citations, toolCalls, cardIds }`. _(done: live, 7 question types in Arabic and English (stock, replenishment, an order by number, KPIs, a customer, expiry))_
+- [x] T106 Assistant: uses only the fixed tools; no free SQL; the schema keyword mapping is removed. _(done: tools only, with the user's own 10-minute AI token (logged as delegated); no SQL. No language model yet: rule-based routing in Arabic and English, answers from templates (T239))_
+- [x] T107 Assistant: the endpoint that uses text-to-SQL is removed. _(done: controller, Groq client, SQL guard and the Groq settings removed (with v1's schema keyword mapping); the old route now answers like any unknown path)_
+- [x] T108 Assistant: chat panel in `app.assistant` slot; Arabic and English. _(done: v1's panel look kept, rewired; shows the tools used and the data time. Checked in a browser in Arabic and English (fixed: the answer text was dark grey on the dark bubble))_
+- [x] T109 Assistant: test that a user without Ai.Assistant.Use is refused. _(done: test, and live: a user with the AUDITOR role (no Ai.Assistant.Use) gets 403; a picker may ask but the tools apply the picker's own rights)_
+- [ ] T239 Assistant: put a language model behind `AI_LLM_PROVIDER` for understanding questions and wording answers; keep the fixed tools, the user's token and the number guard. Needs a rotated key (T001). _(found in Phase 2: today the routing is rule-based)_
+- [ ] T240 The KPI dashboard screen shows v1's fixed KPI numbers as if measured: hide or label them until T151. _(found in Phase 2; the AI tool no longer passes them on)_
 
 ## Phase 3: Capture (order of work step 3)
 
