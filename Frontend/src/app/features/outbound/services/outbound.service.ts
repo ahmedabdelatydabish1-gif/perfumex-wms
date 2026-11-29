@@ -16,6 +16,9 @@ export interface AllocationPreviewItemDto {
   expiryDate?: string;
   remainingShelfLifeDays: number;
   strategyUsed: string;
+  stockBalanceId?: string | null;
+  /** Why less than requested was found (tasks20 T126, T127). */
+  note?: string | null;
 }
 
 export interface AllocationDto {

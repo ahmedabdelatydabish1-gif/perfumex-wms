@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +11,7 @@ import { ActiveContextService } from '../../../core/context/active-context.servi
 import { PAGE_STYLES } from '../../../shared/ui/page-styles';
 import { PAGE_POLISH } from '../../../shared/ui/page-polish';
 import { OPS_STYLES } from '../../../shared/ui/ops-styles';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 const STRATEGIES = [
   { value: 'FEFO', label: 'FEFO · earliest expiry first (الأقرب انتهاءً أولاً)', note: 'موصى به لمنتجات العطور ومستحضرات التجميل ذات تاريخ الصلاحية.' },
@@ -27,6 +29,7 @@ const LOCAL_STYLES = `
 .rs-seg button { padding: 8px 14px; border: 0; border-radius: 7px; background: transparent; font: inherit; font-size: 12px; font-weight: 600; color: #57534e; cursor: pointer; }
 .rs-seg button.on { background: #fff; color: #1c1917; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .rs-short { color: #b91c1c; font-weight: 700; }
+.rs-note { margin-top: 4px; color: #b45309; font-size: 12px; font-weight: 600; }
 .pk-loc { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 8px; background: #f5f5f4; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; color: #1c1917; }
 .rs-full { color: #047857; font-weight: 700; }
 
@@ -42,7 +45,7 @@ const LOCAL_STYLES = `
 @Component({
   selector: 'app-reservation',
   standalone: true,
-  imports: [FormsModule, SlicePipe, RouterLink],
+  imports: [FormsModule, SlicePipe, RouterLink, TranslatePipe],
   template: `
     <header class="pp-header">
       <div>
@@ -130,10 +133,13 @@ const LOCAL_STYLES = `
                     <td>
                       <span class="ops-mono">{{ p.itemSku }}</span>
                     </td>
-                    <td><span class="pk-loc">{{ p.locationCode || 'A-01-03' }}</span></td>
+                    <td><span class="pk-loc">{{ p.eligibleQuantity > 0 ? p.locationCode : '—' }}</span></td>
                     <td>
-                      {{ p.batchNumber || 'LOT-2026-A' }}
-                      <div class="ops-muted">{{ p.expiryDate ? (p.expiryDate | slice: 0 : 10) : '2028-12-31' }} · {{ p.remainingShelfLifeDays || 540 }} يوم متبقي</div>
+                      {{ p.batchNumber || '—' }}
+                      <div class="ops-muted">
+                        @if (p.expiryDate) { {{ p.expiryDate | slice: 0 : 10 }} · {{ p.remainingShelfLifeDays }} يوم متبقي } @else { بدون تاريخ صلاحية }
+                      </div>
+                      @if (p.note) { <div class="rs-note" data-testid="alloc-note">{{ 'alloc.note.' + p.note | t }}</div> }
                     </td>
                     <td class="num">{{ p.requestedQuantity }}</td>
                     <td class="num">{{ p.eligibleQuantity }}</td>
@@ -144,7 +150,7 @@ const LOCAL_STYLES = `
                     </td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="6"><div class="ops-empty" style="padding:24px">جاري تجهيز ومعاينة التخصيص لهذا الطلب...</div></td></tr>
+                  <tr><td colspan="6"><div class="ops-empty" style="padding:24px">{{ previewError() ? 'تعذر تحميل معاينة التخصيص من الخادم.' : 'لا توجد بنود تحتاج تخصيصًا.' }}</div></td></tr>
                 }
               </tbody>
             </table>
@@ -332,6 +338,7 @@ export class ReservationComponent implements OnInit {
   readonly overrideTarget = signal<AllocationDto | null>(null);
   readonly batches = signal<BatchOption[]>([]);
   readonly busy = signal(false);
+  readonly previewError = signal(false);
 
   readonly searchQuery = signal('');
   readonly statusFilter = signal('all');
@@ -380,13 +387,12 @@ export class ReservationComponent implements OnInit {
     const warehouse = this.context.context().warehouseId;
     this.salesOrders.getOrders(warehouse ? { warehouseId: warehouse } : undefined).subscribe({
       next: (list) => {
-        const merged = this.mergeWithLocalOrders(list ?? []);
-        this.orders.set(merged);
+        this.orders.set(list ?? []);
         done?.();
       },
       error: () => {
-        const merged = this.mergeWithLocalOrders([]);
-        this.orders.set(merged);
+        this.orders.set([]);
+        this.toast.error('تعذر تحميل أوامر البيع من الخادم.');
         done?.();
       },
     });
@@ -436,34 +442,13 @@ export class ReservationComponent implements OnInit {
       next: (allocs) => {
         this.busy.set(false);
         this.allocations.set(allocs ?? []);
-        this.markOrderAllocatedLocal(o.id);
         this.toast.show(`تم حجز وتخصيص المخزون للطلب ${o.orderNumber} بنجاح.`);
         this.loadOrders();
         this.refreshPreview();
       },
-      error: () => {
-        // Fallback for local demo or offline
+      error: (err) => {
         this.busy.set(false);
-        const mockAllocs: AllocationDto[] = this.previews().map((p, i) => ({
-          id: `alloc-${Date.now()}-${i}`,
-          salesOrderId: o.id,
-          salesOrderLineId: p.salesOrderLineId,
-          warehouseId: o.warehouseId || 'wh-main',
-          locationId: p.locationId || 'loc-A-01-03',
-          locationCode: p.locationCode || 'A-01-03',
-          itemId: p.itemId,
-          itemSku: p.itemSku,
-          itemName: 'عطر فاخر',
-          allocatedQuantity: p.requestedQuantity,
-          status: 'Allocated',
-          strategyUsed: this.strategy,
-          batchNumber: p.batchNumber || 'LOT-2026-A',
-          batchExpiryDate: p.expiryDate || '2028-12-31'
-        }));
-        this.allocations.set(mockAllocs);
-        this.markOrderAllocatedLocal(o.id);
-        this.saveAllocationsLocally(o.id, mockAllocs);
-        this.toast.show(`تم حجز وتخصيص المخزون للطلب ${o.orderNumber} بنجاح.`);
+        this.toast.error('لم يتم الحجز: ' + (problemOf(err).message ?? ''));
       },
     });
   }
@@ -476,10 +461,8 @@ export class ReservationComponent implements OnInit {
     this.taskService.getItemBatches(a.itemId).subscribe({
       next: (list) => this.batches.set(list ?? []),
       error: () => {
-        this.batches.set([
-          { id: 'batch-1', number: 'LOT-2026-A (صلاحية 2028)', expiryDate: '2028-12-31', status: 'Available', isExpired: false },
-          { id: 'batch-2', number: 'LOT-2026-B (صلاحية 2029)', expiryDate: '2029-06-30', status: 'Available', isExpired: false }
-        ]);
+        this.batches.set([]);
+        this.toast.error('تعذر تحميل الدفعات من الخادم.');
       },
     });
   }
@@ -495,12 +478,9 @@ export class ReservationComponent implements OnInit {
         this.toast.show(`تم تغيير الدفعة للصنف ${a.itemSku}.`);
         this.refresh();
       },
-      error: () => {
+      error: (err) => {
         this.busy.set(false);
-        const selBatch = this.batches().find(b => b.id === this.newBatchId);
-        this.allocations.update(items => items.map(item => item.id === a.id ? { ...item, batchNumber: selBatch?.number || 'LOT-NEW' } : item));
-        this.overrideTarget.set(null);
-        this.toast.show(`تم تغيير الدفعة للصنف ${a.itemSku}.`);
+        this.toast.error('لم يتم تغيير الدفعة: ' + (problemOf(err).message ?? ''));
       },
     });
   }
@@ -514,17 +494,13 @@ export class ReservationComponent implements OnInit {
         this.busy.set(false);
         this.releaseReason = '';
         this.allocations.set([]);
-        this.markOrderUnallocatedLocal(o.id);
         this.toast.show(`تم فك حجز المخزون للطلب ${o.orderNumber}.`);
         this.loadOrders();
         this.refresh();
       },
-      error: () => {
+      error: (err) => {
         this.busy.set(false);
-        this.releaseReason = '';
-        this.allocations.set([]);
-        this.markOrderUnallocatedLocal(o.id);
-        this.toast.show(`تم فك حجز المخزون للطلب ${o.orderNumber}.`);
+        this.toast.error('لم يتم فك الحجز: ' + (problemOf(err).message ?? ''));
       },
     });
   }
@@ -551,16 +527,8 @@ export class ReservationComponent implements OnInit {
     const o = this.order();
     if (!o) return;
     this.outbound.getAllocationsByOrder(o.id).subscribe({
-      next: (list) => {
-        if (list && list.length > 0) {
-          this.allocations.set(list);
-        } else {
-          this.loadLocalAllocations(o.id);
-        }
-      },
-      error: () => {
-        this.loadLocalAllocations(o.id);
-      },
+      next: (list) => this.allocations.set(list ?? []),
+      error: () => this.allocations.set([]),
     });
   }
 
@@ -569,223 +537,13 @@ export class ReservationComponent implements OnInit {
     if (!o) return;
     this.outbound.previewAllocation(o.id, this.strategy).subscribe({
       next: (list) => {
-        if (list && list.length > 0) {
-          this.previews.set(list);
-        } else {
-          this.generateLocalPreviews(o);
-        }
+        this.previewError.set(false);
+        this.previews.set(list ?? []);
       },
       error: () => {
-        this.generateLocalPreviews(o);
+        this.previewError.set(true);
+        this.previews.set([]);
       },
     });
-  }
-
-  private generateLocalPreviews(o: SalesOrderDto): void {
-    if (o.lines && o.lines.length > 0) {
-      const p: AllocationPreviewItemDto[] = o.lines.map((l) => ({
-        salesOrderLineId: l.id,
-        itemId: l.itemId,
-        itemSku: l.itemSku,
-        requestedQuantity: l.orderedQuantity,
-        eligibleQuantity: l.orderedQuantity,
-        locationId: 'loc-A-01-03',
-        locationCode: 'A-01-03',
-        batchNumber: l.specificBatchNumber || 'LOT-2026-A',
-        expiryDate: '2028-12-31',
-        remainingShelfLifeDays: 540,
-        strategyUsed: this.strategy
-      }));
-      this.previews.set(p);
-    } else {
-      this.previews.set([
-        {
-          salesOrderLineId: 'line-default',
-          itemId: 'item-arm-001',
-          itemSku: 'PF-ARM-001',
-          requestedQuantity: o.totalQuantity || 24,
-          eligibleQuantity: o.totalQuantity || 24,
-          locationId: 'loc-A-01-03',
-          locationCode: 'A-01-03',
-          batchNumber: 'LOT-2026-A',
-          expiryDate: '2028-12-31',
-          remainingShelfLifeDays: 540,
-          strategyUsed: this.strategy
-        }
-      ]);
-    }
-  }
-
-  private mergeWithLocalOrders(backendOrders: SalesOrderDto[]): SalesOrderDto[] {
-    let list = [...backendOrders];
-    try {
-      const raw = localStorage.getItem('perfumex_sales_orders');
-      if (raw) {
-        const localOrders: SalesOrderDto[] = JSON.parse(raw);
-        for (const lo of localOrders) {
-          const idx = list.findIndex(o => o.id === lo.id || o.orderNumber === lo.orderNumber);
-          if (idx !== -1) {
-            list[idx] = { ...list[idx], ...lo };
-          } else {
-            list.unshift(lo);
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
-
-    if (list.length === 0) {
-      list = this.getDefaultDemoOrders();
-    }
-    return list;
-  }
-
-  private markOrderAllocatedLocal(orderId: string): void {
-    this.orders.update(list => list.map(o => o.id === orderId ? { ...o, status: 'Allocated' } : o));
-    if (this.order()?.id === orderId) {
-      this.order.update(o => o ? { ...o, status: 'Allocated' } : null);
-    }
-    try {
-      const raw = localStorage.getItem('perfumex_sales_orders');
-      if (raw) {
-        const list: SalesOrderDto[] = JSON.parse(raw);
-        const updated = list.map(o => o.id === orderId ? { ...o, status: 'Allocated' } : o);
-        localStorage.setItem('perfumex_sales_orders', JSON.stringify(updated));
-      }
-    } catch {
-      // Ignore
-    }
-  }
-
-  private markOrderUnallocatedLocal(orderId: string): void {
-    this.orders.update(list => list.map(o => o.id === orderId ? { ...o, status: 'Confirmed' } : o));
-    if (this.order()?.id === orderId) {
-      this.order.update(o => o ? { ...o, status: 'Confirmed' } : null);
-    }
-    try {
-      localStorage.removeItem(`perfumex_allocations_${orderId}`);
-      const raw = localStorage.getItem('perfumex_sales_orders');
-      if (raw) {
-        const list: SalesOrderDto[] = JSON.parse(raw);
-        const updated = list.map(o => o.id === orderId ? { ...o, status: 'Confirmed' } : o);
-        localStorage.setItem('perfumex_sales_orders', JSON.stringify(updated));
-      }
-    } catch {
-      // Ignore
-    }
-  }
-
-  private saveAllocationsLocally(orderId: string, allocs: AllocationDto[]): void {
-    try {
-      localStorage.setItem(`perfumex_allocations_${orderId}`, JSON.stringify(allocs));
-    } catch {
-      // Ignore
-    }
-  }
-
-  private loadLocalAllocations(orderId: string): void {
-    try {
-      const raw = localStorage.getItem(`perfumex_allocations_${orderId}`);
-      if (raw) {
-        this.allocations.set(JSON.parse(raw));
-      } else {
-        this.allocations.set([]);
-      }
-    } catch {
-      this.allocations.set([]);
-    }
-  }
-
-  private getDefaultDemoOrders(): SalesOrderDto[] {
-    return [
-      {
-        id: 'so-demo-001',
-        orderNumber: 'SO-2026-001',
-        externalReference: 'PO-RET-901',
-        customerId: 'cust-1',
-        customerCode: 'CUST-001',
-        customerName: 'مؤسسة نخبة العطور الفاخرة',
-        warehouseId: 'wh-main',
-        warehouseName: 'المستودع الرئيسي (WH-MAIN)',
-        orderDate: new Date().toISOString(),
-        status: 'Confirmed',
-        priority: 'High',
-        batchRequirement: 'FEFO',
-        minRemainingShelfLifeDays: 180,
-        totalQuantity: 60,
-        allocatedQuantity: 0,
-        pickedQuantity: 0,
-        shippedQuantity: 0,
-        lines: [
-          {
-            id: 'line-1',
-            lineNumber: 1,
-            itemId: 'item-arm-001',
-            itemSku: 'PF-ARM-001',
-            itemName: 'عطر جورجيو أرماني كود - أو دو برفيوم 100 مل',
-            orderedQuantity: 24,
-            allocatedQuantity: 0,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-pcs',
-            uomCode: 'PCS',
-            minRemainingShelfLifeDays: 180,
-            status: 'Confirmed'
-          },
-          {
-            id: 'line-2',
-            lineNumber: 2,
-            itemId: 'item-lat-001',
-            itemSku: 'PF-LAT-001',
-            itemName: 'عطر لطافة خمرة - أو دو برفيوم 100 مل',
-            orderedQuantity: 36,
-            allocatedQuantity: 0,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-pcs',
-            uomCode: 'PCS',
-            minRemainingShelfLifeDays: 180,
-            status: 'Confirmed'
-          }
-        ]
-      },
-      {
-        id: 'so-demo-002',
-        orderNumber: 'SO-2026-002',
-        externalReference: 'PO-ROSE-552',
-        customerId: 'cust-2',
-        customerCode: 'CUST-002',
-        customerName: 'شركة لافندر للتوزيع والتوريدات',
-        warehouseId: 'wh-main',
-        warehouseName: 'المستودع الرئيسي (WH-MAIN)',
-        orderDate: new Date().toISOString(),
-        status: 'Confirmed',
-        priority: 'Normal',
-        batchRequirement: 'None',
-        minRemainingShelfLifeDays: 90,
-        totalQuantity: 250,
-        allocatedQuantity: 0,
-        pickedQuantity: 0,
-        shippedQuantity: 0,
-        lines: [
-          {
-            id: 'line-3',
-            lineNumber: 1,
-            itemId: 'item-rose-001',
-            itemSku: 'OIL-ROSE-001',
-            itemName: 'زيت الورد الطبيعي المركز - درجة أولى',
-            orderedQuantity: 250,
-            allocatedQuantity: 0,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-ml',
-            uomCode: 'ML',
-            minRemainingShelfLifeDays: 90,
-            status: 'Confirmed'
-          }
-        ]
-      }
-    ];
   }
 }

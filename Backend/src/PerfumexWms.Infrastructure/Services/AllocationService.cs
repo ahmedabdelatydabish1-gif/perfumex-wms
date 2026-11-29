@@ -29,6 +29,7 @@ public sealed class AllocationService : IAllocationService
 
         var previewItems = new List<AllocationPreviewItemDto>();
         int minShelfLifeDays = Math.Max(order.MinRemainingShelfLifeDays, order.Customer?.MinimumRemainingShelfLifeDays ?? 0);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var chosenStrategy = strategy ?? AllocationStrategy.FEFO;
 
         foreach (var line in order.Lines)
@@ -65,52 +66,30 @@ public sealed class AllocationService : IAllocationService
 
             var stockList = await eligibleStockQuery.ToListAsync(ct);
 
-            // Filter by shelf life if expiry date exists
-            if (minShelfLifeDays > 0)
+            // tasks20 T126, T127: the planner applies the shelf-life minimum (line, order and customer), FEFO or FIFO, and the
+            // order's single-batch requirement; see AllocationPlanner.
+            var lineMinDays = Math.Max(minShelfLifeDays, line.MinRemainingShelfLifeDays);
+            var candidates = stockList.Select(sb => new AllocationCandidate(
+                sb.Id, sb.LocationId, sb.Location.Code, sb.BatchId, sb.Batch?.Number,
+                sb.Batch?.ExpiryDate is { } expiry ? DateOnly.FromDateTime(expiry) : null,
+                sb.Batch?.ReceivingDate ?? sb.CreatedAt,
+                sb.AvailableQuantity));
+            var plan = AllocationPlanner.Plan(neededQty, candidates, chosenStrategy,
+                string.Equals(order.BatchRequirement, AllocationPlanner.SingleBatchOnly, StringComparison.OrdinalIgnoreCase), lineMinDays, today);
+
+            foreach (var pick in plan.Picks)
             {
-                var minAllowedDate = DateTime.UtcNow.AddDays(minShelfLifeDays);
-                stockList = stockList.Where(sb => sb.Batch == null || !sb.Batch.ExpiryDate.HasValue || sb.Batch.ExpiryDate.Value >= minAllowedDate).ToList();
-            }
-
-            // Strategy sorting
-            stockList = chosenStrategy switch
-            {
-                AllocationStrategy.FIFO => stockList.OrderBy(sb => sb.Batch != null && sb.Batch.ReceivingDate.HasValue ? sb.Batch.ReceivingDate.Value : sb.CreatedAt).ToList(),
-                AllocationStrategy.FEFO => stockList.OrderBy(sb => sb.Batch != null && sb.Batch.ExpiryDate.HasValue ? sb.Batch.ExpiryDate.Value : DateTime.MaxValue).ToList(),
-                AllocationStrategy.FixedLocation => stockList.OrderBy(sb => sb.Location.Code).ToList(),
-                _ => stockList.OrderBy(sb => sb.Batch != null && sb.Batch.ExpiryDate.HasValue ? sb.Batch.ExpiryDate.Value : DateTime.MaxValue).ToList()
-            };
-
-            decimal accumulated = 0;
-            foreach (var stock in stockList)
-            {
-                decimal available = stock.AvailableQuantity;
-                if (available <= 0) continue;
-
-                decimal allocateHere = Math.Min(available, neededQty - accumulated);
-                accumulated += allocateHere;
-
-                int remainingDays = 0;
-                if (stock.Batch?.ExpiryDate.HasValue == true)
-                {
-                    remainingDays = Math.Max(0, (int)(stock.Batch.ExpiryDate.Value - DateTime.UtcNow).TotalDays);
-                }
-
+                var remainingDays = pick.From.ExpiryDate is { } e ? Math.Max(0, e.DayNumber - today.DayNumber) : 0;
                 previewItems.Add(new AllocationPreviewItemDto(
-                    line.Id,
-                    line.ItemId,
-                    line.Item?.Sku ?? "",
-                    neededQty,
-                    allocateHere,
-                    stock.LocationId,
-                    stock.Location.Code,
-                    stock.BatchId,
-                    stock.Batch?.Number,
-                    stock.Batch?.ExpiryDate,
-                    remainingDays,
-                    chosenStrategy.ToString()));
-
-                if (accumulated >= neededQty) break;
+                    line.Id, line.ItemId, line.Item?.Sku ?? "", neededQty, pick.Quantity, pick.From.LocationId, pick.From.LocationCode,
+                    pick.From.BatchId, pick.From.BatchNumber, pick.From.ExpiryDate?.ToDateTime(TimeOnly.MinValue), remainingDays,
+                    chosenStrategy.ToString(), pick.From.StockBalanceId, plan.ShortReason));
+            }
+            if (plan.Picks.Count == 0)
+            {
+                // Nothing eligible: one row with no quantity says why (it is never allocated).
+                previewItems.Add(new AllocationPreviewItemDto(line.Id, line.ItemId, line.Item?.Sku ?? "", neededQty, 0, Guid.Empty, "-",
+                    null, null, null, 0, chosenStrategy.ToString(), null, plan.ShortReason));
             }
         }
 
@@ -146,7 +125,7 @@ public sealed class AllocationService : IAllocationService
         var results = new List<AllocationDto>();
         var strategy = request.PreferredStrategy ?? AllocationStrategy.FEFO;
 
-        foreach (var p in previews)
+        foreach (var p in previews.Where(p => p.EligibleQuantity > 0))
         {
             var line = order.Lines.First(l => l.Id == p.SalesOrderLineId);
             var allocation = new Allocation(
@@ -169,11 +148,10 @@ public sealed class AllocationService : IAllocationService
             line.Allocate(p.EligibleQuantity);
 
             // Update stock balance
-            var sb = await _db.StockBalances
-                .FirstOrDefaultAsync(s => s.WarehouseId == order.WarehouseId &&
-                                          s.LocationId == p.LocationId &&
-                                          s.ItemId == p.ItemId &&
-                                          s.BatchId == p.BatchId, ct);
+            // Exactly the balance row the preview chose (v1 took any row of that location and batch, quarantined ones too).
+            var sb = p.StockBalanceId is { } balanceId
+                ? await _db.StockBalances.FirstOrDefaultAsync(s => s.Id == balanceId, ct)
+                : null;
 
             if (sb != null)
             {

@@ -41,7 +41,10 @@ public record AllocationPreviewItemDto(
     string? BatchNumber,
     DateTime? ExpiryDate,
     int RemainingShelfLifeDays,
-    string StrategyUsed);
+    string StrategyUsed,
+    // The balance row chosen (the allocation reserves exactly this row), and why less than requested was found, if so.
+    Guid? StockBalanceId = null,
+    string? Note = null);
 
 public record ManualBatchOverrideRequest(
     [Required] Guid AllocationId,
