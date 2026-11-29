@@ -47,3 +47,6 @@ docs/*.jpg
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Uploaded document files (tasks20 T114): stored beside the API, never in git
+App_Data/

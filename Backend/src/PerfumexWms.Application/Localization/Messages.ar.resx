@@ -293,4 +293,22 @@
   <data name="hint.ai.human_only" xml:space="preserve">
     <value>استخدم البطاقة كدليل ونفّذ الإجراء من الشاشة العادية.</value>
   </data>
+  <data name="ai.needs_confirmation" xml:space="preserve">
+    <value>الذكاء الاصطناعي غير متأكد بما يكفي من هذه المسودة (أقل من 0.8): يجب أن يراجعها شخص ويؤكدها قبل الحفظ.</value>
+  </data>
+  <data name="hint.ai.needs_confirmation" xml:space="preserve">
+    <value>راجع الحقول المظللة، ثم ضع علامة التأكيد واحفظ مرة أخرى.</value>
+  </data>
+  <data name="ai.extraction_expired" xml:space="preserve">
+    <value>هذا الاستخراج لم يعد متاحًا: انتهت صلاحيته أو يخص مستخدمًا آخر.</value>
+  </data>
+  <data name="hint.ai.extraction_expired" xml:space="preserve">
+    <value>اقرأ المستند مرة أخرى.</value>
+  </data>
+  <data name="ai.draft_reference_missing" xml:space="preserve">
+    <value>المسودة تشير إلى سجل غير موجود (راجع الحقول).</value>
+  </data>
+  <data name="hint.ai.draft_reference_missing" xml:space="preserve">
+    <value>اختر المورد أو العميل والمستودع وكل صنف من القوائم.</value>
+  </data>
 </root>

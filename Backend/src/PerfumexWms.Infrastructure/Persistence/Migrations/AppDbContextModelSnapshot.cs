@@ -2182,6 +2182,9 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("CreatedByAi")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("ExpectedArrivalDate")
                         .HasColumnType("datetime2");
 
@@ -2204,6 +2207,9 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                     b.Property<string>("ShippingReference")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid?>("SourceDocumentId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -8615,6 +8621,9 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("CreatedByAi")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uniqueidentifier");
 
@@ -8676,6 +8685,9 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                     b.Property<string>("ShippingInstructions")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid?>("SourceDocumentId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Status")
                         .IsRequired()

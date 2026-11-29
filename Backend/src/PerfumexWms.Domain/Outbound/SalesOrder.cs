@@ -92,6 +92,17 @@ public sealed class SalesOrder : BaseEntity
     public decimal ShippedQuantity { get; private set; }
     public string? Notes { get; private set; }
     public string? CancellationReason { get; private set; }
+
+    /// <summary>True when a person saved this draft from an AI extraction (CP-3, tasks20 T118); the person still decides everything after.</summary>
+    public bool CreatedByAi { get; private set; }
+    /// <summary>The uploaded document the AI read, when there was one.</summary>
+    public Guid? SourceDocumentId { get; private set; }
+
+    public void MarkCreatedByAi(Guid? sourceDocumentId)
+    {
+        CreatedByAi = true;
+        SourceDocumentId = sourceDocumentId;
+    }
     public int TotalLinesCount => _lines.Count;
     public void SetStatus(SalesOrderStatus status) => Status = status;
 

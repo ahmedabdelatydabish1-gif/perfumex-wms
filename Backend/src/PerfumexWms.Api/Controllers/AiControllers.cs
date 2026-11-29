@@ -76,6 +76,26 @@ public sealed class AiAssistantController(IAiAssistantService assistant) : Contr
         Ok(await assistant.AskAsync(request, User, ct));
 }
 
+/// <summary>
+/// CP-3 Extract: a document or message becomes a draft in the shape of the v1 create DTO; nothing is saved until a person
+/// saves it. Saving needs the module's create permission too (Inbound.Create, SalesOrders.Create), checked in the service.
+/// </summary>
+[ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai/extract"), Authorize(Policy = "FullSession")]
+public sealed class AiExtractController(IAiExtractService extraction) : ControllerBase
+{
+    [HttpPost, HasPermission(AiPermissions.ExtractRun)]
+    public async Task<ActionResult<AiExtractResultDto>> Extract([FromBody] RunAiExtractRequest request, CancellationToken ct) =>
+        Ok(await extraction.ExtractAsync(request, User, ct));
+
+    [HttpPost("save/asn"), HasPermission(AiPermissions.ExtractRun)]
+    public async Task<ActionResult<AiDraftSavedDto>> SaveAsn([FromBody] SaveAsnDraftRequest request, CancellationToken ct) =>
+        Ok(await extraction.SaveAsnAsync(request, User, ct));
+
+    [HttpPost("save/sales-order"), HasPermission(AiPermissions.ExtractRun)]
+    public async Task<ActionResult<AiDraftSavedDto>> SaveSalesOrder([FromBody] SaveSalesOrderDraftRequest request, CancellationToken ct) =>
+        Ok(await extraction.SaveSalesOrderAsync(request, User, ct));
+}
+
 /// <summary>The authority policy: people with Ai.Cards.View read it; only Ai.Policy.Manage changes it, and HumanOnly rows never change.</summary>
 [ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai/policy"), Authorize(Policy = "FullSession")]
 public sealed class AiPolicyController(IAiPolicyService policy) : ControllerBase

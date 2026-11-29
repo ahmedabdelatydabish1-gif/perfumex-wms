@@ -44,6 +44,17 @@ public sealed class Asn : BaseEntity
     public DateTime? ArrivedAt { get; private set; }
     public DateTime? CompletedAt { get; private set; }
 
+    /// <summary>True when a person saved this draft from an AI extraction (CP-3, tasks20 T118); the person still decides everything after.</summary>
+    public bool CreatedByAi { get; private set; }
+    /// <summary>The uploaded document the AI read, when there was one.</summary>
+    public Guid? SourceDocumentId { get; private set; }
+
+    public void MarkCreatedByAi(Guid? sourceDocumentId)
+    {
+        CreatedByAi = true;
+        SourceDocumentId = sourceDocumentId;
+    }
+
     public IReadOnlyCollection<AsnLine> Lines => _lines.AsReadOnly();
 
     public void AddLine(Guid itemId, decimal expectedQuantity, Guid uomId, Guid? productVariantId = null, string? expectedBatchCode = null, DateTime? expectedExpiryDate = null, string? notes = null)

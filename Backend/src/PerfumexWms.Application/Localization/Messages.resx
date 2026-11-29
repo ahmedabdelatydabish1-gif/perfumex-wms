@@ -293,4 +293,22 @@
   <data name="hint.ai.human_only" xml:space="preserve">
     <value>Use the card as evidence and act in the normal screen.</value>
   </data>
+  <data name="ai.needs_confirmation" xml:space="preserve">
+    <value>The AI is not sure enough of this draft (below 0.8): a person must check it and confirm before it is saved.</value>
+  </data>
+  <data name="hint.ai.needs_confirmation" xml:space="preserve">
+    <value>Check the highlighted fields, then tick the confirmation and save again.</value>
+  </data>
+  <data name="ai.extraction_expired" xml:space="preserve">
+    <value>This extraction is no longer available: it expired or belongs to another user.</value>
+  </data>
+  <data name="hint.ai.extraction_expired" xml:space="preserve">
+    <value>Read the document again.</value>
+  </data>
+  <data name="ai.draft_reference_missing" xml:space="preserve">
+    <value>The draft names a record that does not exist (see the fields).</value>
+  </data>
+  <data name="hint.ai.draft_reference_missing" xml:space="preserve">
+    <value>Choose the supplier, customer, warehouse and every item from the lists.</value>
+  </data>
 </root>
