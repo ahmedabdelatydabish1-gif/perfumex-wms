@@ -5,7 +5,8 @@ a person decides, the backend validates and executes: nothing here writes busine
 
 With AI_BACKEND_MODE=mock every endpoint answers with fixed, clearly marked mock data. In real mode (Phase 2) the jobs
 morning-brief and replenishment-scan run as svc-ai and propose cards, and /agent/ask answers from the tools with the user's
-own AI token. Extraction, plans and vision are still mock.
+own AI token. Extraction (Phase 3) reads the text of a document or message the backend sends into fields with a
+confidence for asn and sales-order (no language model, no OCR yet). Plans and vision are still mock.
 """
 
 from __future__ import annotations
@@ -18,13 +19,14 @@ from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import assistant
+from . import assistant, extract as extractor
 from .backend import Backend, BackendError, HttpBackend, MockBackend
 from .jobs import JOBS
 from .config import Settings, load_settings
 
 VERSION = "0.1.0"
 EXTRACT_KINDS = ("asn", "sales-order", "label", "coa", "damage")
+EXTRACT_BUILT = ("asn", "sales-order")
 PLAN_KINDS = ("carton", "pallet", "load", "slotting", "transfer", "pick", "what-if")
 JOB_NAMES = ("morning-brief", "expiry-scan", "replenishment-scan", "anomaly-scan")
 
@@ -56,7 +58,13 @@ class AskRequest(BaseModel):
 
 
 class ExtractRequest(BaseModel):
-    documentId: str = Field(min_length=1, max_length=100)
+    # The backend reads the uploaded file (with the user's rights) and sends its content; the ai-service stores nothing.
+    documentId: str | None = Field(default=None, max_length=100)
+    fileName: str | None = Field(default=None, max_length=260)
+    contentType: str | None = Field(default=None, max_length=100)
+    contentBase64: str | None = Field(default=None, max_length=14_000_000)
+    # A pasted message instead of a file (sales-order).
+    text: str | None = Field(default=None, max_length=200_000)
     locale: str = Field(default="en", pattern="^(ar|en)$")
 
 
@@ -133,8 +141,17 @@ def create_app(settings: Settings | None = None, backend: Backend | None = None)
     async def extract(kind: str, request: ExtractRequest) -> dict[str, Any]:
         if kind not in EXTRACT_KINDS:
             raise ProblemError(404, "invalid-contract", f"Unknown extract kind {kind!r}.", f"Known kinds: {', '.join(EXTRACT_KINDS)}.")
-        # A draft has exactly the shape of the v1 create DTO; nothing found means null, and low confidence needs a person.
-        return {**mock_marker(), "kind": kind, "documentId": request.documentId, "draft": None, "confidence": 0.0, "needsConfirmation": True, "fields": []}
+        if settings.backend_mode == "mock":
+            return {**mock_marker(), "kind": kind, "documentId": request.documentId, "source": None, "fields": [], "lines": [], "confidence": 0.0,
+                    "notes": ["Mock mode: the document was not read."]}
+        if kind not in EXTRACT_BUILT:
+            raise ProblemError(422, "invalid-contract", f"Extracting {kind!r} is not built yet.")
+        if not request.text and not request.contentBase64:
+            raise ProblemError(422, "invalid-contract", "Send 'text' or 'contentBase64'.")
+        # The reader returns what it read with a confidence per value; the backend matches names to ids and builds the
+        # draft in the shape of the v1 create DTO (fields not found stay null; below 0.8 a person must confirm).
+        result = extractor.extract(kind, request.fileName, request.contentType, request.contentBase64, request.text)
+        return {**mock_marker(), "kind": kind, "documentId": request.documentId, **result}
 
     @app.post("/plan/{kind}", dependencies=guarded)
     async def plan(kind: str, request: PlanRequest) -> dict[str, Any]:

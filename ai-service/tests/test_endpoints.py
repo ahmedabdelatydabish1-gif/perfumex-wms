@@ -67,12 +67,12 @@ def test_ask_validates_its_contract(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize("kind", EXTRACT_KINDS)
-def test_extract_returns_an_empty_draft_that_needs_a_person(client: TestClient, kind: str) -> None:
-    body = client.post(f"/extract/{kind}", json={"documentId": "doc-1"}, headers=HEADERS).json()
+def test_extract_reads_nothing_in_mock(client: TestClient, kind: str) -> None:
+    body = client.post(f"/extract/{kind}", json={"documentId": "doc-1", "text": "Supplier: X"}, headers=HEADERS).json()
     assert body["kind"] == kind
-    assert body["draft"] is None
+    assert body["fields"] == [] and body["lines"] == []
     assert body["confidence"] == 0.0
-    assert body["needsConfirmation"] is True
+    assert body["mode"] == "mock"
 
 
 @pytest.mark.parametrize("kind", PLAN_KINDS)
