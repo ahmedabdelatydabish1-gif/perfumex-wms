@@ -59,7 +59,7 @@ if (string.IsNullOrWhiteSpace(jwtSigningKey) || Encoding.UTF8.GetByteCount(jwtSi
     throw new InvalidOperationException("Configure Authentication:Jwt:SigningKey through a secret/environment variable with at least 32 UTF-8 bytes.");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
-    options.Events = new JwtBearerEvents { OnTokenValidated = async context => { if (context.Principal is { } challenge && !IsFullSession(challenge)) return; if (!Guid.TryParse(context.Principal?.FindFirst("sub")?.Value, out var userId) || !Guid.TryParse(context.Principal?.FindFirst("sid")?.Value, out var sessionId)) { context.Fail("Invalid session claims."); return; } var service = context.HttpContext.RequestServices.GetRequiredService<UserSessionService>(); if (!await service.IsSessionActiveAsync(userId, sessionId, context.HttpContext.RequestAborted)) { context.Fail("Session has been revoked or expired."); return; } try { await service.RecordActivityAsync(userId, sessionId, context.HttpContext.RequestAborted); } catch { } } };
+    options.Events = new JwtBearerEvents { OnTokenValidated = async context => { if (context.Principal is { } challenge && IsChallengeToken(challenge)) return; if (!Guid.TryParse(context.Principal?.FindFirst("sub")?.Value, out var userId) || !Guid.TryParse(context.Principal?.FindFirst("sid")?.Value, out var sessionId)) { context.Fail("Invalid session claims."); return; } var service = context.HttpContext.RequestServices.GetRequiredService<UserSessionService>(); if (!await service.IsSessionActiveAsync(userId, sessionId, context.HttpContext.RequestAborted)) { context.Fail("Session has been revoked or expired."); return; } try { await service.RecordActivityAsync(userId, sessionId, context.HttpContext.RequestAborted); } catch { } } };
     options.MapInboundClaims = false;
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -86,11 +86,25 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("MfaChallenge", policy => policy.RequireAuthenticatedUser().RequireClaim("mfa_pending", "true"));
     options.AddPolicy("PasswordChange", policy => policy.RequireAuthenticatedUser().RequireClaim(TokenService.PasswordChangeClaim, "true"));
     options.AddPolicy("FullSession", policy => policy.RequireAuthenticatedUser().RequireAssertion(context => IsFullSession(context.User)));
+    // The AI tool endpoints: a full session, or a user's short-lived AI token (the ai-service acting for that user).
+    options.AddPolicy("AiCaller", policy => policy.RequireAuthenticatedUser().RequireAssertion(context => IsFullSession(context.User) || IsAiDelegated(context.User)));
 });
 
 // A challenge token (MFA code pending, or a required password change) opens only its own endpoint, never a full session.
+// A user's AI token is not a full session either: it opens only the AI tool endpoints (policy AiCaller).
 static bool IsFullSession(System.Security.Claims.ClaimsPrincipal user) =>
     !string.Equals(user.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal)
+    && !string.Equals(user.FindFirst(TokenService.PasswordChangeClaim)?.Value, "true", StringComparison.Ordinal)
+    && !IsAiDelegated(user);
+
+// Challenge tokens carry no session, so the session check skips them. An AI token keeps the user's session: signing out ends it.
+static bool IsChallengeToken(System.Security.Claims.ClaimsPrincipal user) =>
+    string.Equals(user.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal)
+    || string.Equals(user.FindFirst(TokenService.PasswordChangeClaim)?.Value, "true", StringComparison.Ordinal);
+
+static bool IsAiDelegated(System.Security.Claims.ClaimsPrincipal user) =>
+    string.Equals(user.FindFirst(TokenService.AiDelegatedClaim)?.Value, "true", StringComparison.Ordinal)
+    && !string.Equals(user.FindFirst("mfa_pending")?.Value, "true", StringComparison.Ordinal)
     && !string.Equals(user.FindFirst(TokenService.PasswordChangeClaim)?.Value, "true", StringComparison.Ordinal);
 
 builder.Services.Configure<RequestLocalizationOptions>(options =>

@@ -1,0 +1,79 @@
+using System.Text.Json;
+using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using PerfumexWms.Application.Ai;
+using PerfumexWms.Application.Paging;
+using PerfumexWms.Infrastructure.Ai;
+using PerfumexWms.Infrastructure.Identity;
+
+namespace PerfumexWms.Api.Controllers;
+
+// The AI endpoints (docs/AI_HOOKUP.md CP-1, CP-2, CP-8). Names here are shared with the ai-service and the frontend.
+
+/// <summary>
+/// CP-1 tools. Login-only at the attribute level on purpose: each tool needs its own permission (the one of the screen it wraps),
+/// checked per call by AiToolRunner, and the list shows only the tools the caller may run. Policy AiCaller also accepts a user's
+/// short-lived AI token, which no other endpoint accepts.
+/// </summary>
+[ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai-tools"), Authorize(Policy = "AiCaller")]
+public sealed class AiToolsController(AiToolRunner runner) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<AiToolDescriptor>>> List() => Ok(await runner.ListAsync(User));
+
+    [HttpPost("{tool}")]
+    public async Task<ActionResult<AiToolResult>> Run(string tool, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement args, CancellationToken ct) =>
+        Ok(await runner.RunAsync(tool, args, User, ct));
+}
+
+/// <summary>CP-2 cards: the AI (svc-ai) creates, people with Ai.Cards.View read, people with Ai.Cards.Decide decide.</summary>
+[ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai/cards"), Authorize(Policy = "FullSession")]
+public sealed class AiCardsController(IAiCardService cards) : ControllerBase
+{
+    [HttpPost, HasPermission(AiPermissions.CardsCreate)]
+    public async Task<ActionResult<AiCardDto>> Create([FromBody] CreateAiCardRequest request, CancellationToken ct)
+    {
+        var result = await cards.CreateAsync(request, ct);
+        return result.Created ? StatusCode(StatusCodes.Status201Created, result.Card) : Ok(result.Card);
+    }
+
+    [HttpGet, HasPermission(AiPermissions.CardsView)]
+    public async Task<ActionResult<PagedResult<AiCardDto>>> List([FromQuery] AiCardFilter filter, CancellationToken ct) =>
+        Ok(await cards.ListAsync(filter, User, ct));
+
+    [HttpGet("summary"), HasPermission(AiPermissions.CardsView)]
+    public async Task<ActionResult<AiCardSummaryDto>> Summary([FromQuery] Guid? warehouseId, CancellationToken ct) =>
+        Ok(await cards.SummaryAsync(warehouseId, ct));
+
+    [HttpGet("{id:guid}"), HasPermission(AiPermissions.CardsView)]
+    public async Task<ActionResult<AiCardDto>> Get(Guid id, CancellationToken ct) => Ok(await cards.GetAsync(id, User, ct));
+
+    [HttpPost("{id:guid}/decide"), HasPermission(AiPermissions.CardsDecide)]
+    public async Task<ActionResult<AiCardDto>> Decide(Guid id, [FromBody] DecideAiCardRequest request, CancellationToken ct) =>
+        Ok(await cards.DecideAsync(id, request, User, ct));
+}
+
+/// <summary>The authority policy: people with Ai.Cards.View read it; only Ai.Policy.Manage changes it, and HumanOnly rows never change.</summary>
+[ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai/policy"), Authorize(Policy = "FullSession")]
+public sealed class AiPolicyController(IAiPolicyService policy) : ControllerBase
+{
+    [HttpGet, HasPermission(AiPermissions.CardsView)]
+    public async Task<ActionResult<IReadOnlyList<AiPolicyEntryDto>>> Get(CancellationToken ct) => Ok(await policy.GetAsync(ct));
+
+    [HttpPut, HasPermission(AiPermissions.PolicyManage)]
+    public async Task<ActionResult<IReadOnlyList<AiPolicyEntryDto>>> Update([FromBody] UpdateAiPolicyRequest request, CancellationToken ct) =>
+        Ok(await policy.UpdateAsync(request, ct));
+}
+
+/// <summary>
+/// The AI flags for the signed-in user (which slots and pages to show). Login-only on purpose: it returns flags computed from the
+/// caller's own permissions and no business data, and every user's frontend needs it to hide what they may not use.
+/// </summary>
+[ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/ai/config"), Authorize(Policy = "FullSession")]
+public sealed class AiConfigController(AiConfigService config) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<AiConfigDto>> Get() => Ok(await config.GetAsync(User));
+}

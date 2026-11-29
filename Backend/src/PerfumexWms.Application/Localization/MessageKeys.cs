@@ -46,4 +46,10 @@ public static class MessageKeys
     public const string PasswordPolicy = "validation.password_policy";
     public const string PasswordReused = "validation.password_reused";
     public const string PasswordChangeNotRequired = "auth.password_change_not_required";
+
+    public const string AiUnavailable = "ai.unavailable";
+    public const string AiTimeout = "ai.timeout";
+    public const string AiInvalidContract = "ai.invalid_contract";
+    public const string AiStaleCard = "ai.stale_card";
+    public const string AiHumanOnly = "ai.human_only";
 }

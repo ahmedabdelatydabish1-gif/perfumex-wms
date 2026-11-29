@@ -170,6 +170,34 @@ public static class DependencyInjection
         services.AddScoped<IDraftService, DraftService>();
         services.AddScoped<IInputTemplateService, InputTemplateService>();
 
+        // AI plumbing (docs/AI_HOOKUP.md, tasks20 Phase 1): flags, the ai-service client (mock or real), tools, cards, policy.
+        services.Configure<Ai.AiFeaturesOptions>(configuration.GetSection(Ai.AiFeaturesOptions.SectionName));
+        services.AddHttpClient<Ai.HttpAiServiceClient>((sp, client) =>
+            client.Timeout = TimeSpan.FromSeconds(Math.Clamp(sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Ai.AiFeaturesOptions>>().Value.TimeoutSeconds, 1, 300)));
+        services.AddScoped<PerfumexWms.Application.Ai.IAiServiceClient>(sp =>
+            sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Ai.AiFeaturesOptions>>().Value.IsReal
+                ? sp.GetRequiredService<Ai.HttpAiServiceClient>()
+                : new Ai.MockAiServiceClient());
+        services.AddScoped<PerfumexWms.Application.Warehouses.IWarehouseMapService, WarehouseMapService>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.StockAvailableTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.ExpirySummaryTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.ExpiryFefoListTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.BatchTraceTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.OrderSearchTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.AllocationPreviewTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.ReplenishmentEvaluateTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.WarehouseHeatmapTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.ExceptionsListTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.KpiSummaryTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.ItemSearchTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.CustomerSearchTool>();
+        services.AddScoped<Ai.AiToolRunner>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiActionHandler, Ai.Handlers.NotifySendHandler>();
+        services.AddScoped<Ai.AiActionHandlerRegistry>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiPolicyService, Ai.AiPolicyService>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiCardService, Ai.AiCardService>();
+        services.AddScoped<Ai.AiConfigService>();
+
         services.AddDatabaseSeeding();
         services.AddSeeder<PermissionCatalogSeeder>();
         services.AddSeeder<DefaultRoleSeeder>();
@@ -182,6 +210,7 @@ public static class DependencyInjection
         services.AddSeeder<DemoDataSeeder>();
         services.AddSeeder<DemoOperationsSeeder>();
         services.AddSeeder<DemoWorkflowSeeder>();
+        services.AddSeeder<AiSeeder>();
 
         return services;
     }

@@ -15,21 +15,54 @@ public sealed class ReplenishmentEngine(
     // P7-35 Replenishment engine (Min/Max, Fixed Quantity, Demand-Based, Pick-Face, Scheduled, Emergency)
     public async Task<IReadOnlyList<ReplenishmentTaskDto>> EvaluateAndGenerateTasksAsync(Guid warehouseId, string? strategy = null, CancellationToken cancellationToken = default)
     {
+        _ = await db.Uoms.FirstOrDefaultAsync(cancellationToken)
+            ?? throw new AppException("uom_missing", "No unit of measure found.", 500);
+
+        var generatedTasks = new List<ReplenishmentTask>();
+        foreach (var need in await EvaluateNeedsAsync(warehouseId, strategy, cancellationToken))
+        {
+            if (need.SourceLocationId is not { } sourceLocationId || need.SourceUomId is not { } sourceUomId || need.ProposedQuantity <= 0) continue;
+            var taskNumber = $"REP-{DateTime.UtcNow:yyyyMMdd}-{need.RuleId.ToString()[..4]}-{Guid.NewGuid().ToString()[..4]}".ToUpper();
+            var task = new ReplenishmentTask(
+                taskNumber,
+                warehouseId,
+                sourceLocationId,
+                need.DestinationLocationId,
+                need.ItemId,
+                sourceUomId,
+                need.ProposedQuantity,
+                need.Strategy,
+                need.RuleId,
+                need.ProductVariantId,
+                need.SourceBatchId,
+                priority: need.Priority);
+
+            generatedTasks.Add(task);
+            db.ReplenishmentTasks.Add(task);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+
+        return generatedTasks.Select(ToDto).ToList();
+    }
+
+    /// <summary>
+    /// Read-only: which active rules are at or below their minimum, how much they need, and the FEFO source that would fill them.
+    /// Saves nothing (the AI tool replenishment.evaluate uses it; generating tasks is EvaluateAndGenerateTasksAsync).
+    /// </summary>
+    public async Task<IReadOnlyList<ReplenishmentNeedDto>> EvaluateNeedsAsync(Guid warehouseId, string? strategy = null, CancellationToken cancellationToken = default)
+    {
         var rulesQuery = db.ReplenishmentRules
-            .Include(r => r.Warehouse)
+            .AsNoTracking()
             .Include(r => r.DestinationLocation)
             .Include(r => r.Item)
-            .Include(r => r.ProductVariant)
             .Where(r => r.WarehouseId == warehouseId && r.IsActive);
 
         if (!string.IsNullOrWhiteSpace(strategy))
             rulesQuery = rulesQuery.Where(r => r.Strategy == strategy.Trim());
 
         var rules = await rulesQuery.OrderBy(r => r.Priority).ToListAsync(cancellationToken);
-        var generatedTasks = new List<ReplenishmentTask>();
-
-        var defaultUom = await db.Uoms.FirstOrDefaultAsync(cancellationToken)
-            ?? throw new AppException("uom_missing", "No unit of measure found.", 500);
+        var needs = new List<ReplenishmentNeedDto>();
 
         foreach (var rule in rules)
         {
@@ -38,56 +71,55 @@ public sealed class ReplenishmentEngine(
                 .Where(b => b.WarehouseId == warehouseId && b.LocationId == rule.DestinationLocationId && b.ItemId == rule.ItemId)
                 .SumAsync(b => (decimal?)b.Quantity, cancellationToken) ?? 0;
 
-            if (destStock <= rule.MinQuantity)
+            if (destStock > rule.MinQuantity) continue;
+
+            decimal need = rule.Strategy switch
             {
-                decimal need = rule.Strategy switch
-                {
-                    "FixedQuantity" => rule.ReplenishQuantity,
-                    _ => Math.Max(rule.ReplenishQuantity, rule.MaxQuantity - destStock)
-                };
+                "FixedQuantity" => rule.ReplenishQuantity,
+                _ => Math.Max(rule.ReplenishQuantity, rule.MaxQuantity - destStock)
+            };
 
-                if (need <= 0) continue;
+            if (need <= 0) continue;
 
-                // Find eligible source stock batch (FEFO order: earliest expiry date)
-                var sourceBalance = await db.StockBalances
-                    .Include(b => b.Batch)
-                    .Include(b => b.StockStatus)
-                    .Where(b => b.WarehouseId == warehouseId &&
-                                b.LocationId != rule.DestinationLocationId &&
-                                b.ItemId == rule.ItemId &&
-                                b.StockStatus.IsAvailable &&
-                                (b.Quantity - b.AllocatedQuantity) > 0)
-                    .OrderBy(b => b.Batch != null ? b.Batch.ExpiryDate : DateTime.MaxValue)
-                    .FirstOrDefaultAsync(cancellationToken);
+            // Find eligible source stock batch (FEFO order: earliest expiry date)
+            var sourceBalance = await db.StockBalances
+                .AsNoTracking()
+                .Include(b => b.Batch)
+                .Include(b => b.StockStatus)
+                .Include(b => b.Location)
+                .Where(b => b.WarehouseId == warehouseId &&
+                            b.LocationId != rule.DestinationLocationId &&
+                            b.ItemId == rule.ItemId &&
+                            b.StockStatus.IsAvailable &&
+                            (b.Quantity - b.AllocatedQuantity) > 0)
+                .OrderBy(b => b.Batch != null ? b.Batch.ExpiryDate : DateTime.MaxValue)
+                .FirstOrDefaultAsync(cancellationToken);
 
-                if (sourceBalance != null)
-                {
-                    decimal taskQty = Math.Min(need, sourceBalance.Quantity - sourceBalance.AllocatedQuantity);
-                    var taskNumber = $"REP-{DateTime.UtcNow:yyyyMMdd}-{rule.Id.ToString()[..4]}-{Guid.NewGuid().ToString()[..4]}".ToUpper();
-
-                    var task = new ReplenishmentTask(
-                        taskNumber,
-                        warehouseId,
-                        sourceBalance.LocationId,
-                        rule.DestinationLocationId,
-                        rule.ItemId,
-                        sourceBalance.UomId,
-                        taskQty,
-                        rule.Strategy,
-                        rule.Id,
-                        rule.ProductVariantId,
-                        sourceBalance.BatchId,
-                        priority: rule.Priority);
-
-                    generatedTasks.Add(task);
-                    db.ReplenishmentTasks.Add(task);
-                }
-            }
+            var sourceAvailable = sourceBalance is null ? 0 : sourceBalance.Quantity - sourceBalance.AllocatedQuantity;
+            needs.Add(new ReplenishmentNeedDto(
+                rule.Id,
+                rule.Strategy,
+                rule.Priority,
+                rule.ItemId,
+                rule.Item?.Sku,
+                rule.ProductVariantId,
+                rule.DestinationLocationId,
+                rule.DestinationLocation?.Code,
+                destStock,
+                rule.MinQuantity,
+                rule.MaxQuantity,
+                need,
+                sourceBalance?.LocationId,
+                sourceBalance?.Location?.Code,
+                sourceBalance?.BatchId,
+                sourceBalance?.Batch?.Number,
+                sourceBalance?.Batch?.ExpiryDate,
+                sourceBalance?.UomId,
+                sourceAvailable,
+                sourceBalance is null ? 0 : Math.Min(need, sourceAvailable)));
         }
 
-        await db.SaveChangesAsync(cancellationToken);
-
-        return generatedTasks.Select(ToDto).ToList();
+        return needs;
     }
 
     // P7-36 Task execution via scan (source -> item/pallet -> destination)

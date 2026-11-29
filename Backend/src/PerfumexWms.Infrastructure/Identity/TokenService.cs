@@ -74,6 +74,45 @@ public sealed class TokenService(AppDbContext db,IOptions<JwtOptions> options)
         return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(_options.Issuer, _options.Audience, claims, now, now.AddMinutes(10), new SigningCredentials(key, SecurityAlgorithms.HmacSha256)));
     }
 
+    /// <summary>Claim on a user's short-lived AI token: the ai-service acts with exactly that user's rights, on the AI tools only.</summary>
+    public const string AiDelegatedClaim = "ai_delegated";
+
+    /// <summary>Longest life of an AI token (docs/AI_HOOKUP.md: 10 minutes at most).</summary>
+    public static readonly TimeSpan AiTokenLifetime = TimeSpan.FromMinutes(10);
+
+    private static readonly HashSet<string> NotCopiedToAiToken = new(StringComparer.Ordinal)
+    {
+        JwtRegisteredClaimNames.Jti, JwtRegisteredClaimNames.Exp, JwtRegisteredClaimNames.Nbf, JwtRegisteredClaimNames.Iat,
+        JwtRegisteredClaimNames.Aud, JwtRegisteredClaimNames.Iss, AiDelegatedClaim, "mfa_pending", PasswordChangeClaim,
+    };
+
+    /// <summary>
+    /// A token the backend gives the ai-service when it calls it for a signed-in user (assistant, extract, plans). It carries the
+    /// same user, session, roles, permissions and data scope, lives at most 10 minutes and never beyond the user's own token, and
+    /// is accepted only by the AI tool endpoints (policy AiCaller). Signing out ends it, because the session check still applies.
+    /// </summary>
+    public string CreateAiDelegationToken(ClaimsPrincipal user)
+    {
+        ValidateOptions();
+        if (user.FindFirst("sid") is null || user.FindFirst(JwtRegisteredClaimNames.Sub) is null)
+            throw new InvalidOperationException("An AI token needs a signed-in user with a session.");
+        if (user.FindFirst(AiDelegatedClaim) is not null)
+            throw new InvalidOperationException("An AI token cannot be made from another AI token.");
+        var now = DateTime.UtcNow;
+        var expires = now.Add(AiTokenLifetime);
+        if (long.TryParse(user.FindFirst(JwtRegisteredClaimNames.Exp)?.Value, out var exp))
+        {
+            var userExpiry = DateTimeOffset.FromUnixTimeSeconds(exp).UtcDateTime;
+            if (userExpiry < expires) expires = userExpiry;
+        }
+        if (expires <= now) throw new InvalidOperationException("The user's token has expired.");
+        var claims = user.Claims.Where(claim => !NotCopiedToAiToken.Contains(claim.Type)).Select(claim => new Claim(claim.Type, claim.Value)).ToList();
+        claims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()));
+        claims.Add(new Claim(AiDelegatedClaim, "true"));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SigningKey));
+        return new JwtSecurityTokenHandler().WriteToken(new JwtSecurityToken(_options.Issuer, _options.Audience, claims, now, expires, new SigningCredentials(key, SecurityAlgorithms.HmacSha256)));
+    }
+
     /// <summary>Roles that pass every permission check by role (see PermissionAuthorizationHandler).</summary>
     public static readonly IReadOnlySet<string> AdminRoleCodes = new HashSet<string>(["SYSTEM_ADMIN", "COMPANY_ADMIN"], StringComparer.OrdinalIgnoreCase);
 

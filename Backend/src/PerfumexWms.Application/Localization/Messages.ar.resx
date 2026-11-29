@@ -263,4 +263,34 @@
   <data name="hint.auth.password_change_not_required" xml:space="preserve">
     <value>سجّل الدخول مرة أخرى بكلمة المرور الحالية.</value>
   </data>
+  <data name="ai.unavailable" xml:space="preserve">
+    <value>خدمة الذكاء الاصطناعي غير متاحة الآن.</value>
+  </data>
+  <data name="hint.ai.unavailable" xml:space="preserve">
+    <value>استخدم الشاشات العادية؛ فهي لا تحتاج إلى الذكاء الاصطناعي.</value>
+  </data>
+  <data name="ai.timeout" xml:space="preserve">
+    <value>تأخرت خدمة الذكاء الاصطناعي في الرد.</value>
+  </data>
+  <data name="hint.ai.timeout" xml:space="preserve">
+    <value>حاول مرة أخرى بعد قليل.</value>
+  </data>
+  <data name="ai.invalid_contract" xml:space="preserve">
+    <value>الطلب لا يطابق الصيغة المتفق عليها.</value>
+  </data>
+  <data name="hint.ai.invalid_contract" xml:space="preserve">
+    <value>قارن الطلب بملف docs/AI_HOOKUP.md.</value>
+  </data>
+  <data name="ai.stale_card" xml:space="preserve">
+    <value>هذه البطاقة لم تعد مفتوحة: تم البت فيها أو انتهت صلاحيتها أو تغيّرت.</value>
+  </data>
+  <data name="hint.ai.stale_card" xml:space="preserve">
+    <value>أعد تحميل البطاقات وراجع حالتها الحالية.</value>
+  </data>
+  <data name="ai.human_only" xml:space="preserve">
+    <value>هذا الإجراء يقوم به شخص فقط، من الشاشات العادية.</value>
+  </data>
+  <data name="hint.ai.human_only" xml:space="preserve">
+    <value>استخدم البطاقة كدليل ونفّذ الإجراء من الشاشة العادية.</value>
+  </data>
 </root>

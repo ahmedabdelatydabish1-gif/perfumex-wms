@@ -27,6 +27,8 @@ public class EndpointSecurityTests
         "LookupsController",         // reference-data lookups for form controls
         "MeController",              // the caller's own defaults
         "NotificationsController",   // reading is limited to the caller; sending has a permission
+        "AiToolsController",         // each tool needs its own permission, checked per call (AiToolRunner); see AiToolTests
+        "AiConfigController",        // flags computed from the caller's own permissions; no business data
     ];
 
     private static IEnumerable<Type> ApiControllers() =>

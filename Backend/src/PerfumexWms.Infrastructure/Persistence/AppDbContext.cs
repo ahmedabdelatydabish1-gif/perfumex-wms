@@ -158,6 +158,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<ShortPickRecord> ShortPickRecords => Set<ShortPickRecord>();
     public DbSet<PackingOrder> PackingOrders => Set<PackingOrder>();
     public DbSet<Package> Packages => Set<Package>();
+    public DbSet<PerfumexWms.Domain.Ai.AiCard> AiCards => Set<PerfumexWms.Domain.Ai.AiCard>();
+    public DbSet<PerfumexWms.Domain.Ai.AiPolicy> AiPolicies => Set<PerfumexWms.Domain.Ai.AiPolicy>();
+    public DbSet<PerfumexWms.Domain.Ai.AiToolCall> AiToolCalls => Set<PerfumexWms.Domain.Ai.AiToolCall>();
     public DbSet<PackageContent> PackageContents => Set<PackageContent>();
     public DbSet<PackageType> PackageTypes => Set<PackageType>();
     public DbSet<PackageValidationRule> PackageValidationRules => Set<PackageValidationRule>();

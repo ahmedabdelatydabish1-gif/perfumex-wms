@@ -130,14 +130,18 @@ public sealed class CachedPermissionAuthorizer(AppDbContext db, IMemoryCache cac
         if (userParts.Length == 0 || reqParts.Length == 0)
             return false;
 
-        var userModule = NormalizeModule(userParts[0]);
-        var reqModule = NormalizeModule(reqParts[0]);
+        // The module is everything before the last dot ("Ai.Cards.View" -> Ai.Cards). A user's module covers the same module and
+        // any module under it: "Inbound.View" covers "Inbound.GRN.View" (as before), but "Ai.Cards.View" no longer covers
+        // "Ai.Policy.View", which comparing only the first segment allowed.
+        var userModule = ModuleOf(userParts);
+        var reqModule = ModuleOf(reqParts);
 
-        if (!userModule.Equals(reqModule, StringComparison.OrdinalIgnoreCase))
+        if (!reqModule.Equals(userModule, StringComparison.OrdinalIgnoreCase)
+            && !reqModule.StartsWith(userModule + ".", StringComparison.OrdinalIgnoreCase))
             return false;
 
-        // If user has full module access (e.g. "Inbound.*", "Inbound.All")
-        if (userParts.Length > 1 && (userParts[1].Equals("*", StringComparison.OrdinalIgnoreCase) || userParts[1].Equals("All", StringComparison.OrdinalIgnoreCase)))
+        // If user has full module access (e.g. "Inbound.*", "Inbound.All", "Ai.Cards.*")
+        if (userParts.Length > 1 && (userParts[^1].Equals("*", StringComparison.OrdinalIgnoreCase) || userParts[^1].Equals("All", StringComparison.OrdinalIgnoreCase)))
             return true;
 
         var userOp = userParts[^1];
@@ -168,6 +172,13 @@ public sealed class CachedPermissionAuthorizer(AppDbContext db, IMemoryCache cac
             return true;
 
         return false;
+    }
+
+    /// <summary>The module of a code with its first segment normalized (Receiving -> inbound, ...): everything before the last dot.</summary>
+    private static string ModuleOf(string[] parts)
+    {
+        var first = NormalizeModule(parts[0]);
+        return parts.Length <= 2 ? first : first + "." + string.Join('.', parts[1..^1]).ToLowerInvariant();
     }
 
     private static string NormalizeModule(string module)

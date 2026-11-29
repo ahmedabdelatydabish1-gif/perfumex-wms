@@ -30,7 +30,7 @@ public sealed class TestApiFactory : WebApplicationFactory<Program>
                 services.Remove(descriptor);
             }
 
-            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("api-tests"));
+            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("api-tests").AddInterceptors(new InMemoryRowVersion()));
             services.AddControllers().AddApplicationPart(typeof(TestApiFactory).Assembly);
 
             services.AddAuthorization(options =>
