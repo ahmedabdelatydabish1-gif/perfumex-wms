@@ -54,6 +54,8 @@ public static class MessageKeys
     public const string AiHumanOnly = "ai.human_only";
     public const string CreditHold = "sales.credit_hold";
     public const string BatchRequired = "stock.batch_required";
+    public const string RecallOpen = "recall.open";
+    public const string RecallState = "recall.state";
     public const string BatchWrongItem = "stock.batch_wrong_item";
     public const string NotOnCreditHold = "sales.not_on_credit_hold";
     public const string AiNeedsConfirmation = "ai.needs_confirmation";

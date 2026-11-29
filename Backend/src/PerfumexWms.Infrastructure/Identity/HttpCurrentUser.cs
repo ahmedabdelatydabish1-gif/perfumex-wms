@@ -8,6 +8,8 @@ public sealed class HttpCurrentUser(IHttpContextAccessor accessor) : ICurrentUse
     public string UserId => Principal?.FindFirst("sub")?.Value
         ?? Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
         ?? "system";
+    /// <summary>The user name from the token (shown on records such as recall steps); the id stays the audit actor.</summary>
+    public string? Username => Principal?.FindFirst(ClaimTypes.Name)?.Value ?? Principal?.FindFirst("unique_name")?.Value ?? UserId;
     public bool IsSystemContext => Principal?.IsInRole("SYSTEM_ADMIN") == true
         || Principal?.HasClaim(JwtClaimNames.Role, "SYSTEM_ADMIN") == true
         || Principal?.HasClaim(ClaimTypes.Role, "SYSTEM_ADMIN") == true;

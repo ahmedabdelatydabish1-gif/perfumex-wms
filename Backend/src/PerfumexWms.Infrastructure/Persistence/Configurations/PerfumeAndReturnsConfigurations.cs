@@ -81,5 +81,28 @@ public class BatchRecallConfiguration : IEntityTypeConfiguration<BatchRecall>
         builder.Property(x => x.TotalAffectedStock).HasPrecision(18, 3);
         builder.Property(x => x.TotalRecoveredStock).HasPrecision(18, 3);
         builder.Property(x => x.CompletionPercentage).HasPrecision(5, 2);
+        builder.Property(x => x.InitiatedBy).HasMaxLength(100);
+        builder.Property(x => x.QuarantinedBy).HasMaxLength(100);
+        builder.Property(x => x.NotifiedBy).HasMaxLength(100);
+        builder.Property(x => x.ClosedBy).HasMaxLength(100);
+        builder.Property(x => x.CloseNotes).HasMaxLength(1000);
+    }
+}
+
+public class RecallAffectedLotConfiguration : IEntityTypeConfiguration<RecallAffectedLot>
+{
+    public void Configure(EntityTypeBuilder<RecallAffectedLot> builder)
+    {
+        builder.Property(x => x.BatchNumber).HasMaxLength(64);
+        builder.Property(x => x.StatusBefore).HasMaxLength(50);
+    }
+}
+
+public class RecallNotificationConfiguration : IEntityTypeConfiguration<RecallNotification>
+{
+    public void Configure(EntityTypeBuilder<RecallNotification> builder)
+    {
+        builder.Property(x => x.OrderNumber).HasMaxLength(64);
+        builder.Property(x => x.BatchNumber).HasMaxLength(64);
     }
 }

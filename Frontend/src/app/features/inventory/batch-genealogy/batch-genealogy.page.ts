@@ -82,7 +82,12 @@ interface BatchGenealogy {
           <h1 class="pp-title">{{ 'gen.title' | t }}</h1>
           <p class="pp-subtitle">{{ 'gen.subtitle' | t }}</p>
         </div>
-        <div class="pp-actions"><a class="pp-btn" routerLink="/inventory/batches">{{ 'gen.back' | t }}</a></div>
+        <div class="pp-actions">
+          <a class="pp-btn" routerLink="/inventory/batches">{{ 'gen.back' | t }}</a>
+          @if (data(); as g) {
+            <a class="pp-btn pp-btn--danger" routerLink="/inventory/recalls" [queryParams]="{ batchId: g.batch.id }" data-testid="gen-recall">{{ 'gen.recall' | t }}</a>
+          }
+        </div>
       </header>
 
       @if (error()) {

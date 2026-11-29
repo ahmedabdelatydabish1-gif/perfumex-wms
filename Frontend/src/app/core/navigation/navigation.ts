@@ -41,6 +41,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'batches', section: 'nav.sections.inventory', labelKey: 'nav.batches', icon: 'layers', route: '/inventory/batches', permission: 'Inventory.View' },
   { id: 'serials', section: 'nav.sections.inventory', labelKey: 'nav.serials', icon: 'tag', route: '/inventory/serials', permission: 'Inventory.View' },
   { id: 'quarantine', section: 'nav.sections.inventory', labelKey: 'nav.quarantine', icon: 'warning_amber', route: '/inventory/quarantine', permission: 'Inventory.View' },
+  { id: 'recalls', section: 'nav.sections.inventory', labelKey: 'nav.recalls', icon: 'report_problem', route: '/inventory/recalls', permission: 'Recall.View' },
   { id: 'damage-writeoff', section: 'nav.sections.inventory', labelKey: 'nav.damageAndLoss', icon: 'delete_sweep', route: '/returns-management', permission: 'Inventory.View' },
   { id: 'replenishment', section: 'nav.sections.inventory', labelKey: 'nav.replenishment', icon: 'sync_alt', route: '/inventory/replenishment', permission: 'Inventory.View' },
   { id: 'counting', section: 'nav.sections.inventory', labelKey: 'nav.counting', icon: 'fact_check', route: '/inventory/counting', permission: 'Inventory.View' },

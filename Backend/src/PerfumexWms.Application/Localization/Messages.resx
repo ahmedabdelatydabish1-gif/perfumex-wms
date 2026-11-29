@@ -335,4 +335,16 @@
   <data name="hint.stock.batch_wrong_item" xml:space="preserve">
     <value>Choose a batch of this item.</value>
   </data>
+  <data name="recall.open" xml:space="preserve">
+    <value>This batch already has an open recall.</value>
+  </data>
+  <data name="hint.recall.open" xml:space="preserve">
+    <value>Open the existing recall.</value>
+  </data>
+  <data name="recall.state" xml:space="preserve">
+    <value>This step is not possible in the recall's current state.</value>
+  </data>
+  <data name="hint.recall.state" xml:space="preserve">
+    <value>Quarantine the stock before closing the recall.</value>
+  </data>
 </root>

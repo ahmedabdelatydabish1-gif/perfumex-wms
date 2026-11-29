@@ -27,6 +27,14 @@ export const INVENTORY_ROUTES: Routes = [
       import('./batch-management/batch-management.component').then((m) => m.BatchManagementComponent),
   },
   {
+    path: 'recalls',
+    loadComponent: () => import('./recalls/recalls.page').then((m) => m.RecallsPage),
+  },
+  {
+    path: 'recalls/:id',
+    loadComponent: () => import('./recalls/recalls.page').then((m) => m.RecallsPage),
+  },
+  {
     path: 'batches/:id/genealogy',
     loadComponent: () => import('./batch-genealogy/batch-genealogy.page').then((m) => m.BatchGenealogyPage),
   },

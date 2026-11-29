@@ -335,4 +335,16 @@
   <data name="hint.stock.batch_wrong_item" xml:space="preserve">
     <value>اختر تشغيلة من هذا الصنف.</value>
   </data>
+  <data name="recall.open" xml:space="preserve">
+    <value>هذه التشغيلة عليها استدعاء مفتوح بالفعل.</value>
+  </data>
+  <data name="hint.recall.open" xml:space="preserve">
+    <value>افتح الاستدعاء الموجود.</value>
+  </data>
+  <data name="recall.state" xml:space="preserve">
+    <value>هذه الخطوة غير ممكنة في حالة الاستدعاء الحالية.</value>
+  </data>
+  <data name="hint.recall.state" xml:space="preserve">
+    <value>احجز المخزون قبل إغلاق الاستدعاء.</value>
+  </data>
 </root>
