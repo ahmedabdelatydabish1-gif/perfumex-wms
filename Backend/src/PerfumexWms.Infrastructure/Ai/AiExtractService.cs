@@ -290,7 +290,7 @@ public sealed class AiExtractService(
 
         var created = await asns.CreateAsnAsync(asn, ct);
         var entity = await db.Asns.FirstAsync(a => a.Id == created.Id, ct);
-        entity.MarkCreatedByAi(pending.DocumentId);
+        entity.MarkCreatedByAi(pending.DocumentId, "AiExtract", pending.UserId);
         await db.SaveChangesAsync(ct);
         cache.Remove(CacheKey(request.ExtractionId));
         return new AiDraftSavedDto(AiExtractKinds.Asn, entity.Id, entity.AsnNumber, entity.Status, true, entity.SourceDocumentId);
@@ -319,7 +319,7 @@ public sealed class AiExtractService(
 
         var created = await salesOrders.CreateAsync(order, ct);
         var entity = await db.SalesOrders.FirstAsync(o => o.Id == created.Id, ct);
-        entity.MarkCreatedByAi(pending.DocumentId);
+        entity.MarkCreatedByAi(pending.DocumentId, "AiExtract", pending.UserId);
         await db.SaveChangesAsync(ct);
         cache.Remove(CacheKey(request.ExtractionId));
         return new AiDraftSavedDto(AiExtractKinds.SalesOrder, entity.Id, entity.OrderNumber, entity.Status.ToString(), true, entity.SourceDocumentId);

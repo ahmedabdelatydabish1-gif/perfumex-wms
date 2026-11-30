@@ -10,6 +10,14 @@ namespace PerfumexWms.Api.Controllers;
 [ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/audit-trail"), Authorize(Policy = "FullSession")]
 public sealed class AuditTrailController(AppDbContext db, ICurrentUser current) : ControllerBase
 {
+    /// <summary>Every AI-related record with who prepared it and who confirmed it (tasks20 T152).</summary>
+    [HttpGet("ai"), HasPermission("Audit.View")]
+    public async Task<IActionResult> AiRecords([FromServices] PerfumexWms.Application.Ai.IAiAuditService ai, [FromQuery] DateTime? fromUtc, [FromQuery] DateTime? toUtc, CancellationToken ct)
+    {
+        var to = toUtc ?? DateTime.UtcNow;
+        return Ok(await ai.ListAsync(fromUtc ?? to.AddDays(-30), to, ct));
+    }
+
     [HttpGet, HasPermission("Audit.View")]
     public async Task<IActionResult> Query([FromQuery] Guid? userId, [FromQuery] string? module, [FromQuery] string? recordId, [FromQuery] DateTime? fromUtc, [FromQuery] DateTime? toUtc, [FromQuery] Guid? companyId, [FromQuery] int page = 1, [FromQuery] int pageSize = 50, CancellationToken ct = default)
     {

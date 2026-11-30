@@ -98,10 +98,16 @@ public sealed class SalesOrder : BaseEntity
     /// <summary>The uploaded document the AI read, when there was one.</summary>
     public Guid? SourceDocumentId { get; private set; }
 
-    public void MarkCreatedByAi(Guid? sourceDocumentId)
+    /// <summary>Who prepared the draft (the AI step, e.g. "AiExtract") and the user who confirmed and saved it (tasks20 T152, F71).</summary>
+    public string? AiPreparedBy { get; private set; }
+    public string? AiConfirmedBy { get; private set; }
+
+    public void MarkCreatedByAi(Guid? sourceDocumentId, string preparedBy = "AiExtract", string? confirmedBy = null)
     {
         CreatedByAi = true;
         SourceDocumentId = sourceDocumentId;
+        AiPreparedBy = preparedBy;
+        AiConfirmedBy = confirmedBy;
     }
     /// <summary>ISO currency of the prices (tasks20 T122); set once, from config, before the lines.</summary>
     public string CurrencyCode { get; private set; } = "AED";
