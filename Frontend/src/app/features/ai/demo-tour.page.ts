@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PAGE_STYLES } from '../../shared/ui/page-styles';
@@ -11,7 +13,8 @@ interface DemoStep {
 
 /**
  * Guided demo mode (tasks20 T156, F75): the scripted golden path, one step per screen, each labelled Real or Simulated.
- * Progress is kept in this browser only; Reset clears it. Reset does not touch warehouse data (a data reset is not built).
+ * Progress is kept in this browser only; Reset clears it. When Demo:AllowReset is on, a second button restores missing demo records
+ * on the server (tasks20 T156); it never deletes or undoes what people did.
  */
 const STEPS: DemoStep[] = [
   { key: 'asn', route: '/inbound/asn', status: 'Real' },
@@ -106,10 +109,26 @@ function save(done: string[]): void {
       </ul>
       <button type="button" (click)="reset()">{{ 'demo.reset' | t }}</button>
       <p class="hint">{{ 'demo.resetNote' | t }}</p>
+      @if (serverReset()) {
+        <button type="button" (click)="restoreData()">{{ 'demo.restoreData' | t }}</button>
+        <p class="hint">{{ restored() ? ('demo.restored' | t) : ('demo.restoreNote' | t) }}</p>
+      }
     </section>
   `,
 })
-export class DemoTourPage {
+export class DemoTourPage implements OnInit {
+  private readonly http = inject(HttpClient);
+  readonly serverReset = signal(false);
+  readonly restored = signal(false);
+
+  ngOnInit(): void {
+    this.http.get<{ allowed: boolean }>(`${environment.apiBaseUrl}/demo/reset`).subscribe({ next: (r) => this.serverReset.set(r.allowed), error: () => undefined });
+  }
+
+  restoreData(): void {
+    this.http.post(`${environment.apiBaseUrl}/demo/reset`, {}).subscribe({ next: () => this.restored.set(true), error: () => undefined });
+  }
+
   readonly steps = STEPS;
   readonly roadmap = ROADMAP;
   private readonly done = signal<string[]>(load());

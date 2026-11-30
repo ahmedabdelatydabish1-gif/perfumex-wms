@@ -23,6 +23,13 @@ public sealed class PackingController(IPackingKittingService packingService) : C
         return Ok(result);
     }
 
+    /// <summary>Pack-station photo against the expected version's reference image (tasks20 T186).</summary>
+    [HttpPost("packages/{id:guid}/photo-check"), HasPermission("Packing.Edit")]
+    [RequestSizeLimit(8 * 1024 * 1024)]
+    public async Task<ActionResult<PackPhotoCheckDto>> PhotoCheck(Guid id, [FromBody] PackPhotoCheckRequest request,
+        [FromServices] PerfumexWms.Infrastructure.Services.PackPhotoCheckService photos, CancellationToken ct) =>
+        Ok(await photos.CheckAsync(id, request, ct));
+
     /// <summary>The package's shipping label (SSCC, ship-to, hazard warning) as ZPL (tasks20 T143).</summary>
     [HttpGet("packages/{id:guid}/label"), HasPermission("Packing.View")]
     public async Task<ActionResult<ShippingLabelDto>> Label(Guid id, CancellationToken ct) => Ok(await packingService.GetShippingLabelAsync(id, ct));

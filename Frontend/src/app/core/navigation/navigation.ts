@@ -23,6 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'barcodes', section: 'nav.sections.masterData', labelKey: 'nav.barcodes', icon: 'qr_code_2', route: '/master-data/barcodes', permission: 'Barcode.View' },
   { id: 'gift-sets', section: 'nav.sections.masterData', labelKey: 'nav.giftSets', icon: 'redeem', route: '/master-data/gift-sets', permission: 'GiftSet.View' },
   { id: 'product-conditions', section: 'nav.sections.masterData', labelKey: 'nav.productConditions', icon: 'fact_check', route: '/master-data/product-conditions', permission: 'ProductCondition.View' },
+  { id: 'item-safety', section: 'nav.sections.masterData', labelKey: 'nav.item-safety', icon: 'local_fire_department', route: '/item-safety', permission: 'Item.View' },
   { id: 'uoms', section: 'nav.sections.masterData', labelKey: 'nav.uoms', icon: 'straighten', route: '/master-data/uoms', permission: 'Item.View' },
   { id: 'manufacturers', section: 'nav.sections.masterData', labelKey: 'nav.manufacturers', icon: 'factory', route: '/master-data/manufacturers', permission: 'Item.View' },
 
@@ -95,6 +96,11 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'sequences', section: 'nav.sections.platform', labelKey: 'nav.sequences', icon: 'pin', route: '/platform/sequences', permission: 'Company.View' },
   { id: 'health', section: 'nav.sections.platform', labelKey: 'nav.systemHealth', icon: 'monitor_heart', route: '/platform/health', permission: 'Company.View' },
   { id: 'integrations', section: 'nav.sections.platform', labelKey: 'nav.integrations', icon: 'hub', route: '/integrations', permission: 'Company.View' },
+  { id: 'erp', section: 'nav.sections.platform', labelKey: 'nav.erp', icon: 'sync_alt', route: '/erp', permission: 'Integration.View' },
+  { id: 'compliance-records', section: 'nav.sections.platform', labelKey: 'nav.compliance-records', icon: 'health_and_safety', route: '/compliance-records', permission: 'Safety.View' },
+  { id: 'report-schedules', section: 'nav.sections.reports', labelKey: 'nav.report-schedules', icon: 'schedule_send', route: '/report-schedules', permission: 'Report.View' },
+  { id: 'shipping-documents', section: 'nav.sections.outbound', labelKey: 'nav.shipping-documents', icon: 'description', route: '/shipping-documents', permission: 'Shipments.View' },
+  { id: 'delivery-proof', section: 'nav.sections.outbound', labelKey: 'nav.delivery-proof', icon: 'task_alt', route: '/delivery-proof', permission: 'Dispatch.Edit' },
 ];
 
 /** Keeps the items the user may see, including children, and drops parents left with no visible children. */

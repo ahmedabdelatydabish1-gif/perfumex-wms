@@ -7,7 +7,8 @@ public sealed record ItemDto(Guid Id, string Sku, string NameEn, string? NameAr,
     decimal? HeightCm, decimal? TemperatureMin, decimal? TemperatureMax, decimal? HumidityMin,
     decimal? HumidityMax, string? StorageType, decimal? MinStock, decimal? MaxStock,
     decimal? ReorderPoint, decimal? SafetyStock, string Status, string? Barcode, string? Size,
-    string? Concentration, bool IsDraft, decimal? ListPrice = null, bool IsFragile = false, bool IsFlammable = false, int? ShelfLifeDays = null);
+    string? Concentration, bool IsDraft, decimal? ListPrice = null, bool IsFragile = false, bool IsFlammable = false, int? ShelfLifeDays = null,
+    string? UnNumber = null, string? DgClass = null, string? PackingGroup = null, Guid? SdsDocumentId = null);
 
 /// <summary>PUT /api/v1/items/{id}/storage-flags (tasks20 T135).</summary>
 public sealed record SetItemStorageFlagsRequest(bool IsFragile, bool IsFlammable, int? ShelfLifeDays);

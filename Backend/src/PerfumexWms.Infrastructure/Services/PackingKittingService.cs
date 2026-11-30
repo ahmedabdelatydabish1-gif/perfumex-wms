@@ -374,6 +374,8 @@ public sealed class PackingKittingService : IPackingKittingService
                     Reason: $"Kit {kitBarcode} produced")
             }), ct);
 
+        session.RecordComponentBatches(System.Text.Json.JsonSerializer.Serialize(
+            itemsToPost.Select(i => new KitComponentBatch(i.ItemId, i.BatchId, i.Quantity)).ToList()));
         session.Complete(request.QuantityToProduce);
         _db.KittingSessions.Add(session);
         await _db.SaveChangesAsync(ct);
@@ -442,14 +444,35 @@ public sealed class PackingKittingService : IPackingKittingService
             Items: new List<PostStockItemRequest> { new(template.OutputItemId, request.Quantity, kitBalance.UomId, BatchId: kitBalance.BatchId,
                 FromWarehouseId: request.WarehouseId, FromLocationId: request.KitLocationId, FromStockStatusId: kitBalance.StockStatusId,
                 Reason: request.Reason, TransactionType: "Issue") }), ct);
-        // Components come back without a batch only when they are not batch-tracked; the posting service refuses otherwise (T128),
-        // so a batch-tracked component needs its batch recorded on the kit: not modelled yet, the posting will say so.
+        // Each component comes back with the batch it was consumed from (recorded on the kitting sessions, tasks20 T148), newest
+        // session first; v1-era kits with no record return without a batch, which the posting refuses for a batch-tracked item (T128).
+        var sessions = await _db.KittingSessions.AsNoTracking()
+            .Where(s => s.KittingTemplateId == template.Id && s.WarehouseId == request.WarehouseId && s.ComponentBatchesJson != "[]")
+            .OrderByDescending(s => s.CreatedAt).ToListAsync(ct);
+        var recorded = sessions
+            .SelectMany(s => System.Text.Json.JsonSerializer.Deserialize<List<KitComponentBatch>>(s.ComponentBatchesJson) ?? [], (s, b) => (s.QuantityProduced, b))
+            .ToList();
+        var returns = new List<PostStockItemRequest>();
+        foreach (var c in template.Components)
+        {
+            var needed = c.Quantity * request.Quantity;
+            foreach (var (produced, b) in recorded.Where(r => r.b.ItemId == c.ComponentItemId && r.b.BatchId != null))
+            {
+                if (needed <= 0) break;
+                var perKitFromBatch = produced > 0 ? b.Quantity / produced : 0;
+                var take = Math.Min(needed, perKitFromBatch * request.Quantity);
+                if (take <= 0) continue;
+                returns.Add(new PostStockItemRequest(c.ComponentItemId, take, c.ComponentUomId, BatchId: b.BatchId,
+                    ToWarehouseId: request.WarehouseId, ToLocationId: request.TargetLocationId, ToStockStatusId: availableStatusId, Reason: request.Reason));
+                needed -= take;
+            }
+            if (needed > 0)
+                returns.Add(new PostStockItemRequest(c.ComponentItemId, needed, c.ComponentUomId,
+                    ToWarehouseId: request.WarehouseId, ToLocationId: request.TargetLocationId, ToStockStatusId: availableStatusId, Reason: request.Reason));
+        }
         await _stockPostingService.PostTransactionAsync(new PostStockRequest(
             TransactionNumber: docRef + "-IN", TransactionType: "Receipt", DocumentType: "KitDisassembly", DocumentRef: docRef,
-            Reason: request.Reason,
-            Items: template.Components.Select(c => new PostStockItemRequest(c.ComponentItemId, c.Quantity * request.Quantity, c.ComponentUomId,
-                ToWarehouseId: request.WarehouseId, ToLocationId: request.TargetLocationId, ToStockStatusId: availableStatusId,
-                Reason: request.Reason)).ToList()), ct);
+            Reason: request.Reason, Items: returns), ct);
     }
 
     public async Task MarkNonSellableAsync(MarkNonSellableRequest request, CancellationToken ct = default)
@@ -473,3 +496,6 @@ public sealed class PackingKittingService : IPackingKittingService
                 FromStockStatusId: balance.StockStatusId, ToStockStatusId: targetId, Reason: request.Reason, TransactionType: "StatusChange") }), ct);
     }
 }
+
+/// <summary>One consumed component batch of a kitting session (tasks20 T148).</summary>
+public sealed record KitComponentBatch(Guid ItemId, Guid? BatchId, decimal Quantity);

@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 
 from . import assistant, extract as extractor
 from . import vision as vision_module
+from . import pack_verify
 from .backend import Backend, BackendError, HttpBackend, MockBackend
 from .jobs import JOBS
 from .config import Settings, load_settings
@@ -87,6 +88,12 @@ class VisionRequest(BaseModel):
     loadingSessionId: str | None = None
     reference: str | None = Field(default=None, max_length=100)
     params: dict[str, float] = Field(default_factory=dict)
+
+
+class PackVerifyRequest(BaseModel):
+    """tasks20 T186: a photo from the pack station and the reference version the order expects."""
+    photoBase64: str = Field(min_length=10, max_length=8_000_000)
+    expectedReference: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9._-]+$")
 
 
 class JobRequest(BaseModel):
@@ -197,6 +204,30 @@ def create_app(settings: Settings | None = None, backend: Backend | None = None)
         public = {k: v for k, v in event.items() if k != "snapshotBase64"}
         return {**mock_marker(), "cameraId": request.cameraId, "clipKey": request.clipKey, "source": request.source, "sourceLabel": label,
                 "events": [public], "framesRead": result["framesRead"], "stored": stored}
+
+    @app.post("/pack/verify", dependencies=guarded)
+    async def pack_verify_endpoint(request: PackVerifyRequest) -> dict[str, Any]:
+        """Compares the photo with one reference image per version under PACK_REFERENCES_DIR (<reference>.jpg). OpenCV ORB, no model."""
+        import base64, os, tempfile
+        from pathlib import Path
+        refs_dir = Path(os.environ.get("PACK_REFERENCES_DIR", "eval/pack-verify/references")).resolve()
+        refs = {p.stem: p for p in refs_dir.glob("*.jpg")} if refs_dir.is_dir() else {}
+        if request.expectedReference not in refs:
+            raise ProblemError(422, "invalid-contract", "No reference image for the expected version.")
+        try:
+            data = base64.b64decode(request.photoBase64, validate=True)
+        except ValueError as error:
+            raise ProblemError(422, "invalid-contract", "The photo is not base64.") from error
+        with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as f:
+            f.write(data)
+            path = Path(f.name)
+        try:
+            result = pack_verify.verify(path, request.expectedReference, refs)
+        except ValueError as error:
+            raise ProblemError(422, "invalid-contract", str(error)) from error
+        finally:
+            path.unlink(missing_ok=True)
+        return {**mock_marker(), "verdict": result["verdict"], "match": result["match"], "status": result["status"], "scores": result["scores"]}
 
     @app.post("/jobs/{name}", dependencies=guarded)
     async def job(name: str, request: JobRequest) -> dict[str, Any]:

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth/auth.guard';
+import { authGuard, permissionGuard } from './core/auth/auth.guard';
 import { ShellComponent } from './core/shell/shell.component';
 
 export const routes: Routes = [
@@ -29,6 +29,12 @@ export const routes: Routes = [
       { path: 'reports', loadChildren: () => import('./features/reports/reports.routes').then((m) => m.REPORTS_ROUTES) },
       { path: 'platform', loadChildren: () => import('./features/platform/platform.routes').then((m) => m.PLATFORM_ROUTES) },
       { path: 'import-export', loadChildren: () => import('./features/import-export/import-export.routes').then((m) => m.IMPORT_EXPORT_ROUTES) },
+      { path: 'item-safety', canActivate: [permissionGuard('Item.View')], loadComponent: () => import('./features/master-data/item-safety.page').then((m) => m.ItemSafetyPage) },
+      { path: 'delivery-proof', canActivate: [permissionGuard('Dispatch.Edit')], loadComponent: () => import('./features/outbound/delivery-proof.page').then((m) => m.DeliveryProofPage) },
+      { path: 'report-schedules', canActivate: [permissionGuard('Report.View')], loadComponent: () => import('./features/reports/report-schedules.page').then((m) => m.ReportSchedulesPage) },
+      { path: 'shipping-documents', canActivate: [permissionGuard('Shipments.View')], loadComponent: () => import('./features/outbound/shipping-documents.page').then((m) => m.ShippingDocumentsPage) },
+      { path: 'erp', canActivate: [permissionGuard('Integration.View')], loadComponent: () => import('./features/integration/erp.page').then((m) => m.ErpPage) },
+      { path: 'compliance-records', canActivate: [permissionGuard('Safety.View')], loadComponent: () => import('./features/safety/compliance-records.page').then((m) => m.ComplianceRecordsPage) },
       { path: 'ai', loadChildren: () => import('./features/ai/ai.routes').then((m) => m.AI_ROUTES) },
       { path: '**', redirectTo: 'inventory' },
     ],

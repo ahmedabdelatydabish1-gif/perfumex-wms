@@ -17,7 +17,7 @@ public class NewControllerSecurityTests(TestApiFactory factory) : IClassFixture<
     public static TheoryData<Type> Controllers => new()
     {
         typeof(InsightsController), typeof(ReportSchedulesController), typeof(ErpController), typeof(WebhooksController),
-        typeof(ComplianceRecordsController), typeof(VisionController), typeof(AiPlansController), typeof(ShippingDocumentsController),
+        typeof(ComplianceRecordsController), typeof(VisionController), typeof(AiPlansController), typeof(ShippingDocumentsController), typeof(DemoController),
     };
 
     [Theory]

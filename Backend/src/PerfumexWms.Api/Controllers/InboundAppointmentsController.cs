@@ -23,6 +23,10 @@ public sealed class InboundAppointmentsController(IAppointmentService appointmen
         return Ok(result);
     }
 
+    [HttpPut("{id:guid}/workers"), HasPermission("Inbound.Appointments.Update")]
+    public async Task<ActionResult<AppointmentWorkersDto>> AssignWorkers(Guid id, [FromBody] AssignWorkersBody body, CancellationToken ct) =>
+        Ok(await appointmentService.AssignWorkersAsync(id, body.UserIds, ct));
+
     [HttpPost("{id:guid}/arrived"), HasPermission("Inbound.Appointments.Update")]
     public async Task<ActionResult<InboundAppointmentDto>> MarkArrived(Guid id, CancellationToken ct)
     {

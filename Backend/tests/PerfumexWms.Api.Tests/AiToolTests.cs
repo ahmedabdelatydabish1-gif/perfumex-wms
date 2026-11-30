@@ -17,7 +17,7 @@ namespace PerfumexWms.Api.Tests;
 /// <summary>tasks20 T061 to T063 and T076: the ai-tools registry, a permission check per tool, the call log, and the AI token.</summary>
 public class AiToolTests(TestApiFactory factory) : IClassFixture<TestApiFactory>
 {
-    /// <summary>The twelve first tools (docs/AI_HOOKUP.md CP-1) and the permission of the screen each wraps.</summary>
+    /// <summary>The tools (docs/AI_HOOKUP.md CP-1: the first twelve, plus supplier.risk from tasks20 T193) and the permission of the screen each wraps.</summary>
     public static TheoryData<string, string> Tools => new()
     {
         { "stock.available", "Inventory.View" },
@@ -32,6 +32,7 @@ public class AiToolTests(TestApiFactory factory) : IClassFixture<TestApiFactory>
         { "kpi.summary", "Report.View" },
         { "item.search", "Item.View" },
         { "customer.search", "Customer.View" },
+        { "supplier.risk", "Supplier.View" }, // tasks20 T193
     };
 
     private static ClaimsPrincipal User(params Claim[] extra)
@@ -42,7 +43,7 @@ public class AiToolTests(TestApiFactory factory) : IClassFixture<TestApiFactory>
     }
 
     [Fact]
-    public void The_registry_has_exactly_the_twelve_first_tools()
+    public void The_registry_has_exactly_the_listed_tools()
     {
         using var scope = factory.Services.CreateScope();
         var runner = scope.ServiceProvider.GetRequiredService<AiToolRunner>();

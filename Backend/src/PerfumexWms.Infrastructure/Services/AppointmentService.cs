@@ -140,4 +140,33 @@ public sealed class AppointmentService : IAppointmentService
             a.VehicleInfo, a.DriverName, a.DriverContact, a.ExpectedPallets, a.ExpectedCartons,
             a.AssignedTeam, a.Status, a.ActualArrivalTime, a.ActualDepartureTime, a.Notes);
     }
+
+    public async Task<AppointmentWorkersDto> AssignWorkersAsync(Guid appointmentId, IReadOnlyList<Guid> userIds, CancellationToken cancellationToken = default)
+    {
+        var appt = await _db.InboundAppointments.FirstOrDefaultAsync(a => a.Id == appointmentId, cancellationToken)
+            ?? throw new NotFoundException("InboundAppointment", appointmentId);
+        var ids = userIds.Distinct().ToList();
+        var users = await _db.Users.AsNoTracking().Where(u => ids.Contains(u.Id) && u.IsActive).Select(u => new { u.Id, u.UserName, u.DisplayName }).ToListAsync(cancellationToken);
+        if (users.Count != ids.Count)
+            throw new AppException("worker_not_found", "A worker is unknown or inactive.", 400);
+        // Same rule as the authorization handler: the permission, or an admin role (which holds every permission).
+        var allowed = await (from ur in _db.UserRoles
+                             where ids.Contains(ur.UserId)
+                                   && (ur.Role.Code == "SYSTEM_ADMIN" || ur.Role.Code == "COMPANY_ADMIN"
+                                       || _db.RolePermissions.Any(rp => rp.RoleId == ur.RoleId && rp.Permission.Code == "Inbound.Receiving.Execute"))
+                             select ur.UserId).Distinct().ToListAsync(cancellationToken);
+        var notAllowed = users.Where(u => !allowed.Contains(u.Id)).Select(u => u.UserName).ToList();
+        if (notAllowed.Count > 0)
+            throw new AppException("worker_not_allowed", $"Not allowed to receive goods: {string.Join(", ", notAllowed)}.", 400);
+        var others = await _db.InboundAppointments.AsNoTracking()
+            .Where(a => a.Id != appt.Id && a.WarehouseId == appt.WarehouseId && a.Status != "Completed" && a.Status != "Cancelled"
+                        && a.ScheduledStartTime < appt.ScheduledEndTime && appt.ScheduledStartTime < a.ScheduledEndTime && a.AssignedUserIds != "")
+            .ToListAsync(cancellationToken);
+        var busy = users.Where(u => others.Any(o => o.Workers.Contains(u.Id))).Select(u => u.UserName).ToList();
+        if (busy.Count > 0)
+            throw new AppException("worker_busy", $"Already on another booking at that time: {string.Join(", ", busy)}.", 409);
+        appt.AssignWorkers(ids);
+        await _db.SaveChangesAsync(cancellationToken);
+        return new AppointmentWorkersDto(appt.Id, users.Select(u => new AppointmentWorkerDto(u.Id, u.UserName, u.DisplayName)).ToList());
+    }
 }

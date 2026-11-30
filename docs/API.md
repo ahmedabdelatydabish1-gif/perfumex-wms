@@ -20,6 +20,7 @@ Swagger (`/swagger` in Development) has the request and response shapes. Do not 
 | `/api/v1/ai/jobs/{name}/run` | POST | `Ai.Cards.Decide` | AiJobs |
 | `/api/v1/ai/plans` | POST | `Ai.Plans.Run` | AiPlans |
 | `/api/v1/ai/plans/carton-types` | GET | `Packing.View` | AiPlans |
+| `/api/v1/ai/plans/carton-types` | POST | `Packaging.Create` | AiPlans |
 | `/api/v1/ai/plans/carton-types/{id:guid}/padding` | PUT | `Packaging.Edit` | AiPlans |
 | `/api/v1/ai/plans/pallet-types` | GET | `Warehouse.View` | AiPlans |
 | `/api/v1/ai/plans/pallet-types` | POST | `Warehouse.Edit` | AiPlans |
@@ -145,6 +146,8 @@ Swagger (`/swagger` in Development) has the request and response shapes. Do not 
 | `/api/v1/decanting/{id:guid}/execute` | POST | `Decanting.Edit` | Decanting |
 | `/api/v1/decanting/{id:guid}/qc-approve` | POST | `Decanting.Approve` | Decanting |
 | `/api/v1/decanting/{id:guid}/reserve` | POST | `Decanting.Edit` | Decanting |
+| `/api/v1/demo/reset` | GET | `Settings.View` | Demo |
+| `/api/v1/demo/reset` | POST | `Settings.Edit` | Demo |
 | `/api/v1/dispatch` | POST | `Dispatch.Create` | Dispatch |
 | `/api/v1/dispatch/deliveries/confirm` | POST | `Dispatch.Edit` | Dispatch |
 | `/api/v1/dispatch/loading-sessions` | POST | `Dispatch.Create` | Dispatch |
@@ -186,6 +189,7 @@ Swagger (`/swagger` in Development) has the request and response shapes. Do not 
 | `/api/v1/inbound-appointments` | POST | `Inbound.Appointments.Schedule` | InboundAppointments |
 | `/api/v1/inbound-appointments/{id:guid}/arrived` | POST | `Inbound.Appointments.Update` | InboundAppointments |
 | `/api/v1/inbound-appointments/{id:guid}/convert-to-receiving` | POST | `Inbound.Receiving.Start` | InboundAppointments |
+| `/api/v1/inbound-appointments/{id:guid}/workers` | PUT | `Inbound.Appointments.Update` | InboundAppointments |
 | `/api/v1/input-templates` | GET | `(login only or public)` | InputTemplates |
 | `/api/v1/input-templates` | POST | `(login only or public)` | InputTemplates |
 | `/api/v1/input-templates/{id:guid}` | DELETE | `(login only or public)` | InputTemplates |
@@ -287,6 +291,7 @@ Swagger (`/swagger` in Development) has the request and response shapes. Do not 
 | `/api/v1/packing/pack-item` | POST | `Packing.Edit` | Packing |
 | `/api/v1/packing/packages` | POST | `Packing.Edit` | Packing |
 | `/api/v1/packing/packages/{id:guid}/label` | GET | `Packing.View` | Packing |
+| `/api/v1/packing/packages/{id:guid}/photo-check` | POST | `Packing.Edit` | Packing |
 | `/api/v1/packing/seal-package` | POST | `Packing.Edit` | Packing |
 | `/api/v1/packing/suggest-package-type` | POST | `Packing.View` | Packing |
 | `/api/v1/permissions` | GET | `Permission.View` | Permissions |

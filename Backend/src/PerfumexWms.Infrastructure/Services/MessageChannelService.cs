@@ -25,7 +25,7 @@ public sealed class MessageChannelService(AppDbContext db, IConfiguration config
             return new MessageSendResultDto("Email", "Real", false, email, "E-mail is not configured (Email:Host, Email:From); nothing was sent.");
         try
         {
-            using var client = new SmtpClient(host, int.TryParse(configuration["Email:Port"], out var port) ? port : 587) { EnableSsl = true };
+            using var client = new SmtpClient(host, int.TryParse(configuration["Email:Port"], out var port) ? port : 587) { EnableSsl = configuration.GetValue("Email:EnableSsl", true) };
             if (configuration["Email:User"] is { Length: > 0 } smtpUser)
                 client.Credentials = new NetworkCredential(smtpUser, configuration["Email:Password"]);
             using var message = new MailMessage(from, email, subject, body);

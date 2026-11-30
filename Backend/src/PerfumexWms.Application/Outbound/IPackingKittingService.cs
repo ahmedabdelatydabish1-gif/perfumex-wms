@@ -21,5 +21,9 @@ public interface IPackingKittingService
 
 public sealed record ShippingLabelDto(Guid PackageId, string Sscc, string OrderNumber, string CustomerName, string? ShipTo, bool Hazardous, string? HazardText, string Zpl);
 
+/// <summary>tasks20 T186: the pack-station photo and the reference version the order expects (one reference image per version).</summary>
+public sealed record PackPhotoCheckRequest(string PhotoBase64, string ExpectedReference);
+/// <summary>Verdict: pass, wrong-version (stop and repack) or person-check (unsure). Mode says whether the ai-service really ran.</summary>
+public sealed record PackPhotoCheckDto(Guid PackageId, string Verdict, string? Match, string Mode);
 public sealed record DisassembleKitRequest(Guid KittingTemplateId, Guid WarehouseId, Guid KitLocationId, Guid TargetLocationId, decimal Quantity, string Reason);
 public sealed record MarkNonSellableRequest(Guid StockBalanceId, decimal Quantity, string TargetStatusCode, string Reason);

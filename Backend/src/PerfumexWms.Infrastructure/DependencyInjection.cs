@@ -168,6 +168,7 @@ public static class DependencyInjection
         services.AddScoped<PerfumexWms.Application.Insights.IInsightsService, PerfumexWms.Infrastructure.Services.InsightsService>();
         services.AddScoped<PerfumexWms.Application.Quality.IQualityInsightsService, PerfumexWms.Infrastructure.Services.QualityInsightsService>();
         services.AddScoped<PerfumexWms.Application.Notifications.IMessageChannelService, PerfumexWms.Infrastructure.Services.MessageChannelService>();
+        services.AddScoped<PerfumexWms.Infrastructure.Services.PackPhotoCheckService>();
         services.AddScoped<PerfumexWms.Application.Reports.IReportingService, PerfumexWms.Infrastructure.Services.ReportingService>();
         services.AddScoped<PerfumexWms.Application.Reports.IKpiEngineService, PerfumexWms.Infrastructure.Services.KpiEngineService>();
         services.AddScoped<PerfumexWms.Application.Reports.IReportExportService, PerfumexWms.Infrastructure.Services.ReportExportService>();
@@ -206,6 +207,7 @@ public static class DependencyInjection
         services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.WarehouseHeatmapTool>();
         services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.ExceptionsListTool>();
         services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.KpiSummaryTool>();
+        services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.SupplierRiskTool>();
         services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.ItemSearchTool>();
         services.AddScoped<PerfumexWms.Application.Ai.IAiTool, Ai.Tools.CustomerSearchTool>();
         services.AddScoped<Ai.AiToolRunner>();

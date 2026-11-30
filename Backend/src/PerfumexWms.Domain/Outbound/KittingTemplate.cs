@@ -108,6 +108,14 @@ public sealed class KittingSession : BaseEntity
     public string Status { get; private set; }
     public DateTimeOffset? CompletedAt { get; private set; }
 
+    /// <summary>
+    /// The batches consumed for this session's kits, as JSON [{ itemId, batchId, quantity }] (tasks20 T148): disassembly returns each
+    /// component with its own batch, so batch tracking (T128) holds both ways.
+    /// </summary>
+    public string ComponentBatchesJson { get; private set; } = "[]";
+
+    public void RecordComponentBatches(string json) => ComponentBatchesJson = json;
+
     public void Complete(decimal quantityProduced)
     {
         QuantityProduced = quantityProduced;

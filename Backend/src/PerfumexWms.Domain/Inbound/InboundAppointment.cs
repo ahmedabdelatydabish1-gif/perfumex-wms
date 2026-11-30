@@ -54,6 +54,15 @@ public sealed class InboundAppointment : BaseEntity
     public DateTime? ActualDepartureTime { get; private set; }
     public string? Notes { get; private set; }
 
+    /// <summary>The workers assigned to unload (tasks20 T140): user ids, comma separated. v1 had only a free-text team name.</summary>
+    public string AssignedUserIds { get; private set; } = string.Empty;
+
+    public IReadOnlyList<Guid> Workers => AssignedUserIds.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Guid.Parse).ToList();
+
+    public void AssignWorkers(IEnumerable<Guid> userIds) => AssignedUserIds = string.Join(',', userIds.Distinct());
+
+    public bool Overlaps(DateTime start, DateTime end) => ScheduledStartTime < end && start < ScheduledEndTime;
+
     public void MarkArrived()
     {
         Status = "Arrived";

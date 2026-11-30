@@ -73,9 +73,11 @@ public sealed class ReportScheduleService(AppDbContext db) : IReportScheduleServ
     private async Task<List<Guid>> AuthorizedAsync(IEnumerable<Guid> userIds, CancellationToken ct)
     {
         var ids = userIds.ToList();
+        // Same rule as the authorization handler: the permission, or an admin role (which holds every permission).
         return await (from ur in db.UserRoles
-                      join rp in db.RolePermissions on ur.RoleId equals rp.RoleId
-                      where ids.Contains(ur.UserId) && rp.Permission.Code == RequiredPermission && rp.Permission.IsActive
+                      where ids.Contains(ur.UserId)
+                            && (ur.Role.Code == "SYSTEM_ADMIN" || ur.Role.Code == "COMPANY_ADMIN"
+                                || db.RolePermissions.Any(rp => rp.RoleId == ur.RoleId && rp.Permission.Code == RequiredPermission && rp.Permission.IsActive))
                       select ur.UserId).Distinct().ToListAsync(ct);
     }
 

@@ -357,3 +357,19 @@ public sealed class CustomerSearchTool(AppDbContext db) : AiToolBase
         return Capped(customers, limit);
     }
 }
+
+/// <summary>supplier.risk: each supplier's risk score from its own history (tasks20 T193, F14; screen: supplier risk).</summary>
+public sealed class SupplierRiskTool(PerfumexWms.Application.Insights.IInsightsService insights) : AiToolBase
+{
+    public override string Name => "supplier.risk";
+    public override string Permission => "Supplier.View";
+    public override string Description => "Supplier risk from the supplier's own receipts: late arrivals, short goods-receipt lines and QC rejected quantity, with the stated weights. A score, not a judgement: a person decides.";
+    public override IReadOnlyList<AiToolParameter> Parameters =>
+        [P("days", "integer", false, "Period in days (default 180, 30 to 730)."), P("limit", "integer", false, "Suppliers to return (default 10, at most 50).")];
+
+    public override async Task<object?> RunAsync(AiToolArguments args, CancellationToken ct)
+    {
+        var rows = await insights.SupplierRiskAsync(args.Int("days", 180, 30, 730), ct);
+        return Page(rows, args.Int("limit", 10, 1, 50));
+    }
+}

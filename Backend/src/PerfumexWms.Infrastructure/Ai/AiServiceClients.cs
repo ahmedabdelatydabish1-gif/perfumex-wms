@@ -88,6 +88,7 @@ public sealed class MockAiServiceClient : IAiServiceClient
             "extract" => new { mode = "mock", draft = (object?)null, confidence = 0.0, fields = Array.Empty<object>() },
             "plan" => new { mode = "mock", plan = (object?)null, violations = Array.Empty<object>() },
             "vision" => new { mode = "mock", events = Array.Empty<object>() },
+            "pack" => new { mode = "mock", verdict = "person-check", match = (string?)null, status = "unsure" },
             "jobs" => new { mode = "mock", cardIds = Array.Empty<Guid>(), created = 0, existing = 0, skipped = 0, notes = new[] { "Mock mode: the ai-service is not connected, so no cards were made." } },
             _ => new { mode = "mock" },
         };
