@@ -323,6 +323,18 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
             .FirstOrDefaultAsync(s => s.Id == request.ShipmentId, ct)
             ?? throw new NotFoundException("Shipment", request.ShipmentId);
 
+        // tasks20 T145 (F51): "Delivered" needs who received it and the photo or signature, on a shipment that left.
+        if (request.Status == "Delivered")
+        {
+            if (shipment.Status != ShipmentStatus.Shipped)
+                throw new AppException("shipment_not_shipped", "Only a dispatched shipment can be delivered.", 409);
+            var missing = new List<FieldError>();
+            if (string.IsNullOrWhiteSpace(request.ReceivedBy)) missing.Add(new FieldError("receivedBy", "required", "validation.required"));
+            if (request.ProofDocumentId is not { } proof || !await _db.Set<PerfumexWms.Domain.Documents.Document>().AnyAsync(d => d.Id == proof, ct))
+                missing.Add(new FieldError("proofDocumentId", "required", "validation.required"));
+            if (missing.Count > 0) throw new AppException("proof_of_delivery_required", "validation.validation_failed", 400, missing);
+        }
+
         var confirmation = new DeliveryConfirmation(
             request.ShipmentId,
             request.Status,
@@ -340,6 +352,7 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
             }
         }
 
+        if (request.ProofDocumentId is { } proofId) confirmation.AttachProof(proofId);
         _db.DeliveryConfirmations.Add(confirmation);
         await _db.SaveChangesAsync(ct);
 

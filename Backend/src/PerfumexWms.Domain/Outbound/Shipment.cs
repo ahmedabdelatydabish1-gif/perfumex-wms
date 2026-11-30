@@ -235,6 +235,9 @@ public sealed class DeliveryConfirmation : BaseEntity
         CarrierStatusUpdate = carrierStatusUpdate;
     }
 
+    /// <summary>The proof of delivery (a photo or a signature image) as an uploaded document (tasks20 T145, F51).</summary>
+    public Guid? ProofDocumentId { get; private set; }
+    public void AttachProof(Guid documentId) => ProofDocumentId = documentId;
     public Guid ShipmentId { get; private set; }
     public Shipment? Shipment { get; private set; }
     public string Status { get; private set; } = "Delivered";

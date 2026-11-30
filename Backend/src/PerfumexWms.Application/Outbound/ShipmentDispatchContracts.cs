@@ -82,7 +82,9 @@ public record RecordDeliveryConfirmationRequest(
     string? ReceivedBy = null,
     DateTimeOffset? DeliveryDate = null,
     string? ProofOfDeliveryNotes = null,
-    string? CarrierStatusUpdate = null);
+    string? CarrierStatusUpdate = null,
+    // tasks20 T145: the photo or signature, uploaded first through POST /api/v1/documents/upload.
+    Guid? ProofDocumentId = null);
 
 public record DeliveryConfirmationDto(
     Guid Id,

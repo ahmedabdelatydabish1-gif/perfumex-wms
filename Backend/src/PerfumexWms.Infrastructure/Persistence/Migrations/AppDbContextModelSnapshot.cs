@@ -7474,6 +7474,9 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<Guid?>("ProofDocumentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("ProofOfDeliveryNotes")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
