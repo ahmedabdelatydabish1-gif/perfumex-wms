@@ -135,6 +135,32 @@ public sealed class Item : BaseEntity
         ShelfLifeDays = shelfLifeDays;
     }
 
+    /// <summary>
+    /// Dangerous-goods data copied by a person from the safety data sheet (tasks20 T173, rule 5): UN number (e.g. UN1266), class
+    /// (e.g. 3), packing group (I, II, III) and the SDS document. Never derived by the system; null means "not given by the SDS yet".
+    /// </summary>
+    public string? UnNumber { get; private set; }
+    public string? DgClass { get; private set; }
+    public string? PackingGroup { get; private set; }
+    public Guid? SdsDocumentId { get; private set; }
+    public string? DgRecordedBy { get; private set; }
+
+    public void SetDangerousGoods(string? unNumber, string? dgClass, string? packingGroup, Guid? sdsDocumentId, string recordedBy)
+    {
+        unNumber = string.IsNullOrWhiteSpace(unNumber) ? null : unNumber.Trim().ToUpperInvariant();
+        if (unNumber != null && !System.Text.RegularExpressions.Regex.IsMatch(unNumber, @"^UN\d{4}$"))
+            throw new ArgumentException("A UN number is UN and four digits.", nameof(unNumber));
+        if (packingGroup is not (null or "" or "I" or "II" or "III"))
+            throw new ArgumentException("The packing group is I, II or III.", nameof(packingGroup));
+        if (unNumber != null && sdsDocumentId == null)
+            throw new ArgumentException("A UN number needs the safety data sheet it comes from.", nameof(sdsDocumentId));
+        UnNumber = unNumber;
+        DgClass = string.IsNullOrWhiteSpace(dgClass) ? null : dgClass.Trim();
+        PackingGroup = string.IsNullOrWhiteSpace(packingGroup) ? null : packingGroup;
+        SdsDocumentId = sdsDocumentId;
+        DgRecordedBy = recordedBy;
+    }
+
     public void SetListPrice(decimal? listPrice)
     {
         if (listPrice is < 0) throw new ArgumentOutOfRangeException(nameof(listPrice), "The list price cannot be negative.");

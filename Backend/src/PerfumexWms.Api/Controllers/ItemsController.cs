@@ -312,5 +312,25 @@ public sealed class ItemsController(AppDbContext db, ICurrentUser currentUser) :
         return Ok(ToDto(item));
     }
 
+    /// <summary>tasks20 T173: the system never classifies; this records what the SDS says, with the document and the person.</summary>
+    [HttpPut("{id:guid}/dangerous-goods"), HasPermission("Item.Edit")]
+    public async Task<IActionResult> SetDangerousGoods(Guid id, SetItemDangerousGoodsRequest r, CancellationToken ct)
+    {
+        var item = await db.Items.FirstOrDefaultAsync(i => i.Id == id, ct);
+        if (item is null) return NotFound();
+        if (r.SdsDocumentId is { } doc && !await db.Documents.AnyAsync(d => d.Id == doc, ct))
+            return BadRequest(new { error = "The safety data sheet document was not found." });
+        try
+        {
+            item.SetDangerousGoods(r.UnNumber, r.DgClass, r.PackingGroup, r.SdsDocumentId, currentUser.UserId);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        await db.SaveChangesAsync(ct);
+        return Ok(new { item.Id, item.UnNumber, item.DgClass, item.PackingGroup, item.SdsDocumentId, item.DgRecordedBy });
+    }
+
     private static ItemDto ToDto(Item x) => new(x.Id, x.Sku, x.NameEn, x.NameAr, x.Description, x.CategoryId, x.Category != null ? x.Category.Name : null, x.BrandId, x.Brand != null ? x.Brand.Name : null, x.ManufacturerId, x.Manufacturer != null ? x.Manufacturer.Name : null, x.ProductTypeId, x.ProductType != null ? x.ProductType.Name : null, x.BaseUomId, x.BaseUom != null ? x.BaseUom.Code : null, x.TrackingMethodId, x.TrackingMethod != null ? x.TrackingMethod.Name : null, x.WeightKg, x.LengthCm, x.WidthCm, x.HeightCm, x.TemperatureMin, x.TemperatureMax, x.HumidityMin, x.HumidityMax, x.StorageType, x.MinStock, x.MaxStock, x.ReorderPoint, x.SafetyStock, x.Status, x.Barcode, x.Size, x.Concentration, x.IsDraft, x.ListPrice, x.IsFragile, x.IsFlammable, x.ShelfLifeDays);
 }

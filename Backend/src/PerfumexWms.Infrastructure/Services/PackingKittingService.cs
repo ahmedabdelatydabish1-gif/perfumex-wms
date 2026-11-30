@@ -111,6 +111,26 @@ public sealed class PackingKittingService : IPackingKittingService
             .FirstOrDefaultAsync(i => i.Sku == request.ScannedBarcode.Trim() || i.Barcode == request.ScannedBarcode.Trim(), ct)
             ?? throw new NotFoundException("Item", request.ScannedBarcode);
 
+        // tasks20 T186/T187 (F43): pack check. A wrong item, size or version (a different SKU or variant) is refused, and so is more than
+        // the order asks for. The variant is matched by its own barcode when the scan is a variant barcode.
+        if (pkg.PackingOrder is { } packingOrder)
+        {
+            var scannedVariantId = await _db.ProductVariants.Where(v => v.ItemId == item.Id && v.Barcode == request.ScannedBarcode.Trim())
+                .Select(v => (Guid?)v.Id).FirstOrDefaultAsync(ct);
+            var orderLines = await _db.SalesOrderLines.Where(l => l.SalesOrderId == packingOrder.SalesOrderId && l.ItemId == item.Id).ToListAsync(ct);
+            var matching = orderLines.Where(l => scannedVariantId == null || l.ProductVariantId == null || l.ProductVariantId == scannedVariantId).ToList();
+            if (matching.Count == 0)
+                throw new AppException("pack_wrong_item",
+                    $"{item.Sku} is not on this order (wrong item, size or version). Put it back and scan the ordered one.", 409);
+            var ordered = matching.Sum(l => l.OrderedQuantity);
+            var packed = await (from c in _db.PackageContents
+                                join p in _db.Packages on c.PackageId equals p.Id
+                                where p.PackingOrderId == packingOrder.Id && c.ItemId == item.Id
+                                select (decimal?)c.Quantity).SumAsync(ct) ?? 0;
+            if (packed + request.Quantity > ordered)
+                throw new AppException("pack_over_quantity", $"{item.Sku}: the order asks for {ordered}; {packed} already packed.", 409);
+        }
+
         Guid? batchId = null;
         if (!string.IsNullOrWhiteSpace(request.ScannedBatchNumber))
         {

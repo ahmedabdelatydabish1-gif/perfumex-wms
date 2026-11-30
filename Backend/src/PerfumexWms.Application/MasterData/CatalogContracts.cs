@@ -11,6 +11,8 @@ public sealed record ItemDto(Guid Id, string Sku, string NameEn, string? NameAr,
 
 /// <summary>PUT /api/v1/items/{id}/storage-flags (tasks20 T135).</summary>
 public sealed record SetItemStorageFlagsRequest(bool IsFragile, bool IsFlammable, int? ShelfLifeDays);
+/// <summary>tasks20 T173: copied by a person from the safety data sheet (SdsDocumentId required with a UN number).</summary>
+public sealed record SetItemDangerousGoodsRequest(string? UnNumber, string? DgClass, string? PackingGroup, Guid? SdsDocumentId);
 
 /// <summary>PUT /api/v1/items/{id}/list-price (tasks20 T122). Null clears it.</summary>
 public sealed record SetItemListPriceRequest(decimal? ListPrice);

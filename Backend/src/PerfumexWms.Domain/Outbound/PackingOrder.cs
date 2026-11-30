@@ -195,6 +195,16 @@ public sealed class PackageType : BaseEntity
     public decimal TareWeight { get; private set; }
     public bool IsFragileSuitable { get; private set; }
     public bool IsActive { get; private set; }
+
+    /// <summary>Padding of the carton (tasks20 T174): None, BubbleWrap, Foam, Divider. Fragile goods need padding other than None.</summary>
+    public string PaddingType { get; private set; } = "None";
+
+    public void SetPadding(string paddingType)
+    {
+        if (paddingType is not ("None" or "BubbleWrap" or "Foam" or "Divider")) throw new ArgumentException("Unknown padding type.", nameof(paddingType));
+        PaddingType = paddingType;
+        IsFragileSuitable = paddingType != "None";
+    }
 }
 
 public sealed class PackageValidationRule : BaseEntity, IWarehouseScoped
