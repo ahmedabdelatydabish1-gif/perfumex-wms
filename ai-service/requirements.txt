@@ -5,3 +5,6 @@ pydantic==2.14.4
 httpx==0.29.0
 # 7.1.0 (13 Nov 2026), not 7.2.0 or 7.1.1: a release must be at least two weeks old. Reads the text layer of PDFs (Phase 3 extraction).
 pypdf==7.1.0
+# Phase 5 vision (tasks20 T167, T169, T170, T163): background subtraction, line counting, HOG people detector, Haar face blur.
+opencv-python-headless==4.11.0.86
+numpy==2.2.6
