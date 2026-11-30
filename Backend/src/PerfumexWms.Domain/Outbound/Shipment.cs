@@ -187,10 +187,27 @@ public sealed class LoadingSession : BaseEntity
     public string Status { get; private set; }
     public string? Notes { get; private set; }
 
+    /// <summary>The package barcodes scanned onto the truck, one per line (tasks20 T142): a package counts once.</summary>
+    public string LoadedBarcodes { get; private set; } = string.Empty;
+
     public void IncrementLoaded()
     {
         TotalLoadedPackages++;
     }
+
+    /// <summary>Records one package on the truck; false when it was already scanned.</summary>
+    public bool Load(string barcode)
+    {
+        var code = barcode.Trim().ToUpperInvariant();
+        var loaded = LoadedBarcodes.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        if (loaded.Contains(code)) return false;
+        LoadedBarcodes = string.Join('\n', loaded.Append(code));
+        TotalLoadedPackages = loaded.Length + 1;
+        return true;
+    }
+
+    /// <summary>True only when the session is closed and every expected package, and nothing else, was scanned.</summary>
+    public bool FullyMatched => Status == "Completed" && TotalExpectedPackages > 0 && TotalLoadedPackages == TotalExpectedPackages;
 
     public void Close()
     {

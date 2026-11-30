@@ -132,8 +132,12 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
         var shipment = await _db.Shipments.FirstOrDefaultAsync(s => s.Id == request.ShipmentId, ct)
             ?? throw new NotFoundException("Shipment", request.ShipmentId);
 
+        // tasks20 T142 (F47): the expected count is the packages packed for this order, not a number typed in.
+        var expected = await PackagesOfOrder(shipment.SalesOrderId).CountAsync(ct);
+        if (expected == 0)
+            throw new AppException("nothing_packed", "No packages are packed for this shipment's order.", 409);
         string sesNum = $"LOD-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpperInvariant()}";
-        var session = new LoadingSession(sesNum, shipment.Id, request.VehicleNumber, request.TotalExpectedPackages);
+        var session = new LoadingSession(sesNum, shipment.Id, request.VehicleNumber, expected);
 
         shipment.StartLoading();
         _db.LoadingSessions.Add(session);
@@ -154,11 +158,13 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
             throw new AppException("session_closed", "Loading session is already closed.", 400);
         }
 
-        var pkg = await _db.Packages
-            .FirstOrDefaultAsync(p => p.PackageBarcode == request.ScannedPackageBarcode.Trim(), ct)
-            ?? throw new NotFoundException("Package", request.ScannedPackageBarcode);
-
-        session.IncrementLoaded();
+        var shipmentOrderId = await _db.Shipments.Where(s => s.Id == session.ShipmentId).Select(s => s.SalesOrderId).FirstAsync(ct);
+        var barcode = request.ScannedPackageBarcode.Trim();
+        // Only a package of this shipment's order goes on this truck, and each one counts once (v1 counted any scan).
+        if (!await PackagesOfOrder(shipmentOrderId).AnyAsync(p => p.PackageBarcode == barcode, ct))
+            throw new AppException("package_not_in_shipment", $"Package {barcode} does not belong to this shipment.", 409);
+        if (!session.Load(barcode))
+            throw new AppException("package_already_loaded", $"Package {barcode} is already on the truck.", 409);
         await _db.SaveChangesAsync(ct);
 
         return MapLoadingSessionToDto(session);
@@ -188,6 +194,12 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
         {
             throw new AppException("shipment_already_shipped", "Shipment has already been dispatched. Double shipping prevented.", 400);
         }
+
+        // No truck leaves before the full match: a closed loading session with every packed package scanned (tasks20 T142).
+        var sessions = await _db.LoadingSessions.Where(l => l.ShipmentId == shipment.Id).ToListAsync(ct);
+        if (!sessions.Any(l => l.FullyMatched))
+            throw new AppException("loading_not_matched",
+                "The truck cannot leave: the loading is not closed with every package of the shipment scanned.", 409);
 
         string dispNum = $"DSP-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpperInvariant()}";
         var dispatch = new Dispatch(
@@ -284,6 +296,12 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
             dispatch.DispatchedAt,
             dispatch.DispatchedBy);
     }
+
+    private IQueryable<Package> PackagesOfOrder(Guid salesOrderId) =>
+        from p in _db.Packages
+        join o in _db.PackingOrders on p.PackingOrderId equals o.Id
+        where o.SalesOrderId == salesOrderId
+        select p;
 
     public async Task<DeliveryConfirmationDto> RecordDeliveryConfirmationAsync(
         RecordDeliveryConfirmationRequest request,

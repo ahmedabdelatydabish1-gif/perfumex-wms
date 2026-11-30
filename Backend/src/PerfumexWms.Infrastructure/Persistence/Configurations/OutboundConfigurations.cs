@@ -414,6 +414,7 @@ public sealed class LoadingSessionConfiguration : IEntityTypeConfiguration<Loadi
         builder.HasKey(x => x.Id);
         builder.Property(x => x.SessionNumber).HasMaxLength(64).IsRequired();
         builder.Property(x => x.VehicleNumber).HasMaxLength(64).IsRequired();
+        builder.Property(x => x.LoadedBarcodes).HasMaxLength(4000).IsRequired().HasDefaultValue("");
         builder.Property(x => x.Status).HasMaxLength(32).IsRequired();
         builder.HasIndex(x => x.SessionNumber).IsUnique();
         builder.HasIndex(x => new { x.ShipmentId, x.Status });
