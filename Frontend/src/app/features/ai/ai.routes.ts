@@ -15,6 +15,11 @@ export const AI_ROUTES: Routes = [
     loadComponent: () => import('./ai-vision.page').then((m) => m.AiVisionPage),
   },
   {
+    path: 'plans',
+    canActivate: [permissionGuard('Ai.Plans.Run')],
+    loadComponent: () => import('./ai-plans.page').then((m) => m.AiPlansPage),
+  },
+  {
     path: 'demo-tour',
     canActivate: [permissionGuard('Ai.Cards.View')],
     loadComponent: () => import('./demo-tour.page').then((m) => m.DemoTourPage),
