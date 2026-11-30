@@ -26,6 +26,16 @@ public sealed class Zone : BaseEntity
     public string? Description { get; private set; }
     public bool IsActive { get; private set; } = true;
 
+    /// <summary>The most flammable stock (in base units) the zone may hold (tasks20 T138, F17). Null: no limit set.
+    /// The figure comes from the civil defence licence of the store, entered by a person.</summary>
+    public decimal? MaxFlammableQuantity { get; private set; }
+
+    public void SetFlammableLimit(decimal? limit)
+    {
+        if (limit is < 0) throw new ArgumentOutOfRangeException(nameof(limit));
+        MaxFlammableQuantity = limit;
+    }
+
     public ICollection<Aisle> Aisles { get; private set; } = new List<Aisle>();
     public ICollection<Location> Locations { get; private set; } = new List<Location>();
 

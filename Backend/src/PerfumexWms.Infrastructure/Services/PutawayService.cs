@@ -175,6 +175,16 @@ public class PutawayService(
             .ThenByDescending(l => highValue && IsSecure(l))
             .ThenBy(l => l.Code, StringComparer.Ordinal)
             .ToList();
+        if (flammable)
+        {
+            // tasks20 T138: skip a zone the quantity would push over its flammable limit.
+            var hazard = new HazardLimitService(db);
+            var allowed = new List<Location>();
+            foreach (var l in candidates)
+                if (l.ZoneId is not { } zoneId || (await hazard.CheckAsync(zoneId, quantity, ct)).Level != "Exceeded")
+                    allowed.Add(l);
+            candidates = allowed;
+        }
         if (candidates.Count > 0) return candidates[0].Id;
 
         // v1 fell back to any location of the warehouse, which could send flammable stock into an ordinary shelf.
