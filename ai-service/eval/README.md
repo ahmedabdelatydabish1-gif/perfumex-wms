@@ -33,3 +33,9 @@ Accuracy is reported only as **"N samples, M correct"**, with the folder and the
 | `extract-asn/` | Does a supplier document become the right draft ASN? | T114 to T118 |
 
 Manifest columns: `sample_id,file,origin,expected,notes`. Add a folder with its own manifest when a feature needs one.
+
+## Running a spike (Phase 8)
+`.venv\Scripts\python -m eval.run_spike <label-ocr|pallet-count|pack-verify> --root <shared samples folder>` (from `ai-service/`).
+It prints "N samples, M correct" per origin (generated samples on their own line), lists each failure with its reason, and writes
+`<spike>/results-<date>.csv` (not in git). Expected formats are in the script's header. Label text OCR needs Tesseract
+(`pip install pytesseract` plus the Tesseract program); without it only barcodes are read and the run says so.
