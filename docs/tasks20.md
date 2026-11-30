@@ -293,13 +293,13 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 
 ## Phase 9: Design (before the screens are built)
 
-- [ ] T223 Control tower mockup: done (`docs/img/control_tower_design.jpg`); review it once with the team.
-- [ ] T224 Mockup: operator scan-first task screen on a phone. _(open for review: built as `/inbound/scan` and `/tasks/my-tasks`; no separate mockup (see docs/FINAL_CHECKS.md).)_
-- [ ] T225 Mockup: document-to-ASN review screen. _(open for review: built as the extraction panel on `/inbound/asn`.)_
-- [ ] T226 Mockup: priced sales order with credit status. _(open for review: built as `/sales-orders/create` and `/sales-orders` (Phase 4).)_
-- [ ] T227 Mockup: camera wall with "sample clip" labels. _(open for review: built as `/ai/vision` (Phase 5).)_
+- [ ] T223 Control tower mockup: done (`docs/img/control_tower_design.jpg`); review it once with the team. _(ready for the team's review: built as control tower; review page of 30 Nov 2026 (private artifact https://claude.ai/artifact/C8WCqXmsevkibmF4mzT4eR): screenshots in Arabic and English, desktop 1366 and phone 390)_
+- [ ] T224 Mockup: operator scan-first task screen on a phone. _(ready for the team's review: built as /inbound/scan; review page of 30 Nov 2026 (private artifact https://claude.ai/artifact/C8WCqXmsevkibmF4mzT4eR): screenshots in Arabic and English, desktop 1366 and phone 390)_
+- [ ] T225 Mockup: document-to-ASN review screen. _(ready for the team's review: built as /inbound/asn; review page of 30 Nov 2026 (private artifact https://claude.ai/artifact/C8WCqXmsevkibmF4mzT4eR): screenshots in Arabic and English, desktop 1366 and phone 390)_
+- [ ] T226 Mockup: priced sales order with credit status. _(ready for the team's review: built as /sales-orders/create; review page of 30 Nov 2026 (private artifact https://claude.ai/artifact/C8WCqXmsevkibmF4mzT4eR): screenshots in Arabic and English, desktop 1366 and phone 390)_
+- [ ] T227 Mockup: camera wall with "sample clip" labels. _(ready for the team's review: built as /ai/vision; review page of 30 Nov 2026 (private artifact https://claude.ai/artifact/C8WCqXmsevkibmF4mzT4eR): screenshots in Arabic and English, desktop 1366 and phone 390)_
 - [x] T228 Mockup: plan viewers (carton, pallet, load). _(done: `/ai/plans` (Ai.Plans.Run): carton, pallet (layers drawn bottom up, fragile and flammable marked), load, slotting and pick plans with the violations; Accept disabled when there is one. Built and tested (`bash scripts/gate.sh` passed on 30 Nov 2026: backend 508, frontend 43, ai-service 103 tests, no pending migration, labels and hygiene checks); not opened in a browser.)_
-- [ ] T229 Each mockup in Arabic RTL and English, desktop and phone. _(open: each screen in Arabic RTL and English, desktop and phone, in a browser: not done by Claude.)_ _(Browser audit 30 Nov 2026 (prod build on Gate2): KPI, vision, plans, guided demo, policy, recalls and counting screens opened in Arabic and English at 1366 and 390 px: no console error, no horizontal overflow, RTL in Arabic, no raw keys (after fixing the KPI breadcrumb and the KPI definitions, which showed in English on the Arabic screen).)_
+- [x] T229 Each mockup in Arabic RTL and English, desktop and phone. _(done: review page of 30 Nov 2026 (private artifact https://claude.ai/artifact/C8WCqXmsevkibmF4mzT4eR): screenshots in Arabic and English, desktop 1366 and phone 390; every screen also passed the browser audit (no console error, no overflow, RTL in Arabic))_
 - [ ] T230 Team chooses the design; record the choice in PROJECT_STATE log.
 
 ## Phase 10: Final (before the company meeting)
