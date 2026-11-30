@@ -201,6 +201,17 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
             throw new AppException("loading_not_matched",
                 "The truck cannot leave: the loading is not closed with every package of the shipment scanned.", 409);
 
+        // tasks20 T144 (F45): the shipment plan is complete before dispatch: carrier, the vehicle that was loaded, driver and seal.
+        var missing = new List<FieldError>();
+        if (string.IsNullOrWhiteSpace(shipment.Carrier)) missing.Add(new FieldError("carrier", "required", "validation.required"));
+        if (string.IsNullOrWhiteSpace(request.DriverName)) missing.Add(new FieldError("driverName", "required", "validation.required"));
+        if (string.IsNullOrWhiteSpace(request.SealNumber)) missing.Add(new FieldError("sealNumber", "required", "validation.required"));
+        if (string.IsNullOrWhiteSpace(request.VehicleNumber)
+            || !sessions.Any(l => l.FullyMatched && string.Equals(l.VehicleNumber, request.VehicleNumber.Trim(), StringComparison.OrdinalIgnoreCase)))
+            missing.Add(new FieldError("vehicleNumber", "not_loaded", "validation.invalid_value"));
+        if (missing.Count > 0)
+            throw new AppException("shipment_plan_incomplete", "validation.validation_failed", 400, missing);
+
         string dispNum = $"DSP-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpperInvariant()}";
         var dispatch = new Dispatch(
             dispNum,
