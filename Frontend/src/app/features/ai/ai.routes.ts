@@ -12,7 +12,7 @@ export const AI_ROUTES: Routes = [
   {
     path: 'vision',
     canActivate: [permissionGuard('Vision.Events.View')],
-    loadComponent: () => import('./ai-pages').then((m) => m.AiVisionPage),
+    loadComponent: () => import('./ai-vision.page').then((m) => m.AiVisionPage),
   },
   {
     path: 'demo-tour',

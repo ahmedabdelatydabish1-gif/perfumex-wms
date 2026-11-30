@@ -30,28 +30,6 @@ export const AI_PAGE_STYLES = `
 `;
 
 @Component({
-  selector: 'app-ai-vision',
-  standalone: true,
-  imports: [TranslatePipe, AiStatusLabelComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <header class="pp-header">
-      <div>
-        <div class="pp-eyebrow">{{ 'ai.eyebrow' | t }}</div>
-        <div class="ai-head-row">
-          <h1 class="pp-title">{{ 'ai.vision.title' | t }}</h1>
-          <app-ai-status-label status="Planned" />
-        </div>
-        <p class="pp-subtitle">{{ 'ai.vision.subtitle' | t }}</p>
-      </div>
-    </header>
-    <p class="ai-note">{{ 'ai.vision.next' | t }}</p>
-  `,
-  styles: [AI_PAGE_STYLES],
-})
-export class AiVisionPage {}
-
-@Component({
   selector: 'app-ai-policy',
   standalone: true,
   imports: [TranslatePipe, AiStatusLabelComponent],
