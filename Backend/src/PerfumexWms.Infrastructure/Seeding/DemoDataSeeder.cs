@@ -78,6 +78,10 @@ public sealed class DemoDataSeeder(IStockPostingService stockPosting, IConfigura
             ("SUP-ALCOHOL", "Sahara Alcohol & Solvents", "الصحراء للكحول والمذيبات", "Manufacturer", "SA", "+966 11 555 0166", "supply@sahara-solvents.example", "SAR", "Net 30"),
             ("SUP-EURO-AROMA", "Euro Aroma Concentrates", "يورو أروما للمركزات", "Manufacturer", "FR", "+33 1 555 0123", "export@euro-aroma.example", "EUR", "Net 60"),
             ("SUP-CAP-SPRAY", "Pearl Caps & Sprayers", "اللؤلؤة للأغطية والبخاخات", "Packaging", "CN", "+86 20 555 0177", "sales@pearl-caps.example", "USD", "Net 45"),
+            // UAE suppliers (tasks20 T157): fictional companies.
+            ("SUP-JAFZA-OILS", "Jebel Ali Aroma Oils FZE", "جبل علي للزيوت العطرية", "Manufacturer", "AE", "+971 4 555 0210", "trade@jafza-aroma.example", "AED", "Net 45"),
+            ("SUP-SHJ-GLASS", "Sharjah Flacon Industries", "الشارقة لصناعة الفلاكون", "Packaging", "AE", "+971 6 555 0233", "sales@shj-flacon.example", "AED", "Net 30"),
+            ("SUP-AJM-PKG", "Ajman Gift Box Packaging", "عجمان لعلب الهدايا", "Packaging", "AE", "+971 6 555 0277", "orders@ajman-giftbox.example", "AED", "Net 30"),
         };
 
         foreach (var s in suppliers)
@@ -122,6 +126,12 @@ public sealed class DemoDataSeeder(IStockPostingService stockPosting, IConfigura
             ("CUST-MAADI", "Maadi Beauty Market", "سوق مدينة المعادي للجمال", "Youssef Samir", "shop@maadi-beauty.example", "+20 111 555 0166", "EG", "Maadi", "Retail"),
             ("CUST-AMMAN", "Amman Duty Free Partners", "شركاء عمان للمعفى من الرسوم", "Lina Haddad", "buying@amman-dutyfree.example", "+962 6 555 0133", "JO", "Amman", "Distributor"),
             ("CUST-ONLINE", "Doha Online Perfume Shop", "متجر الدوحة الإلكتروني للعطور", "Faisal Al-Thani", "support@doha-perfume.example", "+974 4455 0177", "QA", "Doha", "Retail"),
+            // UAE B2B customers (tasks20 T157): fictional companies.
+            ("CUST-DXB-MALL", "Deira Scents Wholesale", "ديرة للعطور بالجملة", "Rashid Al Falasi", "buying@deira-scents.example", "+971 4 555 0301", "AE", "Dubai", "Distributor"),
+            ("CUST-AUH-RETAIL", "Corniche Perfume Retail Group", "مجموعة الكورنيش لتجزئة العطور", "Mariam Al Dhaheri", "orders@corniche-perfume.example", "+971 2 555 0322", "AE", "Abu Dhabi", "Retail"),
+            ("CUST-SHJ-SOUQ", "Sharjah Souq Oud Traders", "تجار عود سوق الشارقة", "Ahmed Al Qasimi", "souq@shj-oud.example", "+971 6 555 0344", "AE", "Sharjah", "Retail"),
+            ("CUST-RAK-HOTEL", "Ras Al Khaimah Hospitality Supplies", "رأس الخيمة لمستلزمات الضيافة", "Noura Al Shehhi", "procurement@rak-hospitality.example", "+971 7 555 0366", "AE", "Ras Al Khaimah", "Distributor"),
+            ("CUST-DFS-DXB", "Dubai Travel Retail Partners", "شركاء دبي لتجارة السفر", "Omar Al Marzooqi", "category@dxb-travel-retail.example", "+971 4 555 0388", "AE", "Dubai", "Distributor"),
         };
 
         foreach (var c in customers)
@@ -362,7 +372,7 @@ public sealed class DemoDataSeeder(IStockPostingService stockPosting, IConfigura
                     supplierBatchCode: $"SUP-{index:000}",
                     internalBatchCode: $"INT-{index:000}",
                     manufacturingDate: new DateTime(2025, 11, 1, 0, 0, 0, DateTimeKind.Utc),
-                    expiryDate: new DateTime(2028, 6, 30, 0, 0, 0, DateTimeKind.Utc),
+                    expiryDate: index % 5 == 0 ? DateTime.UtcNow.Date.AddDays(30 + index % 50) : new DateTime(2028, 6, 30, 0, 0, 0, DateTimeKind.Utc),
                     receivingDate: new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc),
                     qcStatus: "Passed",
                     status: "Active");

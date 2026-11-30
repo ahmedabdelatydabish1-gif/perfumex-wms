@@ -102,12 +102,12 @@ public sealed class DemoOperationsSeeder(IConfiguration configuration) : Idempot
 
         var appointments = new (string Number, string? Asn, DateTime Start, string Vehicle, string Driver, string Phone, int Pallets, int Cartons, string Team)[]
         {
-            ("APT-DEMO-001", "ASN-DEMO-001", today.AddDays(1).AddHours(9), "Truck 12 (reefer)", "Hassan Mahmoud", "+20 100 555 0177", 4, 20, "Inbound Team A"),
-            ("APT-DEMO-002", "ASN-DEMO-002", today.AddDays(2).AddHours(10), "Truck 07 (box)", "Ali Nasser", "+20 111 555 0144", 3, 12, "Inbound Team B"),
-            ("APT-DEMO-003", null, today.AddHours(14), "Van 03", "Karim Adel", "+20 122 555 0166", 1, 6, "Inbound Team A"),
-            ("APT-DEMO-004", "ASN-DEMO-003", today.AddHours(16), "Truck 21", "Samir Fawzy", "+20 100 555 0199", 5, 30, "Inbound Team B"),
-            ("APT-DEMO-005", "ASN-DEMO-006", today.AddDays(5).AddHours(9), "Truck 09 (box)", "Mostafa Reda", "+20 115 555 0112", 3, 14, "Inbound Team A"),
-            ("APT-DEMO-006", "ASN-DEMO-007", today.AddDays(3).AddHours(11), "Truck 04 (box)", "Youssef Amin", "+20 120 555 0188", 2, 10, "Inbound Team B"),
+            ("APT-DEMO-001", "ASN-DEMO-001", today.AddDays(1).AddHours(9), "Truck 12 (reefer)", "Hassan Mahmoud", "+971 50 555 0177", 4, 20, "Inbound Team A"),
+            ("APT-DEMO-002", "ASN-DEMO-002", today.AddDays(2).AddHours(10), "Truck 07 (box)", "Ali Nasser", "+971 51 555 0144", 3, 12, "Inbound Team B"),
+            ("APT-DEMO-003", null, today.AddHours(14), "Van 03", "Karim Adel", "+971 52 555 0166", 1, 6, "Inbound Team A"),
+            ("APT-DEMO-004", "ASN-DEMO-003", today.AddHours(16), "Truck 21", "Samir Fawzy", "+971 50 555 0199", 5, 30, "Inbound Team B"),
+            ("APT-DEMO-005", "ASN-DEMO-006", today.AddDays(5).AddHours(9), "Truck 09 (box)", "Mostafa Reda", "+971 55 555 0112", 3, 14, "Inbound Team A"),
+            ("APT-DEMO-006", "ASN-DEMO-007", today.AddDays(3).AddHours(11), "Truck 04 (box)", "Youssef Amin", "+971 50 555 0188", 2, 10, "Inbound Team B"),
         };
 
         foreach (var a in appointments)
