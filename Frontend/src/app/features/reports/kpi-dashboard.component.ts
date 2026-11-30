@@ -25,6 +25,7 @@ interface BrdKpi {
   selector: 'app-kpi-dashboard',
   standalone: true,
   imports: [DecimalPipe, FormsModule, TranslatePipe],
+  providers: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     PAGE_STYLES,
@@ -63,7 +64,7 @@ interface BrdKpi {
           } @else {
             <div class="none">{{ 'kpi.noData' | t }}</div>
           }
-          <small>{{ k.definition }}</small>
+          <small>{{ defText(k) }}</small>
           <small>{{ 'kpi.source' | t }}: {{ k.source }} · {{ k.numerator | number: '1.0-2' }}@if (k.denominator !== null) { / {{ k.denominator | number: '1.0-2' }} }</small>
         </article>
       }
@@ -76,6 +77,13 @@ export class KpiDashboardComponent implements OnInit {
   readonly kpis = signal<BrdKpi[]>([]);
   readonly error = signal(false);
   days = 30;
+  private readonly translate = inject(TranslatePipe);
+
+  defText(k: BrdKpi): string {
+    const key = 'kpi.def.' + k.code;
+    const text = this.translate.transform(key);
+    return text === key ? k.definition : text;
+  }
 
   ngOnInit(): void {
     this.reload();
