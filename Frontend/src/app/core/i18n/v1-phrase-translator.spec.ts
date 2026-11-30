@@ -19,4 +19,10 @@ describe('V1PhraseTranslator (tasks20 T242)', () => {
     expect(V1PhraseTranslator.translate('بوتيك العود الذهبي')).toBeNull();
     expect(V1PhraseTranslator.translate('Total orders')).toBeNull();
   });
+
+  it('shows English left in the v1 templates in Arabic', () => {
+    expect(V1PhraseTranslator.translateToArabic('Sales orders')).toBe('أوامر البيع');
+    expect(V1PhraseTranslator.translateToArabic('3 picked · 2 shipped')).toBe('3 ملتقط · 2 مشحون');
+    expect(V1PhraseTranslator.translateToArabic('Golden Oud Boutique')).toBeNull();
+  });
 });

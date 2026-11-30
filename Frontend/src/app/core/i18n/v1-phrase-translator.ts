@@ -1,6 +1,7 @@
 import { effect, inject, Injectable } from '@angular/core';
 import { LanguageService } from './language.service';
 import { V1_MODULES, V1_OPERATIONS, V1_PHRASES } from './v1-phrases';
+import { V1_PHRASES_AR } from './v1-phrases-ar';
 
 const ARABIC = /[؀-ۿ]/;
 const NUMBER = /[0-9٠-٩]+(?:[.,][0-9٠-٩]+)*/g;
@@ -22,11 +23,36 @@ export class V1PhraseTranslator {
   private observer: MutationObserver | null = null;
   private applying = false;
 
+  private target: 'en' | 'ar' = 'en';
+
   start(): void {
     effect(() => {
-      if (this.language.lang() === 'en') this.enable();
-      else this.disable();
+      // Both directions: Arabic left in the v1 templates is shown in English, and English left in them is shown in Arabic.
+      this.disable();
+      this.target = this.language.lang();
+      this.enable();
     });
+  }
+
+  /** The Arabic for an English v1 phrase (Arabic mode), or null when none is known. */
+  static translateToArabic(text: string): string | null {
+    const trimmed = text.trim();
+    if (!trimmed || ARABIC.test(trimmed) || !/[A-Za-z]/.test(trimmed)) return null;
+    const exact = V1_PHRASES_AR[trimmed];
+    if (exact) return text.replace(trimmed, exact);
+    const numbers = trimmed.match(NUMBER) ?? [];
+    if (numbers.length) {
+      const pattern = V1_PHRASES_AR[trimmed.replace(NUMBER, '{n}')];
+      if (pattern) {
+        let i = 0;
+        return text.replace(trimmed, pattern.replace(/\{n\}/g, () => numbers[i++] ?? ''));
+      }
+    }
+    return null;
+  }
+
+  private convert(text: string): string | null {
+    return this.target === 'en' ? V1PhraseTranslator.translate(text) : V1PhraseTranslator.translateToArabic(text);
   }
 
   /** The English for one piece of text, or null when none is known. */
@@ -100,7 +126,7 @@ export class V1PhraseTranslator {
 
   private translateText(node: Text): void {
     const value = node.nodeValue ?? '';
-    const english = V1PhraseTranslator.translate(value);
+    const english = this.convert(value);
     if (english === null || english === value) return;
     if (!this.originalText.has(node)) {
       this.originalText.set(node, value);
@@ -115,7 +141,7 @@ export class V1PhraseTranslator {
     for (const name of ATTRIBUTES) {
       const value = el.getAttribute(name);
       if (!value) continue;
-      const english = V1PhraseTranslator.translate(value);
+      const english = this.convert(value);
       if (english === null || english === value) continue;
       const saved = this.originalAttr.get(el) ?? {};
       if (!(name in saved)) {

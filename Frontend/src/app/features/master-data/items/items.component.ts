@@ -103,7 +103,7 @@ export interface ScannedEntry {
       <div class="master-data__filters">
         <mat-form-field appearance="outline" class="master-data__search">
           <mat-label>Search SKU, name, brand, barcode</mat-label>
-          <input matInput (input)="onSearch($any($event.target).value)" placeholder="e.g. DIOR-SAUV, Sauvage, 334890..." />
+          <input matInput (input)="onSearch($any($event.target).value)" placeholder="e.g. PF-OUD-100, Oud, 334890..." />
         </mat-form-field>
 
         <mat-form-field appearance="outline">

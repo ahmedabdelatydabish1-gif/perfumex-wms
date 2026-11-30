@@ -24,7 +24,7 @@ const STEPS: DemoStep[] = [
   { key: 'order', route: '/sales-orders', status: 'Real' },
   { key: 'pick', route: '/outbound/picking', status: 'Real' },
   { key: 'dispatch', route: '/outbound/dispatch', status: 'Real' },
-  { key: 'erp', route: '/integrations', status: 'Simulated' },
+  { key: 'erp', route: '/erp', status: 'Simulated' },
   { key: 'tower', route: '/ai/control-tower', status: 'Real' },
 ];
 

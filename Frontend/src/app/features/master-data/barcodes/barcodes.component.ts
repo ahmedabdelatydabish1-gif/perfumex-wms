@@ -164,9 +164,9 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             <!-- Preview Card -->
             <div class="ui-s-791fc17a">
               <div class="ui-s-03cff8e2">
-                <div class="ui-s-f8e22a80">DIOR PARFUMS</div>
-                <div class="ui-s-7f605320">Sauvage Eau de Parfum</div>
-                <div class="ui-s-561e8018">SKU: DIOR-SAUV-100 | 100ml</div>
+                <div class="ui-s-f8e22a80">EXAMPLE BRAND</div>
+                <div class="ui-s-7f605320">Example Eau de Parfum</div>
+                <div class="ui-s-561e8018">SKU: PF-OUD-100 | 100ml</div>
                 <div class="ui-s-a1b5186e">Batch: B-2026-X01 | Exp: 2028-11</div>
                 <div class="ui-s-c1e05aec">Loc: A-01-04-02</div>
                 <div class="ui-s-a9d68a61">

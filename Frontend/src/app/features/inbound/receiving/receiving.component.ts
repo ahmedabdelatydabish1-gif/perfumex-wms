@@ -1179,7 +1179,7 @@ export class ReceivingComponent implements OnInit {
   scannedExpiry = '';
   scannedSerial = '';
 
-  grnPoRef = 'PO-2026-CHANEL-99';
+  grnPoRef = '';
   grnDeliveryNote = 'DN-2026-118';
   grnNotes = '';
 

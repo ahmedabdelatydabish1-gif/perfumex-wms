@@ -487,7 +487,7 @@ import { ManufacturerDto, MasterDataApi } from '../master-data.api';
               <div class="form-grid-2">
                 <mat-form-field appearance="outline">
                   <mat-label>كود الشركة (Code)</mat-label>
-                  <input matInput formControlName="code" [readonly]="!!editingId()" placeholder="e.g. CHANEL-FR" />
+                  <input matInput formControlName="code" [readonly]="!!editingId()" placeholder="e.g. MFR-001" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
