@@ -11,4 +11,8 @@ public interface IPackingKittingService
 
     Task<IReadOnlyCollection<KittingTemplateDto>> GetKittingTemplatesAsync(CancellationToken ct = default);
     Task<KittingSessionDto> ExecuteKittingAsync(ExecuteKittingSessionRequest request, CancellationToken ct = default);
+    /// <summary>The shipping label of a package: SSCC as GS1-128 (00), ship-to, order, and the hazard warning when the order holds flammable items (tasks20 T143).</summary>
+    Task<ShippingLabelDto> GetShippingLabelAsync(Guid packageId, CancellationToken ct = default);
 }
+
+public sealed record ShippingLabelDto(Guid PackageId, string Sscc, string OrderNumber, string CustomerName, string? ShipTo, bool Hazardous, string? HazardText, string Zpl);

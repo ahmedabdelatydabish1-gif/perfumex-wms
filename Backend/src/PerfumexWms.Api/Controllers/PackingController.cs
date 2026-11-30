@@ -23,6 +23,10 @@ public sealed class PackingController(IPackingKittingService packingService) : C
         return Ok(result);
     }
 
+    /// <summary>The package's shipping label (SSCC, ship-to, hazard warning) as ZPL (tasks20 T143).</summary>
+    [HttpGet("packages/{id:guid}/label"), HasPermission("Packing.View")]
+    public async Task<ActionResult<ShippingLabelDto>> Label(Guid id, CancellationToken ct) => Ok(await packingService.GetShippingLabelAsync(id, ct));
+
     [HttpPost("pack-item"), HasPermission("Packing.Edit")]
     public async Task<ActionResult<PackageDto>> PackItem([FromBody] PackItemScanRequest request, CancellationToken ct)
     {

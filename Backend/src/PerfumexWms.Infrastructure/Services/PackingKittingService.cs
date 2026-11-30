@@ -12,8 +12,9 @@ public sealed class PackingKittingService : IPackingKittingService
     private readonly AppDbContext _db;
     private readonly IStockPostingService _stockPostingService;
 
-    public PackingKittingService(AppDbContext db, IStockPostingService stockPostingService)
+    public PackingKittingService(AppDbContext db, IStockPostingService stockPostingService, Microsoft.Extensions.Configuration.IConfiguration? configuration = null)
     {
+        if (configuration?["GS1:CompanyPrefix"] is { Length: > 0 } prefix) _gs1Prefix = prefix.Trim();
         _db = db;
         _stockPostingService = stockPostingService;
     }
@@ -46,6 +47,36 @@ public sealed class PackingKittingService : IPackingKittingService
         return MapPackingOrderToDto(packingOrder, order.OrderNumber);
     }
 
+    private string _gs1Prefix = "6290000";
+
+    /// <summary>Dangerous-goods text for perfumes and alcohol-based products (UN 1266, class 3). Shown only when a person flagged an item flammable.</summary>
+    public const string FlammableWarning = "UN1266 PERFUMERY PRODUCTS - CLASS 3 FLAMMABLE LIQUID";
+
+    public async Task<ShippingLabelDto> GetShippingLabelAsync(Guid packageId, CancellationToken ct = default)
+    {
+        var pkg = await _db.Packages.AsNoTracking().Include(p => p.PackingOrder).FirstOrDefaultAsync(p => p.Id == packageId, ct)
+            ?? throw new NotFoundException("Package", packageId);
+        var order = await _db.SalesOrders.AsNoTracking().Include(o => o.Customer).Include(o => o.Lines).ThenInclude(l => l.Item)
+            .FirstAsync(o => o.Id == pkg.PackingOrder!.SalesOrderId, ct);
+        var hazardous = order.Lines.Any(l => l.Item != null && (l.Item.IsFlammable || l.Item.StorageType == "Flammable"));
+        var sscc = pkg.PackageBarcode;
+        var isSscc = sscc.Length == 18 && sscc.All(char.IsAsciiDigit);
+        var shipTo = order.DeliveryAddress ?? order.Customer?.Address;
+        var zpl = new System.Text.StringBuilder()
+            .Append("^XA^CI28")
+            .Append("^FO40,30^A0N,30,30^FDSHIP TO: ").Append(Zpl(order.Customer?.NameEn ?? "")).Append("^FS")
+            .Append("^FO40,70^A0N,24,24^FD").Append(Zpl(shipTo ?? "")).Append("^FS")
+            .Append("^FO40,110^A0N,24,24^FDORDER: ").Append(Zpl(order.OrderNumber)).Append("^FS");
+        if (hazardous)
+            zpl.Append("^FO40,150^GB720,60,4^FS^FO55,165^A0N,28,28^FD").Append(FlammableWarning).Append("^FS");
+        // GS1-128 with AI (00): ">;>8" starts code C with FNC1, as the GS1 general specifications require.
+        zpl.Append(isSscc ? $"^FO40,240^BY3^BCN,140,N,N,N^FD>;>800{sscc}^FS^FO40,390^A0N,28,28^FD(00) {sscc}^FS" : $"^FO40,240^BCN,140,Y,N,N^FD{Zpl(sscc)}^FS")
+            .Append("^XZ");
+        return new ShippingLabelDto(pkg.Id, sscc, order.OrderNumber, order.Customer?.NameEn ?? "", shipTo, hazardous, hazardous ? FlammableWarning : null, zpl.ToString());
+    }
+
+    private static string Zpl(string text) => text.Replace("^", " ").Replace("~", " ");
+
     public async Task<PackageDto> CreatePackageAsync(CreatePackageRequest request, CancellationToken ct = default)
     {
         var packingOrder = await _db.PackingOrders
@@ -53,7 +84,10 @@ public sealed class PackingKittingService : IPackingKittingService
             .FirstOrDefaultAsync(p => p.Id == request.PackingOrderId, ct)
             ?? throw new NotFoundException("PackingOrder", request.PackingOrderId);
 
-        string barcode = $"PKG-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}";
+        // tasks20 T143 (F44): every package is labelled with an SSCC (v1 gave it an internal PKG- code). The serial reference is the
+        // next package number; the company prefix comes from config (GS1:CompanyPrefix; the demo value is not a licensed prefix).
+        var next = await _db.Packages.CountAsync(ct) + 1;
+        string barcode = PerfumexWms.Domain.Outbound.Sscc.Build('0', _gs1Prefix, next);
         var pkg = packingOrder.AddPackage(barcode, request.PackageTypeId, request.EstimatedWeight);
 
         await _db.SaveChangesAsync(ct);
