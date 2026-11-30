@@ -72,7 +72,9 @@ public sealed class AsnService : IAsnService
                 .FirstOrDefaultAsync(loc => loc.WarehouseId == warehouseId && (loc.Code == "R-01-01" || loc.Type == Domain.Warehouses.LocationType.Receiving || loc.StorageType == "Receiving"), cancellationToken)
                 ?? await _db.Locations.FirstOrDefaultAsync(loc => loc.WarehouseId == warehouseId, cancellationToken);
 
-            if (dockLocation != null)
+            // The automatic booking takes the dock only when it is free in that window; otherwise a person books it.
+            if (dockLocation != null && !await _db.InboundAppointments.AnyAsync(x => x.DockLocationId == dockLocation.Id && x.Status != "Cancelled"
+                    && x.ScheduledStartTime < request.ExpectedArrivalDate.AddHours(2) && x.ScheduledEndTime > request.ExpectedArrivalDate, cancellationToken))
             {
                 var apptCount = await _db.InboundAppointments.CountAsync(cancellationToken);
                 var apptNumber = $"APP-{DateTime.UtcNow:yyyyMMdd}-{apptCount + 1:D4}";
@@ -89,12 +91,12 @@ public sealed class AsnService : IAsnService
                     dockLocation.Id,
                     startTime,
                     endTime,
-                    request.VehicleInfo ?? request.CarrierName ?? "شاحنة المورد",
-                    request.CarrierName ?? "سائق المورد المعتمد",
+                    request.VehicleInfo,
+                    null,
                     null,
                     Math.Max(1, totalQty / 50),
                     Math.Max(1, totalQty),
-                    "فريق الاستلام المستودعي",
+                    null,
                     $"موعد مجدول تلقائياً لإشعار الشحن {asn.AsnNumber} (مرجع أمر الشراء: {request.PoReference})");
 
                 _db.InboundAppointments.Add(appt);

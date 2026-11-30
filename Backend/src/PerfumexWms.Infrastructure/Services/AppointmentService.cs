@@ -17,27 +17,22 @@ public sealed class AppointmentService : IAppointmentService
 
     public async Task<InboundAppointmentDto> ScheduleAppointmentAsync(CreateAppointmentRequest request, CancellationToken cancellationToken = default)
     {
-        // Dock conflict check (P8-05): Ensure no overlapping appointment at the same dock
+        // tasks20 T140 (F09): a valid window, a real dock, then the conflict check on that dock (v1 checked before choosing
+        // the dock, so a request without one was checked against nothing and then put on the first location of the table).
+        if (request.ScheduledEndTime <= request.ScheduledStartTime)
+            throw new AppException("validation_failed", "The end time must be after the start time.", 400);
+        var dockLocationId = request.DockLocationId;
+        if (dockLocationId == Guid.Empty || !await _db.Locations.AnyAsync(l => l.Id == dockLocationId && l.WarehouseId == request.WarehouseId, cancellationToken))
+            throw new AppException("dock_required", "Choose a dock of this warehouse.", 400);
+
         var hasConflict = await _db.InboundAppointments
-            .AnyAsync(a => a.DockLocationId == request.DockLocationId
+            .AnyAsync(a => a.DockLocationId == dockLocationId
                         && a.Status != "Cancelled"
                         && a.ScheduledStartTime < request.ScheduledEndTime
                         && a.ScheduledEndTime > request.ScheduledStartTime, cancellationToken);
-
         if (hasConflict)
-        {
             throw new AppException("dock_schedule_conflict",
                 "The selected dock has an existing scheduled appointment during this time window. Please select a different dock or time.", 409);
-        }
-
-        var dockLocationId = request.DockLocationId;
-        if (dockLocationId == Guid.Empty)
-        {
-            var dockLoc = await _db.Locations
-                .FirstOrDefaultAsync(l => l.WarehouseId == request.WarehouseId && (l.Code == "R-01-01" || l.Type == Domain.Warehouses.LocationType.Receiving), cancellationToken)
-                ?? await _db.Locations.FirstOrDefaultAsync(l => l.WarehouseId == request.WarehouseId, cancellationToken);
-            if (dockLoc != null) dockLocationId = dockLoc.Id;
-        }
 
         var count = await _db.InboundAppointments.CountAsync(cancellationToken);
         var number = $"APP-{DateTime.UtcNow:yyyyMMdd}-{count + 1:D4}";
