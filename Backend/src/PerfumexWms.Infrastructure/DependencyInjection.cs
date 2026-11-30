@@ -155,6 +155,7 @@ public static class DependencyInjection
         services.AddScoped<PerfumexWms.Application.Integration.IIntegrationService, PerfumexWms.Infrastructure.Services.IntegrationService>();
 
         // Phases 20-22 Services
+        services.AddScoped<PerfumexWms.Application.Reports.IReportScheduleService, PerfumexWms.Infrastructure.Services.ReportScheduleService>();
         services.AddScoped<PerfumexWms.Application.Reports.IReportingService, PerfumexWms.Infrastructure.Services.ReportingService>();
         services.AddScoped<PerfumexWms.Application.Reports.IKpiEngineService, PerfumexWms.Infrastructure.Services.KpiEngineService>();
         services.AddScoped<PerfumexWms.Application.Reports.IReportExportService, PerfumexWms.Infrastructure.Services.ReportExportService>();

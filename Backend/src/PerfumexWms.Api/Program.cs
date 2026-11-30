@@ -153,6 +153,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddSingleton<ApiMetrics>();
 builder.Services.AddHostedService<PerfumexWms.Api.Jobs.DraftCleanupService>();
+builder.Services.AddHostedService<PerfumexWms.Api.Jobs.ReportScheduleJob>();
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>("database");
 

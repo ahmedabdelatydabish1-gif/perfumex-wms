@@ -34,6 +34,7 @@ public sealed class PermissionCatalogSeeder : IdempotentSeeder
         ("Transfers", "Receive", "Receive transfers"),
         ("Transfers", "Reconcile", "Reconcile transfers"),
         ("SalesOrders", "CreditRelease", "Release a sales order from credit hold"),
+        ("Report", "Schedule", "Schedule reports for authorized users"),
     ];
 
     /// <summary>Every code this seeder creates (module x operation, and the extra codes).</summary>
