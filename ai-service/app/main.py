@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import assistant, extract as extractor
+from . import vision as vision_module
 from .backend import Backend, BackendError, HttpBackend, MockBackend
 from .jobs import JOBS
 from .config import Settings, load_settings
@@ -79,6 +80,13 @@ class VisionRequest(BaseModel):
     clipKey: str = Field(min_length=1, max_length=300)
     # sample-clip is the default and must be labelled so; webcam is optional; rtsp is Planned (docs/AI_HOOKUP.md CP-4).
     source: str = Field(default="sample-clip", pattern="^(sample-clip|webcam)$")
+    # line-count (pallets or cartons at a dock, goods through an exit) or presence (people in a restricted area).
+    kind: str = Field(default="line-count", pattern="^(line-count|presence)$")
+    # PalletCount, CartonCount, Exit or RestrictedPresence: what the backend records.
+    eventType: str = Field(default="PalletCount", pattern="^(PalletCount|CartonCount|Exit|RestrictedPresence)$")
+    loadingSessionId: str | None = None
+    reference: str | None = Field(default=None, max_length=100)
+    params: dict[str, float] = Field(default_factory=dict)
 
 
 class JobRequest(BaseModel):
@@ -162,7 +170,33 @@ def create_app(settings: Settings | None = None, backend: Backend | None = None)
     @app.post("/vision/process", dependencies=guarded)
     async def vision(request: VisionRequest) -> dict[str, Any]:
         label = "sample clip" if request.source == "sample-clip" else "webcam"
-        return {**mock_marker(), "cameraId": request.cameraId, "clipKey": request.clipKey, "source": request.source, "sourceLabel": label, "events": []}
+        # The detector really runs on the clip (tasks20 T167); only the event and a face-blurred snapshot leave this service.
+        try:
+            result = vision_module.process(request.kind, request.clipKey, request.params)
+        except FileNotFoundError as error:
+            raise ProblemError(404, "invalid-contract", "The clip was not found.") from error
+        except ValueError as error:
+            raise ProblemError(422, "invalid-contract", str(error)) from error
+        event = {
+            "cameraCode": request.cameraId,
+            "eventType": request.eventType,
+            "source": request.source,
+            "clipKey": request.clipKey,
+            "count": result["count"],
+            "confidence": result["confidence"],
+            "detector": result["detector"],
+            "loadingSessionId": request.loadingSessionId,
+            "reference": request.reference,
+            "snapshotBase64": result.get("snapshotBase64"),
+            "facesBlurred": result.get("facesBlurred", True),
+        }
+        stored = None
+        if settings.backend_mode != "mock":
+            token = await app.state.backend.service_token()
+            stored = await app.state.backend.post_vision_event(event, token)
+        public = {k: v for k, v in event.items() if k != "snapshotBase64"}
+        return {**mock_marker(), "cameraId": request.cameraId, "clipKey": request.clipKey, "source": request.source, "sourceLabel": label,
+                "events": [public], "framesRead": result["framesRead"], "stored": stored}
 
     @app.post("/jobs/{name}", dependencies=guarded)
     async def job(name: str, request: JobRequest) -> dict[str, Any]:

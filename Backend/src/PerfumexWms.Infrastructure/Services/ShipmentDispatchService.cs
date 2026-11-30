@@ -175,6 +175,12 @@ public sealed class ShipmentDispatchService : IShipmentDispatchService
         var session = await _db.LoadingSessions.FirstOrDefaultAsync(s => s.Id == loadingSessionId, ct)
             ?? throw new NotFoundException("LoadingSession", loadingSessionId);
 
+        // tasks20 T168 (F55): a camera pallet or carton count that differs from the packed packages blocks closing until a person
+        // resolves it (POST /api/v1/vision/events/{id}/resolve).
+        var openMismatch = await _db.VisionEvents.AnyAsync(e => e.LoadingSessionId == session.Id && e.Outcome == "Mismatch" && e.ResolvedAt == null, ct);
+        if (openMismatch)
+            throw new AppException("vision_count_mismatch", "The camera count does not match the shipment. A person must resolve it before the loading is closed.", 409);
+
         session.Close();
         await _db.SaveChangesAsync(ct);
 

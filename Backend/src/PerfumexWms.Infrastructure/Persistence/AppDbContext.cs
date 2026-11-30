@@ -75,6 +75,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public bool AllowSystemScopeBypass { get; set; }
 
     public DbSet<User> Users => Set<User>();
+    public DbSet<PerfumexWms.Domain.Vision.Camera> Cameras => Set<PerfumexWms.Domain.Vision.Camera>();
+    public DbSet<PerfumexWms.Domain.Vision.VisionEvent> VisionEvents => Set<PerfumexWms.Domain.Vision.VisionEvent>();
     public DbSet<PerfumexWms.Domain.Safety.ComplianceRecord> ComplianceRecords => Set<PerfumexWms.Domain.Safety.ComplianceRecord>();
     public DbSet<PerfumexWms.Domain.Reports.ReportSchedule> ReportSchedules => Set<PerfumexWms.Domain.Reports.ReportSchedule>();
 

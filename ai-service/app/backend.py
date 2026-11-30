@@ -40,6 +40,8 @@ class Backend(Protocol):
 
     async def service_token(self) -> str: ...
 
+    async def post_vision_event(self, event: dict[str, Any], token: str) -> dict[str, Any]: ...
+
 
 class MockBackend:
     """Stands in for the backend (AI_BACKEND_MODE=mock). Every result says mock: it is never shown as business data."""
@@ -59,6 +61,9 @@ class MockBackend:
 
     async def service_token(self) -> str:
         return "mock-service-token"
+
+    async def post_vision_event(self, event: dict[str, Any], token: str) -> dict[str, Any]:
+        return {"id": str(uuid.uuid4()), "mock": True}
 
 
 class HttpBackend:
@@ -84,6 +89,10 @@ class HttpBackend:
         """Returns the card and whether it is new (201) or an earlier card with the same dedupeKey (200)."""
         status, body = await self._send("POST", "/api/v1/ai/cards", token, card)
         return body, status == 201
+
+    async def post_vision_event(self, event: dict[str, Any], token: str) -> dict[str, Any]:
+        """POST /api/v1/vision/events as svc-ai (Vision.Events.Write)."""
+        return (await self._send("POST", "/api/v1/vision/events", token, event))[1]
 
     async def service_token(self) -> str:
         """svc-ai's access token, signed in on first use and again a minute before it expires."""

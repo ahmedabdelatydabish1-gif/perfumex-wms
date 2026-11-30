@@ -162,6 +162,7 @@ public static class DependencyInjection
         services.AddScoped<PerfumexWms.Application.Integration.IWebhookService, PerfumexWms.Infrastructure.Services.WebhookService>();
         services.AddHttpClient(PerfumexWms.Infrastructure.Services.WebhookService.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
         services.AddScoped<PerfumexWms.Application.Safety.IComplianceRecordService, PerfumexWms.Infrastructure.Services.ComplianceRecordService>();
+        services.AddScoped<PerfumexWms.Application.Vision.IVisionService, PerfumexWms.Infrastructure.Services.VisionService>();
         services.AddScoped<PerfumexWms.Application.Reports.IReportingService, PerfumexWms.Infrastructure.Services.ReportingService>();
         services.AddScoped<PerfumexWms.Application.Reports.IKpiEngineService, PerfumexWms.Infrastructure.Services.KpiEngineService>();
         services.AddScoped<PerfumexWms.Application.Reports.IReportExportService, PerfumexWms.Infrastructure.Services.ReportExportService>();
