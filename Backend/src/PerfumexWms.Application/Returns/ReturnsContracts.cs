@@ -14,7 +14,9 @@ public record InspectReturnLineRequest(
     string Condition,
     string DispositionDecision,
     string? Notes,
-    string? PhotoUrl
+    string? PhotoUrl,
+    // tasks20 T146: why it came back (cause analysis); required unless the item goes back to stock sealed.
+    string? RootCause = null
 );
 
 public record DamageReportRequest(

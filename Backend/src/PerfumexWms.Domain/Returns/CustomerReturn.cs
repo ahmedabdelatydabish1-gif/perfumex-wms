@@ -33,6 +33,8 @@ public class ReturnInspection : BaseEntity, ICompanyScoped
     public string EvaluatedCondition { get; set; } = "Sealed"; // Sealed, Opened, Damaged, CounterfeitSuspicion
     public string DispositionDecision { get; set; } = "SellableSealed"; // SellableSealed, TesterSample, Damaged, Quarantine, SupplierReturn, WriteOff
     public string? InspectorNotes { get; set; }
+    /// <summary>Cause analysis of the return (tasks20 T146, F52): carrier damage, picking error, product defect, ...</summary>
+    public string? RootCause { get; set; }
     public string? PhotoProofUrl { get; set; }
     public bool IsApproved { get; set; }
     public string? ApprovedByUserId { get; set; }

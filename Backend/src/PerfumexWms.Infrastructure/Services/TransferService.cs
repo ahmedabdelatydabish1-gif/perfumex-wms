@@ -265,6 +265,20 @@ public class TransferService(
         return await MapTransferAsync(transfer, ct);
     }
 
+    public async Task<IReadOnlyList<InTransitStockDto>> GetInTransitStockAsync(Guid? warehouseId, CancellationToken ct = default)
+    {
+        // The issue at the source took the stock out of the ledger there; until the receipt it is on the road: shipped - received.
+        var transfers = await db.InterWarehouseTransfers.AsNoTracking().Include(t => t.Lines)
+            .Where(t => (t.Status == "InTransit" || t.Status == "PartiallyReceived")
+                        && (warehouseId == null || t.SourceWarehouseId == warehouseId || t.DestinationWarehouseId == warehouseId))
+            .ToListAsync(ct);
+        return transfers.SelectMany(t => t.Lines
+                .Where(l => l.ShippedQuantity - l.ReceivedQuantity > 0)
+                .Select(l => new InTransitStockDto(t.Id, t.TransferNumber, t.SourceWarehouseId, t.DestinationWarehouseId, l.ItemId, l.BatchId,
+                    l.ShippedQuantity, l.ReceivedQuantity, l.ShippedQuantity - l.ReceivedQuantity, t.ShippedAt)))
+            .ToList();
+    }
+
     public async Task<InterWarehouseTransferDto> ReceiveTransferLineAsync(ReceiveTransferScanRequest request, CancellationToken ct = default)
     {
         var transfer = await db.InterWarehouseTransfers

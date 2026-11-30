@@ -9,6 +9,11 @@ namespace PerfumexWms.Api.Controllers;
 [ApiController, ApiVersion("1.0"), Route("api/v{version:apiVersion}/transfers"), Authorize(Policy = "FullSession")]
 public sealed class TransfersController(ITransferService transferService) : ControllerBase
 {
+    /// <summary>Stock on the road between warehouses (tasks20 T147).</summary>
+    [HttpGet("in-transit"), HasPermission("Transfers.View")]
+    public async Task<ActionResult<IReadOnlyList<InTransitStockDto>>> InTransit([FromQuery] Guid? warehouseId, CancellationToken ct) =>
+        Ok(await transferService.GetInTransitStockAsync(warehouseId, ct));
+
     // Intra-Warehouse Relocation
     [HttpPost("relocate"), HasPermission("Inventory.Relocate")]
     public async Task<ActionResult<InternalTransferDto>> Relocate([FromBody] CreateInternalTransferRequest request, CancellationToken ct)

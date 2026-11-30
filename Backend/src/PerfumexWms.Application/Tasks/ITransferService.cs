@@ -16,4 +16,9 @@ public interface ITransferService
 
     Task<InterWarehouseTransferDto> GetTransferByIdAsync(Guid id, CancellationToken ct = default);
     Task<IReadOnlyList<InterWarehouseTransferDto>> GetTransfersAsync(Guid? sourceWarehouseId, Guid? destinationWarehouseId, string? status, CancellationToken ct = default);
+    /// <summary>Stock between warehouses: shipped on a transfer and not received yet (tasks20 T147, F53).</summary>
+    Task<IReadOnlyList<InTransitStockDto>> GetInTransitStockAsync(Guid? warehouseId, CancellationToken ct = default);
 }
+
+public sealed record InTransitStockDto(Guid TransferId, string TransferNumber, Guid SourceWarehouseId, Guid DestinationWarehouseId, Guid ItemId,
+    Guid? BatchId, decimal Shipped, decimal Received, decimal InTransit, DateTime? DispatchedAt);

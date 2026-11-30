@@ -11,8 +11,15 @@ public interface IPackingKittingService
 
     Task<IReadOnlyCollection<KittingTemplateDto>> GetKittingTemplatesAsync(CancellationToken ct = default);
     Task<KittingSessionDto> ExecuteKittingAsync(ExecuteKittingSessionRequest request, CancellationToken ct = default);
+    /// <summary>Takes kits apart: the kit leaves stock and its components come back as available (tasks20 T148).</summary>
+    Task DisassembleKitAsync(DisassembleKitRequest request, CancellationToken ct = default);
+    /// <summary>Moves sellable units to the non-sellable Tester or Sample status (tasks20 T148).</summary>
+    Task MarkNonSellableAsync(MarkNonSellableRequest request, CancellationToken ct = default);
     /// <summary>The shipping label of a package: SSCC as GS1-128 (00), ship-to, order, and the hazard warning when the order holds flammable items (tasks20 T143).</summary>
     Task<ShippingLabelDto> GetShippingLabelAsync(Guid packageId, CancellationToken ct = default);
 }
 
 public sealed record ShippingLabelDto(Guid PackageId, string Sscc, string OrderNumber, string CustomerName, string? ShipTo, bool Hazardous, string? HazardText, string Zpl);
+
+public sealed record DisassembleKitRequest(Guid KittingTemplateId, Guid WarehouseId, Guid KitLocationId, Guid TargetLocationId, decimal Quantity, string Reason);
+public sealed record MarkNonSellableRequest(Guid StockBalanceId, decimal Quantity, string TargetStatusCode, string Reason);

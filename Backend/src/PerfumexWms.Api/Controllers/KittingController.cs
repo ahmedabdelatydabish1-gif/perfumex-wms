@@ -16,6 +16,20 @@ public sealed class KittingController(IPackingKittingService kittingService) : C
         return Ok(result);
     }
 
+    [HttpPost("disassemble"), HasPermission("Kitting.Create")]
+    public async Task<IActionResult> Disassemble([FromBody] DisassembleKitRequest request, CancellationToken ct)
+    {
+        await kittingService.DisassembleKitAsync(request, ct);
+        return NoContent();
+    }
+
+    [HttpPost("non-sellable"), HasPermission("Kitting.Create")]
+    public async Task<IActionResult> MarkNonSellable([FromBody] MarkNonSellableRequest request, CancellationToken ct)
+    {
+        await kittingService.MarkNonSellableAsync(request, ct);
+        return NoContent();
+    }
+
     [HttpPost("execute"), HasPermission("Kitting.Create")]
     public async Task<ActionResult<KittingSessionDto>> ExecuteSession([FromBody] ExecuteKittingSessionRequest request, CancellationToken ct)
     {

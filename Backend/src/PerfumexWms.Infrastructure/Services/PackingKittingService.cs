@@ -300,17 +300,28 @@ public sealed class PackingKittingService : IPackingKittingService
             request.QuantityToProduce,
             kitBarcode);
 
-        // Consume the components, then receive the assembled kit into stock.
-        // Failures are not swallowed: a session must not complete without its stock movements.
-        var itemsToPost = template.Components.Select(c => new PostStockItemRequest(
-            ItemId: c.ComponentItemId,
-            Quantity: c.Quantity * request.QuantityToProduce,
-            UomId: c.ComponentUomId,
-            FromWarehouseId: request.WarehouseId,
-            ToWarehouseId: request.WarehouseId,
-            FromLocationId: request.SourceLocationId,
-            ToLocationId: request.TargetLocationId,
-            Reason: $"Kitting consumption for {kitBarcode}")).ToList();
+        // Consume the components, then receive the assembled kit into stock (tasks20 T148, F35). Components leave stock: v1 also set
+        // a target location on these lines, so the posting moved them to the kit location instead of consuming them. Each component
+        // is taken from available balances of the source location, earliest expiry first, with its batch (batch tracking, T128).
+        var itemsToPost = new List<PostStockItemRequest>();
+        foreach (var c in template.Components)
+        {
+            var needed = c.Quantity * request.QuantityToProduce;
+            var balances = await _db.StockBalances.Include(b => b.Batch).Include(b => b.StockStatus)
+                .Where(b => b.WarehouseId == request.WarehouseId && b.LocationId == request.SourceLocationId && b.ItemId == c.ComponentItemId
+                            && b.StockStatus.IsAvailable && b.Quantity - b.AllocatedQuantity > 0)
+                .ToListAsync(ct);
+            foreach (var b in balances.OrderBy(b => b.Batch?.ExpiryDate ?? DateTime.MaxValue))
+            {
+                if (needed <= 0) break;
+                var take = Math.Min(needed, b.Quantity - b.AllocatedQuantity);
+                itemsToPost.Add(new PostStockItemRequest(
+                    ItemId: c.ComponentItemId, Quantity: take, UomId: b.UomId, BatchId: b.BatchId,
+                    FromWarehouseId: request.WarehouseId, FromLocationId: request.SourceLocationId, FromStockStatusId: b.StockStatusId,
+                    Reason: $"Kitting consumption for {kitBarcode}", TransactionType: "Issue"));
+                needed -= take;
+            }
+        }
 
         await _stockPostingService.PostTransactionAsync(new PostStockRequest(
             TransactionNumber: $"KIT-TX-{Guid.NewGuid().ToString()[..8].ToUpperInvariant()}",
@@ -390,4 +401,55 @@ public sealed class PackingKittingService : IPackingKittingService
                 c.Quantity,
                 c.BatchId,
                 c.Batch?.Number)).ToList());
+
+    public async Task DisassembleKitAsync(DisassembleKitRequest request, CancellationToken ct = default)
+    {
+        if (request.Quantity <= 0) throw new AppException("quantity_invalid", "The quantity must be positive.", 400);
+        if (string.IsNullOrWhiteSpace(request.Reason)) throw new AppException("reason_required", "A reason is required.", 400);
+        var template = await _db.KittingTemplates.Include(t => t.Components)
+            .FirstOrDefaultAsync(t => t.Id == request.KittingTemplateId, ct)
+            ?? throw new NotFoundException("KittingTemplate", request.KittingTemplateId);
+        var kitBalance = await _db.StockBalances.Include(b => b.StockStatus)
+            .FirstOrDefaultAsync(b => b.WarehouseId == request.WarehouseId && b.LocationId == request.KitLocationId
+                                      && b.ItemId == template.OutputItemId && b.StockStatus.IsAvailable
+                                      && b.Quantity - b.AllocatedQuantity >= request.Quantity, ct)
+            ?? throw new AppException("kit_unavailable", "Not enough free kits at that location.", 409);
+        var availableStatusId = await _db.StockStatuses.Where(s => s.Code == "Available").Select(s => (Guid?)s.Id).FirstOrDefaultAsync(ct);
+        var docRef = $"DIS-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpperInvariant()}";
+        await _stockPostingService.PostTransactionAsync(new PostStockRequest(
+            TransactionNumber: docRef + "-OUT", TransactionType: "Issue", DocumentType: "KitDisassembly", DocumentRef: docRef,
+            Reason: request.Reason,
+            Items: new List<PostStockItemRequest> { new(template.OutputItemId, request.Quantity, kitBalance.UomId, BatchId: kitBalance.BatchId,
+                FromWarehouseId: request.WarehouseId, FromLocationId: request.KitLocationId, FromStockStatusId: kitBalance.StockStatusId,
+                Reason: request.Reason, TransactionType: "Issue") }), ct);
+        // Components come back without a batch only when they are not batch-tracked; the posting service refuses otherwise (T128),
+        // so a batch-tracked component needs its batch recorded on the kit: not modelled yet, the posting will say so.
+        await _stockPostingService.PostTransactionAsync(new PostStockRequest(
+            TransactionNumber: docRef + "-IN", TransactionType: "Receipt", DocumentType: "KitDisassembly", DocumentRef: docRef,
+            Reason: request.Reason,
+            Items: template.Components.Select(c => new PostStockItemRequest(c.ComponentItemId, c.Quantity * request.Quantity, c.ComponentUomId,
+                ToWarehouseId: request.WarehouseId, ToLocationId: request.TargetLocationId, ToStockStatusId: availableStatusId,
+                Reason: request.Reason)).ToList()), ct);
+    }
+
+    public async Task MarkNonSellableAsync(MarkNonSellableRequest request, CancellationToken ct = default)
+    {
+        if (request.TargetStatusCode is not ("Tester" or "Sample"))
+            throw new AppException("status_not_allowed", "Only Tester or Sample is allowed here.", 400);
+        if (request.Quantity <= 0) throw new AppException("quantity_invalid", "The quantity must be positive.", 400);
+        if (string.IsNullOrWhiteSpace(request.Reason)) throw new AppException("reason_required", "A reason is required.", 400);
+        var balance = await _db.StockBalances.Include(b => b.StockStatus).FirstOrDefaultAsync(b => b.Id == request.StockBalanceId, ct)
+            ?? throw new NotFoundException("StockBalance", request.StockBalanceId);
+        if (!balance.StockStatus.IsAvailable || balance.Quantity - balance.AllocatedQuantity < request.Quantity)
+            throw new AppException("stock_unavailable", "Not enough free sellable stock on that balance.", 409);
+        var targetId = await _db.StockStatuses.Where(s => s.Code == request.TargetStatusCode).Select(s => (Guid?)s.Id).FirstOrDefaultAsync(ct)
+            ?? throw new AppException("status_missing", $"Stock status {request.TargetStatusCode} is not set up.", 409);
+        var docRef = $"NSL-{DateTime.UtcNow:yyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpperInvariant()}";
+        await _stockPostingService.PostTransactionAsync(new PostStockRequest(
+            TransactionNumber: docRef, TransactionType: "StatusChange", DocumentType: "NonSellableSplit", DocumentRef: docRef,
+            Reason: request.Reason,
+            Items: new List<PostStockItemRequest> { new(balance.ItemId, request.Quantity, balance.UomId, BatchId: balance.BatchId,
+                FromWarehouseId: balance.WarehouseId, ToWarehouseId: balance.WarehouseId, FromLocationId: balance.LocationId, ToLocationId: balance.LocationId,
+                FromStockStatusId: balance.StockStatusId, ToStockStatusId: targetId, Reason: request.Reason, TransactionType: "StatusChange") }), ct);
+    }
 }

@@ -9,7 +9,16 @@ public class CustomerReturnsService : IReturnsService
 {
     private readonly AppDbContext _db;
 
-    public CustomerReturnsService(AppDbContext db) => _db = db;
+    private readonly PerfumexWms.Application.Abstractions.ICurrentUser? _user;
+
+    public CustomerReturnsService(AppDbContext db, PerfumexWms.Application.Abstractions.ICurrentUser? user = null)
+    {
+        _db = db;
+        _user = user;
+    }
+
+    // The person who acted (v1 wrote fixed texts such as SUPERVISOR, INSPECTOR, FINANCE_DIRECTOR).
+    private string Who => _user?.Username ?? _user?.UserId ?? "unknown";
 
     public async Task<Guid> IntakeCustomerReturnAsync(CustomerReturnIntakeRequest req, CancellationToken ct = default)
     {
@@ -43,15 +52,19 @@ public class CustomerReturnsService : IReturnsService
         var line = await _db.Set<CustomerReturnLine>().FirstOrDefaultAsync(l => l.Id == req.ReturnLineId, ct);
         if (line == null) throw new KeyNotFoundException("Customer return line not found");
 
+        if (req.DispositionDecision != "SellableSealed" && string.IsNullOrWhiteSpace(req.RootCause))
+            throw new PerfumexWms.Application.Exceptions.AppException("root_cause_required",
+                "Give the cause of the return (cause analysis) unless it goes back to stock sealed.", 400);
         var inspection = new ReturnInspection
         {
+            RootCause = req.RootCause?.Trim(),
             CustomerReturnLineId = line.Id,
             EvaluatedCondition = req.Condition,
             DispositionDecision = req.DispositionDecision,
             InspectorNotes = req.Notes,
             PhotoProofUrl = req.PhotoUrl,
             IsApproved = true,
-            ApprovedByUserId = "SUPERVISOR"
+            ApprovedByUserId = Who
         };
 
         _db.Set<ReturnInspection>().Add(inspection);
@@ -71,7 +84,7 @@ public class CustomerReturnsService : IReturnsService
             IncidentReason = req.Reason,
             PhotoProofUrl = req.PhotoUrl,
             Status = "Reported",
-            ReportedByUserId = "INSPECTOR"
+            ReportedByUserId = Who
         };
         _db.Set<DamageReport>().Add(r);
         await _db.SaveChangesAsync(ct);
@@ -101,7 +114,7 @@ public class CustomerReturnsService : IReturnsService
         var w = await _db.Set<WriteOff>().FirstOrDefaultAsync(x => x.Id == writeOffId, ct);
         if (w == null) throw new KeyNotFoundException("Write-off not found");
         w.Status = "Approved";
-        w.ApprovedByUserId = "FINANCE_DIRECTOR";
+        w.ApprovedByUserId = Who;
         w.ExecutedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
     }
