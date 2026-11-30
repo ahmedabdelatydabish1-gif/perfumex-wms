@@ -22,97 +22,7 @@ interface ScannedLine {
   serial?: string;
 }
 
-const DEMO_INBOUND_ASNS: AsnDto[] = [
-  {
-    id: 'asn-tr-0017',
-    asnNumber: 'ASN-TR-2026-0017',
-    supplierId: 'sup-wh-factory',
-    supplierName: 'تحويل مستودعي: مصنع التعبئة والخلط',
-    poReference: 'TR-2026-0017',
-    expectedArrivalDate: '2026-11-21T18:00:00Z',
-    warehouseId: 'wh-main',
-    warehouseName: 'المستودع الرئيسي - الرياض',
-    carrierName: 'ناقل إكسبريس (Naqel)',
-    vehicleInfo: 'شاحنة مبردة رقم NQL-88',
-    status: 'Booked',
-    notes: 'شحنة تحويل بضاعة بين المستودعات (TR-2026-0017) واردة من مصنع التعبئة إلى المستودع الرئيسي. تخضع لفحص الجودة والأصالة بعد الاستلام.',
-    lines: [
-      { id: 'l-tr-1', asnId: 'asn-tr-0017', itemId: 'item-oil-1', itemSku: 'OIL-MUSK-WHITE-1KG', itemName: 'زيت مسك أبيض نقي 1 كجم', expectedQuantity: 25, receivedQuantity: 0, uomId: 'u-kg', uomCode: 'كجم', expectedBatchCode: 'LOT-MSK-2026', expectedExpiryDate: '2029-12-31' },
-      { id: 'l-tr-2', asnId: 'asn-tr-0017', itemId: 'item-pkg-1', itemSku: 'PKG-BTL-100-GOLD', itemName: 'زجاجات عطرية فاخرة 100 مل بغطاء ذهبي', expectedQuantity: 200, receivedQuantity: 0, uomId: 'u-pcs', uomCode: 'قطعة', expectedBatchCode: 'LOT-PKG-881', expectedExpiryDate: '2030-01-01' }
-    ]
-  },
-  {
-    id: 'asn-demo-1',
-    asnNumber: 'ASN-2026-0081',
-    supplierId: 'sup-1',
-    supplierName: 'مركز شانيل اللوجستي المعتمد - أوروبا',
-    poReference: 'PO-2026-CHANEL-99',
-    expectedArrivalDate: '2026-11-21T10:00:00Z',
-    warehouseId: 'wh-main',
-    warehouseName: 'المستودع الرئيسي - الرياض',
-    carrierName: 'دي إتش إل إكسبريس (DHL)',
-    vehicleInfo: 'شاحنة مبردة رقم 14-KSA',
-    status: 'Booked',
-    notes: 'شحنة عطور فاخرة بحاجة لحفظ في درجة حرارة 18-22 مئوية',
-    lines: [
-      { id: 'l-1', asnId: 'asn-demo-1', itemId: 'item-1', itemSku: 'PERF-CHAN-001', itemName: 'عطر بلو دو شانيل - ماء عطر 100 مل', expectedQuantity: 120, receivedQuantity: 0, uomId: 'u-1', uomCode: 'قطعة', expectedBatchCode: 'LOT-CH-9921', expectedExpiryDate: '2028-12-31' },
-      { id: 'l-2', asnId: 'asn-demo-1', itemId: 'item-2', itemSku: 'PERF-CHAN-002', itemName: 'عطر شانيل كوكو مدموزيل 100 مل', expectedQuantity: 80, receivedQuantity: 0, uomId: 'u-1', uomCode: 'قطعة', expectedBatchCode: 'LOT-CH-9922', expectedExpiryDate: '2028-11-30' },
-      { id: 'l-3', asnId: 'asn-demo-1', itemId: 'item-3', itemSku: 'PERF-CHAN-003', itemName: 'عطر تشانس أو تندر شانيل 50 مل', expectedQuantity: 60, receivedQuantity: 0, uomId: 'u-1', uomCode: 'قطعة', expectedBatchCode: 'LOT-CH-9925', expectedExpiryDate: '2028-10-15' }
-    ]
-  },
-  {
-    id: 'asn-demo-2',
-    asnNumber: 'ASN-2026-0082',
-    supplierId: 'sup-2',
-    supplierName: 'إستي لودر الشرق الأوسط وسلسلة الفخامة',
-    poReference: 'PO-2026-TF-404',
-    expectedArrivalDate: '2026-11-21T14:30:00Z',
-    warehouseId: 'wh-main',
-    warehouseName: 'المستودع الرئيسي - الرياض',
-    carrierName: 'أرامكس للشحن السريع',
-    vehicleInfo: 'سيارة نقل رقم 772',
-    status: 'Booked',
-    notes: 'عطور توم فورد ومجموعات خاصة حصرية',
-    lines: [
-      { id: 'l-4', asnId: 'asn-demo-2', itemId: 'item-4', itemSku: 'PERF-TF-008', itemName: 'عطر توم فورد عود وود 50 مل', expectedQuantity: 150, receivedQuantity: 0, uomId: 'u-1', uomCode: 'قطعة', expectedBatchCode: 'LOT-TF-4481', expectedExpiryDate: '2029-01-31' },
-      { id: 'l-5', asnId: 'asn-demo-2', itemId: 'item-5', itemSku: 'PERF-TF-009', itemName: 'عطر توم فورد بلاك أوركيد 100 مل', expectedQuantity: 90, receivedQuantity: 0, uomId: 'u-1', uomCode: 'قطعة', expectedBatchCode: 'LOT-TF-4490', expectedExpiryDate: '2029-02-28' }
-    ]
-  },
-  {
-    id: 'asn-demo-3',
-    asnNumber: 'ASN-2026-0083',
-    supplierId: 'sup-3',
-    supplierName: 'موزع كريد المعتمد - الخليج',
-    poReference: 'PO-2026-CREED-112',
-    expectedArrivalDate: '2026-11-22T09:00:00Z',
-    warehouseId: 'wh-main',
-    warehouseName: 'المستودع الرئيسي - الرياض',
-    carrierName: 'الناقل الوطني السريع',
-    vehicleInfo: 'شاحنة رقم 32',
-    status: 'Scheduled',
-    notes: 'كريد أفينتوس وسيلفر ماونتن واتر',
-    lines: [
-      { id: 'l-6', asnId: 'asn-demo-3', itemId: 'item-6', itemSku: 'PERF-CREED-001', itemName: 'عطر كريد أفينتوس 100 مل', expectedQuantity: 200, receivedQuantity: 0, uomId: 'u-1', uomCode: 'قطعة', expectedBatchCode: 'LOT-CR-7712', expectedExpiryDate: '2029-06-30' }
-    ]
-  },
-  {
-    id: 'asn-demo-4',
-    asnNumber: 'ASN-2026-0084',
-    supplierId: 'sup-4',
-    supplierName: 'دار ديور العالمية - الشرق الأوسط',
-    poReference: 'PO-2026-DIOR-551',
-    expectedArrivalDate: '2026-11-20T16:00:00Z',
-    warehouseId: 'wh-main',
-    warehouseName: 'المستودع الرئيسي - الرياض',
-    carrierName: 'فيديكس العالمية',
-    vehicleInfo: 'شاحنة ديور المخصصة',
-    status: 'Receiving',
-    notes: 'شحنة قيد الاستلام على رصيف تفريغ رقم 1',
-    lines: [
-      { id: 'l-7', asnId: 'asn-demo-4', itemId: 'item-7', itemSku: 'PERF-DIOR-001', itemName: 'عطر سوفاج ديور بارفيوم 100 مل', expectedQuantity: 300, receivedQuantity: 150, uomId: 'u-1', uomCode: 'قطعة', expectedBatchCode: 'LOT-DR-1102', expectedExpiryDate: '2029-03-31' }
-    ]
-  }
-];
+// tasks20 T248: v1 showed invented shipments here (with real brand names) whenever the backend had none or failed. Removed.
 
 @Component({
   selector: 'app-receiving',
@@ -1241,9 +1151,9 @@ export class ReceivingComponent implements OnInit {
   /** What the last GS1 or EAN scan filled in, shown under the scan form. */
   readonly lastScan = signal<string | null>(null);
 
-  readonly availableAsns = signal<AsnDto[]>(DEMO_INBOUND_ASNS);
-  readonly selectedAsn = signal<AsnDto | null>(DEMO_INBOUND_ASNS[0]);
-  selectedAsnId = DEMO_INBOUND_ASNS[0].id;
+  readonly availableAsns = signal<AsnDto[]>([]);
+  readonly selectedAsn = signal<AsnDto | null>(null);
+  selectedAsnId = '';
   isTransferShipment(s?: AsnDto | null): boolean {
     if (!s) return false;
     const ref = s.poReference || '';
@@ -1332,7 +1242,7 @@ export class ReceivingComponent implements OnInit {
   loadAsns(targetAsnId?: string): void {
     this.inbound.getAsns().subscribe({
       next: (asns) => {
-        const list = asns && asns.length > 0 ? asns : DEMO_INBOUND_ASNS;
+        const list = asns ?? [];
         this.availableAsns.set(list);
 
         if (targetAsnId) {
@@ -1360,10 +1270,7 @@ export class ReceivingComponent implements OnInit {
         }
       },
       error: () => {
-        this.availableAsns.set(DEMO_INBOUND_ASNS);
-        if (!this.selectedAsn()) {
-          this.setAsnSession(DEMO_INBOUND_ASNS[0]);
-        }
+        this.availableAsns.set([]);
       }
     });
   }

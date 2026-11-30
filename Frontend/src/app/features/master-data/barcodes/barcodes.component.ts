@@ -300,9 +300,9 @@ export class BarcodesComponent {
 
   refreshPreview() {
     this.api.renderBarcodeLabel({
-      sku: 'DIOR-SAUV-100',
-      name: 'Sauvage Eau de Parfum',
-      brand: 'Dior',
+      sku: 'SKU-EXAMPLE-100',
+      name: 'Example Eau de Parfum',
+      brand: 'Example brand',
       size: '100ml',
       batch: 'B-2026-X01',
       barcodeValue: '3348901428514',

@@ -293,13 +293,7 @@ export class StockOverviewComponent implements OnInit {
     this.masterData.listBrands({ pageSize: 100 }).subscribe({
       next: (res) => this.brands.set(res.items.map((b) => ({ id: b.id, name: b.name }))),
       error: () => {
-        this.brands.set([
-          { id: 'brand-1', name: 'Giorgio Armani' },
-          { id: 'brand-2', name: 'Lattafa' },
-          { id: 'brand-3', name: 'Rasasi' },
-          { id: 'brand-4', name: 'Pure Oils' },
-          { id: 'brand-5', name: 'Packaging Solutions' }
-        ]);
+        this.brands.set([]);
       }
     });
     this.loadStock();

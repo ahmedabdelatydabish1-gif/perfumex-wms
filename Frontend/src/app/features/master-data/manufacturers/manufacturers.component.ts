@@ -499,12 +499,12 @@ import { ManufacturerDto, MasterDataApi } from '../master-data.api';
               <div class="form-grid-2">
                 <mat-form-field appearance="outline">
                   <mat-label>الاسم بالعربي (Name AR)</mat-label>
-                  <input matInput formControlName="nameAr" placeholder="مثال: شانيل باريس" />
+                  <input matInput formControlName="nameAr" placeholder="مثال: مصنع العطور الحديث" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
                   <mat-label>الاسم بالإنجليزي (Name EN)</mat-label>
-                  <input matInput formControlName="name" placeholder="e.g. Chanel S.A." />
+                  <input matInput formControlName="name" placeholder="e.g. Modern Perfume Factory" />
                 </mat-form-field>
               </div>
 

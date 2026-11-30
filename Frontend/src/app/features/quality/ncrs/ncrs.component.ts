@@ -9,51 +9,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 type NcrFilter = 'all' | 'open' | 'serious' | 'closed';
 type ModalMode = 'create' | 'close';
 
-const DEMO_NCRS: NonConformanceReportDto[] = [
-  {
-    id: 'ncr-1',
-    ncrNumber: 'NCR-2026-0038',
-    title: 'عيب في كبس الرشاش مع تسريب طفيف للكحول',
-    severity: 'Major',
-    itemSku: 'PERF-CHAN-001',
-    supplierName: 'Chanel Parfums Distribution Europe',
-    rootCauseAnalysis: 'تجاوزت معايرة طوق الكبس في خط الإنتاج 0.05 مم في مصنع التعبئة لدى المورد.',
-    status: 'Open',
-    issuedAt: '2026-11-18T10:30:00Z',
-    correctiveActions: [
-      { id: 'ca-1', actionDescription: 'حجر الكمية المتبقية (120 وحدة) في المنطقة Q لفحص الإحكام وضغط الرش', assignedTo: 'مسؤول الجودة', dueDate: '2026-11-25', status: 'In Progress' }
-    ]
-  },
-  {
-    id: 'ncr-2',
-    ncrNumber: 'NCR-2026-0041',
-    title: 'عدم تطابق كود التشغيلة بين الكرتونة الخارجية والزجاجة الداخلية',
-    severity: 'Critical',
-    itemSku: 'PERF-TF-008',
-    supplierName: 'Estee Lauder Luxury Fragrance Hub',
-    rootCauseAnalysis: 'الكرتونة الخارجية مطبوع عليها LOT-TF-4481 بينما الزجاجات الداخلية مختومة بـ LOT-TF-4479.',
-    status: 'Open',
-    issuedAt: '2026-11-19T14:15:00Z',
-    correctiveActions: [
-      { id: 'ca-2', actionDescription: 'إيقاف صرف الدفعة من التجهيز وإصدار طلب إرجاع للمورد مع طلب تفسير رسمي', assignedTo: 'مفتش الاستلام', dueDate: '2026-11-23', status: 'In Progress' }
-    ]
-  },
-  {
-    id: 'ncr-3',
-    ncrNumber: 'NCR-2026-0035',
-    title: 'تلف كرتونة الشحن الرئيسية وتأثر 4 عبوات بالضغط الخارجي',
-    severity: 'Minor',
-    itemSku: 'PERF-DIOR-004',
-    supplierName: 'LVMH Fragrance Logistics Middle East',
-    rootCauseAnalysis: 'سوء ربط وتثبيت أثناء تفريغ الحاوية في رصيف التنزيل رقم 2.',
-    status: 'Closed',
-    issuedAt: '2026-11-15T09:00:00Z',
-    closureEvidence: 'تم استبدال العبوات التالفة بواسطة المورد وتعديل إجراءات تفريغ الحاويات واعتماد تقرير المطابقة.',
-    correctiveActions: [
-      { id: 'ca-3', actionDescription: 'إتلاف العبوات المتأثرة واستلام تعويض فوري من شركة الشحن', assignedTo: 'مشرف المستودع', dueDate: '2026-11-16', status: 'Resolved' }
-    ]
-  }
-];
+// tasks20 T248: DEMO_NCRS: NonConformanceReportDto[] = held invented records (with real brand names) shown as real data. Removed.
 
 @Component({
   selector: 'app-ncrs',
@@ -767,7 +723,7 @@ export class NcrsComponent implements OnInit {
     { value: 'closed', label: 'تقارير مغلقة ومرحلة (Closed)' },
   ];
 
-  readonly ncrs = signal<NonConformanceReportDto[]>(DEMO_NCRS);
+  readonly ncrs = signal<NonConformanceReportDto[]>([]);
   readonly filter = signal<NcrFilter>('all');
   readonly search = signal('');
   readonly modal = signal<ModalMode | null>(null);
@@ -815,11 +771,11 @@ export class NcrsComponent implements OnInit {
         if (Array.isArray(res) && res.length > 0) {
           this.ncrs.set(res);
         } else {
-          this.ncrs.set(DEMO_NCRS);
+          this.ncrs.set([]);
         }
       },
       error: () => {
-        this.ncrs.set(DEMO_NCRS);
+        this.ncrs.set([]);
       },
     });
   }

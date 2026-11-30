@@ -1076,13 +1076,7 @@ import { LanguageService } from '../../../core/i18n/language.service';
                     <mat-form-field class="w-full" appearance="outline">
                       <mat-label>{{ language.lang() === 'ar' ? 'العلامات التجارية المصرحة' : 'Authorized Brands' }}</mat-label>
                       <mat-select formControlName="brandIds" multiple>
-                        <mat-option value="dior-id">Dior Parfums</mat-option>
-                        <mat-option value="chanel-id">Chanel Beaute</mat-option>
-                        <mat-option value="creed-id">House of Creed</mat-option>
-                        <mat-option value="tomford-id">Tom Ford Private Blend</mat-option>
-                        <mat-option value="amouage-id">Amouage Oman</mat-option>
-                        <mat-option value="xerjoff-id">Xerjoff Torino</mat-option>
-                        <mat-option value="roja-id">Roja Parfums</mat-option>
+                        @for (b of brandOptions(); track b.id) { <mat-option [value]="b.id">{{ b.name }}</mat-option> }
                       </mat-select>
                     </mat-form-field>
                     <div class="brands-hint-box">
@@ -1307,8 +1301,12 @@ export class SuppliersComponent {
     return this.wizardForm.controls.contacts as FormArray;
   }
 
+  // tasks20 T248: the brands come from the backend; v1 listed real brand names with made-up ids.
+  protected readonly brandOptions = signal<{ id: string; name: string }[]>([]);
+
   constructor() {
     this.load();
+    this.api.listBrands({ pageSize: 200 }).subscribe({ next: (r) => this.brandOptions.set(r.items.map((b) => ({ id: b.id, name: b.name }))), error: () => this.brandOptions.set([]) });
     try {
       const saved = localStorage.getItem('perfumex_supplier_logos');
       if (saved) {

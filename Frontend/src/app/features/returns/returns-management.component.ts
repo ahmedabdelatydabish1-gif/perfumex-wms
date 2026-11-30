@@ -690,13 +690,13 @@ const LOCAL_STYLES = `
             </div>
             <div class="rm-form-group">
               <label class="rm-form-label">اسم الصنف</label>
-              <input type="text" class="rm-form-input" placeholder="مثال: عطر ديور سوفاج 100 مل" [(ngModel)]="newDamageForm.itemName" />
+              <input type="text" class="rm-form-input" placeholder="مثال: عطر عود 100 مل" [(ngModel)]="newDamageForm.itemName" />
             </div>
           </div>
           <div class="rm-form-row">
             <div class="rm-form-group">
               <label class="rm-form-label">الماركة / البراند</label>
-              <input type="text" class="rm-form-input" placeholder="مثال: Dior" [(ngModel)]="newDamageForm.brandName" />
+              <input type="text" class="rm-form-input" placeholder="مثال: اسم البراند" [(ngModel)]="newDamageForm.brandName" />
             </div>
             <div class="rm-form-group">
               <label class="rm-form-label">كود التشغيلة (Batch Code)</label>
@@ -941,110 +941,9 @@ export class ReturnsManagementComponent {
     disposalMethod: 'HazardousChemicalIncineration' as const,
   };
 
-  readonly damageReports = signal<DamageReportItem[]>([
-    {
-      id: 'dmg-1',
-      reportNumber: 'DMG-2026-001',
-      itemSku: 'PR-SAUV-EDP-100',
-      itemName: 'ديور سوفاج أو دو بارفان 100 مل',
-      brandName: 'Dior',
-      batchCode: 'BATCH-2026-08A',
-      locationCode: 'R-01-04',
-      damagedQuantity: 8,
-      incidentReason: 'BrokenBottle',
-      incidentDate: '2026-11-20',
-      status: 'Reported',
-      reportedBy: 'م. أحمد سمير (المستودع)',
-      notes: 'كسر في كرتون الشحن الداخلي وسقوط 8 زجاجات على أرضية الرصيف.',
-    },
-    {
-      id: 'dmg-2',
-      reportNumber: 'DMG-2026-002',
-      itemSku: 'OIL-OUD-ROYAL-1KG',
-      itemName: 'زيت عود ملكي نقي 1 كجم',
-      brandName: 'Al-Rehab',
-      batchCode: 'LOT-OUD-441',
-      locationCode: 'S-02-11',
-      damagedQuantity: 2,
-      incidentReason: 'Leakage',
-      incidentDate: '2026-11-19',
-      status: 'Approved',
-      reportedBy: 'طارق عبد المنعم (الجودة)',
-      notes: 'تسريب في صمام العبوة الألومنيوم مع تلف ملصق SASO.',
-    },
-    {
-      id: 'dmg-3',
-      reportNumber: 'DMG-2026-003',
-      itemSku: 'PKG-CAP-GOLD-50',
-      itemName: 'أغطية زجاجات مذهبة فاخرة 50 مل',
-      brandName: 'PackagingPro',
-      batchCode: 'CAPS-09-26',
-      locationCode: 'P-03-01',
-      damagedQuantity: 45,
-      incidentReason: 'ForkliftDrop',
-      incidentDate: '2026-11-18',
-      status: 'WrittenOff',
-      reportedBy: 'محمد سامي (السائق)',
-      notes: 'اصطدام شوكة الرافعة بحافة الطبلية وتلف جزء من الشحنة.',
-    },
-    {
-      id: 'dmg-4',
-      reportNumber: 'DMG-2026-004',
-      itemSku: 'PR-BLEU-EDT-150',
-      itemName: 'شانيل بلو أو دو تواليت 150 مل',
-      brandName: 'Chanel',
-      batchCode: 'CH-BL-992',
-      locationCode: 'R-02-09',
-      damagedQuantity: 4,
-      incidentReason: 'BrokenBottle',
-      incidentDate: '2026-11-17',
-      status: 'Reported',
-      reportedBy: 'فني الاستلام',
-      notes: 'كسر في القاعدة الزجاجية للزجاجة.',
-    },
-  ]);
+  readonly damageReports = signal<DamageReportItem[]>([]);
 
-  readonly writeOffs = signal<WriteOffItem[]>([
-    {
-      id: 'wo-1',
-      writeOffNumber: 'WO-2026-001',
-      itemSku: 'PKG-CAP-GOLD-50',
-      itemName: 'أغطية زجاجات مذهبة فاخرة 50 مل',
-      batchCode: 'CAPS-09-26',
-      quantity: 45,
-      totalCostValue: 1350,
-      disposalMethod: 'CertifiedDestruction',
-      status: 'Executed',
-      approvedBy: 'مدير العمليات',
-      executedAt: '2026-11-19',
-      certificateRef: 'CERT-DISP-2026-88',
-    },
-    {
-      id: 'wo-2',
-      writeOffNumber: 'WO-2026-002',
-      itemSku: 'OIL-ROSE-BULG-500',
-      itemName: 'زيت ورد بلغاري خام 500 مل',
-      batchCode: 'LOT-ROSE-12',
-      quantity: 3,
-      totalCostValue: 4200,
-      disposalMethod: 'HazardousChemicalIncineration',
-      status: 'Approved',
-      approvedBy: 'رئيس قسم الجودة',
-      executedAt: '2026-11-20',
-      certificateRef: 'INCIN-APP-0941',
-    },
-    {
-      id: 'wo-3',
-      writeOffNumber: 'WO-2026-003',
-      itemSku: 'PR-SAUV-EDP-100',
-      itemName: 'ديور سوفاج أو دو بارفان 100 مل',
-      batchCode: 'BATCH-2026-08A',
-      quantity: 8,
-      totalCostValue: 3600,
-      disposalMethod: 'CertifiedDestruction',
-      status: 'PendingApproval',
-    },
-  ]);
+  readonly writeOffs = signal<WriteOffItem[]>([]);
 
   readonly filteredDamageReports = computed(() => {
     const q = this.searchQuery().trim().toLowerCase();

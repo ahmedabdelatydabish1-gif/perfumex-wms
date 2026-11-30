@@ -6,60 +6,7 @@ import { ToastService } from '../../../shared/feedback/toast.service';
 
 type AuthFilter = 'all' | 'under_review' | 'verified' | 'suspicious';
 
-const DEMO_REVIEWS: AuthenticityReviewDto[] = [
-  {
-    id: 'auth-1',
-    reviewNumber: 'AUTH-2026-0812',
-    itemId: 'item-1',
-    itemSku: 'PERF-CHAN-001',
-    itemName: 'عطر بلو دو شانيل - ماء عطر 100 مل (Bleu de Chanel EDP)',
-    batchNumber: 'LOT-CH-9921',
-    supplierName: 'مركز شانيل اللوجستي المعتمد - أوروبا',
-    workflowStatus: 'VerifiedDocuments',
-    autoQuarantined: false,
-    decisionReason: 'الختم الهولوجرامي المانع للتلاعب سليم 100%، وتمت مطابقة شهادة المنشأ والتحليل مع السجل المرجعي المعتمد للعلامة التجارية.',
-    documents: [
-      { id: 'd-1', documentType: 'شهادة التحليل المخبري (COA)', documentReference: 'COA-CH-9921', documentUrl: '', verified: true },
-      { id: 'd-2', documentType: 'تفويض الموزع المعتمد', documentReference: 'AUTH-DIST-2026', documentUrl: '', verified: true },
-      { id: 'd-3', documentType: 'بوليصة الشحن وفاتورة المنشأ', documentReference: 'INV-PARIS-8821', documentUrl: '', verified: true }
-    ],
-    evidences: []
-  },
-  {
-    id: 'auth-2',
-    reviewNumber: 'AUTH-2026-0815',
-    itemId: 'item-2',
-    itemSku: 'PERF-TF-008',
-    itemName: 'عطر توم فورد عود وود 50 مل (Tom Ford Oud Wood)',
-    batchNumber: 'LOT-TF-4481',
-    supplierName: 'إستي لودر الشرق الأوسط وسلسلة السفر الفاخر',
-    workflowStatus: 'UnderInvestigation',
-    autoQuarantined: false,
-    decisionReason: 'بانتظار نتائج فحص الطيف الضوئي والكثافة للزيوت العطرية من مختبر الجودة المعتمد.',
-    documents: [
-      { id: 'd-4', documentType: 'شهادة التحليل المخبري (COA)', documentReference: 'COA-EL-4481', documentUrl: '', verified: true },
-      { id: 'd-5', documentType: 'سجل السيريال الهولوجرامي', documentReference: 'SEAL-TF-990', documentUrl: '', verified: false }
-    ],
-    evidences: []
-  },
-  {
-    id: 'auth-3',
-    reviewNumber: 'AUTH-2026-0809',
-    itemId: 'item-3',
-    itemSku: 'PERF-CREED-001',
-    itemName: 'عطر كريد أفينتوس 100 مل (Creed Aventus Fragrance)',
-    batchNumber: 'LOT-CR-7712',
-    supplierName: 'موزع إقليمي غير حصري (المنطقة الحرة)',
-    workflowStatus: 'Suspicious',
-    autoQuarantined: true,
-    decisionReason: 'عدم تطابق خط الطباعة على البخاخ السفلي واختلاف طفيف في حواف الختم؛ تم القفل الفوري ونقل الشحنة لقبو الأمان المشدد.',
-    documents: [
-      { id: 'd-6', documentType: 'شهادة المنشأ المقدمة', documentReference: 'ORIG-CR-77', documentUrl: '', verified: false },
-      { id: 'd-7', documentType: 'تفويض الموزع', documentReference: 'DIST-UNVERIF', documentUrl: '', verified: false }
-    ],
-    evidences: []
-  }
-];
+// tasks20 T248: DEMO_REVIEWS: AuthenticityReviewDto[] = held invented records (with real brand names) shown as real data. Removed.
 
 @Component({
   selector: 'app-authenticity',
@@ -756,7 +703,7 @@ export class AuthenticityComponent implements OnInit {
     { value: 'suspicious', label: 'مشبوهة بالقبو (Suspicious)' },
   ];
 
-  readonly reviews = signal<AuthenticityReviewDto[]>(DEMO_REVIEWS);
+  readonly reviews = signal<AuthenticityReviewDto[]>([]);
   readonly filter = signal<AuthFilter>('all');
   readonly search = signal('');
   readonly target = signal<AuthenticityReviewDto | null>(null);
@@ -792,11 +739,11 @@ export class AuthenticityComponent implements OnInit {
         if (Array.isArray(res) && res.length > 0) {
           this.reviews.set(res);
         } else {
-          this.reviews.set(DEMO_REVIEWS);
+          this.reviews.set([]);
         }
       },
       error: () => {
-        this.reviews.set(DEMO_REVIEWS);
+        this.reviews.set([]);
       },
     });
   }

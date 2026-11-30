@@ -284,34 +284,7 @@ export class BatchManagementComponent implements OnInit {
         if (res && res.items && res.items.length > 0) {
           this.batches.set(res.items);
         } else {
-          this.batches.set([
-            {
-              id: 'batch-1',
-              itemId: 'item-royal-oud',
-              number: 'LOT-2026-001',
-              itemSku: 'PERF-EDP-100ML',
-              itemName: 'Royal Oud Eau De Parfum 100ml',
-              brandName: 'Creed',
-              manufacturingDate: '2026-01-10',
-              expiryDate: '2029-01-10',
-              qcStatus: 'Passed',
-              status: 'Active',
-              isExpired: false,
-            },
-            {
-              id: 'batch-2',
-              itemId: 'item-velvet-amber',
-              number: 'LOT-2026-002',
-              itemSku: 'PERF-EXT-50ML',
-              itemName: 'Velvet Amber Extrait 50ml',
-              brandName: 'Amouage',
-              manufacturingDate: '2025-11-20',
-              expiryDate: '2028-11-20',
-              qcStatus: 'Passed',
-              status: 'Active',
-              isExpired: false,
-            }
-          ]);
+          this.batches.set([]);
         }
       },
       error: () => this.batches.set([])
