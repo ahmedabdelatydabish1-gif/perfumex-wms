@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -269,11 +270,9 @@ export class DispatchComponent implements OnInit {
           this.updateShipmentStatus(s.id, 'Shipped');
           this.selectedShipment = null;
         },
-        error: () => {
+        error: (e) => {
           this.busy.set(false);
-          this.updateShipmentStatus(s.id, 'Shipped');
-          this.toast.show(`تم بنجاح شحن وإخراج الشحنة ${s.shipmentNumber}.`);
-          this.selectedShipment = null;
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         },
       });
   }

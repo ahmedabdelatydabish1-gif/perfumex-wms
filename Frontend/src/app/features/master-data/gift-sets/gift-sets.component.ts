@@ -1282,12 +1282,8 @@ export class GiftSetsComponent implements OnInit {
   }
 
   private seedCatalogFallback(): void {
-    this.catalogItems.set([
-      { id: '11111111-1111-1111-1111-111111111111', sku: 'OUD-ROYAL-100', nameEn: 'Royal Oud Parfum 100ml', nameAr: 'عطر العود الملكي 100 مل', categoryId: 'cat1', productTypeId: 'prod1', baseUomId: 'uom1', trackingMethodId: 'track1', status: 'Active', isDraft: false },
-      { id: '22222222-2222-2222-2222-222222222222', sku: 'ROSE-DAMASCUS-50', nameEn: 'Damascus Rose Essence 50ml', nameAr: 'خلاصة الورد الدمشقي 50 مل', categoryId: 'cat1', productTypeId: 'prod1', baseUomId: 'uom1', trackingMethodId: 'track1', status: 'Active', isDraft: false },
-      { id: '33333333-3333-3333-3333-333333333333', sku: 'AMBER-GOLD-100', nameEn: 'Amber Gold Extrait 100ml', nameAr: 'عطر العنبر الذهبي الخالص 100 مل', categoryId: 'cat1', productTypeId: 'prod1', baseUomId: 'uom1', trackingMethodId: 'track1', status: 'Active', isDraft: false },
-      { id: '44444444-4444-4444-4444-444444444444', sku: 'MUSK-TAHARA-30', nameEn: 'White Musk Tahara Oil 30ml', nameAr: 'زيت مسك الطهارة الأبيض 30 مل', categoryId: 'cat1', productTypeId: 'prod1', baseUomId: 'uom1', trackingMethodId: 'track1', status: 'Active', isDraft: false }
-    ]);
+    // tasks20 T248: v1 invented four items with made-up ids here; a gift set could then be built from items that do not exist.
+    this.catalogItems.set([]);
   }
 
   setSkuMode(mode: 'auto' | 'manual'): void {

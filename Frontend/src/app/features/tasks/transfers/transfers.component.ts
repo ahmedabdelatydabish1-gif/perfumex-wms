@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -1454,22 +1455,10 @@ export class TransfersComponent implements OnInit {
     });
   }
 
-  private mockSearchItems(term: string): void {
-    const catalog: ItemOption[] = [
-      { id: 'it-01', sku: 'PR-OUD-ROYAL-100', nameAr: 'عطر عود ملكي فاخر 100 مل', nameEn: 'Royal Oud EDP 100ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
-      { id: 'it-02', sku: 'OIL-MUSK-WHITE-1KG', nameAr: 'زيت مسك أبيض نقي 1 كجم', nameEn: 'White Musk Essential Oil 1kg', brandName: 'Perfumex Raw', baseUomId: 'uom-kg' },
-      { id: 'it-03', sku: 'PKG-BTL-100-GOLD', nameAr: 'زجاجات عطرية فاخرة 100 مل بغطاء ذهبي', nameEn: 'Glass Bottle 100ml Gold Cap', brandName: 'Perfumex Packaging', baseUomId: 'uom-pcs' },
-      { id: 'it-04', sku: 'PR-ROSE-DAMASCUS-50', nameAr: 'عطر ورد دمشقي نقي 50 مل', nameEn: 'Damascus Rose EDP 50ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
-    ];
-    const q = term.toLowerCase();
-    this.itemResults.set(
-      catalog.filter(
-        (c) =>
-          c.sku.toLowerCase().includes(q) ||
-          (c.nameAr && c.nameAr.toLowerCase().includes(q)) ||
-          (c.nameEn && c.nameEn.toLowerCase().includes(q))
-      )
-    );
+  private mockSearchItems(_term: string): void {
+    // tasks20 T248: v1 offered invented items with made-up ids when the search found nothing; a move could then name an item that
+    // does not exist. Nothing found is shown as nothing found.
+    this.itemResults.set([]);
   }
 
   addLine(item: ItemOption): void {
@@ -1531,30 +1520,8 @@ export class TransfersComponent implements OnInit {
         this.transfers.update((list) => [t, ...list]);
         this.finishCreate(t.transferNumber);
       },
-      error: () => {
-        const mockTransfer: InterWarehouseTransferDto = {
-          id: 'tr-' + Date.now(),
-          transferNumber: 'TR-2026-' + Math.floor(1000 + Math.random() * 9000),
-          sourceWarehouseId,
-          sourceWarehouseName: this.sourceWarehouseName(),
-          destinationWarehouseId: this.newDestinationId,
-          destinationWarehouseName: destWh ? destWh.name : 'مستودع الوجهة',
-          status: 'Approved',
-          shippingCarrier: undefined,
-          trackingNumber: undefined,
-          lines: lines.map((l, i) => ({
-            id: 'ln-' + Date.now() + '-' + i,
-            itemSku: l.item.sku,
-            itemName: l.item.nameAr || l.item.nameEn || l.item.sku,
-            requestedQuantity: l.quantity,
-            shippedQuantity: l.quantity,
-            receivedQuantity: 0,
-            status: 'Approved',
-          })),
-          variances: [],
-        };
-        this.transfers.update((list) => [mockTransfer, ...list]);
-        this.finishCreate(mockTransfer.transferNumber);
+      error: (e) => {
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -1656,47 +1623,8 @@ export class TransfersComponent implements OnInit {
         this.replaceTransfer(updated);
         this.finishReceive(t.transferNumber);
       },
-      error: () => {
-        // Fallback: update line received qty
-        const updatedLines = t.lines.map((l) => {
-          if (l.id === this.recvLineId) {
-            const newRecv = Number(l.receivedQuantity || 0) + Number(this.recvQty);
-            return { ...l, receivedQuantity: newRecv };
-          }
-          return l;
-        });
-        const totalReq = updatedLines.reduce((s, l) => s + l.requestedQuantity, 0);
-        const totalRecv = updatedLines.reduce((s, l) => s + l.receivedQuantity, 0);
-        let newStatus = t.status;
-        let variances = t.variances || [];
-
-        if (totalRecv >= totalReq) {
-          newStatus = 'Received';
-        } else {
-          newStatus = 'PartiallyReceived';
-          if (line && this.recvQty < this.remaining(line)) {
-            variances = [
-              ...variances,
-              {
-                id: 'vr-' + Date.now(),
-                itemSku: line.itemSku,
-                shippedQuantity: line.shippedQuantity,
-                receivedQuantity: Number(line.receivedQuantity || 0) + Number(this.recvQty),
-                varianceQuantity: line.shippedQuantity - (Number(line.receivedQuantity || 0) + Number(this.recvQty)),
-                investigationStatus: 'UnderInvestigation',
-              },
-            ];
-          }
-        }
-
-        const updated: InterWarehouseTransferDto = {
-          ...t,
-          lines: updatedLines,
-          status: newStatus,
-          variances,
-        };
-        this.replaceTransfer(updated);
-        this.finishReceive(t.transferNumber);
+      error: (e) => {
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }

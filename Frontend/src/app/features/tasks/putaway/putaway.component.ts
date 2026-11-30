@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -788,10 +789,6 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
             <span>🔄</span>
             <span>تحديث المهام</span>
           </button>
-          <button type="button" class="btn-header-action" (click)="seedDemoTasks(false)">
-            <span>➕</span>
-            <span>توليد مهام نموذجية</span>
-          </button>
           <a routerLink="/tasks/relocation" class="btn-header-action">
             <span>📦</span>
             <span>نقل المخزون الداخلي</span>
@@ -1106,11 +1103,6 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                     <div class="empty-state-box">
                       <div class="empty-icon">📦</div>
                       <div style="font-weight: 700; font-size: 1.05rem; color: #334155;">لا توجد مهام مطابقة للمحددات حالياً</div>
-                      <div style="font-size: 0.88rem; margin-top: 4px;">يمكنك توليد مهام نموذجية فوراً لتجربة محطة المسح والتسكين.</div>
-                      <button type="button" class="btn-seed-tasks" (click)="seedDemoTasks(false)">
-                        <span>➕</span>
-                        <span>توليد مهام نموذجية الآن</span>
-                      </button>
                     </div>
                   </td>
                 </tr>
@@ -1179,93 +1171,16 @@ export class PutawayComponent implements OnInit {
   }
 
   loadPutaway(): void {
+    // tasks20 T248: backend only. v1 generated demo tasks when the list was empty or failed, and merged completions kept in the browser.
     const warehouseId = this.activeContext.context().warehouseId;
     this.taskService.getPutawayTasks(warehouseId || undefined).subscribe({
-      next: (res) => {
-        if (res && res.length > 0) {
-          const merged = this.applyLocalTaskCompletions(res);
-          this.putawayTasks.set(merged);
-        } else {
-          this.ensureDemoTasks();
-        }
-      },
-      error: () => {
-        this.ensureDemoTasks();
-      }
+      next: (res) => this.putawayTasks.set(res ?? []),
+      error: (e) => { this.putawayTasks.set([]); this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error'); },
     });
   }
 
-  ensureDemoTasks(): void {
-    this.seedDemoTasks(true);
-  }
 
-  seedDemoTasks(silent = false): void {
-    const demos: PutawayTaskDto[] = [
-      {
-        id: '11111111-1111-1111-1111-111111111001',
-        warehouseTaskId: '11111111-1111-1111-1111-111111111001',
-        taskNumber: 'TSK-DEMO-001',
-        sourceLocationBarcode: 'R-01-01',
-        suggestedDestinationLocationBarcode: 'A-01-03',
-        itemSku: 'PF-ARM-001',
-        itemName: 'عطر جورجيو أرماني كود - أو دو برفيوم 100 مل',
-        quantity: 24,
-        isOverridden: false,
-        status: 'Pending'
-      },
-      {
-        id: '22222222-2222-2222-2222-222222222002',
-        warehouseTaskId: '22222222-2222-2222-2222-222222222002',
-        taskNumber: 'TSK-DEMO-002',
-        sourceLocationBarcode: 'R-01-01',
-        suggestedDestinationLocationBarcode: 'T-01-01',
-        itemSku: 'OIL-ROSE-001',
-        itemName: 'زيت الورد الطبيعي المركز - درجة أولى',
-        quantity: 500,
-        isOverridden: false,
-        status: 'Pending'
-      },
-      {
-        id: '33333333-3333-3333-3333-333333333003',
-        warehouseTaskId: '33333333-3333-3333-3333-333333333003',
-        taskNumber: 'TSK-DEMO-009',
-        sourceLocationBarcode: 'R-01-01',
-        suggestedDestinationLocationBarcode: 'A-01-05',
-        itemSku: 'PF-MNO-001',
-        itemName: 'عطور ومستحضرات مستلمة [PF-MNO-001]',
-        quantity: 850,
-        isOverridden: false,
-        status: 'Pending'
-      }
-    ];
 
-    const merged = this.applyLocalTaskCompletions(demos);
-    this.putawayTasks.set(merged);
-    if (!silent) {
-      this.toast.show('تم توليد مهام التسكين النموذجية بنجاح.');
-    }
-  }
-
-  private applyLocalTaskCompletions(tasks: PutawayTaskDto[]): PutawayTaskDto[] {
-    try {
-      const raw = localStorage.getItem('perfumex_completed_putaway_tasks');
-      if (!raw) return tasks;
-      const map: Record<string, { actualDestinationLocationBarcode?: string; status?: string }> = JSON.parse(raw);
-      return tasks.map(t => {
-        const saved = map[t.id] || map[t.taskNumber];
-        if (saved) {
-          return {
-            ...t,
-            status: 'Completed',
-            actualDestinationLocationBarcode: saved.actualDestinationLocationBarcode || t.suggestedDestinationLocationBarcode || 'A-01-03'
-          };
-        }
-        return t;
-      });
-    } catch {
-      return tasks;
-    }
-  }
 
   loadIntoStation(p: PutawayTaskDto): void {
     this.activeTaskId = p.id;
@@ -1337,41 +1252,28 @@ export class PutawayComponent implements OnInit {
 
   confirmPutaway(): void {
     if (!this.canConfirm()) return;
-
-    const finalDest = this.scannedDest;
-    const isGuid = !!this.activeTaskId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(this.activeTaskId);
-
-    if (this.activeTaskId && isGuid) {
-      this.taskService.executePutawayScan({
-        putawayTaskId: this.activeTaskId,
-        scannedSourceLocation: this.scannedSource,
-        scannedItemOrBarcode: this.scannedItem,
-        scannedQuantity: this.scannedQty,
-        scannedDestinationLocation: this.scannedDest,
-        overrideReason: this.isOverride ? this.overrideReason : null
-      }).subscribe({
-        next: () => {
-          this.markTaskCompleted(this.activeTaskId!, finalDest);
-        },
-        error: () => {
-          // Persist and mark completed locally if offline/demo
-          this.markTaskCompleted(this.activeTaskId!, finalDest);
-        }
-      });
-    } else {
-      if (this.activeTaskId) {
-        this.markTaskCompleted(this.activeTaskId, finalDest);
-      } else {
-        const matched = this.putawayTasks().find(t => (t.itemSku === this.scannedItem || t.taskNumber === this.scannedItem) && t.status !== 'Completed');
-        if (matched) {
-          this.markTaskCompleted(matched.id, finalDest);
-        } else {
-          this.savePutawayStockAdjustment(this.scannedItem, finalDest, this.scannedQty);
-          this.toast.show(`تم تسكين ${this.scannedQty} وحدة من [${this.scannedItem}] في الموقع ${finalDest} وترحيل المخزون.`);
-          this.resetStation();
-        }
-      }
+    // tasks20 T248: the putaway is recorded only by the backend (the stock posting service). v1 marked the task done and "posted"
+    // stock in the browser when the backend refused, or without calling it at all.
+    const taskId = this.activeTaskId;
+    if (!taskId) {
+      this.toast.show('اختر مهمة تسكين من القائمة أولاً.');
+      return;
     }
+    const finalDest = this.scannedDest;
+    this.taskService.executePutawayScan({
+      putawayTaskId: taskId,
+      scannedSourceLocation: this.scannedSource,
+      scannedItemOrBarcode: this.scannedItem,
+      scannedQuantity: this.scannedQty,
+      scannedDestinationLocation: this.scannedDest,
+      overrideReason: this.isOverride ? this.overrideReason : null
+    }).subscribe({
+      next: () => {
+        this.markTaskCompleted(taskId, finalDest);
+        this.loadPutaway();
+      },
+      error: (e) => this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error'),
+    });
   }
 
   private markTaskCompleted(taskId: string, finalDest: string): void {
@@ -1390,8 +1292,6 @@ export class PutawayComponent implements OnInit {
       } : t)
     );
 
-    this.saveLocalTaskCompletion(taskId, finalDest, qty, sku, taskNum);
-
     this.lastCompletedTask.set({
       taskNumber: taskNum,
       dest: finalDest,
@@ -1403,39 +1303,7 @@ export class PutawayComponent implements OnInit {
     this.toast.show(`تم تأكيد التسكين بنجاح للمهمة [${taskNum}]: تم نقل ${qty} وحدة إلى الرف ${finalDest} وترحيل المخزون.`);
   }
 
-  private saveLocalTaskCompletion(taskId: string, dest: string, qty: number, sku: string, taskNumber?: string): void {
-    try {
-      const raw = localStorage.getItem('perfumex_completed_putaway_tasks') || '{}';
-      const map = JSON.parse(raw);
-      const record = { actualDestinationLocationBarcode: dest, quantity: qty, sku, completedAt: new Date().toISOString() };
-      map[taskId] = record;
-      if (taskNumber) {
-        map[taskNumber] = record;
-      }
-      localStorage.setItem('perfumex_completed_putaway_tasks', JSON.stringify(map));
 
-      this.savePutawayStockAdjustment(sku, dest, qty);
-    } catch {
-      // Ignore
-    }
-  }
-
-  private savePutawayStockAdjustment(sku: string, locationBarcode: string, quantity: number): void {
-    if (!sku || quantity <= 0) return;
-    try {
-      const existing: Array<{ sku: string; locationBarcode: string; quantity: number; timestamp: string }> =
-        JSON.parse(localStorage.getItem('perfumex_putaway_stock_adjustments') || '[]');
-      existing.push({
-        sku,
-        locationBarcode,
-        quantity,
-        timestamp: new Date().toISOString()
-      });
-      localStorage.setItem('perfumex_putaway_stock_adjustments', JSON.stringify(existing));
-    } catch {
-      // Ignore
-    }
-  }
 
   getStatusClass(status: string): string {
     const s = (status || '').toLowerCase();

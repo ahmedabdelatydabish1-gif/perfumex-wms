@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { SlicePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -897,11 +898,9 @@ export class NcrsComponent implements OnInit {
           this.modal.set(null);
           this.ncrs.set([newNcr, ...this.ncrs()]);
         },
-        error: () => {
-          this.toast.show('تم تسجيل تقرير عدم المطابقة محلياً في سجل الجودة.');
+        error: (e) => {
           this.saving.set(false);
-          this.modal.set(null);
-          this.ncrs.set([newNcr, ...this.ncrs()]);
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         },
       });
   }

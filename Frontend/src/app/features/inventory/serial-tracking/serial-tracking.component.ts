@@ -245,36 +245,8 @@ export class SerialTrackingComponent {
     });
   }
 
-  private setFallback(sn: string): void {
-    this.timeline.set({
-      serial: {
-        id: 'sn-1',
-        number: sn,
-        itemSku: 'PERF-EDP-100ML',
-        itemName: 'Royal Oud Eau De Parfum 100ml',
-        warehouseName: 'مستودع العطور الرئيسي - الرياض',
-        locationBarcode: 'A-02-14-C',
-        batchNumber: 'LOT-2026-042',
-        status: 'Available'
-      } as any,
-      history: [
-        {
-          movementId: 'mov-1',
-          type: 'استلام وفحص بالباركود (Inbound GRN)',
-          timestamp: '2026-11-10 10:15:00',
-          fromLocation: 'رصيف الشحن الوارد (DOCK-01)',
-          toLocation: 'منطقة الفحص المبدئي (STAGE-IN)',
-          reason: 'مطابقة أمر الشراء PO-2026-081'
-        },
-        {
-          movementId: 'mov-2',
-          type: 'تخزين على الرف (Putaway)',
-          timestamp: '2026-11-10 14:30:00',
-          fromLocation: 'STAGE-IN',
-          toLocation: 'A-02-14-C',
-          reason: 'تسكين على الرف النهائي'
-        }
-      ]
-    });
+  private setFallback(_sn: string): void {
+    // tasks20 T248: v1 showed an invented history for any serial the backend did not find. Now: nothing found is nothing shown.
+    this.timeline.set(null);
   }
 }

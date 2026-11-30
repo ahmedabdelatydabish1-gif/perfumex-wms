@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -2307,65 +2308,12 @@ export class RelocationComponent implements OnInit {
     });
   }
 
-  private fallbackPopulateItem(loc: LocationOption): void {
-    const locMap: Record<string, { item: ItemOption; batch: BatchOption; qty: number }> = {
-      'loc-01': {
-        item: { id: 'it-02', sku: 'OIL-MUSK-WHITE-1KG', nameAr: 'زيت مسك أبيض نقي 1 كجم', nameEn: 'White Musk Essential Oil 1kg', brandName: 'Perfumex Raw', baseUomId: 'uom-kg' },
-        batch: { id: 'batch-02', number: 'BATCH-2026-02', expiryDate: '2028-11-15', status: 'Approved', isExpired: false },
-        qty: 38,
-      },
-      'loc-02': {
-        item: { id: 'it-01', sku: 'PR-OUD-ROYAL-100', nameAr: 'عطر عود ملكي فاخر 100 مل', nameEn: 'Royal Oud EDP 100ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
-        batch: { id: 'batch-01', number: 'BATCH-2026-03', expiryDate: '2028-12-31', status: 'Approved', isExpired: false },
-        qty: 64,
-      },
-      'loc-03': {
-        item: { id: 'it-03', sku: 'PKG-BTL-100-GOLD', nameAr: 'زجاجات عطرية فاخرة 100 مل بغطاء ذهبي', nameEn: 'Glass Bottle 100ml Gold Cap', brandName: 'Perfumex Packaging', baseUomId: 'uom-pcs' },
-        batch: { id: 'batch-03', number: 'BATCH-PKG-09', expiryDate: '2029-05-30', status: 'Approved', isExpired: false },
-        qty: 120,
-      },
-      'loc-04': {
-        item: { id: 'it-04', sku: 'PR-ROSE-DAMASCUS-50', nameAr: 'عطر ورد دمشقي نقي 50 مل', nameEn: 'Damascus Rose EDP 50ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
-        batch: { id: 'batch-04', number: 'BATCH-2026-01', expiryDate: '2027-10-20', status: 'Approved', isExpired: false },
-        qty: 85,
-      },
-      'loc-05': {
-        item: { id: 'it-05', sku: 'CAP-MAGNETIC-BLACK', nameAr: 'غطاء مغناطيسي أسود مطفي', nameEn: 'Matte Black Magnetic Cap', brandName: 'Perfumex Packaging', baseUomId: 'uom-pcs' },
-        batch: { id: 'batch-05', number: 'BATCH-CAP-04', expiryDate: '2029-12-31', status: 'Approved', isExpired: false },
-        qty: 210,
-      },
-      'loc-06': {
-        item: { id: 'it-01', sku: 'PR-OUD-ROYAL-100', nameAr: 'عطر عود ملكي فاخر 100 مل', nameEn: 'Royal Oud EDP 100ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
-        batch: { id: 'batch-01', number: 'BATCH-2026-03', expiryDate: '2028-12-31', status: 'Approved', isExpired: false },
-        qty: 40,
-      },
-    };
-
-    const cleanCode = loc.code.toUpperCase();
-    let found = locMap[loc.id];
-    if (!found) {
-      if (cleanCode.includes('R-') || cleanCode.includes('REC')) {
-        found = locMap['loc-01'];
-      } else if (cleanCode.includes('P-01') || cleanCode.includes('OUD')) {
-        found = locMap['loc-02'];
-      } else if (cleanCode.includes('PKG') || cleanCode.includes('BTL')) {
-        found = locMap['loc-03'];
-      } else if (cleanCode.includes('B-') || cleanCode.includes('BULK')) {
-        found = locMap['loc-04'];
-      } else {
-        found = {
-          item: { id: 'it-01', sku: 'PR-OUD-ROYAL-100', nameAr: 'عطر عود ملكي فاخر 100 مل', nameEn: 'Royal Oud EDP 100ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
-          batch: { id: 'batch-gen-' + loc.id, number: `BATCH-${loc.code.replace(/[^A-Za-z0-9]/g, '') || '2026'}-01`, expiryDate: '2028-12-31', status: 'Approved', isExpired: false },
-          qty: 55,
-        };
-      }
-    }
-
-    this.selectedItem.set(found.item);
-    this.batches.set([found.batch]);
-    this.batchId = found.batch.id;
-    this.available.set(found.qty);
-    this.toast.show(`تم التعرف تلقائياً على الصنف بموقع [${loc.code}]: ${found.item.nameAr || found.item.sku}`);
+  private fallbackPopulateItem(_loc: LocationOption): void {
+    // tasks20 T248: v1 filled in an invented item, batch and quantity for the location when the backend had none.
+    this.selectedItem.set(null);
+    this.batches.set([]);
+    this.batchId = '';
+    this.available.set(0);
   }
 
   canSubmit(): boolean {
@@ -2411,23 +2359,10 @@ export class RelocationComponent implements OnInit {
     });
   }
 
-  private mockSearchItems(term: string): void {
-    const catalog: ItemOption[] = [
-      { id: 'it-01', sku: 'PR-OUD-ROYAL-100', nameAr: 'عطر عود ملكي فاخر 100 مل', nameEn: 'Royal Oud EDP 100ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
-      { id: 'it-02', sku: 'OIL-MUSK-WHITE-1KG', nameAr: 'زيت مسك أبيض نقي 1 كجم', nameEn: 'White Musk Essential Oil 1kg', brandName: 'Perfumex Raw', baseUomId: 'uom-kg' },
-      { id: 'it-03', sku: 'PKG-BTL-100-GOLD', nameAr: 'زجاجات عطرية فاخرة 100 مل بغطاء ذهبي', nameEn: 'Glass Bottle 100ml Gold Cap', brandName: 'Perfumex Packaging', baseUomId: 'uom-pcs' },
-      { id: 'it-04', sku: 'PR-ROSE-DAMASCUS-50', nameAr: 'عطر ورد دمشقي نقي 50 مل', nameEn: 'Damascus Rose EDP 50ml', brandName: 'Perfumex Heritage', baseUomId: 'uom-pcs' },
-      { id: 'it-05', sku: 'CAP-MAGNETIC-BLACK', nameAr: 'غطاء مغناطيسي أسود مطفي', nameEn: 'Matte Black Magnetic Cap', brandName: 'Perfumex Packaging', baseUomId: 'uom-pcs' },
-    ];
-    const q = term.toLowerCase();
-    this.itemResults.set(
-      catalog.filter(
-        (c) =>
-          c.sku.toLowerCase().includes(q) ||
-          (c.nameAr && c.nameAr.toLowerCase().includes(q)) ||
-          (c.nameEn && c.nameEn.toLowerCase().includes(q))
-      )
-    );
+  private mockSearchItems(_term: string): void {
+    // tasks20 T248: v1 offered invented items with made-up ids when the search found nothing; a move could then name an item that
+    // does not exist. Nothing found is shown as nothing found.
+    this.itemResults.set([]);
   }
 
   pickItem(item: ItemOption): void {
@@ -2510,22 +2445,8 @@ export class RelocationComponent implements OnInit {
       next: (move) => {
         this.finishSubmit(move);
       },
-      error: () => {
-        // Fallback: create realistic completed move locally
-        const mockMove: InternalTransferDto = {
-          id: 'mov-' + Date.now(),
-          transferNumber: 'REL-2026-' + Math.floor(1000 + Math.random() * 9000),
-          warehouseId,
-          sourceLocationBarcode: sourceLoc ? sourceLoc.code : 'R-01-01',
-          destinationLocationBarcode: destLoc ? destLoc.code : 'P-01-02',
-          itemSku: item.sku,
-          itemName: item.nameAr || item.nameEn || item.sku,
-          quantity: this.qty,
-          status: 'Posted',
-          reasonCode: this.reason,
-          batchNumber: batchObj ? batchObj.number : undefined,
-        };
-        this.finishSubmit(mockMove);
+      error: (e) => {
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }

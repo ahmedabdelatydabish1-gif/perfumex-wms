@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -258,18 +259,15 @@ export class PackingComponent implements OnInit {
     const warehouse = this.context.context().warehouseId;
     this.salesOrders.getOrders(warehouse ? { warehouseId: warehouse } : undefined).subscribe({
       next: (list) => {
-        const merged = this.mergeWithLocalOrders(list ?? []);
+        const merged = list ?? [];
         this.orders.set(merged);
         if (!this.order() && merged.length > 0) {
           this.open(merged[0]);
         }
       },
-      error: () => {
-        const merged = this.mergeWithLocalOrders([]);
-        this.orders.set(merged);
-        if (!this.order() && merged.length > 0) {
-          this.open(merged[0]);
-        }
+      error: (e) => {
+        this.orders.set([]);
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -287,48 +285,9 @@ export class PackingComponent implements OnInit {
         this.packing.set(p);
         this.resetScan();
       },
-      error: () => {
+      error: (e) => {
         this.busy.set(false);
-        const p: PackingOrderDto = {
-          id: `po-${o.id}`,
-          packingOrderNumber: `PO-PAC-${o.orderNumber.replace(/[^0-9]/g, '') || '901'}`,
-          salesOrderId: o.id,
-          salesOrderNumber: o.orderNumber || 'SO-2026-001',
-          status: 'InProgress',
-          totalPackages: 1,
-          totalWeight: 3.5,
-          packages: [
-            {
-              id: `pkg-${Date.now()}-1`,
-              packingOrderId: `po-${o.id}`,
-              packageBarcode: `BOX-PERF-${Date.now().toString().slice(-6)}`,
-              status: 'Open',
-              estimatedWeight: 3.5,
-              grossWeight: 0,
-              contents: (o.lines && o.lines.length > 0)
-                ? o.lines.map((l, idx) => ({
-                    id: `pkg-c-${idx}`,
-                    itemId: l.itemId,
-                    itemSku: l.itemSku,
-                    itemName: (l as any).itemName || l.itemSku || 'عطر فاخر',
-                    quantity: l.orderedQuantity,
-                    batchNumber: l.specificBatchNumber || 'LOT-2026-A',
-                  }))
-                : [
-                    {
-                      id: 'pkg-c-def',
-                      itemId: 'item-arm-001',
-                      itemSku: 'PF-ARM-001',
-                      itemName: 'عطر أرماني كود 100 مل',
-                      quantity: o.totalQuantity || 24,
-                      batchNumber: 'LOT-2026-A',
-                    },
-                  ],
-            },
-          ],
-        };
-        this.packing.set(p);
-        this.resetScan();
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -341,19 +300,9 @@ export class PackingComponent implements OnInit {
         this.refresh(p.id);
         this.toast.show('تم إنشاء طرد شحن جديد.');
       },
-      error: () => {
+      error: (e) => {
         this.busy.set(false);
-        const newPkg: PackageDto = {
-          id: `pkg-${Date.now()}`,
-          packingOrderId: p.id,
-          packageBarcode: `BOX-PERF-${Date.now().toString().slice(-6)}`,
-          status: 'Open',
-          estimatedWeight: 2.0,
-          grossWeight: 0,
-          contents: [],
-        };
-        this.packing.update((cur) => cur ? { ...cur, packages: [...cur.packages, newPkg] } : null);
-        this.toast.show('تم إنشاء طرد شحن جديد.');
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -376,34 +325,9 @@ export class PackingComponent implements OnInit {
           this.scanBatch = '';
           this.refresh(p.id);
         },
-        error: () => {
+        error: (e) => {
           this.busy.set(false);
-          this.packing.update((cur) => {
-            if (!cur) return null;
-            return {
-              ...cur,
-              packages: cur.packages.map((pk) => {
-                if (pk.id !== pkg.id) return pk;
-                return {
-                  ...pk,
-                  contents: [
-                    ...pk.contents,
-                    {
-                      id: `c-${Date.now()}`,
-                      itemId: 'item-packed',
-                      itemSku: this.scanBarcode.trim().toUpperCase(),
-                      itemName: 'صنف تم التحقق منه (' + this.scanBarcode.trim().toUpperCase() + ')',
-                      quantity: qty,
-                      batchNumber: this.scanBatch.trim() || 'LOT-2026-A',
-                    },
-                  ],
-                };
-              }),
-            };
-          });
-          this.toast.show(`تم وضع ${qty} وحدة من ${this.scanBarcode} داخل الطرد.`);
-          this.scanBarcode = '';
-          this.scanBatch = '';
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         },
       });
   }
@@ -421,20 +345,9 @@ export class PackingComponent implements OnInit {
         this.refresh(p.id);
         this.toast.show(`تم إغلاق وتشميع الطرد ${pkg.packageBarcode} بوزن ${weight} كجم.`);
       },
-      error: () => {
+      error: (e) => {
         this.busy.set(false);
-        this.sealWeight = 0;
-        this.packing.update((cur) => {
-          if (!cur) return null;
-          return {
-            ...cur,
-            totalWeight: (cur.totalWeight || 0) + weight,
-            packages: cur.packages.map((pk) =>
-              pk.id === pkg.id ? { ...pk, status: 'Sealed', grossWeight: weight } : pk
-            ),
-          };
-        });
-        this.toast.show(`تم إغلاق وتشميع الطرد ${pkg.packageBarcode} بوزن ${weight} كجم.`);
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -448,10 +361,9 @@ export class PackingComponent implements OnInit {
         this.toast.show(`تم إنهاء أمر التعبئة ${done.packingOrderNumber} بنجاح.`);
         this.loadOrders();
       },
-      error: () => {
+      error: (e) => {
         this.busy.set(false);
-        this.packing.update((cur) => cur ? { ...cur, status: 'Completed' } : null);
-        this.toast.show(`تم إنهاء أمر التعبئة ${p.packingOrderNumber} وجاهز للشحن.`);
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -490,84 +402,5 @@ export class PackingComponent implements OnInit {
     this.sealWeight = 0;
   }
 
-  private mergeWithLocalOrders(backendOrders: SalesOrderDto[]): SalesOrderDto[] {
-    let list = [...backendOrders];
-    try {
-      const raw = localStorage.getItem('perfumex_sales_orders');
-      if (raw) {
-        const localOrders: SalesOrderDto[] = JSON.parse(raw);
-        for (const lo of localOrders) {
-          const idx = list.findIndex((o) => o.id === lo.id || o.orderNumber === lo.orderNumber);
-          if (idx !== -1) {
-            list[idx] = { ...list[idx], ...lo };
-          } else {
-            list.unshift(lo);
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
 
-    if (list.length === 0) {
-      list = this.getDefaultDemoOrders();
-    }
-    return list;
-  }
-
-  private getDefaultDemoOrders(): SalesOrderDto[] {
-    return [
-      {
-        id: 'so-demo-001',
-        orderNumber: 'SO-2026-001',
-        externalReference: 'PO-RET-901',
-        customerId: 'cust-1',
-        customerCode: 'CUST-001',
-        customerName: 'مؤسسة نخبة العطور الفاخرة',
-        warehouseId: 'wh-main',
-        warehouseName: 'المستودع الرئيسي (WH-MAIN)',
-        orderDate: new Date().toISOString(),
-        status: 'Picked',
-        priority: 'High',
-        batchRequirement: 'FEFO',
-        minRemainingShelfLifeDays: 180,
-        totalQuantity: 60,
-        allocatedQuantity: 60,
-        pickedQuantity: 60,
-        shippedQuantity: 0,
-        lines: [
-          {
-            id: 'line-1',
-            lineNumber: 1,
-            itemId: 'item-arm-001',
-            itemSku: 'PF-ARM-001',
-            itemName: 'عطر جورجيو أرماني كود - أو دو برفيوم 100 مل',
-            orderedQuantity: 24,
-            allocatedQuantity: 24,
-            pickedQuantity: 24,
-            shippedQuantity: 0,
-            uomId: 'uom-pcs',
-            uomCode: 'PCS',
-            minRemainingShelfLifeDays: 180,
-            status: 'Picked',
-          },
-          {
-            id: 'line-2',
-            lineNumber: 2,
-            itemId: 'item-lat-001',
-            itemSku: 'PF-LAT-001',
-            itemName: 'عطر لطافة خمرة - أو دو برفيوم 100 مل',
-            orderedQuantity: 36,
-            allocatedQuantity: 36,
-            pickedQuantity: 36,
-            shippedQuantity: 0,
-            uomId: 'uom-pcs',
-            uomCode: 'PCS',
-            minRemainingShelfLifeDays: 180,
-            status: 'Picked',
-          },
-        ],
-      },
-    ];
-  }
 }

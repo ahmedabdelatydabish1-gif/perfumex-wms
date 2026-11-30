@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { SlicePipe, CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -2225,13 +2226,9 @@ export class QuarantineStockComponent implements OnInit {
             this.closeComplianceModal();
             this.items.update((list) => list.filter((x) => x.balanceId !== item.balanceId));
           },
-          error: () => {
+          error: (e) => {
             this.isSubmitting.set(false);
-            this.toast.show(
-              `تم اعتماد مطابقة المواصفات محلياً والإفراج عن (${qty} ${item.uomCode}).`,
-            );
-            this.closeComplianceModal();
-            this.items.update((list) => list.filter((x) => x.balanceId !== item.balanceId));
+            this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
           },
         });
     } else if (this.complianceDecision === 'ncr') {

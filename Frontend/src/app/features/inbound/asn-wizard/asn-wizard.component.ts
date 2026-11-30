@@ -1193,12 +1193,9 @@ export class AsnWizardComponent implements OnInit {
         this.showAddSupplierModal.set(false);
         this.toast.success(`تمت إضافة المورد "${name}" بنجاح وتحديده.`);
       },
-      error: () => {
-        this.suppliers.update(arr => [localSup, ...arr]);
-        this.selectedSupplierId = localSup.id;
-        this.supplierSearchText.set(localSup.nameAr);
+      error: (e) => {
         this.showAddSupplierModal.set(false);
-        this.toast.success(`تم اختيار المورد "${name}".`);
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       }
     });
   }

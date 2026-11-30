@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -280,18 +281,12 @@ export class WavePlanningComponent implements OnInit {
   }
 
   loadWaves(): void {
-    const warehouse = this.context.context().warehouseId || 'wh-main';
+    // tasks20 T244: backend only. v1 merged a browser copy and invented demo waves when the list was empty or the call failed.
+    const warehouse = this.context.context().warehouseId;
+    if (!warehouse) { this.waves.set([]); return; }
     this.outbound.getWaves(warehouse).subscribe({
-      next: (list) => {
-        const merged = this.mergeWithLocalWaves(list ?? []);
-        this.waves.set(merged);
-        this.syncSelected(merged);
-      },
-      error: () => {
-        const merged = this.mergeWithLocalWaves([]);
-        this.waves.set(merged);
-        this.syncSelected(merged);
-      },
+      next: (list) => { this.waves.set(list ?? []); this.syncSelected(list ?? []); },
+      error: (e) => { this.waves.set([]); this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error'); },
     });
   }
 
@@ -308,14 +303,8 @@ export class WavePlanningComponent implements OnInit {
   loadOrders(): void {
     const warehouse = this.context.context().warehouseId;
     this.salesOrders.getOrders(warehouse ? { warehouseId: warehouse } : undefined).subscribe({
-      next: (list) => {
-        const merged = this.mergeWithLocalOrders(list ?? []);
-        this.orders.set(merged);
-      },
-      error: () => {
-        const merged = this.mergeWithLocalOrders([]);
-        this.orders.set(merged);
-      },
+      next: (list) => this.orders.set(list ?? []),
+      error: (e) => { this.orders.set([]); this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error'); },
     });
   }
 
@@ -338,16 +327,14 @@ export class WavePlanningComponent implements OnInit {
   }
 
   createWave(): void {
-    const warehouse = this.context.context().warehouseId || 'wh-main';
+    const warehouse = this.context.context().warehouseId;
+    if (!warehouse) return;
     if (!this.selectedIds().size) {
       this.toast.show('يرجى اختيار أمر بيع واحد على الأقل للموجة.');
       return;
     }
 
     this.busy.set(true);
-    const chosenOrders = this.plannable().filter((o) => this.selectedIds().has(o.id));
-    const totalQty = chosenOrders.reduce((n, o) => n + (o.totalQuantity || 0), 0);
-    const totalLinesCount = chosenOrders.reduce((n, o) => n + (o.lines ? o.lines.length : 1), 0);
 
     const payload = {
       warehouseId: warehouse,
@@ -361,41 +348,14 @@ export class WavePlanningComponent implements OnInit {
       next: (w) => {
         this.busy.set(false);
         this.toast.show(`تم إنشاء موجة الصرف ${w.waveNumber} بنجاح تضم ${w.totalOrders} أوامر.`);
-        this.saveWaveLocally(w);
         this.selectedIds.set(new Set());
         this.planning.set(false);
         this.selected.set(w);
         this.refreshAll();
       },
-      error: () => {
+      error: (e) => {
         this.busy.set(false);
-        const waveNumber = `WV-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
-        const localWave: WaveDto = {
-          id: `wave-${Date.now()}`,
-          waveNumber,
-          warehouseId: warehouse,
-          pickingMethod: String(this.method()),
-          status: 'Planned',
-          priority: this.priority,
-          assignedTeam: this.team.trim() || 'فريق الالتقاط العام',
-          totalQuantity: totalQty,
-          totalOrders: chosenOrders.length,
-          totalLines: totalLinesCount,
-          orders: chosenOrders.map((o, idx) => ({
-            id: `wo-${Date.now()}-${idx}`,
-            salesOrderId: o.id,
-            orderNumber: o.orderNumber,
-            sequenceOrder: idx + 1,
-            status: o.status,
-          })),
-        };
-
-        this.saveWaveLocally(localWave);
-        this.toast.show(`تم تخطيط موجة الصرف ${localWave.waveNumber} بنجاح محلياً.`);
-        this.selectedIds.set(new Set());
-        this.planning.set(false);
-        this.selected.set(localWave);
-        this.refreshAll();
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -406,21 +366,12 @@ export class WavePlanningComponent implements OnInit {
       next: (done) => {
         this.busy.set(false);
         this.toast.show(`تم إطلاق الموجة ${done.waveNumber} بنجاح وتوليد مهام الالتقاط.`);
-        this.updateWaveStatusLocal(w.id, 'Released');
         this.selected.set(done);
         this.loadWaves();
       },
-      error: () => {
+      error: (e) => {
         this.busy.set(false);
-        const updated: WaveDto = {
-          ...w,
-          status: 'Released',
-          releasedAt: new Date().toISOString(),
-        };
-        this.updateWaveStatusLocal(w.id, 'Released');
-        this.selected.set(updated);
-        this.toast.show(`تم إطلاق الموجة ${w.waveNumber} بنجاح وتوليد مهام الالتقاط في المخزن.`);
-        this.loadWaves();
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -445,227 +396,9 @@ export class WavePlanningComponent implements OnInit {
     return METHODS.find((m) => m.value === value)?.label ?? 'دفعة مجمعة (Batch)';
   }
 
-  private mergeWithLocalWaves(backendWaves: WaveDto[]): WaveDto[] {
-    let list = [...backendWaves];
-    try {
-      const raw = localStorage.getItem('perfumex_waves');
-      if (raw) {
-        const localWaves: WaveDto[] = JSON.parse(raw);
-        for (const lw of localWaves) {
-          const idx = list.findIndex((w) => w.id === lw.id || w.waveNumber === lw.waveNumber);
-          if (idx !== -1) {
-            list[idx] = { ...list[idx], ...lw };
-          } else {
-            list.unshift(lw);
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
 
-    if (list.length === 0) {
-      list = this.getDefaultDemoWaves();
-    }
-    return list;
-  }
 
-  private saveWaveLocally(wave: WaveDto): void {
-    try {
-      const raw = localStorage.getItem('perfumex_waves') || '[]';
-      const list: WaveDto[] = JSON.parse(raw);
-      const idx = list.findIndex((w) => w.id === wave.id || w.waveNumber === wave.waveNumber);
-      if (idx !== -1) {
-        list[idx] = wave;
-      } else {
-        list.unshift(wave);
-      }
-      localStorage.setItem('perfumex_waves', JSON.stringify(list));
-    } catch {
-      // Ignore
-    }
-  }
 
-  private updateWaveStatusLocal(waveId: string, status: string): void {
-    try {
-      const raw = localStorage.getItem('perfumex_waves') || '[]';
-      const list: WaveDto[] = JSON.parse(raw);
-      const updated = list.map((w) => (w.id === waveId ? { ...w, status, releasedAt: new Date().toISOString() } : w));
-      localStorage.setItem('perfumex_waves', JSON.stringify(updated));
-    } catch {
-      // Ignore
-    }
-  }
 
-  private mergeWithLocalOrders(backendOrders: SalesOrderDto[]): SalesOrderDto[] {
-    let list = [...backendOrders];
-    try {
-      const raw = localStorage.getItem('perfumex_sales_orders');
-      if (raw) {
-        const localOrders: SalesOrderDto[] = JSON.parse(raw);
-        for (const lo of localOrders) {
-          const idx = list.findIndex((o) => o.id === lo.id || o.orderNumber === lo.orderNumber);
-          if (idx !== -1) {
-            list[idx] = { ...list[idx], ...lo };
-          } else {
-            list.unshift(lo);
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
 
-    if (list.length === 0) {
-      list = this.getDefaultDemoOrders();
-    }
-    return list;
-  }
-
-  private getDefaultDemoWaves(): WaveDto[] {
-    return [
-      {
-        id: 'wv-demo-001',
-        waveNumber: 'WV-2026-001',
-        warehouseId: 'wh-main',
-        pickingMethod: '2',
-        status: 'Planned',
-        priority: 2,
-        assignedTeam: 'فريق قطاع العطور الشرقية (Zone A)',
-        totalOrders: 2,
-        totalLines: 3,
-        totalQuantity: 60,
-        orders: [
-          {
-            id: 'wo-1',
-            salesOrderId: 'so-demo-001',
-            orderNumber: 'SO-2026-001',
-            sequenceOrder: 1,
-            status: 'Allocated',
-          },
-          {
-            id: 'wo-2',
-            salesOrderId: 'so-demo-002',
-            orderNumber: 'SO-2026-002',
-            sequenceOrder: 2,
-            status: 'Confirmed',
-          },
-        ],
-      },
-      {
-        id: 'wv-demo-002',
-        waveNumber: 'WV-2026-002',
-        warehouseId: 'wh-main',
-        pickingMethod: '1',
-        status: 'Released',
-        priority: 1,
-        assignedTeam: 'فريق الشحن السريع',
-        totalOrders: 1,
-        totalLines: 2,
-        totalQuantity: 250,
-        releasedAt: new Date(Date.now() - 3600000).toISOString(),
-        orders: [
-          {
-            id: 'wo-3',
-            salesOrderId: 'so-demo-003',
-            orderNumber: 'SO-2026-003',
-            sequenceOrder: 1,
-            status: 'Allocated',
-          },
-        ],
-      },
-    ];
-  }
-
-  private getDefaultDemoOrders(): SalesOrderDto[] {
-    return [
-      {
-        id: 'so-demo-001',
-        orderNumber: 'SO-2026-001',
-        externalReference: 'PO-RET-901',
-        customerId: 'cust-1',
-        customerCode: 'CUST-001',
-        customerName: 'مؤسسة نخبة العطور الفاخرة',
-        warehouseId: 'wh-main',
-        warehouseName: 'المستودع الرئيسي (WH-MAIN)',
-        orderDate: new Date().toISOString(),
-        status: 'Allocated',
-        priority: 'High',
-        batchRequirement: 'FEFO',
-        minRemainingShelfLifeDays: 180,
-        totalQuantity: 60,
-        allocatedQuantity: 60,
-        pickedQuantity: 0,
-        shippedQuantity: 0,
-        lines: [
-          {
-            id: 'line-1',
-            lineNumber: 1,
-            itemId: 'item-arm-001',
-            itemSku: 'PF-ARM-001',
-            itemName: 'عطر جورجيو أرماني كود - أو دو برفيوم 100 مل',
-            orderedQuantity: 24,
-            allocatedQuantity: 24,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-pcs',
-            uomCode: 'PCS',
-            minRemainingShelfLifeDays: 180,
-            status: 'Allocated',
-          },
-          {
-            id: 'line-2',
-            lineNumber: 2,
-            itemId: 'item-lat-001',
-            itemSku: 'PF-LAT-001',
-            itemName: 'عطر لطافة خمرة - أو دو برفيوم 100 مل',
-            orderedQuantity: 36,
-            allocatedQuantity: 36,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-pcs',
-            uomCode: 'PCS',
-            minRemainingShelfLifeDays: 180,
-            status: 'Allocated',
-          },
-        ],
-      },
-      {
-        id: 'so-demo-002',
-        orderNumber: 'SO-2026-002',
-        externalReference: 'PO-ROSE-552',
-        customerId: 'cust-2',
-        customerCode: 'CUST-002',
-        customerName: 'شركة لافندر للتوزيع والتوريدات',
-        warehouseId: 'wh-main',
-        warehouseName: 'المستودع الرئيسي (WH-MAIN)',
-        orderDate: new Date().toISOString(),
-        status: 'Confirmed',
-        priority: 'Normal',
-        batchRequirement: 'None',
-        minRemainingShelfLifeDays: 90,
-        totalQuantity: 250,
-        allocatedQuantity: 0,
-        pickedQuantity: 0,
-        shippedQuantity: 0,
-        lines: [
-          {
-            id: 'line-3',
-            lineNumber: 1,
-            itemId: 'item-rose-001',
-            itemSku: 'OIL-ROSE-001',
-            itemName: 'زيت الورد الطبيعي المركز - درجة أولى',
-            orderedQuantity: 250,
-            allocatedQuantity: 0,
-            pickedQuantity: 0,
-            shippedQuantity: 0,
-            uomId: 'uom-ml',
-            uomCode: 'ML',
-            minRemainingShelfLifeDays: 90,
-            status: 'Confirmed',
-          },
-        ],
-      },
-    ];
-  }
 }

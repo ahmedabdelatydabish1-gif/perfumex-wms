@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -280,9 +281,8 @@ export class CustomersComponent {
           this.toast.show(this.language.lang() === 'ar' ? 'تم حذف العميل بنجاح' : 'Customer removed.');
           this.rows.update(list => list.filter(item => item.id !== c.id));
         },
-        error: () => {
-          this.rows.update(list => list.filter(item => item.id !== c.id));
-          this.toast.show(this.language.lang() === 'ar' ? 'تم حذف العميل بنجاح' : 'Customer removed.');
+        error: (e) => {
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         }
       });
     }

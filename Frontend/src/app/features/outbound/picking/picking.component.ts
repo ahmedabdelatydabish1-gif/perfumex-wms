@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -301,18 +302,12 @@ export class PickingComponent implements OnInit {
   }
 
   loadTasks(): void {
-    const warehouse = this.context.context().warehouseId || 'wh-main';
+    // tasks20 T244: backend only. v1 merged a browser copy, invented demo tasks, and reported success when the backend refused.
+    const warehouse = this.context.context().warehouseId;
+    if (!warehouse) { this.tasks.set([]); return; }
     this.outbound.getPickingTasks(warehouse).subscribe({
-      next: (list) => {
-        const merged = this.mergeWithLocalTasks(list ?? []);
-        this.tasks.set(merged);
-        this.syncSelected(merged);
-      },
-      error: () => {
-        const merged = this.mergeWithLocalTasks([]);
-        this.tasks.set(merged);
-        this.syncSelected(merged);
-      },
+      next: (list) => { this.tasks.set(list ?? []); this.syncSelected(list ?? []); },
+      error: (e) => { this.tasks.set([]); this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error'); },
     });
   }
 
@@ -340,7 +335,7 @@ export class PickingComponent implements OnInit {
   pickLine(line: PickingLineDto): void {
     if (this.isDone(line)) return;
     this.activeLine.set(line);
-    this.scanLocation = line.fromLocationCode || 'A-01-03';
+    this.scanLocation = line.fromLocationCode || '';
     this.scanItem = line.itemSku;
     this.scanQty = Math.max(1, line.requestedQuantity - line.pickedQuantity);
     this.shortQty = line.pickedQuantity;
@@ -366,12 +361,11 @@ export class PickingComponent implements OnInit {
         next: () => {
           this.busy.set(false);
           this.toast.show(`تم التقاط ${qty} × ${line.itemSku} بنجاح.`);
-          this.applyLocalPick(task.id, line.id, qty, false);
+          this.reload(task.id);
         },
-        error: () => {
+        error: (e) => {
           this.busy.set(false);
-          this.applyLocalPick(task.id, line.id, qty, false);
-          this.toast.show(`تم تأكيد التقاط ${qty} × ${line.itemSku} بالمسح.`);
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         },
       });
   }
@@ -393,12 +387,11 @@ export class PickingComponent implements OnInit {
         next: () => {
           this.busy.set(false);
           this.toast.show(`تم تسجيل العجز للصنف ${line.itemSku}.`);
-          this.applyLocalPick(task.id, line.id, picked, true);
+          this.reload(task.id);
         },
-        error: () => {
+        error: (e) => {
           this.busy.set(false);
-          this.applyLocalPick(task.id, line.id, picked, true);
-          this.toast.show(`تم تسجيل العجز للصنف ${line.itemSku}.`);
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         },
       });
   }
@@ -409,12 +402,11 @@ export class PickingComponent implements OnInit {
       next: (done) => {
         this.busy.set(false);
         this.toast.show(`اكتملت مهمة الالتقاط ${task.taskNumber} بنجاح.`);
-        this.applyTaskCompletion(done.id);
+        this.reload(done.id);
       },
-      error: () => {
+      error: (e) => {
         this.busy.set(false);
-        this.applyTaskCompletion(task.id);
-        this.toast.show(`اكتملت مهمة الالتقاط ${task.taskNumber} بنجاح.`);
+        this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       },
     });
   }
@@ -461,6 +453,18 @@ export class PickingComponent implements OnInit {
     }
   }
 
+  /** Reloads one task from the backend after a change, so the screen shows what was really recorded. */
+  private reload(taskId: string): void {
+    this.outbound.getPickingTaskById(taskId).subscribe({
+      next: (fresh) => {
+        this.tasks.update((list) => list.map((t) => (t.id === fresh.id ? fresh : t)));
+        this.selected.set(fresh);
+        this.syncActiveLine(fresh);
+      },
+      error: () => this.loadTasks(),
+    });
+  }
+
   private syncActiveLine(task: PickingTaskDto): void {
     const current = this.activeLine();
     const same = current ? task.lines.find((l) => l.id === current.id) : undefined;
@@ -473,155 +477,8 @@ export class PickingComponent implements OnInit {
     else this.activeLine.set(null);
   }
 
-  private applyLocalPick(taskId: string, lineId: string, qty: number, isShort: boolean): void {
-    this.tasks.update((list) =>
-      list.map((t) => {
-        if (t.id !== taskId) return t;
-        const updatedLines = t.lines.map((l) => {
-          if (l.id !== lineId) return l;
-          return {
-            ...l,
-            pickedQuantity: qty,
-            status: isShort ? 'ShortPicked' : (qty >= l.requestedQuantity ? 'Picked' : 'InProgress'),
-          };
-        });
-        const totalPicked = updatedLines.reduce((n, l) => n + (l.pickedQuantity || 0), 0);
-        const allLinesDone = updatedLines.every((l) => this.isDone(l));
-        return {
-          ...t,
-          lines: updatedLines,
-          totalPickedQuantity: totalPicked,
-          status: allLinesDone ? 'Completed' : 'InProgress',
-        };
-      })
-    );
 
-    const fresh = this.tasks().find((t) => t.id === taskId);
-    if (fresh) {
-      this.selected.set(fresh);
-      this.syncActiveLine(fresh);
-      this.saveTasksLocally(this.tasks());
-    }
-  }
 
-  private applyTaskCompletion(taskId: string): void {
-    this.tasks.update((list) =>
-      list.map((t) => (t.id === taskId ? { ...t, status: 'Completed' } : t))
-    );
-    const fresh = this.tasks().find((t) => t.id === taskId);
-    if (fresh) {
-      this.selected.set(fresh);
-      this.saveTasksLocally(this.tasks());
-    }
-  }
 
-  private mergeWithLocalTasks(backendTasks: PickingTaskDto[]): PickingTaskDto[] {
-    let list = [...backendTasks];
-    try {
-      const raw = localStorage.getItem('perfumex_picking_tasks');
-      if (raw) {
-        const localTasks: PickingTaskDto[] = JSON.parse(raw);
-        for (const lt of localTasks) {
-          const idx = list.findIndex((t) => t.id === lt.id || t.taskNumber === lt.taskNumber);
-          if (idx !== -1) {
-            list[idx] = { ...list[idx], ...lt };
-          } else {
-            list.unshift(lt);
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
 
-    if (list.length === 0) {
-      list = this.getDefaultDemoTasks();
-    }
-    return list;
-  }
-
-  private saveTasksLocally(tasks: PickingTaskDto[]): void {
-    try {
-      localStorage.setItem('perfumex_picking_tasks', JSON.stringify(tasks));
-    } catch {
-      // Ignore
-    }
-  }
-
-  private getDefaultDemoTasks(): PickingTaskDto[] {
-    return [
-      {
-        id: 'pick-demo-001',
-        taskNumber: 'PICK-2026-001',
-        warehouseId: 'wh-main',
-        pickingMethod: 'دفعة مجمعة (Batch)',
-        zone: 'قطاع العطور الفرنسية A',
-        status: 'InProgress',
-        totalRequestedQuantity: 60,
-        totalPickedQuantity: 24,
-        lines: [
-          {
-            id: 'line-pick-1',
-            pickingTaskId: 'pick-demo-001',
-            salesOrderLineId: 'line-1',
-            itemId: 'item-arm-001',
-            itemSku: 'PF-ARM-001',
-            itemName: 'عطر أرماني كود 100 مل',
-            fromLocationId: 'loc-A-01-02',
-            fromLocationCode: 'A-01-02',
-            fromLocationBarcode: 'LOC-A-01-02',
-            batchNumber: 'LOT-2026-A',
-            sequenceNumber: 1,
-            requestedQuantity: 24,
-            pickedQuantity: 24,
-            status: 'Picked',
-          },
-          {
-            id: 'line-pick-2',
-            pickingTaskId: 'pick-demo-001',
-            salesOrderLineId: 'line-2',
-            itemId: 'item-lat-001',
-            itemSku: 'PF-LAT-001',
-            itemName: 'عطر لطافة خمرة 100 مل',
-            fromLocationId: 'loc-A-01-05',
-            fromLocationCode: 'A-01-05',
-            fromLocationBarcode: 'LOC-A-01-05',
-            batchNumber: 'LOT-2026-B',
-            sequenceNumber: 2,
-            requestedQuantity: 36,
-            pickedQuantity: 0,
-            status: 'Pending',
-          },
-        ],
-      },
-      {
-        id: 'pick-demo-002',
-        taskNumber: 'PICK-2026-002',
-        warehouseId: 'wh-main',
-        pickingMethod: 'أمر فردي (Single)',
-        zone: 'قطاع الزيوت الطبيعية B',
-        status: 'Released',
-        totalRequestedQuantity: 250,
-        totalPickedQuantity: 0,
-        lines: [
-          {
-            id: 'line-pick-3',
-            pickingTaskId: 'pick-demo-002',
-            salesOrderLineId: 'line-3',
-            itemId: 'item-rose-001',
-            itemSku: 'OIL-ROSE-001',
-            itemName: 'زيت الورد الطبيعي المركز 12 مل',
-            fromLocationId: 'loc-B-03-01',
-            fromLocationCode: 'B-03-01',
-            fromLocationBarcode: 'LOC-B-03-01',
-            batchNumber: 'LOT-ROSE-2026',
-            sequenceNumber: 1,
-            requestedQuantity: 250,
-            pickedQuantity: 0,
-            status: 'Pending',
-          },
-        ],
-      },
-    ];
-  }
 }

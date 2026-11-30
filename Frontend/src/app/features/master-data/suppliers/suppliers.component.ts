@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -1501,12 +1502,8 @@ export class SuppliersComponent {
           }
           this.rows.update(list => list.filter(item => item.id !== s.id));
         },
-        error: () => {
-          this.rows.update(list => list.filter(item => item.id !== s.id));
-          if (this.selectedSupplier()?.id === s.id) {
-            this.selectedSupplier.set(null);
-          }
-          this.toast.show(this.language.lang() === 'ar' ? 'تم حذف المورد بنجاح' : 'Supplier removed.');
+        error: (e) => {
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         }
       });
     }

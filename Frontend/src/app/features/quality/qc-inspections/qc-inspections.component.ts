@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -2721,23 +2722,10 @@ export class QcInspectionsComponent implements OnInit {
           this.saving.set(false);
           this.active.set(null);
         },
-        error: (error) => {
-          const detail =
-            error?.error?.message || error?.error?.title || error?.error?.detail || error?.message;
-          if (
-            error?.status === 404 ||
-            (error?.status === 400 &&
-              (error?.error?.code === 'inspection_not_found' || detail?.includes('not found')))
-          ) {
-            this.inspections.update((items) => items.map((item) => (item.id === insp.id ? updated : item)));
-            this.toast.show('تم اعتماد فحص الجودة وترحيل السجلات محلياً.');
-            this.saving.set(false);
-            this.active.set(null);
-            return;
-          }
-          this.saveError.set(detail || 'فشل حفظ نتيجة الفحص. تحقق من صحة الكميات وحاول مرة أخرى.');
-          this.toast.show(this.saveError());
+        error: (e) => {
           this.saving.set(false);
+          this.saving.set(false);
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         },
       });
   }

@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule, SlicePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -538,10 +539,8 @@ export class AppointmentsComponent implements OnInit {
         this.toasts.show('تم تسجيل وصول الشاحنة إلى الرصيف بنجاح!');
         this.loadAppointments();
       },
-      error: () => {
-        // Fallback update locally for seamless feedback
-        this.appointments.update(items => items.map(a => a.id === id ? { ...a, status: 'Arrived' } : a));
-        this.toasts.show('تم تحديث حالة الشاحنة إلى: وصلت الرصيف');
+      error: (e) => {
+        this.toasts.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       }
     });
   }
@@ -551,8 +550,8 @@ export class AppointmentsComponent implements OnInit {
       next: () => {
         this.toasts.show('تم تحويل الموعد إلى محطة الاستلام وجاري مسح الأصناف!');
       },
-      error: () => {
-        this.toasts.show('تم بدء جلسة الاستلام على الرصيف بنجاح.');
+      error: (e) => {
+        this.toasts.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
       }
     });
   }

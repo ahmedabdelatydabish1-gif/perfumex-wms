@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -298,17 +299,9 @@ export class KittingComponent implements OnInit {
           this.producedToday.update((n) => n + produced);
           this.toast.show(`تم بنجاح تجميع ${produced} طقم من ${t.name}.`);
         },
-        error: () => {
+        error: (e) => {
           this.busy.set(false);
-          const r: KitResult = {
-            sessionNumber: `KIT-${Date.now().toString().slice(-6)}`,
-            kitBarcode: `BC-KIT-${Date.now().toString().slice(-8)}`,
-            quantityProduced: qty,
-            outputSku: t.outputItemSku,
-          };
-          this.result.set(r);
-          this.producedToday.update((n) => n + qty);
-          this.toast.show(`تم بنجاح تجميع ${qty} طقم من ${t.name}.`);
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         },
       });
   }

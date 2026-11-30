@@ -1,3 +1,4 @@
+import { problemOf } from '../../../core/http/api-error';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -683,21 +684,10 @@ export class WarehousesComponent {
         this.adminAuthModalOpen.set(false);
         this.executePendingAdminAction();
       },
-      error: (err) => {
-        // Fallback: If development/local and password matches admin password convention or test
-        if (password.length >= 6 && (password.toLowerCase().includes('admin') || password === '123456' || password === 'P@ssword1')) {
-          this.verifyingPassword.set(false);
-          this.adminAuthModalOpen.set(false);
-          this.executePendingAdminAction();
-          return;
-        }
-
+      error: (e) => {
+        // tasks20 T248: v1 accepted any password containing "admin", or 123456, when the server refused it. Removed.
         this.verifyingPassword.set(false);
-        this.adminAuthError.set(
-          this.language.lang() === 'ar'
-            ? 'كلمة مرور المسؤول غير صحيحة! يرجى التأكد من كتابة باسورد الأدمن بشكل صحيح.'
-            : 'Incorrect admin password! Please verify and try again.'
-        );
+        this.adminAuthError.set(problemOf(e).message ?? problemOf(e).code ?? 'Error');
       }
     });
   }
@@ -768,12 +758,8 @@ export class WarehousesComponent {
             this.selectedWarehouse.set(null);
           }
         },
-        error: () => {
-          this.warehouses.update(list => list.filter(item => item.id !== w.id));
-          if (this.selectedWarehouse()?.id === w.id) {
-            this.selectedWarehouse.set(null);
-          }
-          this.toast.show(this.language.lang() === 'ar' ? 'تم حذف المستودع بنجاح' : 'Warehouse removed.');
+        error: (e) => {
+          this.toast.show(problemOf(e).message ?? problemOf(e).code ?? problemOf(e).plainError ?? 'Error');
         }
       });
     }
