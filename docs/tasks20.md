@@ -168,7 +168,7 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 - [ ] T244 v1 outbound screens (reservation, packing, wave planning) read and write a browser-local copy of sales orders (`localStorage` key `perfumex_sales_orders`): orders must come from the backend only. _(found in Phase 4; the create screen no longer writes it)_
 - [ ] T245 `LookupPerformanceTests.Lookup_Search_With50000_Records_ShouldRespondUnder300ms` fails now and then when the machine is busy (a time limit in a unit test). _(found in Phase 3 and 4)_
 - [ ] T246 Apply migration `Phase4Batch` (RootCause, ReportSchedules, AiPreparedBy/AiConfirmedBy, ComplianceRecords; created as one migration) to the local and Prod databases and open the new screens. _(found in Phase 4)_
-- [ ] T247 Apply migration `Phase5And6` (Cameras, VisionEvents, AiPlans, PalletTypes, VehicleTypes, ShippingDocumentDrafts, item DG fields, carton padding); register demo cameras, film or generate sample clips and add them to eval/pallet-count; open /ai/vision. _(found in Phase 5)_
+- [ ] T247 Apply migrations `Phase5And6` and `Phase7` (ItemSpecifications) (Cameras, VisionEvents, AiPlans, PalletTypes, VehicleTypes, ShippingDocumentDrafts, item DG fields, carton padding); register demo cameras, film or generate sample clips and add them to eval/pallet-count; open /ai/vision. _(found in Phase 5)_
 - [ ] T121 F04 Read the batch and expiry from a carton label photo (OCR spike; see Phase 8). _(open: photos and scanned PDFs come back unread with a note; needs the OCR spike and the team's label photos)_
 
 ## Phase 4: Domain flows without AI
@@ -251,40 +251,40 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 ## Phase 7: Advanced and expansion (tier B, then C)
 
 ### Tier B (after tier A is green)
-- [ ] T190 F04 Carton label OCR (after the OCR spike in Phase 8).
-- [ ] T191 F06 Raw material certificate vs specification with highlighted differences.
-- [ ] T192 F11 Receiving damage: auto description and supplier claim draft.
-- [ ] T193 F14 Supplier risk score from history (CP-1 + CP-2).
-- [ ] T194 F19 Movement heat map.
-- [ ] T195 F22 Replenishment min levels tuned to demand (review each month).
-- [ ] T196 F23 Stock transfer suggestions between warehouses.
-- [ ] T197 F24 Temperature and humidity readings (Simulated; labelled).
-- [ ] T198 F31 Silent loss detector: raw issued vs output, repeated count gaps (card: count.request).
-- [ ] T199 F32 Slow-stock forecast and offer draft to the right customer (card: offer.draft).
-- [ ] T200 F33 Heat-adjusted expiry (Simulated, labelled illustrative).
-- [ ] T201 F67 Notification manager: email real; WhatsApp simulated.
-- [ ] T202 F70 Demand and labor baseline forecast.
-- [ ] T203 F62 Morning brief scheduled (confirm: notify only, no action).
-- [ ] T204 F63 Card lifecycle: signal, reason, action, approval, outcome shown.
-- [ ] T205 F64 Policy screen: management sets level per action; HumanOnly locked.
-- [ ] T206 F80 API documentation of endpoints used by the demo.
+- [ ] T190 F04 Carton label OCR (after the OCR spike in Phase 8). _(blocked: needs the label OCR spike (T215) and the team's label photos; no OCR engine is installed.)_
+- [x] T191 F06 Raw material certificate vs specification with highlighted differences. _(done: `ItemSpecification` (parameter, min, max, unit or expected text) and `POST /api/v1/insights/specifications/{itemId}/compare` with the certificate values: Within, OutOfRange, Different, Missing, NotInSpecification, Unreadable; quality decides. Reading the certificate from a PDF is T113/T121. `CertificateComparisonTests`. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T192 F11 Receiving damage: auto description and supplier claim draft. _(partly: `POST /api/v1/insights/damage-claim/{grnId}` drafts a description and a supplier claim letter from the GRN's Damaged variances (template, no language model, no photo analysis); a person edits and sends it. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T193 F14 Supplier risk score from history (CP-1 + CP-2). _(partly: `GET /api/v1/insights/supplier-risk` scores each supplier from its own history: 40% late arrivals, 30% short GRN lines, 30% QC rejected quantity (stated weights, not a learned model). Not yet an ai-tool or a card. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T194 F19 Movement heat map. _(done: `GET /api/v1/insights/movement-heat/{warehouseId}` counts ledger movements and quantity per location. The map screen does not colour by it yet. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T195 F22 Replenishment min levels tuned to demand (review each month). _(partly: `GET /api/v1/insights/min-levels/{warehouseId}` proposes a minimum = average daily issue x supplier lead time (7 days when none) + safety; a person applies it (monthly review is a routine, not a job). Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T196 F23 Stock transfer suggestions between warehouses. _(done: `GET /api/v1/insights/transfer-suggestions`: an item under its reorder point in one warehouse and with free stock above it in another. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T197 F24 Temperature and humidity readings (Simulated; labelled). _(done (Simulated): `POST /api/v1/insights/sensors/{warehouseId}/simulate` writes temperature and humidity readings from a daily curve, labelled Simulated; `GET .../sensors/{warehouseId}`. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T198 F31 Silent loss detector: raw issued vs output, repeated count gaps (card: count.request). _(partly: `POST /api/v1/insights/scans/silent-loss/{warehouseId}` raises `count.request` cards for an item and location with a difference in 2 or more counts, and for raw issued to production with no finished receipt after 14 days. Raw vs output by recipe is not checked (no bill of materials). Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T199 F32 Slow-stock forecast and offer draft to the right customer (card: offer.draft). _(partly: `POST /api/v1/insights/scans/slow-stock/{warehouseId}` raises `offer.draft` cards for free stock with no outgoing movement in the period, naming the customer who bought the item most (never a guess; none when nobody did). No forecast model. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T200 F33 Heat-adjusted expiry (Simulated, labelled illustrative). _(done (Simulated, illustrative): `GET /api/v1/insights/heat-expiry/{warehouseId}`: each degree of the 30-day average above 25 C takes 2% off the remaining shelf life; labelled illustrative. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T201 F67 Notification manager: email real; WhatsApp simulated. _(partly: `POST /api/v1/insights/messages` (Notification.Create): e-mail is real through SMTP (`Email:Host`, `Email:Port`, `Email:From`, `Email:User`, `Email:Password` in user secrets; nothing is sent when not configured, and it says so); WhatsApp is Simulated (logged only). Not sent through a real SMTP server yet. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T202 F70 Demand and labor baseline forecast. _(partly: `GET /api/v1/insights/forecast/{warehouseId}`: average lines and units per weekday over the last weeks and pick hours from the measured picks per hour. A baseline, not a model. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T203 F62 Morning brief scheduled (confirm: notify only, no action). _(partly: `MorningBriefJob` runs the morning-brief job per warehouse once a day at `AiFeatures:MorningBriefHourUtc` (default 3 = 07:00 UAE), only when `AiFeatures:MorningBriefEnabled` is true; it makes Brief cards only (notify, no action). Not run on a schedule yet. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T204 F63 Card lifecycle: signal, reason, action, approval, outcome shown. _(done (checked in code): the control tower already shows each card's signal, reason, action with its editable values, the decision (who, when, note) and the result. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T205 F64 Policy screen: management sets level per action; HumanOnly locked. _(done: the policy page lets a user with `Ai.Policy.Manage` change the level per action through `PUT /api/v1/ai/policy`; locked (HumanOnly) actions show no selector and the backend refuses them. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T206 F80 API documentation of endpoints used by the demo. _(done: `docs/API.md`, generated from the controllers by `docs/tools/gen_api_doc.py` (516 endpoints with verb and permission); request and response shapes are in Swagger. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
 
 ### Tier C (roadmap only, mostly Planned)
-- [ ] T207 F07 Voice order (Simulated, labelled).
-- [ ] T208 F08 Delivery note image: stamp and date read (Planned).
-- [ ] T209 F33 Heat-adjusted expiry (already in T200; keep only the label).
-- [ ] T210 F50 Shipment tracking and ETA (Simulated).
-- [ ] T211 F58 Dock safety (Planned).
-- [ ] T212 F59 ANPR truck gate (Planned).
-- [ ] T213 F78 RTSP/ONVIF/VMS (Planned).
-- [ ] T214 F79 E-invoice reference: ERP issues it, WMS stores the reference (Planned).
+- [x] T207 F07 Voice order (Simulated, labelled). _(done (label only): listed as Planned on the guided demo roadmap. Not built.)_
+- [x] T208 F08 Delivery note image: stamp and date read (Planned). _(done (label only): listed as Planned on the guided demo roadmap.)_
+- [x] T209 F33 Heat-adjusted expiry (already in T200; keep only the label). _(done: built in T200; labelled Simulated (illustrative).)_
+- [x] T210 F50 Shipment tracking and ETA (Simulated). _(done (Simulated): `GET /api/v1/insights/tracking/{shipmentId}` gives milestones and an ETA at fixed offsets from dispatch, labelled Simulated; on the roadmap as Simulated. Written first, then built (Release, 0 errors) and tested: backend 477, frontend 43, ai-service 94 pass; not checked in a browser)_
+- [x] T211 F58 Dock safety (Planned). _(done (label only): Planned on the vision page and the roadmap.)_
+- [x] T212 F59 ANPR truck gate (Planned). _(done (label only): Planned on the vision page and the roadmap.)_
+- [x] T213 F78 RTSP/ONVIF/VMS (Planned). _(done (label only): Planned on the vision page and the roadmap; registering an RTSP camera is refused.)_
+- [x] T214 F79 E-invoice reference: ERP issues it, WMS stores the reference (Planned). _(done (label only): Planned on the roadmap.)_
 
 ## Phase 8: Spikes and research (each needs the team's own samples)
 
 - [ ] T215 Spike 1: label OCR on carton labels (N samples, M correct).
 - [ ] T216 Spike 2: pallet counting on one recorded dock clip (N clips, M correct).
 - [ ] T217 Spike 3: pack verification on a small catalog (N samples, M correct).
-- [ ] T218 Choose the detector with its licence in mind (Ultralytics YOLO is AGPL-3.0; not legal advice; re-verify).
+- [ ] T218 Choose the detector with its licence in mind (Ultralytics YOLO is AGPL-3.0; not legal advice; re-verify). _(open, partly answered: the Phase 5 detectors use OpenCV only (Apache-2.0, no model weights), so no YOLO licence applies today; choosing a trained detector is still open (Ultralytics YOLO is AGPL-3.0 as of this note; re-verify; not legal advice).)_
 - [ ] T219 Decide the demo hosting: local Docker Compose or a container or VPS for ai-service (MonsterASP shared hosting probably cannot run Python).
 - [ ] T220 Verify UAE e-invoicing dates on mof.gov.ae before quoting them to the company.
 - [ ] T221 Research: ERPs manufacturers run in the UAE; traceability and recall rules for perfume and cosmetics; dangerous-goods rules for shipping perfume.
@@ -303,9 +303,9 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 
 ## Phase 10: Final (before the company meeting)
 
-- [ ] T231 Run the gate again on `main`; tag `demo-ok-N`.
+- [ ] T231 Run the gate again on `main`; tag `demo-ok-N`. _(partly: on 30 Nov 2026 `main` builds (Release, 0 errors) and all tests pass (backend 477, frontend 43, ai-service 94). The golden path was not run in a browser, so no `demo-ok-N` tag yet.)_
 - [ ] T232 Check every feature label is Real, Simulated or Planned on screen and in the deck.
-- [ ] T233 Check no company document is in the repo or sent to an external AI API.
+- [x] T233 Check no company document is in the repo or sent to an external AI API. _(done 30 Nov 2026: `git ls-files` shows no PDF, Word, Excel, PowerPoint, e-mail, zip, image or video file except docs/img/control_tower_design.jpg; no code calls an outside AI API (searched for OpenAI, Anthropic, Google, Cohere, Mistral and Hugging Face hosts); the ai-service has no language model provider set.)_
 - [ ] T234 Check section 10 assumptions are shown openly in the final deck.
 - [ ] T235 Check the E-invoicing dates again.
 - [ ] T236 Check all Adel's and Ahmed's decisions are marked "Decided" or noted as pending in PROJECT_STATE section 3.
