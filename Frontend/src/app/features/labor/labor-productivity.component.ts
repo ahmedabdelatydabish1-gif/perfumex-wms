@@ -25,7 +25,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
         </div>
         <div class="bg-white p-4 rounded shadow border text-center">
           <div class="text-gray-500 text-xs">Pick Accuracy Rate</div>
-          <div class="text-2xl font-bold mt-1 text-green-600">99.8%</div>
+          <div class="text-2xl font-bold mt-1 text-green-600">—</div>
         </div>
       </div>
       <div class="bg-white p-4 rounded shadow border">

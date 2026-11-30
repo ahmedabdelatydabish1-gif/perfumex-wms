@@ -34,7 +34,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
         <div class="ui-s-52b016f1">Scan Simulator:</div>
         <mat-form-field class="ui-s-7cfa7597" appearance="outline">
           <mat-label>Scan barcode or enter EAN/UPC/SSCC</mat-label>
-          <input matInput [value]="scanValue()" (input)="scanValue.set($any($event.target).value)" (keydown.enter)="resolveScan()" placeholder="e.g. 3348901428514">
+          <input matInput [value]="scanValue()" (input)="scanValue.set($any($event.target).value)" (keydown.enter)="resolveScan()" placeholder="e.g. 6290000000017">
         </mat-form-field>
         <button mat-flat-button color="primary" (click)="resolveScan()">Resolve</button>
       </div>
@@ -171,7 +171,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
                 <div class="ui-s-c1e05aec">Loc: A-01-04-02</div>
                 <div class="ui-s-a9d68a61">
                   ||||| |||| |||||| ||||||| |||||
-                  <div class="ui-s-49386d99">3348901428514</div>
+                  <div class="ui-s-49386d99">6290000000017</div>
                 </div>
                 <div class="ui-s-ee663d66">Perfumex WMS Authenticity Verified</div>
               </div>
@@ -305,7 +305,7 @@ export class BarcodesComponent {
       brand: 'Example brand',
       size: '100ml',
       batch: 'B-2026-X01',
-      barcodeValue: '3348901428514',
+      barcodeValue: '6290000000017',
       format: this.labelFormat()
     }).subscribe(() => this.toast.show('Label preview refreshed.'));
   }

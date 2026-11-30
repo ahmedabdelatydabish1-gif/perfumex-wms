@@ -264,60 +264,7 @@ export class StockLedgerComponent implements OnInit {
         if (res && res.items && res.items.length > 0) {
           this.ledgerEntries.set(res.items);
         } else {
-          this.ledgerEntries.set([
-            {
-              id: 'led-1',
-              transactionId: 'tx-418',
-              itemId: 'item-royal-oud',
-              warehouseId: 'wh-riyadh-main',
-              locationId: 'loc-a-01-02-b',
-              stockStatusId: 'status-available',
-              stockStatusCode: 'AVAILABLE',
-              uomId: 'uom-pcs',
-              timestamp: '2026-11-19 10:15:30',
-              userId: 'admin@perfumex.com',
-              transactionType: 'Receipt',
-              transactionNumber: 'TX-2026-00418',
-              documentRef: 'GRN-2026-042',
-              itemSku: 'PERF-EDP-100ML',
-              itemName: 'Royal Oud Eau De Parfum 100ml',
-              warehouseName: 'المستودع الرئيسي - الرياض',
-              locationBarcode: 'A-01-02-B',
-              batchNumber: 'LOT-2026-018',
-              quantityDelta: 150,
-              uomCode: 'PCS',
-              balanceBefore: 300,
-              balanceAfter: 450,
-              reason: 'استلام بضاعة أمر شراء رقم PO-2026-081',
-              isReversal: false,
-            },
-            {
-              id: 'led-2',
-              transactionId: 'tx-419',
-              itemId: 'item-velvet-amber',
-              warehouseId: 'wh-riyadh-main',
-              locationId: 'loc-b-02-01-a',
-              stockStatusId: 'status-available',
-              stockStatusCode: 'AVAILABLE',
-              uomId: 'uom-pcs',
-              timestamp: '2026-11-19 11:30:10',
-              userId: 'picker@perfumex.com',
-              transactionType: 'Issue',
-              transactionNumber: 'TX-2026-00419',
-              documentRef: 'SO-2026-9921',
-              itemSku: 'PERF-EXT-50ML',
-              itemName: 'Velvet Amber Extrait 50ml',
-              warehouseName: 'المستودع الرئيسي - الرياض',
-              locationBarcode: 'B-02-01-A',
-              batchNumber: 'LOT-2026-005',
-              quantityDelta: -25,
-              uomCode: 'PCS',
-              balanceBefore: 120,
-              balanceAfter: 95,
-              reason: 'صرف طلب مبيعات صادر',
-              isReversal: false,
-            }
-          ]);
+          this.ledgerEntries.set([]);
         }
       },
       error: () => this.ledgerEntries.set([])

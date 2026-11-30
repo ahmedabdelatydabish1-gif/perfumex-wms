@@ -146,17 +146,17 @@ import {
             <div class="stock-kpis">
               <div class="kpi-card">
                 <span class="kpi-title">{{ 'masterData.brands.totalOnHand' | t }}</span>
-                <span class="kpi-value">3,712</span>
+                <span class="kpi-value">—</span>
                 <span class="kpi-unit">PCS</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-title">{{ 'masterData.brands.availableStock' | t }}</span>
-                <span class="kpi-value text-success">3,450</span>
+                <span class="kpi-value text-success">—</span>
                 <span class="kpi-unit">PCS</span>
               </div>
               <div class="kpi-card">
                 <span class="kpi-title">{{ 'masterData.brands.reservedStock' | t }}</span>
-                <span class="kpi-value text-warning">250</span>
+                <span class="kpi-value text-warning">—</span>
                 <span class="kpi-unit">PCS</span>
               </div>
               <div class="kpi-card">
@@ -176,18 +176,19 @@ import {
                   <th>{{ 'masterData.brands.reservedStock' | t }}</th>
                 </tr>
               </thead>
+              <!-- tasks20 T248: v1 showed fixed stock numbers for two invented warehouses here; real stock is on the inventory screen. -->
               <tbody>
                 <tr>
-                  <td><strong>Main Central Distribution Center (DXB-01)</strong></td>
-                  <td>2,800 PCS</td>
-                  <td>2,600 PCS</td>
-                  <td>200 PCS</td>
+                  <td><strong>—</strong></td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
                 </tr>
                 <tr>
-                  <td><strong>Riyadh Regional Warehouse (RUH-01)</strong></td>
-                  <td>912 PCS</td>
-                  <td>850 PCS</td>
-                  <td>50 PCS</td>
+                  <td><strong>—</strong></td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>—</td>
                 </tr>
               </tbody>
             </table>
@@ -832,72 +833,7 @@ export class BrandDetailComponent implements OnInit {
   protected readonly uploadingLogo = signal(false);
   protected readonly logoLoadFailed = signal(false);
     protected readonly selectedReceipt = signal<any | null>(null);
-  protected readonly receiptRecords = signal([
-    {
-      id: 'grn-1',
-      date: '2026-11-15',
-      time: '10:30 AM',
-      type: 'Purchase Receiving (GRN)',
-      typeAr: 'استلام مشتريات (إذن إضافة مخزني)',
-      reference: 'GRN-2026-0891',
-      warehouse: 'Main Central Distribution Center (DXB-01)',
-      warehouseAr: 'مستودع التوزيع المركزي الرئيسي (DXB-01)',
-      supplier: 'EuroFragrance S.A.',
-      quantity: '1,200 PCS',
-      status: 'Completed',
-      statusAr: 'مكتمل ومرحّل للمخزون',
-      qcStatus: 'Passed 100%',
-      qcStatusAr: 'مطابق للمواصفات 100% - معتمد',
-      receiver: 'Khalid Omar (Lead Receiver)',
-      inspector: 'Tariq Al-Mansoor (QC Specialist)',
-      lines: [
-        { sku: 'PRF-001-100', name: 'Eau De Parfum 100ml', batch: '2611-L0891', expiry: '2029-10-31', qty: '800 PCS', condition: 'Sound & Sealed (سليم ومحكم الغلق)' },
-        { sku: 'PRF-001-050', name: 'Eau De Parfum 50ml', batch: '2611-L0892', expiry: '2029-10-31', qty: '400 PCS', condition: 'Sound & Sealed (سليم ومحكم الغلق)' }
-      ]
-    },
-    {
-      id: 'rma-1',
-      date: '2026-11-10',
-      time: '02:15 PM',
-      type: 'Customer Return (RMA)',
-      typeAr: 'مرتجع عميل وتدقيق سلامة',
-      reference: 'RMA-2026-0042',
-      warehouse: 'Riyadh Regional Warehouse (RUH-01)',
-      warehouseAr: 'مستودع الرياض الإقليمي (RUH-01)',
-      supplier: 'Paris Gallery Retail Branch #4',
-      quantity: '12 PCS',
-      status: 'Inspected & Restocked',
-      statusAr: 'تم الفحص وإعادة الإدخال للمخزون',
-      qcStatus: 'Verified Authentic',
-      qcStatusAr: 'تم التحقق من الأصالة وسلامة المنتج',
-      receiver: 'Ahmed Zaid',
-      inspector: 'Sarah Fahad (QC Pharmacist)',
-      lines: [
-        { sku: 'PRF-001-100', name: 'Eau De Parfum 100ml', batch: '2608-L0412', expiry: '2029-07-31', qty: '12 PCS', condition: 'Intact Outer Seal (تغليف أصلي غير مفتوح)' }
-      ]
-    },
-    {
-      id: 'grn-2',
-      date: '2026-11-01',
-      time: '09:00 AM',
-      type: 'Purchase Receiving (GRN)',
-      typeAr: 'استلام مشتريات (إذن إضافة مخزني)',
-      reference: 'GRN-2026-0743',
-      warehouse: 'Main Central Distribution Center (DXB-01)',
-      warehouseAr: 'مستودع التوزيع المركزي الرئيسي (DXB-01)',
-      supplier: 'Mane & Fils Fragrances',
-      quantity: '2,500 PCS',
-      status: 'Completed',
-      statusAr: 'مكتمل ومرحّل للمخزون',
-      qcStatus: 'Passed 100%',
-      qcStatusAr: 'مطابق للمواصفات 100% - معتمد',
-      receiver: 'Khalid Omar (Lead Receiver)',
-      inspector: 'Tariq Al-Mansoor (QC Specialist)',
-      lines: [
-        { sku: 'PRF-003-250', name: 'Body Mist 250ml', batch: '2610-L0743', expiry: '2028-09-30', qty: '2,500 BTL', condition: 'Sound & Sealed (سليم ومحكم الغلق)' }
-      ]
-    }
-  ]);
+  protected readonly receiptRecords = signal<any[]>([]);
   protected readonly selectedDocument = signal<BrandDocumentDto | null>(null);
   protected readonly editingBatchRule = signal<string | null>(null);
   protected readonly ruleDraft = signal({ receivingShelfLife: 75, outboundShelfLife: 60, quarantineMonths: 12, quarantineHours: 48, requireCertificate: true, batchMask: '[YY][MM]-[LOT5]', useGs1Parser: true });

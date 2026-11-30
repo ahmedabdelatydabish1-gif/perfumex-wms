@@ -307,65 +307,8 @@ export class KittingComponent implements OnInit {
   }
 
   private getDefaultTemplates(): KittingTemplateDto[] {
-    return [
-      {
-        id: 'kt-001',
-        templateCode: 'SET-LUX-001',
-        name: 'طقم العطور الملكي الفاخر (Royal Perfume Gift Set)',
-        outputItemId: 'item-set-01',
-        outputItemSku: 'SET-ROYAL-BOX',
-        outputItemName: 'طقم العطور الملكي الفاخر 3 قطع',
-        assemblyInstructions: 'توضع زجاجة العطر 100 مل في المنتصف، ومعطر الجسم وزيت الورد على الجانبين مع بطاقة الإهداء في الصندوق المخملي.',
-        components: [
-          {
-            id: 'c-1',
-            componentItemId: 'item-arm-001',
-            componentItemSku: 'PF-ARM-001',
-            componentItemName: 'عطر جورجيو أرماني كود 100 مل',
-            quantity: 1,
-          },
-          {
-            id: 'c-2',
-            componentItemId: 'item-rose-001',
-            componentItemSku: 'OIL-ROSE-001',
-            componentItemName: 'زيت الورد الطبيعي المركز 12 مل',
-            quantity: 1,
-          },
-          {
-            id: 'c-3',
-            componentItemId: 'item-box-001',
-            componentItemSku: 'BOX-LUX-VELVET',
-            componentItemName: 'صندوق هدايا فاخر مخملي أسود وذهبي',
-            quantity: 1,
-          },
-        ],
-      },
-      {
-        id: 'kt-002',
-        templateCode: 'SET-ORIENT-002',
-        name: 'مجموعة العود والبخور الشرقية (Oriental Oud Assortment)',
-        outputItemId: 'item-set-02',
-        outputItemSku: 'SET-ORIENT-OUD',
-        outputItemName: 'مجموعة العود والبخور الشرقية الفاخرة',
-        assemblyInstructions: 'تثبيت زجاجة العطر في القاعدة المخصصة وإحكام غلق الغطاء الخشبي الفاخر.',
-        components: [
-          {
-            id: 'c-4',
-            componentItemId: 'item-lat-001',
-            componentItemSku: 'PF-LAT-001',
-            componentItemName: 'عطر لطافة خمرة 100 مل',
-            quantity: 1,
-          },
-          {
-            id: 'c-5',
-            componentItemId: 'item-oud-001',
-            componentItemSku: 'OUD-CHIP-50G',
-            componentItemName: 'رقائق عود مروكي طبيعي 50 جرام',
-            quantity: 1,
-          },
-        ],
-      },
-    ];
+    // tasks20 T248: v1 returned invented kit templates (with a real brand's product) when the backend had none.
+    return [];
   }
 
   private getDefaultLocations(): LocationOption[] {

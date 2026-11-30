@@ -787,15 +787,15 @@ import { LanguageService } from '../../../core/i18n/language.service';
             <div class="modal-kpi-strip">
               <div class="modal-kpi">
                 <span class="modal-kpi__label">ON-TIME DELIVERY</span>
-                <span class="modal-kpi__val text-success">96.5%</span>
+                <span class="modal-kpi__val text-success">—</span>
               </div>
               <div class="modal-kpi">
                 <span class="modal-kpi__label">QC PASS RATE</span>
-                <span class="modal-kpi__val text-primary">98.2%</span>
+                <span class="modal-kpi__val text-primary">—</span>
               </div>
               <div class="modal-kpi">
                 <span class="modal-kpi__label">RECEIVING ACCURACY</span>
-                <span class="modal-kpi__val text-info">99.1%</span>
+                <span class="modal-kpi__val text-info">—</span>
               </div>
               <div class="modal-kpi">
                 <span class="modal-kpi__label">DOCUMENTS</span>
@@ -895,17 +895,17 @@ import { LanguageService } from '../../../core/i18n/language.service';
                   <div class="ui-s-5c67846e">
                     <div class="ui-s-0095d6e6">
                       <div class="ui-s-607ee99f">ON-TIME DELIVERY</div>
-                      <div class="ui-s-50248665">96.5%</div>
+                      <div class="ui-s-50248665">—</div>
                       <small class="ui-s-16cde0ce">Target: &ge; 95%</small>
                     </div>
                     <div class="ui-s-543678b3">
                       <div class="ui-s-e5c29016">QC PASS RATE</div>
-                      <div class="ui-s-a9839d45">98.2%</div>
+                      <div class="ui-s-a9839d45">—</div>
                       <small class="ui-s-27b8608d">Cosmetics & Fragrance standards</small>
                     </div>
                     <div class="ui-s-b0ec0165">
                       <div class="ui-s-7bac702d">RECEIVING ACCURACY</div>
-                      <div class="ui-s-51eae61f">99.1%</div>
+                      <div class="ui-s-51eae61f">—</div>
                       <small class="ui-s-02fef939">Discrepancy-free lots</small>
                     </div>
                   </div>

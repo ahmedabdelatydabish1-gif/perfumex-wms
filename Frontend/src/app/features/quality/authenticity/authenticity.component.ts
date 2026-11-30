@@ -520,7 +520,7 @@ type AuthFilter = 'all' | 'under_review' | 'verified' | 'suspicious';
           <div class="kpi-icon-box compliance">💎</div>
           <div class="kpi-meta">
             <h4>نسبة الامتثال لحماية الماركات</h4>
-            <div class="kpi-val">100.0%</div>
+            <div class="kpi-val">—</div>
           </div>
         </div>
       </section>

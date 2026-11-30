@@ -1180,99 +1180,10 @@ export class TransfersComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Seed initial warehouses
-    const defaultWarehouses = [
-      { id: 'wh-main', name: 'المستودع المركزي - الرياض (Main Central Hub)' },
-      { id: 'wh-jeddah', name: 'مستودع جدة الإقليمي (Jeddah Regional)' },
-      { id: 'wh-dammam', name: 'مستودع المنطقة الشرقية - الدمام (Dammam Hub)' },
-      { id: 'wh-factory', name: 'مصنع التعبئة والخلط (Packaging & Blending Plant)' },
-    ];
-    this.warehouses.set(defaultWarehouses);
-
-    // Initial demo transfers covering all stages of the scenario
-    const defaultTransfers: InterWarehouseTransferDto[] = [
-      {
-        id: 'tr-001',
-        transferNumber: 'TR-2026-0018',
-        sourceWarehouseId: 'wh-main',
-        sourceWarehouseName: 'المستودع المركزي - الرياض',
-        destinationWarehouseId: 'wh-jeddah',
-        destinationWarehouseName: 'مستودع جدة الإقليمي',
-        status: 'Approved',
-        inboundAsnNumber: 'ASN-TR-2026-0018',
-        shippingCarrier: 'الأسطول المبرد الداخلي',
-        trackingNumber: 'TRK-RDH-JED-018',
-        lines: [
-          { id: 'ln-101', itemSku: 'PR-OUD-ROYAL-100', itemName: 'عطر عود ملكي فاخر 100 مل', requestedQuantity: 60, shippedQuantity: 60, receivedQuantity: 0, status: 'Allocated' },
-          { id: 'ln-102', itemSku: 'PR-ROSE-DAMASCUS-50', itemName: 'عطر ورد دمشقي نقي 50 مل', requestedQuantity: 40, shippedQuantity: 40, receivedQuantity: 0, status: 'Allocated' },
-        ],
-        variances: [],
-      },
-      {
-        id: 'tr-002',
-        transferNumber: 'TR-2026-0017',
-        sourceWarehouseId: 'wh-factory',
-        sourceWarehouseName: 'مصنع التعبئة والخلط',
-        destinationWarehouseId: 'wh-main',
-        destinationWarehouseName: 'المستودع المركزي - الرياض',
-        status: 'InTransit',
-        inboundAsnNumber: 'ASN-TR-2026-0017',
-        shippingCarrier: 'شركة ناقل إكسبريس (Naqel)',
-        trackingNumber: 'NQL-88932014',
-        lines: [
-          { id: 'ln-201', itemSku: 'OIL-MUSK-WHITE-1KG', itemName: 'زيت مسك أبيض نقي 1 كجم', requestedQuantity: 25, shippedQuantity: 25, receivedQuantity: 0, status: 'Shipped' },
-          { id: 'ln-202', itemSku: 'PKG-BTL-100-GOLD', itemName: 'زجاجات عطرية فاخرة 100 مل بغطاء ذهبي', requestedQuantity: 200, shippedQuantity: 200, receivedQuantity: 0, status: 'Shipped' },
-        ],
-        variances: [],
-      },
-      {
-        id: 'tr-003',
-        transferNumber: 'TR-2026-0016',
-        sourceWarehouseId: 'wh-main',
-        sourceWarehouseName: 'المستودع المركزي - الرياض',
-        destinationWarehouseId: 'wh-dammam',
-        destinationWarehouseName: 'مستودع المنطقة الشرقية - الدمام',
-        status: 'PartiallyReceived',
-        inboundAsnNumber: 'ASN-TR-2026-0016',
-        grnNumber: 'GRN-20261120-0016',
-        qcStatus: 'UnderInspection',
-        shippingCarrier: 'أرامكس (Aramex)',
-        trackingNumber: 'ARX-9941203',
-        lines: [
-          { id: 'ln-301', itemSku: 'PR-AMBER-NOIR-100', itemName: 'عطر عنبر نوار المركز 100 مل', requestedQuantity: 50, shippedQuantity: 50, receivedQuantity: 45, status: 'PartiallyReceived' },
-        ],
-        variances: [
-          { id: 'vr-01', itemSku: 'PR-AMBER-NOIR-100', shippedQuantity: 50, receivedQuantity: 45, varianceQuantity: 5, investigationStatus: 'UnderInvestigation' },
-        ],
-      },
-      {
-        id: 'tr-004',
-        transferNumber: 'TR-2026-0015',
-        sourceWarehouseId: 'wh-jeddah',
-        sourceWarehouseName: 'مستودع جدة الإقليمي',
-        destinationWarehouseId: 'wh-main',
-        destinationWarehouseName: 'المستودع المركزي - الرياض',
-        status: 'Closed',
-        inboundAsnNumber: 'ASN-TR-2026-0015',
-        grnNumber: 'GRN-20261118-0015',
-        qcStatus: 'Passed',
-        shippingCarrier: 'الأسطول المبرد الداخلي',
-        trackingNumber: 'TRK-JED-RDH-015',
-        lines: [
-          { id: 'ln-401', itemSku: 'PR-SAFFRON-GOLD-75', itemName: 'عطر زعفران جولد 75 مل', requestedQuantity: 30, shippedQuantity: 30, receivedQuantity: 30, status: 'ReceivedInFull' },
-        ],
-        variances: [],
-      },
-    ];
-    this.transfers.set(defaultTransfers);
-
+    // tasks20 T248: v1 started with invented Saudi warehouses and invented transfers here. The lists come from the backend only.
     this.taskService.getWarehouses().subscribe({
-      next: (list) => {
-        if (list && list.length > 0) {
-          this.warehouses.set(list);
-        }
-      },
-      error: () => {},
+      next: (list) => this.warehouses.set(list ?? []),
+      error: () => this.warehouses.set([]),
     });
 
     this.loadTransfers();
@@ -1281,12 +1192,8 @@ export class TransfersComponent implements OnInit {
   loadTransfers(): void {
     const warehouseId = this.activeContext.context().warehouseId ?? undefined;
     this.taskService.getInterWarehouseTransfers(warehouseId).subscribe({
-      next: (res) => {
-        if (res && res.length > 0) {
-          this.transfers.set(res);
-        }
-      },
-      error: () => {},
+      next: (res) => this.transfers.set(res ?? []),
+      error: () => this.transfers.set([]),
     });
   }
 
