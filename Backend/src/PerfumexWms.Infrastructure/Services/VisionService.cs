@@ -67,6 +67,10 @@ public sealed class VisionService(AppDbContext db, ICurrentUser user, IConfigura
 
     public async Task<VisionEventDto> IngestAsync(IngestVisionEventRequest request, CancellationToken ct = default)
     {
+        // Only the AI service account writes camera events (docs/AI_HOOKUP.md CP-4). Admin roles hold every permission, so the
+        // permission alone would let a person post invented evidence (found in the Phase 5 live audit, 30 Nov 2026).
+        if (!string.Equals(user.Username, PerfumexWms.Infrastructure.Seeding.AiSeeder.ServiceAccountUserName, StringComparison.OrdinalIgnoreCase))
+            throw new AppException("vision_events_service_only", "Camera events are written only by the AI service account.", 403);
         if (!VisionEventTypes.All.Contains(request.EventType))
             throw new AppException("vision_event_type", "Unknown event type.", 400);
         var source = request.Source switch { "sample-clip" or CameraSources.SampleClip => CameraSources.SampleClip, "webcam" or CameraSources.Webcam => CameraSources.Webcam, _ => "" };
