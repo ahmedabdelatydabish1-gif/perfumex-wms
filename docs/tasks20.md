@@ -293,20 +293,20 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 ## Phase 9: Design (before the screens are built)
 
 - [ ] T223 Control tower mockup: done (`docs/img/control_tower_design.jpg`); review it once with the team.
-- [ ] T224 Mockup: operator scan-first task screen on a phone.
-- [ ] T225 Mockup: document-to-ASN review screen.
-- [ ] T226 Mockup: priced sales order with credit status.
-- [ ] T227 Mockup: camera wall with "sample clip" labels.
-- [ ] T228 Mockup: plan viewers (carton, pallet, load).
-- [ ] T229 Each mockup in Arabic RTL and English, desktop and phone.
+- [ ] T224 Mockup: operator scan-first task screen on a phone. _(open for review: built as `/inbound/scan` and `/tasks/my-tasks`; no separate mockup (see docs/FINAL_CHECKS.md).)_
+- [ ] T225 Mockup: document-to-ASN review screen. _(open for review: built as the extraction panel on `/inbound/asn`.)_
+- [ ] T226 Mockup: priced sales order with credit status. _(open for review: built as `/sales-orders/create` and `/sales-orders` (Phase 4).)_
+- [ ] T227 Mockup: camera wall with "sample clip" labels. _(open for review: built as `/ai/vision` (Phase 5).)_
+- [x] T228 Mockup: plan viewers (carton, pallet, load). _(done: `/ai/plans` (Ai.Plans.Run): carton, pallet (layers drawn bottom up, fragile and flammable marked), load, slotting and pick plans with the violations; Accept disabled when there is one. Built and tested (`bash scripts/gate.sh` passed on 30 Nov 2026: backend 508, frontend 43, ai-service 103 tests, no pending migration, labels and hygiene checks); not opened in a browser.)_
+- [ ] T229 Each mockup in Arabic RTL and English, desktop and phone. _(open: each screen in Arabic RTL and English, desktop and phone, in a browser: not done by Claude.)_
 - [ ] T230 Team chooses the design; record the choice in PROJECT_STATE log.
 
 ## Phase 10: Final (before the company meeting)
 
-- [ ] T231 Run the gate again on `main`; tag `demo-ok-N`. _(partly: on 30 Nov 2026 `main` builds (Release, 0 errors) and all tests pass (backend 477, frontend 43, ai-service 94). The golden path was not run in a browser, so no `demo-ok-N` tag yet.)_
-- [ ] T232 Check every feature label is Real, Simulated or Planned on screen and in the deck.
+- [ ] T231 Run the gate again on `main`; tag `demo-ok-N`. _(partly: on 30 Nov 2026 `main` builds (Release, 0 errors) and all tests pass (backend 477, frontend 43, ai-service 94). The golden path was not run in a browser, so no `demo-ok-N` tag yet.)_ _(partly: `bash scripts/gate.sh` passed on 30 Nov 2026: backend 508, frontend 43, ai-service 103 tests, no pending migration, labels and hygiene checks. The golden path in a browser and the `demo-ok-N` tag are still a person's step.)_
+- [ ] T232 Check every feature label is Real, Simulated or Planned on screen and in the deck. _(partly: `node scripts/check-labels.mjs` passes (80 catalog features labelled, Simulated classes behind interfaces, every AI page labelled); the deck is checked by a person.)_
 - [x] T233 Check no company document is in the repo or sent to an external AI API. _(done 30 Nov 2026: `git ls-files` shows no PDF, Word, Excel, PowerPoint, e-mail, zip, image or video file except docs/img/control_tower_design.jpg; no code calls an outside AI API (searched for OpenAI, Anthropic, Google, Cohere, Mistral and Hugging Face hosts); the ai-service has no language model provider set.)_
 - [ ] T234 Check section 10 assumptions are shown openly in the final deck.
 - [ ] T235 Check the E-invoicing dates again.
-- [ ] T236 Check all Adel's and Ahmed's decisions are marked "Decided" or noted as pending in PROJECT_STATE section 3.
+- [ ] T236 Check all Adel's and Ahmed's decisions are marked "Decided" or noted as pending in PROJECT_STATE section 3. _(partly: the decisions still waiting for 'Decided' are listed in `docs/FINAL_CHECKS.md`; only Adel and Ahmed can mark them.)_
 - [ ] T237 Final demo rehearsal on the guided scenario; note any step that fails.
