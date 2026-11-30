@@ -43,11 +43,18 @@ public sealed class QcInspectionService : IQcInspectionService
 
         var receivedQty = line?.ReceivedQuantity ?? 1m;
 
-        // Choose template automatically based on Item category or target type (P9-06)
+        // Choose the checklist: one made for this brand or category first, then the one for the item's kind (raw material,
+        // component, cosmetics, finished fragrance; tasks20 T134). v1 fell back to the perfume bottle checklist for every item.
+        var productTypeCode = await _db.ProductTypes.Where(p => p.Id == item.ProductTypeId).Select(p => p.Code).FirstOrDefaultAsync(cancellationToken);
+        var target = QcTemplateService.TargetForProductType(productTypeCode);
+        if (!await _db.QcInspectionTemplates.AnyAsync(t => t.TargetType == target, cancellationToken))
+            await new QcTemplateService(_db).SeedDefaultChecklistsAsync(cancellationToken);
         var template = await _db.QcInspectionTemplates
             .Include(t => t.Checklists).ThenInclude(c => c.Items)
             .Include(t => t.SamplingRules)
-            .FirstOrDefaultAsync(t => t.TargetBrandId == item.BrandId || t.TargetCategoryId == item.CategoryId, cancellationToken)
+            .FirstOrDefaultAsync(t => (t.TargetBrandId != null && t.TargetBrandId == item.BrandId) || (t.TargetCategoryId != null && t.TargetCategoryId == item.CategoryId), cancellationToken)
+            ?? await _db.QcInspectionTemplates.Include(t => t.Checklists).ThenInclude(c => c.Items).Include(t => t.SamplingRules)
+                .FirstOrDefaultAsync(t => t.TargetType == target && t.ApprovalStatus == "Approved", cancellationToken)
             ?? await _db.QcInspectionTemplates.Include(t => t.Checklists).ThenInclude(c => c.Items).Include(t => t.SamplingRules)
                 .FirstOrDefaultAsync(t => t.Code == "QC-PERFUME-V1", cancellationToken)
             ?? await _db.QcInspectionTemplates.Include(t => t.Checklists).ThenInclude(c => c.Items).Include(t => t.SamplingRules)

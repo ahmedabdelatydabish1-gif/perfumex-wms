@@ -10,6 +10,20 @@ public sealed class QcTemplateService : IQcTemplateService
 {
     private readonly AppDbContext _db;
 
+    public const string RawMaterialTemplateCode = "QC-RAW-V1";
+    public const string ComponentTemplateCode = "QC-COMPONENT-V1";
+    public const string RawMaterialTarget = "RawMaterials";
+    public const string ComponentTarget = "Packaging";
+
+    /// <summary>The checklist kind for an item's product type (tasks20 T134): raw material, component, cosmetics or finished fragrance.</summary>
+    public static string TargetForProductType(string? productTypeCode) => (productTypeCode ?? string.Empty).ToUpperInvariant() switch
+    {
+        "OIL" or "ALCOHOL" or "RAW" => RawMaterialTarget,
+        "BOTTLE" or "CAP" or "PACKAGING" => ComponentTarget,
+        "COSMETIC" => "Cosmetics",
+        _ => "Fragrance",
+    };
+
     public QcTemplateService(AppDbContext db)
     {
         _db = db;
@@ -154,6 +168,45 @@ public sealed class QcTemplateService : IQcTemplateService
 
             cosmeticsTmpl.AddSamplingRule(new QcSamplingRule(cosmeticsTmpl.Id, "FixedCount", 5.0m, minSampleSize: 3, maxSampleSize: 20));
             _db.QcInspectionTemplates.Add(cosmeticsTmpl);
+        }
+
+        // tasks20 T134 (F13): raw materials (fragrance oils, alcohol) are checked against the supplier's CoA and the reference
+        // standard, not with the bottle-and-box checklist v1 used for every item.
+        if (!await _db.QcInspectionTemplates.AnyAsync(t => t.Code == RawMaterialTemplateCode, cancellationToken))
+        {
+            var raw = new QcInspectionTemplate(RawMaterialTemplateCode, "Raw Material Inspection (oils, alcohol)", RawMaterialTarget, "1.0", DateTime.UtcNow);
+            var container = new QcChecklist(raw.Id, "Container & Documents", 1);
+            container.AddItem("Drum / Container Seal", "Tamper seal intact; no leak, dent or corrosion on drums or IBCs.", true, true);
+            container.AddItem("Label & Batch on Container", "Supplier name, product name and batch number legible and matching the delivery note.", true, true);
+            container.AddItem("Certificate of Analysis", "CoA present; its batch number matches the container; results within specification.", true, true);
+            container.AddItem("IFRA / Allergen Statement", "IFRA conformity certificate and allergen declaration present for fragrance oils.", true, true);
+            container.AddItem("Safety Data Sheet", "SDS present for flammable or hazardous material (ethanol, solvents).", true, true);
+            container.AddItem("Net Weight vs CoA", "Gross and tare weight checked; net weight within tolerance of the CoA.", true, false, "Numeric");
+            raw.AddChecklist(container);
+            var physical = new QcChecklist(raw.Id, "Organoleptic & Physical Tests", 2);
+            physical.AddItem("Appearance & Colour", "Clear, free of particles; colour against the retained reference sample.", true, false);
+            physical.AddItem("Odour vs Standard", "Smelling strip against the approved standard: no off-notes.", true, false);
+            physical.AddItem("Specific Gravity (20 °C)", "Within the specification range on the CoA.", true, false, "Numeric");
+            physical.AddItem("Refractive Index (20 °C)", "Within the specification range on the CoA.", true, false, "Numeric");
+            physical.AddItem("Alcohol Strength (% v/v)", "For ethanol: strength meets the purchase specification (e.g. 96%).", false, false, "Numeric");
+            raw.AddChecklist(physical);
+            // One sample per container received (at least one).
+            raw.AddSamplingRule(new QcSamplingRule(raw.Id, "FixedCount", 1.0m, minSampleSize: 1, maxSampleSize: 10));
+            _db.QcInspectionTemplates.Add(raw);
+        }
+
+        if (!await _db.QcInspectionTemplates.AnyAsync(t => t.Code == ComponentTemplateCode, cancellationToken))
+        {
+            var component = new QcInspectionTemplate(ComponentTemplateCode, "Packaging Component Inspection (bottles, caps, boxes)", ComponentTarget, "1.0", DateTime.UtcNow);
+            var sec = new QcChecklist(component.Id, "Component Checkpoints", 1);
+            sec.AddItem("Glass Defects", "No cracks, chips, bubbles or stones in bottles.", true, true);
+            sec.AddItem("Neck Finish & Fit", "Pump, cap or collar fits the neck finish of a sample bottle.", true, false);
+            sec.AddItem("Dimensions vs Drawing", "Height, diameter and capacity within the drawing tolerances.", true, false, "Numeric");
+            sec.AddItem("Print & Colour vs Standard", "Decoration, print and colour against the approved standard.", true, false);
+            sec.AddItem("Quantity per Carton", "Count matches the carton label.", true, false, "Numeric");
+            component.AddChecklist(sec);
+            component.AddSamplingRule(new QcSamplingRule(component.Id, "Percentage", 2.0m, minSampleSize: 5, maxSampleSize: 80));
+            _db.QcInspectionTemplates.Add(component);
         }
 
         await _db.SaveChangesAsync(cancellationToken);
