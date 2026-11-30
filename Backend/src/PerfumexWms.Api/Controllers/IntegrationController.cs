@@ -26,8 +26,9 @@ public class IntegrationController : ControllerBase
 
     [HasPermission("Integration.Edit")]
     [HttpPost("webhook/publish")]
-    public async Task<IActionResult> PublishWebhook([FromBody] DispatchWebhookDto req, CancellationToken ct) =>
-        Ok(await _service.PublishOutboundEventAsync(req, ct));
+    public async Task<IActionResult> PublishWebhook([FromBody] DispatchWebhookDto req, [FromServices] IWebhookService webhooks, CancellationToken ct) =>
+        Ok(await webhooks.PublishAsync(req.EventType, req.Payload, ct)); // tasks20 T159: really delivered and signed
+
 
     [HasPermission("Integration.Edit")]
     [HttpPost("messages/{id:guid}/replay")]
