@@ -288,16 +288,8 @@ public sealed class ReceivingService : IReceivingService
             var tolerance = policy?.OverReceiptTolerancePercentage ?? 5.0m;
 
             var varianceType = varianceDelta > 0 ? "Overage" : "Shortage";
-            bool requiresApproval = false;
-
-            if (varianceDelta > 0)
-            {
-                var overPercentage = (varianceDelta / expectedQty) * 100m;
-                if (overPercentage > tolerance)
-                {
-                    requiresApproval = true;
-                }
-            }
+            // tasks20 T141 (F10): outside the tolerance, a shortage needs approval too (v1 checked only overages).
+            bool requiresApproval = NeedsVarianceApproval(expectedQty, request.Quantity, tolerance);
 
             var variance = new ReceivingVariance(
                 grn.Id,
@@ -308,7 +300,7 @@ public sealed class ReceivingService : IReceivingService
                 varianceType,
                 Math.Abs(varianceDelta),
                 requiresApproval: requiresApproval,
-                notes: requiresApproval ? "Over-receipt exceeds configured tolerance threshold. Approval required." : null);
+                notes: requiresApproval ? $"{varianceType} exceeds the {tolerance}% tolerance. Approval required." : null);
 
             grn.AddVariance(variance);
             _db.ReceivingVariances.Add(variance);
@@ -327,6 +319,10 @@ public sealed class ReceivingService : IReceivingService
             grnLine.ManufacturingDate, grnLine.ExpiryDate, grnLine.SerialId, grnLine.SerialNumber,
             grnLine.DestinationLocationId, destLoc?.Barcode, grnLine.Notes);
     }
+
+    /// <summary>True when the received quantity differs from the expected one by more than the tolerance, either way.</summary>
+    public static bool NeedsVarianceApproval(decimal expected, decimal received, decimal tolerancePercent) =>
+        expected > 0 && Math.Abs(received - expected) / expected * 100m > tolerancePercent;
 
     public async Task<GrnDto> PostGrnAsync(PostGrnRequest request, CancellationToken cancellationToken = default)
     {
