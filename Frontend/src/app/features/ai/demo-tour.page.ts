@@ -25,6 +25,18 @@ const STEPS: DemoStep[] = [
   { key: 'tower', route: '/ai/control-tower', status: 'Real' },
 ];
 
+/** Tier C roadmap (tasks20 T207-T214): shown with its honest label, never as built. */
+const ROADMAP: { key: string; status: 'Simulated' | 'Planned' }[] = [
+  { key: 'voice', status: 'Planned' },
+  { key: 'deliveryNote', status: 'Planned' },
+  { key: 'heatExpiry', status: 'Simulated' },
+  { key: 'tracking', status: 'Simulated' },
+  { key: 'dockSafety', status: 'Planned' },
+  { key: 'anpr', status: 'Planned' },
+  { key: 'rtsp', status: 'Planned' },
+  { key: 'einvoice', status: 'Planned' },
+];
+
 const STORAGE_KEY = 'perfumex.demoTour.done';
 
 function load(): string[] {
@@ -57,6 +69,8 @@ function save(done: string[]): void {
       .label { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid currentColor; margin-inline-start: 8px; }
       .label.Simulated { color: #9a5b00; }
       .label.Real { color: #1b6e3a; }
+      .label.Planned { color: #555; }
+      ul.roadmap { padding-inline-start: 18px; display: grid; gap: 6px; }
       .actions { display: flex; gap: 8px; flex-wrap: wrap; }
       p.hint { margin: 4px 0 0; font-size: 13px; }
       @media (max-width: 600px) { li { grid-template-columns: 24px 1fr; } li .actions { grid-column: 1 / -1; } }
@@ -84,6 +98,12 @@ function save(done: string[]): void {
           </li>
         }
       </ol>
+      <h2>{{ 'demo.roadmap' | t }}</h2>
+      <ul class="roadmap">
+        @for (r of roadmap; track r.key) {
+          <li>{{ 'demo.road.' + r.key | t }} <span class="label" [class]="'label ' + r.status">{{ 'ai.status.' + r.status | t }}</span></li>
+        }
+      </ul>
       <button type="button" (click)="reset()">{{ 'demo.reset' | t }}</button>
       <p class="hint">{{ 'demo.resetNote' | t }}</p>
     </section>
@@ -91,6 +111,7 @@ function save(done: string[]): void {
 })
 export class DemoTourPage {
   readonly steps = STEPS;
+  readonly roadmap = ROADMAP;
   private readonly done = signal<string[]>(load());
   readonly doneCount = computed(() => this.done().length);
 

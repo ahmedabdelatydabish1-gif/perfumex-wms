@@ -165,6 +165,9 @@ public static class DependencyInjection
         services.AddScoped<PerfumexWms.Application.Vision.IVisionService, PerfumexWms.Infrastructure.Services.VisionService>();
         services.AddScoped<PerfumexWms.Application.Plans.IPlanService, PerfumexWms.Infrastructure.Services.PlanService>();
         services.AddScoped<PerfumexWms.Application.Outbound.IShippingDocumentService, PerfumexWms.Infrastructure.Services.ShippingDocumentService>();
+        services.AddScoped<PerfumexWms.Application.Insights.IInsightsService, PerfumexWms.Infrastructure.Services.InsightsService>();
+        services.AddScoped<PerfumexWms.Application.Quality.IQualityInsightsService, PerfumexWms.Infrastructure.Services.QualityInsightsService>();
+        services.AddScoped<PerfumexWms.Application.Notifications.IMessageChannelService, PerfumexWms.Infrastructure.Services.MessageChannelService>();
         services.AddScoped<PerfumexWms.Application.Reports.IReportingService, PerfumexWms.Infrastructure.Services.ReportingService>();
         services.AddScoped<PerfumexWms.Application.Reports.IKpiEngineService, PerfumexWms.Infrastructure.Services.KpiEngineService>();
         services.AddScoped<PerfumexWms.Application.Reports.IReportExportService, PerfumexWms.Infrastructure.Services.ReportExportService>();

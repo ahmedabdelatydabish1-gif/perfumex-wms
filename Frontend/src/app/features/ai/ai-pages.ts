@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { PAGE_STYLES } from '../../shared/ui/page-styles';
 import { AiStatusLabelComponent } from './ai-status-label.component';
+import { AuthService } from '../../core/auth/auth.service';
 
 // The AI pages (CP-7): vision (Planned, Phase 5) and the authority policy. The control tower is in ai-control-tower.page.ts.
 
@@ -59,7 +60,15 @@ export const AI_PAGE_STYLES = `
             <tr>
               <td><span class="ai-code">{{ entry.actionType }}</span></td>
               <td>
-                {{ 'ai.level.' + entry.level | t }}
+                @if (canManage() && !entry.isLocked) {
+                  <select [value]="entry.level" (change)="setLevel(entry, $any($event.target).value)" [attr.aria-label]="'ai.policy.level' | t">
+                    @for (level of levels; track level) {
+                      <option [value]="level" [selected]="level === entry.level">{{ 'ai.level.' + level | t }}</option>
+                    }
+                  </select>
+                } @else {
+                  {{ 'ai.level.' + entry.level | t }}
+                }
                 @if (entry.isLocked) {
                   <span class="ai-lock"> · {{ 'ai.policy.locked' | t }}</span>
                 }
@@ -83,7 +92,20 @@ export const AI_PAGE_STYLES = `
 })
 export class AiPolicyPage implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
   protected readonly entries = signal<PolicyEntry[]>([]);
+  // tasks20 T205 (F64): management sets the level per action; a HumanOnly (locked) action cannot be changed, and the backend refuses it too.
+  protected readonly levels = ['Auto', 'Confirm', 'Approve', 'HumanOnly'];
+  protected readonly canManage = () => this.auth.can('Ai.Policy.Manage');
+
+  protected setLevel(entry: PolicyEntry, level: string): void {
+    this.http
+      .put<PolicyEntry[]>(`${environment.apiBaseUrl}/ai/policy`, { changes: [{ actionType: entry.actionType, level }] })
+      .pipe(catchError(() => of(null)))
+      .subscribe((entries) => {
+        if (entries) this.entries.set(entries);
+      });
+  }
 
   ngOnInit(): void {
     this.http
