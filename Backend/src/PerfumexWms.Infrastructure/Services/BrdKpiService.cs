@@ -21,7 +21,7 @@ public sealed class BrdKpiService(AppDbContext db) : IBrdKpiService
         var list = new List<BrdKpiDto>();
 
         // 1. Inventory accuracy: counted lines whose count equals the system quantity / counted lines.
-        var countLines = await db.CycleCountLines.Where(l => l.CountedQuantity != null && (warehouseId == null || l.WarehouseId == warehouseId))
+        var countLines = await db.CycleCountLines.Where(l => l.CountedQuantity != null && (warehouseId == null || db.Locations.Any(x => x.Id == l.LocationId && x.WarehouseId == warehouseId)))
             .Select(l => new { l.SystemQuantity, l.CountedQuantity, l.ItemId, l.LocationId }).ToListAsync(ct);
         list.Add(Rate("inventory_accuracy", "Counted lines matching the system quantity / counted lines", "CycleCountLines",
             countLines.Count(l => l.CountedQuantity == l.SystemQuantity), countLines.Count));
