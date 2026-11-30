@@ -251,3 +251,6 @@ public record AuthenticityInvestigationActionDto(
     string TakenByUserId,
     string? Findings,
     DateTime Timestamp);
+
+public record AuthenticityCheckRequest(Guid ItemId, string? BatchNumber = null, string? SerialNumber = null, Guid? SupplierId = null);
+public record AuthenticityCheckDto(Guid ItemId, bool? BatchMatches, bool? SerialValid, bool? SupplierAuthorized, List<string> Findings, string Note);

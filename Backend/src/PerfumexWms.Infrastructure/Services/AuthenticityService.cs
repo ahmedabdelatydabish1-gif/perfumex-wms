@@ -9,10 +9,48 @@ namespace PerfumexWms.Infrastructure.Services;
 public sealed class AuthenticityService : IAuthenticityService
 {
     private readonly AppDbContext _db;
+    private readonly PerfumexWms.Application.Abstractions.ICurrentUser? _user;
 
-    public AuthenticityService(AppDbContext db)
+    public AuthenticityService(AppDbContext db, PerfumexWms.Application.Abstractions.ICurrentUser? user = null)
     {
         _db = db;
+        _user = user;
+    }
+
+    /// <summary>
+    /// Serial and batch check (tasks20 T149, F38): reports facts only (the batch belongs to the item, the serial is known and not
+    /// already shipped, the supplier is an authorized distributor of the brand). It never sets a verdict: a specialist decides.
+    /// </summary>
+    public async Task<AuthenticityCheckDto> CheckAsync(AuthenticityCheckRequest request, CancellationToken ct = default)
+    {
+        var findings = new List<string>();
+        var item = await _db.Items.FirstOrDefaultAsync(i => i.Id == request.ItemId, ct)
+            ?? throw new AppException("item_not_found", "Item not found.", 404);
+        bool? batchOk = null, serialOk = null, supplierOk = null;
+        Guid? supplierId = request.SupplierId;
+        if (!string.IsNullOrWhiteSpace(request.BatchNumber))
+        {
+            var batch = await _db.Batches.FirstOrDefaultAsync(b => b.Number == request.BatchNumber.Trim() && b.ItemId == item.Id, ct);
+            batchOk = batch != null;
+            findings.Add(batchOk == true ? "batch_known_for_item" : "batch_unknown_for_item");
+            supplierId ??= batch?.SupplierId;
+        }
+        if (!string.IsNullOrWhiteSpace(request.SerialNumber))
+        {
+            var serial = await _db.Serials.FirstOrDefaultAsync(s => s.Number == request.SerialNumber.Trim(), ct);
+            if (serial == null) { serialOk = false; findings.Add("serial_unknown"); }
+            else if (serial.ItemId != item.Id) { serialOk = false; findings.Add("serial_belongs_to_other_item"); }
+            else if (serial.Status == "Issued") { serialOk = false; findings.Add("serial_already_shipped"); }
+            else { serialOk = true; findings.Add("serial_known"); }
+        }
+        if (supplierId != null && item.BrandId != null)
+        {
+            supplierOk = await _db.BrandSuppliers.AnyAsync(b => b.BrandId == item.BrandId && b.SupplierId == supplierId
+                && b.IsActive && b.IsAuthorized && (b.EndDate == null || b.EndDate >= DateTime.UtcNow), ct);
+            findings.Add(supplierOk == true ? "supplier_authorized_for_brand" : "supplier_not_authorized_for_brand");
+        }
+        return new AuthenticityCheckDto(item.Id, batchOk, serialOk, supplierOk, findings,
+            "These are checks, not a verdict. An authenticity specialist decides.");
     }
 
     public async Task<AuthenticityReviewDto> CreateReviewAsync(CreateAuthenticityReviewRequest request, CancellationToken cancellationToken = default)
@@ -79,7 +117,7 @@ public sealed class AuthenticityService : IAuthenticityService
             }
         }
 
-        review.UpdateStatus(request.NewStatus, "AuthenticitySpecialist", request.DecisionReason);
+        review.UpdateStatus(request.NewStatus, _user?.UserId ?? "unknown", request.DecisionReason);
 
         // P9-14: On Suspicious / Under Investigation: auto-quarantine and block issue
         if (review.AutoQuarantined)

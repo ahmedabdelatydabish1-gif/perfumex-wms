@@ -16,6 +16,10 @@ public sealed class AuthenticityController(IAuthenticityService authenticityServ
         return Ok(result);
     }
 
+    [HttpPost("check"), HasPermission("Quality.Authenticity.View")]
+    public async Task<ActionResult<AuthenticityCheckDto>> Check([FromBody] AuthenticityCheckRequest request, CancellationToken ct)
+        => Ok(await authenticityService.CheckAsync(request, ct));
+
     [HttpPost("documents"), HasPermission("Quality.Authenticity.Manage")]
     public async Task<ActionResult<AuthenticityReviewDto>> AddDocument([FromBody] AddAuthenticityDocRequest request, CancellationToken ct)
     {
