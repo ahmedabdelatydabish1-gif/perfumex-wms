@@ -5991,6 +5991,12 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsDraft")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsFlammable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFragile")
+                        .HasColumnType("bit");
+
                     b.Property<decimal?>("LengthCm")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -6035,6 +6041,9 @@ namespace PerfumexWms.Infrastructure.Persistence.Migrations
                     b.Property<decimal?>("SafetyStock")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
+
+                    b.Property<int?>("ShelfLifeDays")
+                        .HasColumnType("int");
 
                     b.Property<string>("Size")
                         .HasMaxLength(50)

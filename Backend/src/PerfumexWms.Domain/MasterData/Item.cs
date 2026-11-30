@@ -120,6 +120,21 @@ public sealed class Item : BaseEntity
     /// <summary>Selling price per base unit in the sales currency (tasks20 T122); a sales order line without its own price takes it. Null: no list price.</summary>
     public decimal? ListPrice { get; private set; }
 
+    /// <summary>Storage flags of the item file (tasks20 T135, F25). Flammable is set by a person from the safety data sheet
+    /// (CLAUDE.md rule 5: dangerous-goods classification is never decided automatically).</summary>
+    public bool IsFragile { get; private set; }
+    public bool IsFlammable { get; private set; }
+    /// <summary>Shelf life from manufacture in days; null when the item does not expire.</summary>
+    public int? ShelfLifeDays { get; private set; }
+
+    public void SetStorageFlags(bool isFragile, bool isFlammable, int? shelfLifeDays)
+    {
+        if (shelfLifeDays is <= 0) throw new ArgumentOutOfRangeException(nameof(shelfLifeDays), "Shelf life must be more than 0 days.");
+        IsFragile = isFragile;
+        IsFlammable = isFlammable;
+        ShelfLifeDays = shelfLifeDays;
+    }
+
     public void SetListPrice(decimal? listPrice)
     {
         if (listPrice is < 0) throw new ArgumentOutOfRangeException(nameof(listPrice), "The list price cannot be negative.");

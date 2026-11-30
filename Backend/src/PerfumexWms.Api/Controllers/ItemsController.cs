@@ -300,5 +300,17 @@ public sealed class ItemsController(AppDbContext db, ICurrentUser currentUser) :
         return Ok(ToDto(item));
     }
 
-    private static ItemDto ToDto(Item x) => new(x.Id, x.Sku, x.NameEn, x.NameAr, x.Description, x.CategoryId, x.Category != null ? x.Category.Name : null, x.BrandId, x.Brand != null ? x.Brand.Name : null, x.ManufacturerId, x.Manufacturer != null ? x.Manufacturer.Name : null, x.ProductTypeId, x.ProductType != null ? x.ProductType.Name : null, x.BaseUomId, x.BaseUom != null ? x.BaseUom.Code : null, x.TrackingMethodId, x.TrackingMethod != null ? x.TrackingMethod.Name : null, x.WeightKg, x.LengthCm, x.WidthCm, x.HeightCm, x.TemperatureMin, x.TemperatureMax, x.HumidityMin, x.HumidityMax, x.StorageType, x.MinStock, x.MaxStock, x.ReorderPoint, x.SafetyStock, x.Status, x.Barcode, x.Size, x.Concentration, x.IsDraft, x.ListPrice);
+    /// <summary>Fragile, flammable (from the safety data sheet, set by a person) and shelf life (tasks20 T135).</summary>
+    [HttpPut("{id:guid}/storage-flags"), HasPermission("Item.Edit")]
+    public async Task<ActionResult<ItemDto>> SetStorageFlags(Guid id, SetItemStorageFlagsRequest r, CancellationToken ct)
+    {
+        if (r.ShelfLifeDays is <= 0) return BadRequest(new { error = "Shelf life must be more than 0 days." });
+        var item = await db.Items.FirstOrDefaultAsync(i => i.Id == id, ct);
+        if (item is null) return NotFound();
+        item.SetStorageFlags(r.IsFragile, r.IsFlammable, r.ShelfLifeDays);
+        await db.SaveChangesAsync(ct);
+        return Ok(ToDto(item));
+    }
+
+    private static ItemDto ToDto(Item x) => new(x.Id, x.Sku, x.NameEn, x.NameAr, x.Description, x.CategoryId, x.Category != null ? x.Category.Name : null, x.BrandId, x.Brand != null ? x.Brand.Name : null, x.ManufacturerId, x.Manufacturer != null ? x.Manufacturer.Name : null, x.ProductTypeId, x.ProductType != null ? x.ProductType.Name : null, x.BaseUomId, x.BaseUom != null ? x.BaseUom.Code : null, x.TrackingMethodId, x.TrackingMethod != null ? x.TrackingMethod.Name : null, x.WeightKg, x.LengthCm, x.WidthCm, x.HeightCm, x.TemperatureMin, x.TemperatureMax, x.HumidityMin, x.HumidityMax, x.StorageType, x.MinStock, x.MaxStock, x.ReorderPoint, x.SafetyStock, x.Status, x.Barcode, x.Size, x.Concentration, x.IsDraft, x.ListPrice, x.IsFragile, x.IsFlammable, x.ShelfLifeDays);
 }
