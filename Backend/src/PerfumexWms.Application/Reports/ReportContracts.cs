@@ -114,20 +114,24 @@ public record LaborReportRowDto(
     decimal? AccuracyRate,
     int? OverdueTasks);
 
+/// <summary>
+/// tasks20 T240: null means "not calculated" (no definition and source yet); v1 returned fixed numbers here. The ten BRD KPIs with
+/// their definitions are GET /api/v1/kpis/brd.
+/// </summary>
 public record KpiSummaryDto(
-    decimal InventoryAccuracyRate,
-    decimal ReceivingAccuracyRate,
-    decimal PickingAccuracyRate,
-    decimal OrderFulfillmentRate,
-    double AveragePutawayMinutes,
-    double OrderCycleTimeHours,
-    decimal SpaceUtilizationRate,
-    decimal TaskCompletionRate,
-    decimal SupplierOnTimeDeliveryRate,
-    decimal QcPassRate,
-    decimal DecantingYieldRate,
-    decimal DamageRate,
-    decimal ReturnRate);
+    decimal? InventoryAccuracyRate,
+    decimal? ReceivingAccuracyRate,
+    decimal? PickingAccuracyRate,
+    decimal? OrderFulfillmentRate,
+    double? AveragePutawayMinutes,
+    double? OrderCycleTimeHours,
+    decimal? SpaceUtilizationRate,
+    decimal? TaskCompletionRate,
+    decimal? SupplierOnTimeDeliveryRate,
+    decimal? QcPassRate,
+    decimal? DecantingYieldRate,
+    decimal? DamageRate,
+    decimal? ReturnRate);
 
 public record ReportExportRequest(
     string ReportType,

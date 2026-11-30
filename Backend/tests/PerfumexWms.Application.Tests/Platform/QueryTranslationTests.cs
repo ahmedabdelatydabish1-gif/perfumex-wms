@@ -43,7 +43,11 @@ public class QueryTranslationTests
     public async Task Kpis_count_occupied_locations()
     {
         using var db = NewDb();
-        var kpis = await new KpiEngineService(db).CalculateKpisAsync();
+        var kpis = await new KpiEngineService(db, new BrdKpiService(db)).CalculateKpisAsync();
         Assert.NotNull(kpis);
+        // tasks20 T240: no invented values: with no data every KPI is null, never v1's fixed 99.4%.
+        Assert.Null(kpis.InventoryAccuracyRate);
+        Assert.Null(kpis.PickingAccuracyRate);
+        Assert.Null(kpis.SpaceUtilizationRate);
     }
 }

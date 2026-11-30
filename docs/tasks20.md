@@ -147,7 +147,7 @@ Order: follow the phases top to bottom. Phase 0 must be finished before anything
 - [x] T108 Assistant: chat panel in `app.assistant` slot; Arabic and English. _(done: v1's panel look kept, rewired; shows the tools used and the data time. Checked in a browser in Arabic and English (fixed: the answer text was dark grey on the dark bubble))_
 - [x] T109 Assistant: test that a user without Ai.Assistant.Use is refused. _(done: test, and live: a user with the AUDITOR role (no Ai.Assistant.Use) gets 403; a picker may ask but the tools apply the picker's own rights)_
 - [ ] T239 Assistant: put a language model behind `AI_LLM_PROVIDER` for understanding questions and wording answers; keep the fixed tools, the user's token and the number guard. Needs a rotated key (T001). _(found in Phase 2: today the routing is rule-based)_
-- [ ] T240 The KPI dashboard screen shows v1's fixed KPI numbers as if measured: hide or label them until T151. _(found in Phase 2; the AI tool no longer passes them on)_
+- [x] T240 The KPI dashboard screen shows v1's fixed KPI numbers as if measured: hide or label them until T151. _(found in Phase 2; the AI tool no longer passes them on)_ _(done 30 Nov 2026: the KPI screen now shows the ten BRD KPIs from `/kpis/brd` with definition, source, numerator and denominator, and 'no data' instead of a number; the fixed values, targets and the invented zone table are gone. `/kpis/summary` returns real values or null (live on Gate2: inventory accuracy 50, picking null; v1 said 99.4). Build, tests and the Phase 4 live audit (25/25 on SQL Server) pass; the screen was not opened in a browser)_
 
 ## Phase 3: Capture (order of work step 3)
 
