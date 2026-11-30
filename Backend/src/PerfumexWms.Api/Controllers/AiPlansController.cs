@@ -29,6 +29,10 @@ public sealed class AiPlansController(IPlanService plans) : ControllerBase
     [HttpGet("carton-types"), HasPermission("Packing.View")]
     public async Task<ActionResult<IReadOnlyList<CartonTypeDto>>> CartonTypes(CancellationToken ct) => Ok(await plans.ListCartonTypesAsync(ct));
 
+    [HttpPost("carton-types"), HasPermission("Packaging.Create")]
+    public async Task<ActionResult<CartonTypeDto>> CreateCartonType([FromBody] CreateCartonTypeRequest request, CancellationToken ct) =>
+        Ok(await plans.CreateCartonTypeAsync(request, ct));
+
     [HttpPut("carton-types/{id:guid}/padding"), HasPermission("Packaging.Edit")]
     public async Task<ActionResult<CartonTypeDto>> SetPadding(Guid id, [FromBody] SetPaddingBody body, CancellationToken ct) =>
         Ok(await plans.SetCartonPaddingAsync(id, body.PaddingType, ct));

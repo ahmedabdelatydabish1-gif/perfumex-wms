@@ -224,6 +224,21 @@ public sealed class PlanService(AppDbContext db, ICurrentUser user) : IPlanServi
             .Select(p => new CartonTypeDto(p.Id, p.Code, p.Name, p.InnerLength, p.InnerWidth, p.InnerHeight, p.MaxWeight, p.TareWeight, p.PaddingType, p.IsFragileSuitable))
             .ToListAsync(ct);
 
+    public async Task<CartonTypeDto> CreateCartonTypeAsync(CreateCartonTypeRequest r, CancellationToken ct = default)
+    {
+        if (r.InnerLength <= 0 || r.InnerWidth <= 0 || r.InnerHeight <= 0 || r.MaxWeight <= 0 || r.TareWeight < 0)
+            throw new AppException("carton_type_invalid", "Inner dimensions and maximum weight are positive; tare is not negative.", 400);
+        var code = r.Code.Trim().ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(code) || await db.PackageTypes.AnyAsync(p => p.Code == code, ct))
+            throw new AppException("carton_type_exists", "This code is empty or exists.", 409);
+        var p = new PerfumexWms.Domain.Outbound.PackageType(code, r.Name, r.InnerLength, r.InnerWidth, r.InnerHeight, r.MaxWeight, r.TareWeight);
+        try { p.SetPadding(r.PaddingType); }
+        catch (ArgumentException ex) { throw new AppException("padding_invalid", ex.Message, 400); }
+        db.PackageTypes.Add(p);
+        await db.SaveChangesAsync(ct);
+        return new CartonTypeDto(p.Id, p.Code, p.Name, p.InnerLength, p.InnerWidth, p.InnerHeight, p.MaxWeight, p.TareWeight, p.PaddingType, p.IsFragileSuitable);
+    }
+
     public async Task<CartonTypeDto> SetCartonPaddingAsync(Guid cartonTypeId, string paddingType, CancellationToken ct = default)
     {
         var p = await db.PackageTypes.FirstOrDefaultAsync(x => x.Id == cartonTypeId, ct) ?? throw new NotFoundException("PackageType", cartonTypeId);

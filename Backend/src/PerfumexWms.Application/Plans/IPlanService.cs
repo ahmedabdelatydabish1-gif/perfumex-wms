@@ -14,6 +14,7 @@ public interface IPlanService
     /// <summary>Slotting what-if (T184): walking before and after, without storing a plan.</summary>
     Task<WhatIfDto> WhatIfAsync(Guid warehouseId, int days, CancellationToken ct = default);
     Task<IReadOnlyList<CartonTypeDto>> ListCartonTypesAsync(CancellationToken ct = default);
+    Task<CartonTypeDto> CreateCartonTypeAsync(CreateCartonTypeRequest request, CancellationToken ct = default);
     Task<CartonTypeDto> SetCartonPaddingAsync(Guid cartonTypeId, string paddingType, CancellationToken ct = default);
     Task<IReadOnlyList<PalletTypeDto>> ListPalletTypesAsync(CancellationToken ct = default);
     Task<PalletTypeDto> CreatePalletTypeAsync(CreatePalletTypeRequest request, CancellationToken ct = default);
@@ -36,6 +37,8 @@ public sealed record WhatIfDto(Guid WarehouseId, int Days, long WalkingBefore, l
 
 public sealed record CartonTypeDto(Guid Id, string Code, string Name, decimal InnerLength, decimal InnerWidth, decimal InnerHeight, decimal MaxWeight,
     decimal TareWeight, string PaddingType, bool IsFragileSuitable);
+public sealed record CreateCartonTypeRequest(string Code, string Name, decimal InnerLength, decimal InnerWidth, decimal InnerHeight, decimal MaxWeight,
+    decimal TareWeight, string PaddingType);
 public sealed record PalletTypeDto(Guid Id, string Code, string Name, decimal LengthCm, decimal WidthCm, decimal MaxHeightCm, decimal MaxWeightKg);
 public sealed record CreatePalletTypeRequest(string Code, string Name, decimal LengthCm, decimal WidthCm, decimal MaxHeightCm, decimal MaxWeightKg);
 public sealed record VehicleTypeDto(Guid Id, string Code, string Name, decimal MaxPayloadKg, int PalletPlaces, decimal MaxFlammableLitres);
