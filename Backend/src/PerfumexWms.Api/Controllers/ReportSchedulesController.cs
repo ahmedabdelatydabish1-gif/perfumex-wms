@@ -4,7 +4,7 @@ using PerfumexWms.Infrastructure.Identity;
 
 namespace PerfumexWms.Api.Controllers;
 
-[ApiController]
+[ApiController, Microsoft.AspNetCore.Authorization.Authorize(Policy = "FullSession")]
 [Route("api/v1/report-schedules")]
 public sealed class ReportSchedulesController(IReportScheduleService schedules) : ControllerBase
 {

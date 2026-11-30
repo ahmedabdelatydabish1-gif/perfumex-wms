@@ -5,7 +5,7 @@ using PerfumexWms.Infrastructure.Identity;
 namespace PerfumexWms.Api.Controllers;
 
 /// <summary>ERP exchange (tasks20 T153). Simulated: every response carries mode "Simulated".</summary>
-[ApiController]
+[ApiController, Microsoft.AspNetCore.Authorization.Authorize(Policy = "FullSession")]
 [Route("api/v1/erp")]
 public sealed class ErpController(IErpAdapter erp) : ControllerBase
 {

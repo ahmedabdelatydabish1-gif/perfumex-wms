@@ -5,7 +5,7 @@ using PerfumexWms.Infrastructure.Identity;
 namespace PerfumexWms.Api.Controllers;
 
 /// <summary>Webhook registration, list and a signed test delivery (tasks20 T159).</summary>
-[ApiController]
+[ApiController, Microsoft.AspNetCore.Authorization.Authorize(Policy = "FullSession")]
 [Route("api/v1/integration/webhooks")]
 public sealed class WebhooksController(IWebhookService webhooks) : ControllerBase
 {
