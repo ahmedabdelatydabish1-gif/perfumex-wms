@@ -35,7 +35,7 @@ def test_health_needs_no_key_and_reports_the_mode(client: TestClient) -> None:
     ("/agent/ask", {"message": "How much Oud Royal is available?"}),
     ("/extract/asn", {"documentId": "doc-1"}),
     ("/plan/carton", {"entityType": "SalesOrder", "entityId": "so-1"}),
-    ("/vision/process", {"cameraId": "dock-1", "clipKey": "sample/dock-1.mp4"}),
+    ("/vision/process", {"cameraId": "dock-1", "clipKey": "sample/dock-1.avi"}),
     ("/jobs/morning-brief", {}),
 ])
 def test_every_endpoint_but_health_needs_the_service_key(client: TestClient, path: str, body: dict) -> None:
@@ -84,10 +84,16 @@ def test_plan_returns_no_plan_and_no_violations_in_mock(client: TestClient, kind
 
 
 def test_vision_labels_the_source_as_a_sample_clip(client: TestClient) -> None:
-    body = client.post("/vision/process", json={"cameraId": "dock-1", "clipKey": "sample/dock-1.mp4"}, headers=HEADERS).json()
+    body = client.post("/vision/process", json={"cameraId": "dock-1", "clipKey": "sample/dock-1.avi"}, headers=HEADERS).json()
     assert body["source"] == "sample-clip"
     assert body["sourceLabel"] == "sample clip"
-    assert body["events"] == []
+    assert body["events"][0]["count"] == 2  # the detector really ran on the clip (tasks20 T167)
+    assert "snapshotBase64" not in body["events"][0]
+
+
+def test_vision_answers_404_for_a_missing_clip(client: TestClient) -> None:
+    response = client.post("/vision/process", json={"cameraId": "dock-1", "clipKey": "sample/none.avi"}, headers=HEADERS)
+    assert response.status_code == 404
 
 
 def test_vision_refuses_rtsp_which_is_planned(client: TestClient) -> None:
@@ -167,3 +173,12 @@ def test_the_http_backend_needs_a_token() -> None:
     with pytest.raises(BackendError) as raised:
         asyncio.run(HttpBackend("http://backend.invalid", 1).list_tools(None))
     assert raised.value.status == 401
+
+
+@pytest.fixture(autouse=True)
+def _sample_clip(tmp_path, monkeypatch):
+    """A synthetic clip with two boxes crossing the line, under VISION_CLIPS_DIR (tests/test_vision.py makes it)."""
+    from tests.test_vision import make_clip
+    (tmp_path / "sample").mkdir()
+    make_clip(tmp_path / "sample" / "dock-1.avi", boxes=2)
+    monkeypatch.setenv("VISION_CLIPS_DIR", str(tmp_path))

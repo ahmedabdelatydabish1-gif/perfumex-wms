@@ -190,7 +190,7 @@ export class AiVisionPage implements OnInit, OnDestroy {
         this.cameras.set(cams);
         cams.filter((c) => c.lastEvidenceKey).forEach((c) => this.loadImage(c.lastEvidenceKey!));
       },
-      error: (e) => this.error.set(problemOf(e)?.detail ?? problemOf(e)?.title ?? 'Error'),
+      error: (e) => this.error.set(problemOf(e).message ?? problemOf(e).code ?? 'Error'),
     });
     this.loadEvents();
   }
@@ -198,7 +198,7 @@ export class AiVisionPage implements OnInit, OnDestroy {
   loadEvents(): void {
     this.http.get<VisionEvent[]>(`${this.base}/events`, { params: { openOnly: this.openOnly } }).subscribe({
       next: (ev) => this.events.set(ev),
-      error: (e) => this.error.set(problemOf(e)?.detail ?? problemOf(e)?.title ?? 'Error'),
+      error: (e) => this.error.set(problemOf(e).message ?? problemOf(e).code ?? 'Error'),
     });
   }
 
@@ -217,7 +217,7 @@ export class AiVisionPage implements OnInit, OnDestroy {
     const resolution = (this.notes[e.id] ?? '').trim();
     this.http.post<VisionEvent>(`${this.base}/events/${e.id}/resolve`, { resolution }).subscribe({
       next: (updated) => this.events.update((list) => list.map((x) => (x.id === updated.id ? updated : x))),
-      error: (err) => this.error.set(problemOf(err)?.detail ?? problemOf(err)?.title ?? 'Error'),
+      error: (err) => this.error.set(problemOf(err).message ?? problemOf(err).code ?? 'Error'),
     });
   }
 
