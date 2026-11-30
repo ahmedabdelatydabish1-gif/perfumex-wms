@@ -164,21 +164,32 @@ public class PutawayService(
         }
         query = query.Where(l => !l.Capacity.HasValue || l.UsedCapacity + quantity <= l.Capacity.Value);
 
-        var candidate = await query
+        // tasks20 T137 (F16): flammable items only into flammable or hazard-rated locations, and nothing else there;
+        // high-value items (list price at or above 500) prefer a secure cage; then the location nearest the dock, which is the
+        // lowest aisle, rack, shelf and bin code (there are no coordinates: the codes run from the dock outwards).
+        var flammable = item is not null && (item.IsFlammable || string.Equals(item.StorageType, "Flammable", StringComparison.OrdinalIgnoreCase));
+        var highValue = item?.ListPrice is >= HighValueListPrice;
+        var candidates = (await query.ToListAsync(ct))
+            .Where(l => IsHazardArea(l) == flammable)
             .OrderByDescending(l => preferredStorageType != null && l.StorageType == preferredStorageType)
-            .ThenBy(l => l.Aisle)
-            .ThenBy(l => l.Rack)
-            .ThenBy(l => l.Shelf)
-            .ThenBy(l => l.Bin)
-            .FirstOrDefaultAsync(ct);
+            .ThenByDescending(l => highValue && IsSecure(l))
+            .ThenBy(l => l.Code, StringComparer.Ordinal)
+            .ToList();
+        if (candidates.Count > 0) return candidates[0].Id;
 
-        if (candidate != null) return candidate.Id;
-
-        var anyLoc = await db.Locations.FirstOrDefaultAsync(l => l.WarehouseId == warehouseId, ct)
-            ?? throw new AppException("no_locations_in_warehouse", "Warehouse has no active locations configured.", 400);
-
-        return anyLoc.Id;
+        // v1 fell back to any location of the warehouse, which could send flammable stock into an ordinary shelf.
+        throw new AppException("no_suitable_location", flammable
+            ? "No free flammable or hazard-rated location for this item."
+            : "No free location fits this item.", 409);
     }
+
+    public const decimal HighValueListPrice = 500m;
+
+    private static bool IsHazardArea(Location l) =>
+        !string.IsNullOrWhiteSpace(l.HazardClass) || string.Equals(l.StorageType, "Flammable", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsSecure(Location l) =>
+        l.StorageType is "Cage" or "Secure" or "HighValue";
 
     public async Task<PutawayTaskDto> ExecutePutawayScanAsync(ExecutePutawayScanRequest request, CancellationToken ct = default)
     {

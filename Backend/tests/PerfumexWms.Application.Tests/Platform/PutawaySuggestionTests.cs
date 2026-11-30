@@ -47,3 +47,63 @@ public class PutawaySuggestionTests
         Assert.Equal(cage.Id, suggested);
     }
 }
+
+/// <summary>tasks20 T137 (F16): flammable, high value and distance to the dock.</summary>
+public class PutawayRuleTests
+{
+    private static async Task<(TestDbContext Db, PerfumexWms.Infrastructure.Services.PutawayService Service, Guid Wh, Dictionary<string, Guid> Loc)> SeedAsync()
+    {
+        var db = new TestDbContext(TestDb.CreateOptions(), new SystemCurrentUser());
+        var wh = Guid.NewGuid();
+        var locations = new[]
+        {
+            new PerfumexWms.Domain.Warehouses.Location(wh, "A-03-01", "Far shelf", "Ambient", capacity: 500),
+            new PerfumexWms.Domain.Warehouses.Location(wh, "A-01-01", "Near shelf", "Ambient", capacity: 500),
+            new PerfumexWms.Domain.Warehouses.Location(wh, "C-01-01", "Cage", "Cage", capacity: 500),
+            new PerfumexWms.Domain.Warehouses.Location(wh, "F-01-01", "Flammable store", "Flammable", capacity: 500),
+        };
+        db.AddRange(locations);
+        await db.SaveChangesAsync();
+        return (db, new PerfumexWms.Infrastructure.Services.PutawayService(db, null!, null!, new SystemCurrentUser()), wh, locations.ToDictionary(l => l.Code, l => l.Id));
+    }
+
+    private static async Task<Guid> ItemAsync(TestDbContext db, bool flammable = false, decimal? price = null)
+    {
+        var item = new PerfumexWms.Domain.MasterData.Item($"PF-{Guid.NewGuid():N}"[..10], "Test", null, null, Guid.NewGuid(), null, null, Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        item.SetStorageFlags(false, flammable, null);
+        item.SetListPrice(price);
+        db.Add(item);
+        await db.SaveChangesAsync();
+        return item.Id;
+    }
+
+    [Fact]
+    public async Task A_flammable_item_goes_only_to_the_flammable_store_and_an_ordinary_item_never_does()
+    {
+        var w = await SeedAsync();
+        Assert.Equal(w.Loc["F-01-01"], await w.Service.SuggestOptimalDestinationLocationAsync(w.Wh, await ItemAsync(w.Db, flammable: true), 10));
+        Assert.NotEqual(w.Loc["F-01-01"], await w.Service.SuggestOptimalDestinationLocationAsync(w.Wh, await ItemAsync(w.Db), 10));
+    }
+
+    [Fact]
+    public async Task A_high_value_item_prefers_the_cage_and_others_take_the_location_nearest_the_dock()
+    {
+        var w = await SeedAsync();
+        Assert.Equal(w.Loc["C-01-01"], await w.Service.SuggestOptimalDestinationLocationAsync(w.Wh, await ItemAsync(w.Db, price: 1200m), 10));
+        Assert.Equal(w.Loc["A-01-01"], await w.Service.SuggestOptimalDestinationLocationAsync(w.Wh, await ItemAsync(w.Db, price: 90m), 10));
+    }
+
+    [Fact]
+    public async Task No_suitable_location_is_refused_instead_of_any_location()
+    {
+        var db = new TestDbContext(TestDb.CreateOptions(), new SystemCurrentUser());
+        var wh = Guid.NewGuid();
+        db.Add(new PerfumexWms.Domain.Warehouses.Location(wh, "A-01-01", "Shelf", "Ambient", capacity: 500));
+        await db.SaveChangesAsync();
+        var service = new PerfumexWms.Infrastructure.Services.PutawayService(db, null!, null!, new SystemCurrentUser());
+        var oil = await ItemAsync(db, flammable: true);
+        var error = await Assert.ThrowsAsync<PerfumexWms.Application.Exceptions.AppException>(() =>
+            service.SuggestOptimalDestinationLocationAsync(wh, oil, 10));
+        Assert.Equal("no_suitable_location", error.Code);
+    }
+}
